@@ -9,11 +9,11 @@
 
 ## Descriptif
 
-Alors que le théorème d'Euler ([theorem_02.md](theorem_02.md)) implique immédiatement $N \equiv 1 \pmod 4$, Touchard démontre en 1953 (à l'aide d'identités de convolution sur $\sigma$ issues de la théorie des fonctions elliptiques) une congruence nettement plus forte modulo $12$ et modulo $36$ : tout nombre parfait impair vérifie soit $N \equiv 1 \pmod{12}$, soit $N \equiv 9 \pmod{36}$.
+Alors que le théorème d'Euler ([1849_Euler_Forme-parfaits-impairs.md](1849_Euler_Forme-parfaits-impairs.md)) implique immédiatement $N \equiv 1 \pmod 4$, Touchard démontre en 1953 (à l'aide d'identités de convolution sur $\sigma$ issues de la théorie des fonctions elliptiques) une congruence nettement plus forte modulo $12$ et modulo $36$ : tout nombre parfait impair vérifie soit $N \equiv 1 \pmod{12}$, soit $N \equiv 9 \pmod{36}$.
 
 En 2002, Judy A. Holdener a publié une preuve élémentaire de deux pages déduisant directement le théorème de Touchard de la forme d'Euler par simple analyse des résidus modulo $3$ et modulo $4$.
 
-**Exploitabilité :** La preuve de Holdener (2002) est l'un des meilleurs candidats immédiats pour une formalisation complète dans `PerfectNumber/OddPerfect.lean` dès que le théorème d'Euler ([theorem_02.md](theorem_02.md)) y sera prouvé. Elle contraint la classe de congruence de $N$ mais ne suffit pas à elle seule à prouver l'inexistence.
+**Exploitabilité :** La preuve de Holdener (2002) est l'un des meilleurs candidats immédiats pour une formalisation complète dans `PerfectNumber/OddPerfect.lean` dès que le théorème d'Euler ([1849_Euler_Forme-parfaits-impairs.md](1849_Euler_Forme-parfaits-impairs.md)) y sera prouvé. Elle contraint la classe de congruence de $N$ mais ne suffit pas à elle seule à prouver l'inexistence.
 
 ---
 
@@ -33,7 +33,7 @@ $$
 
 ## Chaîne des preuves
 
-- **Dépendances amont :** [theorem_02.md](theorem_02.md) (forme d'Euler $N = p^\alpha m^2$ avec $p \equiv \alpha \equiv 1 \pmod 4$).
+- **Dépendances amont :** [1849_Euler_Forme-parfaits-impairs.md](1849_Euler_Forme-parfaits-impairs.md) (forme d'Euler $N = p^\alpha m^2$ avec $p \equiv \alpha \equiv 1 \pmod 4$).
 - **Résultats aval :** Utilisé dans les raffinements de congruences sur $N$ (ex. $N \equiv 1 \pmod{12}$, $N \equiv 117 \pmod{468}$ ou $N \equiv 81 \pmod{324}$).
 
 ---

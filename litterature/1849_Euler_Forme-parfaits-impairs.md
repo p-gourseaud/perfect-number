@@ -37,7 +37,7 @@ $$
 ## Chaîne des preuves
 
 - **Dépendances amont :** Multiplicativité de $\sigma$, parité de $\sigma(q^e) = \sum_{i=0}^{e} q^i$ pour $q$ premier impair.
-- **Résultats aval :** [theorem_04.md](theorem_04.md) (Sylvester), [theorem_05.md](theorem_05.md) (Dickson), [theorem_06.md](theorem_06.md) (Touchard), [theorem_09.md](theorem_09.md) (Iannucci), [theorem_11.md](theorem_11.md) (Goto–Ohno), [theorem_12.md](theorem_12.md) (Ochem–Rao), [theorem_13.md](theorem_13.md) (Acquaah–Konyagin), [theorem_14.md](theorem_14.md) (Nielsen), [theorem_15.md](theorem_15.md) (Andersen et al.).
+- **Résultats aval :** [1888_Sylvester_Facteurs-premiers-parfaits-impairs.md](1888_Sylvester_Facteurs-premiers-parfaits-impairs.md) (Sylvester), [1913_Dickson_Finitude-parfaits-impairs.md](1913_Dickson_Finitude-parfaits-impairs.md) (Dickson), [1953_Touchard-Holdener_Congruences-parfaits-impairs.md](1953_Touchard-Holdener_Congruences-parfaits-impairs.md) (Touchard), [1999_Iannucci_Bornes-facteurs-premiers-P2-P3.md](1999_Iannucci_Bornes-facteurs-premiers-P2-P3.md) (Iannucci), [2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md](2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md) (Goto–Ohno), [2012_Ochem-Rao_Borne-taille-et-Omega.md](2012_Ochem-Rao_Borne-taille-et-Omega.md) (Ochem–Rao), [2012_Acquaah-Konyagin_Borne-superieure-plus-grand-facteur.md](2012_Acquaah-Konyagin_Borne-superieure-plus-grand-facteur.md) (Acquaah–Konyagin), [2015_Nielsen_Borne-inferieure-omega-10.md](2015_Nielsen_Borne-inferieure-omega-10.md) (Nielsen), [2022_Andersen-Nielsen_Factorisations-spoof-impaires.md](2022_Andersen-Nielsen_Factorisations-spoof-impaires.md) (Andersen et al.).
 
 ---
 

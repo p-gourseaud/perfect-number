@@ -10,7 +10,7 @@
 
 ## Descriptif
 
-Bien qu'il ne s'agisse **pas d'un théorème démontré** mais d'une **conjecture heuristique** fondée sur le théorème de Mertens et les propriétés prouvées des diviseurs de $M_p = 2^p - 1$ (tout diviseur premier $q$ de $2^p - 1$ vérifie $q \equiv 1 \pmod{2p}$ et $q \equiv \pm 1 \pmod 8$), l'article de Wagstaff (1983) — prolongé par le modèle de Lenstra–Pomerance–Wagstaff — constitue la référence scientifique standard sur la fréquence attendue des nombres premiers de Mersenne (et donc, par Euclide–Euler [theorem_01.md](theorem_01.md), des nombres parfaits pairs).
+Bien qu'il ne s'agisse **pas d'un théorème démontré** mais d'une **conjecture heuristique** fondée sur le théorème de Mertens et les propriétés prouvées des diviseurs de $M_p = 2^p - 1$ (tout diviseur premier $q$ de $2^p - 1$ vérifie $q \equiv 1 \pmod{2p}$ et $q \equiv \pm 1 \pmod 8$), l'article de Wagstaff (1983) — prolongé par le modèle de Lenstra–Pomerance–Wagstaff — constitue la référence scientifique standard sur la fréquence attendue des nombres premiers de Mersenne (et donc, par Euclide–Euler [1849_Euclide-Euler_Caracterisation-parfaits-pairs.md](1849_Euclide-Euler_Caracterisation-parfaits-pairs.md), des nombres parfaits pairs).
 
 Le modèle prédit que le nombre d'exposants premiers $p \le x$ tels que $2^p - 1$ est premier croît comme $\frac{e^\gamma}{\ln 2} \ln x$, ce qui implique qu'il devrait exister **une infinité de nombres parfaits pairs**, avec en moyenne $e^\gamma \approx 1{,}78$ nouveaux nombres premiers de Mersenne par intervalle dyadique $[x, 2x]$ d'exposants.
 
@@ -28,7 +28,7 @@ $$
 \qquad (x \to +\infty),
 $$
 
-où $\gamma \approx 0{,}57721\dots$ est la constante d'Euler–Mascheroni. Par [theorem_01.md](theorem_01.md), cela équivaut pour le comptage des nombres parfaits pairs $P_{\text{pair}}(X) \le X$ à :
+où $\gamma \approx 0{,}57721\dots$ est la constante d'Euler–Mascheroni. Par [1849_Euclide-Euler_Caracterisation-parfaits-pairs.md](1849_Euclide-Euler_Caracterisation-parfaits-pairs.md), cela équivaut pour le comptage des nombres parfaits pairs $P_{\text{pair}}(X) \le X$ à :
 
 $$
 P_{\text{pair}}(X) \;\sim\; \frac{e^{\gamma}}{\ln 2}\,\ln\ln X.
@@ -38,7 +38,7 @@ $$
 
 ## Chaîne des preuves
 
-- **Dépendances amont :** [theorem_01.md](theorem_01.md) (Euclide–Euler) ; contraintes $q \equiv 1 \pmod{2p}$ et $q \equiv \pm 1 \pmod 8$ sur les diviseurs de $2^p - 1$ ; théorème de Mertens.
+- **Dépendances amont :** [1849_Euclide-Euler_Caracterisation-parfaits-pairs.md](1849_Euclide-Euler_Caracterisation-parfaits-pairs.md) (Euclide–Euler) ; contraintes $q \equiv 1 \pmod{2p}$ et $q \equiv \pm 1 \pmod 8$ sur les diviseurs de $2^p - 1$ ; théorème de Mertens.
 - **Résultats aval :** Cadre théorique de référence pour la conjecture `PerfectNumber.infinite_even_perfect`.
 
 ---

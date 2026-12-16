@@ -36,7 +36,7 @@ parmi lesquelles l'exemple de Descartes $F = 3^2 \cdot 7^2 \cdot 11^2 \cdot 13^2
 
 ## Chaîne des preuves
 
-- **Dépendances amont :** [theorem_02.md](theorem_02.md) (forme d'Euler), [theorem_14.md](theorem_14.md) (méthodes de Nielsen sur les équations diophantiennes).
+- **Dépendances amont :** [1849_Euler_Forme-parfaits-impairs.md](1849_Euler_Forme-parfaits-impairs.md) (forme d'Euler), [2015_Nielsen_Borne-inferieure-omega-10.md](2015_Nielsen_Borne-inferieure-omega-10.md) (méthodes de Nielsen sur les équations diophantiennes).
 - **Résultats aval :** Définit la barrière méthodologique actuelle pour toute tentative de preuve de `PerfectNumber.no_odd_perfect`.
 
 ---

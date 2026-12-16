@@ -14,7 +14,7 @@ Ochem et Rao établissent les meilleures bornes inférieures publiées à ce jou
 - $\Omega(N) \ge 101$ (améliorant la borne $\Omega(N) \ge 75$ de Hare 2007) ;
 - La plus grande composante primaire $p^a \parallel N$ dépasse $10^{62}$.
 
-La méthode repose sur un algorithme d'exploration d'arbre (*factor chain*) guidé par des stratégies d'élagage sur les facteurs premiers des valeurs $\sigma(q^{2e})$, les bornes d'abondance, et le théorème de Goto–Ohno ([theorem_11.md](theorem_11.md)).
+La méthode repose sur un algorithme d'exploration d'arbre (*factor chain*) guidé par des stratégies d'élagage sur les facteurs premiers des valeurs $\sigma(q^{2e})$, les bornes d'abondance, et le théorème de Goto–Ohno ([2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md](2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md)).
 
 **Exploitabilité :** Ce résultat illustre l'ampleur colossale des contraintes numériques pesant sur un éventuel nombre parfait impair, mais confirme aussi les limites de l'approche purement computationnelle : repousser la borne de $10^{300}$ à $10^{1500}$ ne fournit aucune contradiction globale permettant de conclure à `no_odd_perfect`.
 
@@ -38,7 +38,7 @@ où $\Omega(N) = \sum_{p^a \parallel N} a$ désigne le nombre total de facteurs 
 
 ## Chaîne des preuves
 
-- **Dépendances amont :** [theorem_02.md](theorem_02.md) (forme d'Euler), [theorem_09.md](theorem_09.md) (Iannucci), [theorem_11.md](theorem_11.md) (Goto–Ohno, $P_1(N) > 10^8$).
+- **Dépendances amont :** [1849_Euler_Forme-parfaits-impairs.md](1849_Euler_Forme-parfaits-impairs.md) (forme d'Euler), [1999_Iannucci_Bornes-facteurs-premiers-P2-P3.md](1999_Iannucci_Bornes-facteurs-premiers-P2-P3.md) (Iannucci), [2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md](2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md) (Goto–Ohno, $P_1(N) > 10^8$).
 - **Résultats aval :** Référence principale de l'état de l'art numérique pour les nombres parfaits impairs.
 
 ---

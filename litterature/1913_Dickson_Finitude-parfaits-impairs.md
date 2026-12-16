@@ -13,7 +13,7 @@ Dickson démontre que pour tout entier fixé $k \ge 1$, il n'existe qu'un **nomb
 
 La preuve utilise le fait qu'un nombre parfait impair satisfait $\sum_{d \mid N} \frac{1}{d} = 2$ (ou de manière équivalente une équation en fractions égyptiennes / produits de quotients $\frac{q}{q-1}$), combiné au lemme de Dickson sur les antichaînes de $\mathbb{N}^k$ : tout ensemble infini de $k$-uplets d'exposants contiendrait deux éléments comparables, contredisant le caractère minimal d'un nombre parfait (aucun multiple strict d'un nombre parfait n'est parfait).
 
-**Exploitabilité :** Résultat structurel majeur (et élégant à formaliser en Lean 4 via le lemme de Dickson / `WellQuasiOrdered`). Toutefois, sa preuve originale est non effective : elle a été rendue effective ultérieurement par des bornes explicites comme celle de Nielsen (2003, [theorem_10.md](theorem_10.md)).
+**Exploitabilité :** Résultat structurel majeur (et élégant à formaliser en Lean 4 via le lemme de Dickson / `WellQuasiOrdered`). Toutefois, sa preuve originale est non effective : elle a été rendue effective ultérieurement par des bornes explicites comme celle de Nielsen (2003, [2003_Nielsen_Borne-superieure-omega.md](2003_Nielsen_Borne-superieure-omega.md)).
 
 ---
 
@@ -29,8 +29,8 @@ $$
 
 ## Chaîne des preuves
 
-- **Dépendances amont :** [theorem_02.md](theorem_02.md) (forme d'Euler) ; lemme de Dickson sur les idéaux de $\mathbb{N}^k$.
-- **Résultats aval :** [theorem_10.md](theorem_10.md) (version effective $N < 2^{4^k}$ par Nielsen 2003).
+- **Dépendances amont :** [1849_Euler_Forme-parfaits-impairs.md](1849_Euler_Forme-parfaits-impairs.md) (forme d'Euler) ; lemme de Dickson sur les idéaux de $\mathbb{N}^k$.
+- **Résultats aval :** [2003_Nielsen_Borne-superieure-omega.md](2003_Nielsen_Borne-superieure-omega.md) (version effective $N < 2^{4^k}$ par Nielsen 2003).
 
 ---
 

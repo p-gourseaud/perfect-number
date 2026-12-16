@@ -11,7 +11,7 @@
 
 Le test de Lucas–Lehmer fournit un critère déterministe, nécessaire et suffisant, de primalité pour les nombres de Mersenne $M_p = 2^p - 1$ (avec $p$ premier impair), en $O(p)$ opérations de mise au carré modulo $M_p$.
 
-Via le théorème d'Euclide–Euler ([theorem_01.md](theorem_01.md)), ce test est l'outil central qui a permis de découvrir la quasi-totalité des grands nombres parfaits pairs connus (52 connus à ce jour, le plus grand étant issu de $M_{136\,279\,841}$ découvert en octobre 2024).
+Via le théorème d'Euclide–Euler ([1849_Euclide-Euler_Caracterisation-parfaits-pairs.md](1849_Euclide-Euler_Caracterisation-parfaits-pairs.md)), ce test est l'outil central qui a permis de découvrir la quasi-totalité des grands nombres parfaits pairs connus (52 connus à ce jour, le plus grand étant issu de $M_{136\,279\,841}$ découvert en octobre 2024).
 
 **Exploitabilité :** Très utile pour certifier en Lean 4 de nouveaux exemples concrets de nombres parfaits pairs (grâce à `Mathlib.NumberTheory.LucasLehmer`), mais purement algorithmique : il ne fournit pas d'argument d'infinité pour `infinite_even_perfect`.
 
@@ -37,7 +37,7 @@ $$
 
 ## Chaîne des preuves
 
-- **Dépendances amont :** [theorem_01.md](theorem_01.md) (lien avec les nombres parfaits pairs) ; arithmétique de l'anneau $\mathbb{Z}[\sqrt{3}]$ et suites de Lucas.
+- **Dépendances amont :** [1849_Euclide-Euler_Caracterisation-parfaits-pairs.md](1849_Euclide-Euler_Caracterisation-parfaits-pairs.md) (lien avec les nombres parfaits pairs) ; arithmétique de l'anneau $\mathbb{Z}[\sqrt{3}]$ et suites de Lucas.
 - **Résultats aval :** Certification computationnelle des nombres premiers de Mersenne et des nombres parfaits pairs.
 
 ---

@@ -13,7 +13,7 @@ Soient $P_1(N) > P_2(N) > P_3(N)$ les trois plus grands facteurs premiers distin
 
 La méthode exploite les facteurs premiers des polynômes cyclotomiques $\Phi_d(q)$ divisant $\sigma(q^e)$ : supposer que $P_2(N)$ ou $P_3(N)$ est petit force une cascade de petits facteurs premiers dans $\sigma(N) = 2N$ qui aboutit à une contradiction d'abondance ($\sigma(N)/N > 2$) ou à une contradiction de divisibilité après exploration exhaustive d'un arbre de cas par ordinateur.
 
-**Exploitabilité :** Ces bornes sont réutilisées comme briques de base dans les résultats ultérieurs de Goto–Ohno ([theorem_11.md](theorem_11.md)) et d'Ochem–Rao ([theorem_12.md](theorem_12.md)). En Lean 4, la structure combinatoire (arbre de cas fini) est théoriquement certifiable mais exige un gros effort de calcul formel.
+**Exploitabilité :** Ces bornes sont réutilisées comme briques de base dans les résultats ultérieurs de Goto–Ohno ([2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md](2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md)) et d'Ochem–Rao ([2012_Ochem-Rao_Borne-taille-et-Omega.md](2012_Ochem-Rao_Borne-taille-et-Omega.md)). En Lean 4, la structure combinatoire (arbre de cas fini) est théoriquement certifiable mais exige un gros effort de calcul formel.
 
 ---
 
@@ -34,8 +34,8 @@ $$
 
 ## Chaîne des preuves
 
-- **Dépendances amont :** [theorem_02.md](theorem_02.md) (forme d'Euler) ; factorisation des polynômes cyclotomiques $\Phi_d(q)$.
-- **Résultats aval :** [theorem_11.md](theorem_11.md) (Goto–Ohno, $P_1(N) > 10^8$), [theorem_12.md](theorem_12.md) (Ochem–Rao, $N > 10^{1500}$).
+- **Dépendances amont :** [1849_Euler_Forme-parfaits-impairs.md](1849_Euler_Forme-parfaits-impairs.md) (forme d'Euler) ; factorisation des polynômes cyclotomiques $\Phi_d(q)$.
+- **Résultats aval :** [2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md](2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md) (Goto–Ohno, $P_1(N) > 10^8$), [2012_Ochem-Rao_Borne-taille-et-Omega.md](2012_Ochem-Rao_Borne-taille-et-Omega.md) (Ochem–Rao, $N > 10^{1500}$).
 
 ---
 

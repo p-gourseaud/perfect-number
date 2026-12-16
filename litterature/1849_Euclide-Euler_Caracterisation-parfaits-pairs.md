@@ -33,7 +33,7 @@ $$
 ## Chaîne des preuves
 
 - **Dépendances amont :** Multiplicativité de la fonction somme des diviseurs $\sigma$ ; lemme d'Euclide sur les diviseurs premiers.
-- **Résultats aval :** [theorem_03.md](theorem_03.md) (Lucas–Lehmer), [theorem_08.md](theorem_08.md) (heuristique de Wagstaff).
+- **Résultats aval :** [1878_Lucas-Lehmer_Test-primalite-Mersenne.md](1878_Lucas-Lehmer_Test-primalite-Mersenne.md) (Lucas–Lehmer), [1983_Wagstaff_Heuristique-premiers-Mersenne.md](1983_Wagstaff_Heuristique-premiers-Mersenne.md) (heuristique de Wagstaff).
 
 ---
 
