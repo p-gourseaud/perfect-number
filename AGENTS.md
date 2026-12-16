@@ -39,6 +39,7 @@ grep -rn "\bsorry\b" PerfectNumber/    # Auditer les sorry
 | Stratégies de preuves et tactiques (`omega`, `simp`, `calc`…) | [docs/03-proof-engineering.md](docs/03-proof-engineering.md) |
 | APIs théorie des nombres (`Nat.Perfect`, `σ`, `mersenne`, `factorization`) | [docs/04-number-theory-mathlib.md](docs/04-number-theory-mathlib.md) |
 | Audit `#print axioms`, débogage, profiling, workflow Git | [docs/05-verification-and-debugging.md](docs/05-verification-and-debugging.md) |
+| Revue de littérature, théorèmes formalisables et références DOI | [litterature/README.md](litterature/README.md) |
 
 ## 5. Skills disponibles (`.agents/skills/`)
 

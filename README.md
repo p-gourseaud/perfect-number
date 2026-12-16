@@ -27,6 +27,7 @@ Le **théorème d'Euclide–Euler** caractérise complètement les nombres parfa
 ├── AGENTS.md                    # Règles et routage pour les agents IA
 ├── .agents/skills/              # Skills Lean 4 dédiés (proof-workflow, mathlib-search, etc.)
 ├── docs/                        # Guides de bonnes pratiques Lean 4 / Mathlib (01 à 05)
+├── litterature/                 # Revue de littérature scientifique (theorem_01 à theorem_14)
 ├── lean-toolchain               # Version de Lean 4 (v4.37.0)
 ├── lakefile.toml                # Configuration Lake et dépendance Mathlib (v4.37.0)
 ├── lake-manifest.json           # Versions verrouillées des dépendances
@@ -45,6 +46,8 @@ Les guides de développement Lean 4 / Mathlib sont disponibles dans [`docs/`](do
 - [`docs/03-proof-engineering.md`](docs/03-proof-engineering.md) — Ingénierie de preuves et tactiques
 - [`docs/04-number-theory-mathlib.md`](docs/04-number-theory-mathlib.md) — APIs théorie des nombres dans Mathlib
 - [`docs/05-verification-and-debugging.md`](docs/05-verification-and-debugging.md) — Audit (`#print axioms`), débogage et Git
+
+La revue de littérature scientifique (état de l'art, chaîne des preuves, références DOI et feuille de route Lean 4) est disponible dans [`litterature/README.md`](litterature/README.md).
 
 ## Installation et compilation
 
