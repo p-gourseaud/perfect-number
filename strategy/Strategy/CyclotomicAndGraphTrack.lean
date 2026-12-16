@@ -26,7 +26,7 @@ open scoped sigma
 
 /-- Arête du graphe dirigé des facteurs premiers `G(n)` : `q → r` si `q, r ∈ n.primeFactors`
 et `r ∣ σ 1 (q ^ n.factorization q)`. -/
-def primeFactorGraphEdge (n q r : ℕ) : Prop :=
+@[expose] def primeFactorGraphEdge (n q r : ℕ) : Prop :=
   q ∈ n.primeFactors ∧ r ∈ n.primeFactors ∧ r ∣ σ 1 (q ^ n.factorization q)
 
 /-- **[Niveau 1 — Jalon démontrable]** Factorisation cyclotomique de `σ 1 (q ^ e)` dans `ℤ` :
