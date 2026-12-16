@@ -6,3 +6,4 @@ public import Strategy.DrisAndIndexTrack
 public import Strategy.CyclotomicAndGraphTrack
 public import Strategy.RadicalAndSpoofTrack
 public import Strategy.Reductions
+public import Strategy.Proofs
