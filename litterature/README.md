@@ -1,10 +1,12 @@
 # Revue de littérature — Le problème des nombres parfaits
 
-Cette revue de littérature recense les résultats scientifiques majeurs établis sur les **nombres parfaits** ($\sigma(n) = 2n$), évalue leur **exploitabilité** pour résoudre les deux conjectures ouvertes du dépôt (`PerfectNumber.no_odd_perfect` et `PerfectNumber.infinite_even_perfect`), et trace la **chaîne des preuves** avec des références universitaires vérifiées (DOI / archives officielles).
+Cette revue de littérature recense les résultats scientifiques majeurs établis sur les **nombres parfaits** ($\sigma(n) = 2n$) ainsi que les **avancées récentes (octobre–décembre 2026) en démonstration formalisée en Lean 4 par IA**, évalue leur **exploitabilité** pour résoudre les deux conjectures ouvertes du dépôt (`PerfectNumber.no_odd_perfect` et `PerfectNumber.infinite_even_perfect`), et trace la **chaîne des preuves** avec des références vérifiées (DOI, archives officielles, dépôts Lean 4).
 
 ---
 
 ## 1. Qu'est-ce qui a été découvert jusqu'à présent ?
+
+### A. Résultats classiques et contemporains sur les nombres parfaits (17 fiches)
 
 | Fiche | Date | Auteur(s) | Résultat principal | Volet | Statut Lean |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -16,13 +18,23 @@ Cette revue de littérature recense les résultats scientifiques majeurs établi
 | [1953_Touchard-Holdener_Congruences-parfaits-impairs.md](1953_Touchard-Holdener_Congruences-parfaits-impairs.md) | 1953 / 2002 | Touchard, Holdener | $N \equiv 1 \pmod{12}$ ou $N \equiv 9 \pmod{36}$ | Impair | Priorité 1 |
 | [1957_Hornfeck-Wirsing_Densite-nombres-parfaits.md](1957_Hornfeck-Wirsing_Densite-nombres-parfaits.md) | 1957 / 1959 | Hornfeck, Wirsing | Densité $V(x) \le x^{c / \log\log x}$ (densité nulle) | Densité | Analytique avancé |
 | [1983_Wagstaff_Heuristique-premiers-Mersenne.md](1983_Wagstaff_Heuristique-premiers-Mersenne.md) | 1983 | Wagstaff | *Conjecture* : $\sim \frac{e^\gamma}{\ln 2}\ln x$ premiers de Mersenne | Pair | Conjecture heuristique |
+| [1988_Silverman_Wieferich-et-conjecture-abc.md](1988_Silverman_Wieferich-et-conjecture-abc.md) | 1988 | Silverman | *abc* $\implies$ infinité de premiers non-Wieferich ($2^{p-1} \not\equiv 1 \pmod{p^2}$) | Pair (pont *abc*) | Conditionnel à *abc* |
 | [1999_Iannucci_Bornes-facteurs-premiers-P2-P3.md](1999_Iannucci_Bornes-facteurs-premiers-P2-P3.md) | 1999 / 2000 | Iannucci | $P_2(N) > 10^4$ et $P_3(N) > 100$ | Impair | Calculatoire |
 | [2003_Nielsen_Borne-superieure-omega.md](2003_Nielsen_Borne-superieure-omega.md) | 2003 | Nielsen | Borne supérieure effective $N < 2^{4^{\omega(N)}}$ | Impair | Priorité 2 |
 | [2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md](2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md) | 2008 | Goto, Ohno | Plus grand facteur premier $P_1(N) > 10^8$ | Impair | Calculatoire |
-| [2012_Ochem-Rao_Borne-taille-et-Omega.md](2012_Ochem-Rao_Borne-taille-et-Omega.md) | 2012 | Ochem, Rao | $N > 10^{1500}$, $\Omega(N) \ge 101$, $\max p^a > 10^{62}$ | Impair | Calculatoire |
+| [2010_Luca-Pomerance_Radical-nombres-parfaits.md](2010_Luca-Pomerance_Radical-nombres-parfaits.md) | 2010 | Luca, Pomerance | Minoration de $\operatorname{rad}(N)$ et liens avec *abc* | Impair (pont *abc*) | Priorité 2 |
 | [2012_Acquaah-Konyagin_Borne-superieure-plus-grand-facteur.md](2012_Acquaah-Konyagin_Borne-superieure-plus-grand-facteur.md) | 2012 | Acquaah, Konyagin | Borne supérieure $P_1(N) < (3N)^{1/3}$ | Impair | Priorité 1 |
+| [2012_Ochem-Rao_Borne-taille-et-Omega.md](2012_Ochem-Rao_Borne-taille-et-Omega.md) | 2012 | Ochem, Rao | $N > 10^{1500}$, $\Omega(N) \ge 101$, $\max p^a > 10^{62}$ | Impair | Calculatoire |
 | [2015_Nielsen_Borne-inferieure-omega-10.md](2015_Nielsen_Borne-inferieure-omega-10.md) | 2015 | Nielsen | Nombre minimal de facteurs premiers distincts $\omega(N) \ge 10$ | Impair | Calculatoire |
 | [2022_Andersen-Nielsen_Factorisations-spoof-impaires.md](2022_Andersen-Nielsen_Factorisations-spoof-impaires.md) | 2022 | Andersen, Nielsen et al. | 21 factorisations *spoof* impaires ($k < 7$) et barrière d'obstruction | Impair | Obstruction |
+
+### B. Avancées récentes IA + Lean 4 (octobre–décembre 2026, 3 fiches)
+
+| Fiche | Date | Auteur(s) / Labo | Résultat principal | Statut de validation (au 16 déc. 2026) |
+| :--- | :--- | :--- | :--- | :--- |
+| [2026_DeepMind_AlphaProof-Nexus-Erdos-Lean4.md](2026_DeepMind_AlphaProof-Nexus-Erdos-Lean4.md) | Oct. 2026 | Google DeepMind | 9 problèmes ouverts d'Erdős résolus et vérifiés en Lean 4 (*Science*) | **Validé** (comité de lecture + Lean 4) |
+| [2026_Alpoge-Anthropic_Hypothese-Riemann-GRH-Lean4.md](2026_Alpoge-Anthropic_Hypothese-Riemann-GRH-Lean4.md) | Nov. 2026 | Levent Alpöge (Anthropic / Claude) | Preuve Lean 4 (~17M lignes) de RH et GRH pour les fonctions $L$ de Dirichlet | **Confirmé Lean FRO & Mathlib** (0 `sorry`) ; lecture humaine en cours |
+| [2026_OpenAI_Conjecture-abc-ERH-Lean4.md](2026_OpenAI_Conjecture-abc-ERH-Lean4.md) | 12 déc. 2026 | OpenAI (`openai/math`) | 12 preprints + >4,5M lignes Lean 4 : **conjecture *abc* effective**, ERH, Schanuel | **Compilé Lean 4** (audit A. Sutherland, MIT) ; ⚠️ **relecture humaine des définitions en cours** |
 
 ---
 
@@ -30,21 +42,26 @@ Cette revue de littérature recense les résultats scientifiques majeurs établi
 
 ```mermaid
 flowchart TD
-    T01["01. Euclide–Euler (-300 / 1747)"]
-    T02["02. Forme d'Euler (1747)"]
-    T03["03. Lucas–Lehmer (1878/1930)"]
-    T04["04. Sylvester (1888)"]
-    T05["05. Dickson (1913)"]
-    T06["06. Touchard / Holdener (1953/2002)"]
-    T07["07. Hornfeck–Wirsing (1957/1959)"]
-    T08["08. Wagstaff (1983)"]
-    T09["09. Iannucci (1999/2000)"]
-    T10["10. Nielsen (2003)"]
-    T11["11. Goto–Ohno (2008)"]
-    T12["12. Ochem–Rao (2012)"]
-    T13["13. Acquaah–Konyagin (2012)"]
-    T14["14. Nielsen (2015) — ω(N) ≥ 10"]
-    T15["15. Andersen et al. (2022) — Spoofs"]
+    T01["1849. Euclide–Euler (-300 / 1747)"]
+    T02["1849. Forme d'Euler (1747)"]
+    T03["1878. Lucas–Lehmer"]
+    T04["1888. Sylvester"]
+    T05["1913. Dickson"]
+    T06["1953. Touchard / Holdener"]
+    T07["1957. Hornfeck–Wirsing"]
+    T08["1983. Wagstaff (Conjecture)"]
+    SILV["1988. Silverman (abc -> non-Wieferich)"]
+    T09["1999. Iannucci"]
+    T10["2003. Nielsen (N < 2^(4^k))"]
+    T11["2008. Goto–Ohno"]
+    LP["2010. Luca–Pomerance (rad(N))"]
+    T12["2012. Ochem–Rao"]
+    T13["2012. Acquaah–Konyagin"]
+    T14["2015. Nielsen (ω(N) ≥ 10)"]
+    T15["2022. Andersen et al. (Spoofs)"]
+    AI_AP["2026. DeepMind AlphaProof Nexus"]
+    AI_RH["2026. Alpöge / Anthropic (RH & GRH)"]
+    AI_ABC["2026. OpenAI (abc effectif & ERH)"]
 
     T01 --> T03
     T01 --> T08
@@ -53,6 +70,7 @@ flowchart TD
     T02 --> T06
     T02 --> T09
     T02 --> T11
+    T02 --> LP
     T02 --> T12
     T02 --> T13
     T04 --> T14
@@ -61,42 +79,58 @@ flowchart TD
     T10 --> T14
     T11 --> T12
     T14 --> T15
+    AI_ABC --> SILV
+    AI_ABC --> LP
+    SILV --> T01
+    AI_ABC -. "brise la symétrie des spoofs" .-> T15
+    AI_RH -. "bornes effectives cyclotomiques" .-> T02
+    AI_AP -. "méthode boucle fermée Lean 4" .-> T02
 ```
 
 ---
 
-## 3. Est-ce exploitable pour résoudre le problème ?
+## 3. Est-ce exploitable pour résoudre le problème ? (État classique)
 
 ### Volet A — Inexistence des nombres parfaits impairs (`PerfectNumber.no_odd_perfect`)
 
-**Diagnostic honnête : non, pas directement avec les outils actuels seuls.**
+**Diagnostic honnête : les résultats classiques seuls ne suffisent pas encore à conclure.**
 
-Les trois siècles de recherche ont accumulé un « entonnoir » de conditions nécessaires impressionnantes ($N > 10^{1500}$, $\omega(N) \ge 10$, $\Omega(N) \ge 101$, $P_1(N) > 10^8$, $P_2(N) > 10^4$, $P_3(N) > 100$, $P_1(N) < (3N)^{1/3}$, $N \equiv 1 \pmod{12}$ ou $9 \pmod{36}$). Pourtant, deux obstacles fondamentaux empêchent de conclure :
+Les trois siècles de recherche ont accumulé un « entonnoir » de conditions nécessaires impressionnantes ($N > 10^{1500}$, $\omega(N) \ge 10$, $\Omega(N) \ge 101$, $P_1(N) > 10^8$, $P_2(N) > 10^4$, $P_3(N) > 100$, $P_1(N) < (3N)^{1/3}$, $N \equiv 1 \pmod{12}$ ou $9 \pmod{36}$). Pourtant, deux obstacles fondamentaux subsistent :
 
-1. **L'absence de contradiction globale entre bornes inférieures et supérieures** : les méthodes de *factor chain* (Iannucci, Goto–Ohno, Ochem–Rao, Nielsen) repoussent les bornes inférieures par élimination d'arbres finis, mais l'espace des factorisations admissibles croît avec $\omega(N)$ (borne $N < 2^{4^{\omega(N)}}$), laissant toujours une fenêtre ouverte pour des $\omega(N)$ plus grands.
-2. **La barrière des nombres « spoofs »** ([2022_Andersen-Nielsen_Factorisations-spoof-impaires.md](2022_Andersen-Nielsen_Factorisations-spoof-impaires.md), Andersen–Nielsen et al., 2022) : il existe 21 factorisations *spoof* impaires primitives non triviales à moins de 7 bases (à commencer par celle de Descartes, $3^2 \cdot 7^2 \cdot 11^2 \cdot 13^2 \cdot 22021^1$) qui satisfont $\tilde{\sigma}(F) = 2F$ ainsi que la quasi-totalité des contraintes algébriques/multiplicatives connues (Euler, Touchard, Sylvester, polynômes cyclotomiques). **Conséquence stratégique :** aucune preuve n'exploitant que la multiplicativité formelle de $\sigma$ et des congruences locales ne pourra démontrer `no_odd_perfect`. Une percée exigera un ingrédient qui **distingue fondamentalement un vrai nombre premier d'un pseudo-facteur composé**.
+1. **Absence de contradiction globale entre bornes inférieures et supérieures** : les méthodes de *factor chain* (Iannucci, Goto–Ohno, Ochem–Rao, Nielsen) éliminent des arbres finis, mais l'espace des factorisations admissibles croît avec $\omega(N)$ ($N < 2^{4^{\omega(N)}}$).
+2. **La barrière des nombres « spoofs »** ([2022_Andersen-Nielsen_Factorisations-spoof-impaires.md](2022_Andersen-Nielsen_Factorisations-spoof-impaires.md)) : il existe 21 factorisations *spoof* impaires primitives non triviales à moins de 7 bases (à commencer par celle de Descartes, $3^2 \cdot 7^2 \cdot 11^2 \cdot 13^2 \cdot 22021^1$) qui satisfont $\tilde{\sigma}(F) = 2F$ ainsi que la quasi-totalité des contraintes multiplicatives connues. Aucune preuve n'exploitant que la multiplicativité formelle de $\sigma$ et des congruences locales ne peut donc démontrer `no_odd_perfect`.
 
 ### Volet B — Infinité des nombres parfaits pairs (`PerfectNumber.infinite_even_perfect`)
 
-**Diagnostic honnête : réduit à une conjecture tout aussi ouverte (Mersenne).**
-
-Le théorème d'Euclide–Euler ([1849_Euclide-Euler_Caracterisation-parfaits-pairs.md](1849_Euclide-Euler_Caracterisation-parfaits-pairs.md)) fournit une réduction **exacte et complète** : `infinite_even_perfect` équivaut à l'infinité des nombres premiers de Mersenne $2^p - 1$. Or :
-- Le test de Lucas–Lehmer ([1878_Lucas-Lehmer_Test-primalite-Mersenne.md](1878_Lucas-Lehmer_Test-primalite-Mersenne.md)) permet de vérifier efficacement la primalité d'exposants géants (52 nombres premiers de Mersenne connus à fin 2024), mais ne donne aucun théorème d'existence asymptotique.
-- L'heuristique de Wagstaff ([1983_Wagstaff_Heuristique-premiers-Mersenne.md](1983_Wagstaff_Heuristique-premiers-Mersenne.md)) explique quantitativement pourquoi il devrait y en avoir une infinité ($\sim \frac{e^\gamma}{\ln 2}\ln x$ pour $p \le x$), mais la suite $(2^p - 1)$ est **exponentiellement lacunaire** : les méthodes actuelles de théorie analytique des nombres (cribles, formes modulaires, méthodes de Zhang/Maynard sur les écarts entre premiers) ne savent prouver l'infinité de nombres premiers pour aucune suite de croissance exponentielle.
+Le théorème d'Euclide–Euler ([1849_Euclide-Euler_Caracterisation-parfaits-pairs.md](1849_Euclide-Euler_Caracterisation-parfaits-pairs.md)) fournit une réduction **exacte** à l'infinité des nombres premiers de Mersenne $2^p - 1$. Le test de Lucas–Lehmer ([1878_Lucas-Lehmer_Test-primalite-Mersenne.md](1878_Lucas-Lehmer_Test-primalite-Mersenne.md)) certifie des exposants géants (52 connus) et l'heuristique de Wagstaff ([1983_Wagstaff_Heuristique-premiers-Mersenne.md](1983_Wagstaff_Heuristique-premiers-Mersenne.md)) prédit $\sim \frac{e^\gamma}{\ln 2}\ln x$ premiers de Mersenne d'exposant $p \le x$, mais la suite $(2^p - 1)$ reste **exponentiellement lacunaire** pour les méthodes de crible classiques.
 
 ---
 
-## 4. Feuille de route exploitable pour ce dépôt Lean 4
+## 4. Avancées IA + Lean 4 (fin 2026) : quel impact réel sur nos deux preuves ?
 
-Si les deux conjectures finales restent hors de portée des techniques actuelles, plusieurs **théorèmes théoriques courts et élégants** de cette littérature sont **directement formalisables sans `sorry`** dans ce dépôt pour construire une bibliothèque Lean 4 solide autour des nombres parfaits :
+Les percées d'octobre–décembre 2026 changent la donne sur deux plans — **sans pour autant résoudre automatiquement nos deux conjectures** :
+
+1. **Conjecture *abc* effective (`openai/math`, 12 déc. 2026) — le levier le plus prometteur pour `no_odd_perfect`** :
+   - **Pourquoi *abc* est stratégique :** contrairement aux méthodes purement multiplicatives bloquées par les *spoofs*, la conjecture *abc* porte sur le **vrai radical** $\operatorname{rad}(abc)$ (produit des *vrais* facteurs premiers distincts). Combinée aux bornes sur $\operatorname{rad}(N)$ ([2010_Luca-Pomerance_Radical-nombres-parfaits.md](2010_Luca-Pomerance_Radical-nombres-parfaits.md)) et aux équations exponentielles issues de $\sigma(p^a) = \frac{p^{a+1}-1}{p-1}$, une version **effective** d'*abc* est l'un des rares outils théoriques capables de distinguer fondamentalement un vrai nombre premier d'un pseudo-facteur *spoof*.
+   - **Limite pour `infinite_even_perfect` :** via [1988_Silverman_Wieferich-et-conjecture-abc.md](1988_Silverman_Wieferich-et-conjecture-abc.md), *abc* garantit une infinité de nombres premiers non-Wieferich en base $2$ et une grande partie sans carré pour $2^p - 1$, mais **ne suffit pas** à prouver que $2^p - 1$ est premier une infinité de fois.
+   - **Prudence obligatoire :** bien qu'Andrew Sutherland (MIT) ait confirmé la compilation Lean 4 sans `sorry`, la relecture humaine de la correspondance exacte des définitions est encore en cours au 16 décembre 2026. Ne pas importer d'axiome *abc* non vérifié dans nos preuves définitives.
+2. **RH / GRH vérifiées en Lean 4 (Alpöge / Anthropic, nov. 2026) :**
+   - Officiellement confirmée par Lean FRO & Mathlib Initiative (0 `sorry`, axiomes standards). GRH fournit des bornes effectives sur les plus petits premiers en progression arithmétique (utiles pour les diviseurs cyclotomiques de $\sigma(p^a)$) et implique la conjecture d'Artin sur les ordres de $2 \pmod q$, mais ne résout directement ni `no_odd_perfect` ni `infinite_even_perfect`.
+3. **Méthodologie AlphaProof Nexus (*Science*, oct. 2026) :**
+   - Montre qu'une recherche systématique en boucle fermée contre le noyau Lean 4 permet de résoudre et certifier des lemmes ouverts non triviaux. C'est directement applicable pour formaliser les jalons prioritaires ci-dessous.
+
+---
+
+## 5. Feuille de route exploitable pour ce dépôt Lean 4
 
 1. **Priorité 1 (fondations algébriques et congruences dans `OddPerfect.lean`) :**
    - [1849_Euler_Forme-parfaits-impairs.md](1849_Euler_Forme-parfaits-impairs.md) — **Forme d'Euler** ($N = p^\alpha m^2$, $p \equiv \alpha \equiv 1 \pmod 4$) via `Nat.factorization` et `isMultiplicative_sigma`.
    - [1953_Touchard-Holdener_Congruences-parfaits-impairs.md](1953_Touchard-Holdener_Congruences-parfaits-impairs.md) — **Théorème de Touchard** ($N \equiv 1 \pmod{12}$ ou $N \equiv 9 \pmod{36}$) via la preuve élémentaire de Holdener (2002).
    - [1888_Sylvester_Facteurs-premiers-parfaits-impairs.md](1888_Sylvester_Facteurs-premiers-parfaits-impairs.md) — **Sylvester** ($105 \nmid N$, puis $\omega(N) \ge 4$ et $\omega(N) \ge 5$).
    - [2012_Acquaah-Konyagin_Borne-superieure-plus-grand-facteur.md](2012_Acquaah-Konyagin_Borne-superieure-plus-grand-facteur.md) — **Acquaah–Konyagin** ($P_1(N) < (3N)^{1/3}$), preuve élémentaire de 4 pages.
-2. **Priorité 2 (résultats structurels de finitude) :**
+2. **Priorité 2 (résultats structurels de finitude et radicaux) :**
    - [1913_Dickson_Finitude-parfaits-impairs.md](1913_Dickson_Finitude-parfaits-impairs.md) — **Théorème de Dickson** (finitude à $\omega(N) = k$ fixé).
    - [2003_Nielsen_Borne-superieure-omega.md](2003_Nielsen_Borne-superieure-omega.md) — **Borne de Nielsen** ($N < 2^{4^k}$).
+   - [2010_Luca-Pomerance_Radical-nombres-parfaits.md](2010_Luca-Pomerance_Radical-nombres-parfaits.md) — **Bornes sur $\operatorname{rad}(N)$** (et exploration conditionnelle sous *abc* une fois l'audit d'`openai/math` stabilisé).
 3. **Volet pair (`EvenPerfect.lean`) :**
    - Propriétés élémentaires issues d'Euclide–Euler (nombres triangulaires, chiffre des unités $\in \{6, 8\}$, congruence modulo $9$ pour $n > 6$) et certification de `496`, `8128` via `Mathlib.NumberTheory.LucasLehmer`.
