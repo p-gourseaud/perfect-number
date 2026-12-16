@@ -33,10 +33,19 @@ import PerfectNumber
 EOF
 ```
 
-### Inventaire rapide des `sorry`
+### Inventaire rapide des `sorry` et primitives interdites
+Auditer **toutes** les bibliothèques du dépôt (`PerfectNumber/`, `assumptions/`, `strategy/`) :
 ```bash
-grep -rn "\bsorry\b" PerfectNumber.lean PerfectNumber/
+grep -rnE '\b(sorry|axiom|admit|unsafe|native_decide)\b' PerfectNumber.lean PerfectNumber/ assumptions/ strategy/
 ```
+
+### Vérification de fidélité sémantique (contrôle anti-triche involontaire)
+Une compilation verte sans `sorry` ne suffit pas si l'énoncé formalisé ne correspond pas fidèlement au théorème mathématique visé. Vérifier systématiquement :
+- qu'aucune signature cible (`no_odd_perfect`, `infinite_even_perfect`, `...Stmt`) n'a été affaiblie ;
+- qu'aucune hypothèse n'est contradictoire ou vide ;
+- qu'aucune soustraction tronquée sur `ℕ` (`a - b = 0` quand `a ≤ b`) ne rend une inégalité trivialement vraie.
+
+Pour le protocole complet de l'agent vérificateur (`proof-auditor`), voir [docs/06-multi-agent-lean-workflow.md](06-multi-agent-lean-workflow.md).
 
 ---
 
@@ -75,3 +84,12 @@ Utiliser systématiquement le format **Conventional Commits** :
 - `chore:` mise à jour de `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` ou outillage.
 
 Ne jamais commiter `.lake/` ni de fichiers temporaires de test.
+
+### Isoler les tentatives risquées ou concurrentes
+Pour explorer plusieurs stratégies de preuve en parallèle ou tenter un refactoring risqué sans polluer `main`, utiliser un **Git worktree** ou une branche dédiée (ou, côté agents `agy`, `invoke_subagent` avec `workspace: "branch"` / `"share"`) :
+```bash
+git worktree add ../perfect-number-exp -b exp/<strategie>
+# Tester, compiler et auditer dans ../perfect-number-exp
+git worktree remove ../perfect-number-exp
+```
+Ne fusionner dans `main` qu'après un `lake build` vert et un audit `#print axioms` complet.

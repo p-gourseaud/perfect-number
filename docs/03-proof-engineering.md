@@ -6,11 +6,16 @@ Ce guide rassemble les stratégies et tactiques recommandées pour écrire des p
 
 ## 1. Méthode générale de développement d'une preuve
 
-1. **Clarifier l'énoncé mathématique sur papier** (hypothèses exactes, cas limites comme `n = 0` ou `n = 1`, types `ℕ` vs `ℤ`).
-2. **Chercher d'abord dans Mathlib** avant d'écrire un lemme générique (voir le skill `mathlib-search`).
-3. **Structurer le squelette** avec `have` / `obtain` / `rcases` / `calc` avant de remplir les détails tactiques.
-4. **Compiler fréquemment** (`lake build PerfectNumber.<Module>`) pour valider chaque étape.
-5. **Nettoyer** la preuve une fois verte : remplacer les `simp` larges non terminaux par `simp only [...]` ou `rw [...]`.
+Le principe directeur est de **faire du compilateur Lean un juge déterministe** : seule une preuve qui compile sans `sorry` ni axiome non standard est validée.
+
+1. **Séparer l'exploration informelle de la formalisation** : établir d'abord la stratégie mathématique complète sur papier (cas limites `n = 0`, `n = 1`, `c = 0`, types `ℕ` vs `ℤ`, test anti-*spoof* sur `descartesSpoof`) avant de toucher aux tactiques Lean.
+2. **Découper en lemmes atomiques** : ne pas attaquer un théorème complexe d'un seul bloc ; le décomposer en sous-lemmes autonomes (`have`, lemmes `private` ou publics) compilables indépendamment.
+3. **Chercher d'abord dans Mathlib** avant d'écrire un lemme générique (voir le skill `mathlib-search`).
+4. **Compiler à chaque étape** (`lake build <Bibliotheque>.<Module>` ou `lake env lean <fichier>.lean`) pour valider chaque sous-but dès qu'il est écrit.
+5. **Ne pas tourner en boucle** : si une tactique échoue après 3 essais raisonnés, inspecter l'état exact des buts (`goals`), reformuler le lemme intermédiaire ou demander un angle mathématique alternatif.
+6. **Nettoyer** la preuve une fois verte : remplacer les `simp` larges non terminaux par `simp only [...]` ou `rw [...]`, supprimer toute tactique interactive (`exact?`, `apply?`, `simp?`, `#check`).
+
+Pour l'orchestration multi-agents (`proof-planner`, `math-strategist`, `lean-prover`, `proof-auditor`) et l'isolation des pistes risquées, voir [docs/06-multi-agent-lean-workflow.md](06-multi-agent-lean-workflow.md).
 
 ---
 
@@ -46,6 +51,9 @@ Ce guide rassemble les stratégies et tactiques recommandées pour écrire des p
 - Utiliser `by_contra h` ou `contrapose! h` pour transformer une négation complexe en hypothèse exploitable.
 - Utiliser `absurd h₁ h₂` ou `exact h_not h` pour conclure proprement.
 
-### Éviter les régressions de performance
+### Éviter les régressions de performance et les dépassements de `maxHeartbeats`
 - Ne pas empiler `simp [*]` sur un contexte contenant de nombreuses hypothèses lourdes.
+- Éviter `nlinarith` et `omega` dans un long bloc saturé de `let`-bindings (ex. `k := σ 1 (...) / p`) : extraire un lemme arithmétique pur ou conclure via `calc` + `Nat.mul_le_mul`.
+- Ne jamais déclencher d'évaluation dans le noyau sur de grands entiers (`10 ^ 1500`, `σ 1 198585576189`, `decide` sur de grands `Nat.Coprime`, exposants littéraux $> 256$ dans `pow_mul`).
+- Sur les buts contenant un type dépendant comme `P : OddPerfectParams n`, cibler la réécriture avec `conv_lhs => rw [P.hn_eq]` ou `conv_rhs => rw [P.hn_eq]`.
 - Fermer rapidement les sous-buts triviaux (`by positivity`, `by omega`, `by decide`) pour éviter d'invoquer des tactiques coûteuses.
