@@ -10,6 +10,7 @@ Les deux grands problèmes ouverts sont **strictement séparés** :
 - `PerfectNumber/EvenPerfect.lean` : **infinité des nombres parfaits pairs** (`PerfectNumber.infinite_even_perfect`, équivalence `infinite_even_perfect_iff_infinite_mersenne_primes`, et résultats associés).
 - `PerfectNumber.lean` : point d'entrée ré-exportant les trois modules.
 - `assumptions/` (bibliothèque Lake `Assumptions`) : traductions Lean 4 des énoncés majeurs de `./litterature/` sous forme de propositions (`...Stmt`) et typeclasses (`class Assume... : Prop`), sans `axiom` global ni `sorry`. Toute preuve consommant une hypothèse la déclare explicitement (`[Assume...]`) et la décharge par `instance` dès qu'elle est prouvée.
+- `strategy/` (bibliothèque Lake `Strategy`) : plan d'attaque de `OddPerfect` décomposé en 4 axes de théorèmes intermédiaires (`Goal...Stmt` / `class Goal... : Prop`) et réductions logiques prouvées sans `sorry` ([strategy/README.md](strategy/README.md)).
 
 ## 2. Invariants non négociables
 

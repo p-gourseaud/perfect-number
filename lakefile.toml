@@ -1,7 +1,7 @@
 name = "PerfectNumber"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["PerfectNumber", "Assumptions"]
+defaultTargets = ["PerfectNumber", "Assumptions", "Strategy"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -17,3 +17,7 @@ name = "PerfectNumber"
 [[lean_lib]]
 name = "Assumptions"
 srcDir = "assumptions"
+
+[[lean_lib]]
+name = "Strategy"
+srcDir = "strategy"
