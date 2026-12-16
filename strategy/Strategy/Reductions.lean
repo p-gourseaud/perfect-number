@@ -4,6 +4,8 @@ public import Strategy.EulerExponentTrack
 public import Strategy.DrisAndIndexTrack
 public import Strategy.CyclotomicAndGraphTrack
 public import Strategy.RadicalAndSpoofTrack
+public import Strategy.MultiComponentABCTrack
+import Mathlib.Tactic.Ring
 
 /-!
 # Réductions logiques vérifiées en Lean vers `OddPerfect` (`∀ n, Odd n → ¬ Nat.Perfect n`)
@@ -20,7 +22,8 @@ public section
 
 namespace Strategy
 
-open Assumptions
+open ArithmeticFunction Assumptions
+open scoped sigma
 
 /-- Énoncé cible d'inexistence des nombres parfaits impairs (identique à
 `PerfectNumber.no_odd_perfect`). -/
@@ -101,5 +104,52 @@ theorem no_odd_perfect_below_10_pow_1500 (hOR : OchemRaoLowerBoundStmt) :
   intro n hlt hodd hperf
   have hgt : 10 ^ 1500 < n := (hOR n hodd hperf).1
   omega
+
+/-- **Réduction 5 (Axe 5.2 — Fermeture du Verrou A `α = 1` via la fenêtre de Dris)** :
+Sous `AcquaahKonyaginUpperBoundStmt`, la fenêtre de Dris `GoalAlphaOneDrisWindowStmt` (`v < u`),
+l'élimination de la bande étroite `GoalAlphaOneDrisNarrowBandImpossibleStmt` (`¬ (v < u < 2 * v)`)
+et `GoalNoOddPerfectSmallEulerPowerStmt` (`p ^ α < m → False`) ferment ensemble
+`GoalNoOddPerfectAlphaOneStmt` (`α = 1`). -/
+theorem no_odd_perfect_alpha_one_of_dris_and_narrow_band
+    (hAK : AcquaahKonyaginUpperBoundStmt)
+    (hWin : GoalAlphaOneDrisWindowStmt)
+    (hBand : GoalAlphaOneDrisNarrowBandImpossibleStmt)
+    (hSmall : GoalNoOddPerfectSmallEulerPowerStmt) :
+    GoalNoOddPerfectAlphaOneStmt := by
+  intro n hodd hperf P hα1
+  have hv_lt_u : P.v < P.u := (hWin hAK n hodd hperf P hα1).1
+  by_cases hlt : P.u < 2 * P.v
+  · exact hBand n hodd hperf P hα1 hv_lt_u hlt
+  · have h2v_le_u : 2 * P.v ≤ P.u := Nat.le_of_not_lt hlt
+    have hp1_eq : P.p + 1 = 2 * P.s * P.v ^ 2 := by
+      have h := P.hsigma_p
+      rw [hα1, pow_one, sigma_one_apply, P.hp_prime.divisors,
+        Finset.sum_pair P.hp_prime.ne_one.symm, add_comm] at h
+      exact h
+    have hp_lt_m : P.p ^ P.α < P.m := by
+      rw [hα1, pow_one]
+      have hmul : 2 * P.s * P.v ^ 2 ≤ P.m := by
+        dsimp only [OddPerfectParams.m]
+        calc
+          2 * P.s * P.v ^ 2 = (P.s * P.v) * (2 * P.v) := by ring
+          _ ≤ (P.s * P.v) * P.u := Nat.mul_le_mul_left _ h2v_le_u
+          _ = P.s * P.u * P.v := by ring
+      omega
+    exact hSmall n hodd hperf P hp_lt_m
+
+/-- **Réduction 6 (Axe 5.1 — Voie *abc* multi-composantes + GRH vers `OddPerfect`)** :
+Sous *abc* effectif (`EffectiveABCConjectureStmt K`), GRH (`GeneralizedRiemannHypothesisStmt`),
+le contrôle du chevauchement des degrés entrants (`GoalBoundedInDegreeOverlapStmt K`),
+`LucaPomeranceRadicalStmt` et l'élimination finie sous toute borne explicite, on conclut
+formellement `OddPerfectTarget`. -/
+theorem no_odd_perfect_of_multicomponent_abc_overlap
+    (K : ℝ → ℝ)
+    (hABC : EffectiveABCConjectureStmt K)
+    (hGRH : GeneralizedRiemannHypothesisStmt)
+    (hOverlap : GoalBoundedInDegreeOverlapStmt K)
+    (hLP : LucaPomeranceRadicalStmt)
+    (hFin : ∀ B : ℕ, GoalNoOddPerfectBelowStmt B) :
+    OddPerfectTarget :=
+  no_odd_perfect_of_radical_contradiction hLP (hOverlap hABC hGRH) hFin
 
 end Strategy

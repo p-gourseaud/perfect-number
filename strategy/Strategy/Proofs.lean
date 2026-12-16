@@ -5,3 +5,4 @@ public import Strategy.Proofs.EulerExponent
 public import Strategy.Proofs.DrisAndIndex
 public import Strategy.Proofs.CyclotomicAndGraph
 public import Strategy.Proofs.RadicalAndSpoof
+public import Strategy.Proofs.MultiComponentABC
