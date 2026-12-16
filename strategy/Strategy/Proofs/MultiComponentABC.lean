@@ -640,4 +640,14 @@ theorem alpha_one_dris_window : GoalAlphaOneDrisWindowStmt := by
 
 instance : GoalAlphaOneDrisWindow := ⟨alpha_one_dris_window⟩
 
+/-- **[Axe 5.2 — Corollaire inconditionnel de B2]** Pour tout nombre parfait impair avec `α = 1`,
+on a inconditionnellement `P.v < P.u`, `4 * P.s * P.v ^ 2 ≤ 3 * P.s * P.u ^ 2 + 3` et
+`2 * P.p < 3 * P.index + 2` (déchargé via `Assumptions.Proofs.acquaah_konyagin_upper_bound`). -/
+theorem alpha_one_dris_window_unconditional
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1) :
+    P.v < P.u ∧
+    4 * P.s * P.v ^ 2 ≤ 3 * P.s * P.u ^ 2 + 3 ∧
+    2 * P.p < 3 * P.index + 2 :=
+  alpha_one_dris_window acquaah_konyagin_upper_bound n hodd hperf P hα1
+
 end Strategy.Proofs

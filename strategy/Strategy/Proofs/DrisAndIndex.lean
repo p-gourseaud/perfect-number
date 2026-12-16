@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.ZMod.Basic
+public import Assumptions.Proofs.AcquaahKonyagin
 public import Strategy.DrisAndIndexTrack
 public import Strategy.Proofs.EulerExponent
 
@@ -689,5 +690,26 @@ theorem alpha_one_euler_prime_sq_lt_three_m_sq (hAK : AcquaahKonyaginUpperBoundS
       exact Nat.lt_of_mul_lt_mul_left hmul
   have hlin : P.p < 2 * P.m := by nlinarith
   exact ⟨hsq, hlin⟩
+
+/-- **[Axe 2 — Corollaire inconditionnel de B2]** Pour tout nombre parfait impair `n` et toute
+paramétrisation canonique `P`, on a inconditionnellement `P.p ^ 3 < 3 * n`
+(déchargé via `Assumptions.Proofs.prime_factor_cube_lt_three_mul`). -/
+theorem euler_prime_cube_bound_unconditional
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
+    P.p ^ 3 < 3 * n := by
+  have hp_mem : P.p ∈ n.primeFactors := by
+    refine Nat.mem_primeFactors.mpr ⟨P.hp_prime, ?_, hperf.2.ne'⟩
+    conv_rhs => rw [P.hn_eq]
+    have hα_pos : 1 ≤ P.α := by have := P.hα4; omega
+    exact dvd_mul_of_dvd_left (dvd_pow_self P.p (by omega)) (P.m ^ 2)
+  exact prime_factor_cube_lt_three_mul n hodd hperf hp_mem
+
+/-- **[Axe 2 — Corollaire inconditionnel de B2]** Pour tout nombre parfait impair avec `α = 1`,
+on a inconditionnellement `P.p ^ 2 < 3 * P.m ^ 2` et `P.p < 2 * P.m`
+(déchargé via `Assumptions.Proofs.acquaah_konyagin_upper_bound`). -/
+theorem alpha_one_euler_prime_sq_lt_three_m_sq_unconditional
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1) :
+    P.p ^ 2 < 3 * P.m ^ 2 ∧ P.p < 2 * P.m :=
+  alpha_one_euler_prime_sq_lt_three_m_sq acquaah_konyagin_upper_bound n hodd hperf P hα1
 
 end Strategy.Proofs

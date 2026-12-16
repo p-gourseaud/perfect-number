@@ -35,7 +35,7 @@ $$
 
 ---
 
-## 2. État actuel : Phase A & Étapes C1–C2 accomplies (Axes 1–5 Niveau 1 & `Reductions.lean`) ✅
+## 2. État actuel : Phase A, Étape B2 & Étapes C1–C2 accomplies ✅
 
 ### A. Hypothèses déjà déchargées dans `./assumptions/Assumptions/Proofs/`
 
@@ -44,6 +44,7 @@ $$
 | Forme d'Euler (1747 / 1849) | [Euler.lean](../assumptions/Assumptions/Proofs/Euler.lean) | `AssumeEulerOddPerfect` : $N = p^\alpha m^2$, $p \equiv \alpha \equiv 1 \pmod 4$, $\gcd(p,m) = 1$ |
 | Touchard–Holdener (1953 / 2002) | [Touchard.lean](../assumptions/Assumptions/Proofs/Touchard.lean) | `AssumeTouchardCongruence` : $N \equiv 1 \pmod{12} \lor N \equiv 9 \pmod{36}$ |
 | Sylvester (1888) | [Sylvester.lean](../assumptions/Assumptions/Proofs/Sylvester.lean) | `AssumeSylvesterNotDvd105` : $105 \nmid N$ |
+| Acquaah–Konyagin (2012) | [AcquaahKonyagin.lean](../assumptions/Assumptions/Proofs/AcquaahKonyagin.lean) | `AssumeAcquaahKonyaginUpperBound` : $P_1(N)^3 < 3 N$ (et plus fortement $r^3 < 3N$ pour tout premier $r \mid N$, avec $r^4 < N$ pour $r \neq p$) |
 
 ### B. Modules de `./strategy/` et bilan des Axes 1 à 5
 
@@ -51,10 +52,10 @@ $$
 | :--- | :--- | :--- | :--- | :--- |
 | [CanonicalForm.lean](Strategy/CanonicalForm.lean) | Socle $(p, \alpha, s, u, v)$ | `GoalCanonicalDecomposition`, `GoalEulerABCEquation`, `GoalEulerPowerNeSquareRoot` ([Proofs/CanonicalForm.lean](Strategy/Proofs/CanonicalForm.lean)) | — | `AssumeEulerOddPerfect` *(✅)* |
 | [EulerExponentTrack.lean](Strategy/EulerExponentTrack.lean) | **Axe 1** — Exposant d'Euler ($\alpha = 1$ vs $\alpha \ge 5$) & *abc* | `GoalABCBoundOnEulerEquation`, `GoalABCLowerBoundOnSForAlphaGeFive`, `abc_lower_bound_on_s_pow_seven` ($p^{5\alpha-16} < 16384 K(1/6)^{12} s^7$), `squarefree_one_two_squares`, `squarefree_one_alpha_mod_16` ($17 \le \alpha$, $p \equiv 1 \pmod 8$), `squarefree_one_effective_abc_bound` ($p^{69} < 16384 K(1/6)^{12}$) ([Proofs/EulerExponent.lean](Strategy/Proofs/EulerExponent.lean)) | 🔧 `GoalNoOddPerfectAlphaGeFiveSquarefreeOne` *(Nagell–Ljunggren $\alpha \ge 17$)* ; 🔬 `GoalNoOddPerfectAlphaGeFive` *(Verrou B)*, `GoalNoOddPerfectAlphaOne` *(Verrou A)* | `AssumeEffectiveABC` |
-| [DrisAndIndexTrack.lean](Strategy/DrisAndIndexTrack.lean) | **Axe 2** — Conjecture de Dris ($p^\alpha < m$) & indice $d = su^2$ | `GoalLargeEulerPowerForcesSmallU` ($u < 2v$), `GoalEulerPrimeCubeBound`, `dris_abundancy_inequality` ($I(p^\alpha) < I(m)$), `dris_two_thirds_equivalences` ($3p^\alpha < 2m^2 \iff d \neq 1 \iff p^\alpha < m^2$), `dris_two_thirds_of_alpha_eq_one`, `dris_two_thirds_of_no_sf_one`, `index_one_forces_square_sigma_component` ($\sigma(q^{2e}) = p^{2t}$, $e \ge 2$), `alpha_one_euler_prime_sq_lt_three_m_sq` ($p^2 < 3m^2$) ([Proofs/DrisAndIndex.lean](Strategy/Proofs/DrisAndIndex.lean)) | 🔧 `GoalDrisTwoThirdsBound` *(réduit exactement à $d \neq 1$ / Nagell–Ljunggren)* ; 🔬 `GoalNoOddPerfectLargeEulerPower` *(Dris)*, `GoalNoOddPerfectSmallEulerPower` *(Verrou C)* | `AssumeAcquaahKonyaginUpperBound` |
+| [DrisAndIndexTrack.lean](Strategy/DrisAndIndexTrack.lean) | **Axe 2** — Conjecture de Dris ($p^\alpha < m$) & indice $d = su^2$ | `GoalLargeEulerPowerForcesSmallU` ($u < 2v$), `GoalEulerPrimeCubeBound`, `euler_prime_cube_bound_unconditional` *(inconditionnel)*, `dris_abundancy_inequality` ($I(p^\alpha) < I(m)$), `dris_two_thirds_equivalences` ($3p^\alpha < 2m^2 \iff d \neq 1 \iff p^\alpha < m^2$), `dris_two_thirds_of_alpha_eq_one`, `dris_two_thirds_of_no_sf_one`, `index_one_forces_square_sigma_component` ($\sigma(q^{2e}) = p^{2t}$, $e \ge 2$), `alpha_one_euler_prime_sq_lt_three_m_sq` & `alpha_one_euler_prime_sq_lt_three_m_sq_unconditional` ($p^2 < 3m^2$) ([Proofs/DrisAndIndex.lean](Strategy/Proofs/DrisAndIndex.lean)) | 🔧 `GoalDrisTwoThirdsBound` *(réduit exactement à $d \neq 1$ / Nagell–Ljunggren)* ; 🔬 `GoalNoOddPerfectLargeEulerPower` *(Dris)*, `GoalNoOddPerfectSmallEulerPower` *(Verrou C)* | `AssumeAcquaahKonyaginUpperBound` *(✅)* |
 | [CyclotomicAndGraphTrack.lean](Strategy/CyclotomicAndGraphTrack.lean) | **Axe 3** — Cyclotomie $\Phi_d(q)$, Bang–Zsigmondy, graphe $G(N)$ & GRH | `GoalCyclotomicSigmaFactorization`, `GoalGraphClosure`, `GoalZsigmondyPrimitiveDivisor`, `cyclotomic_prime_dvd_intrinsic_or_mod_eq_one`, `cyclotomic_graph_edge_of_dvd_succ`, `primeFactorGraph_no_self_loop_and_no_sink`, `primeFactorGraph_has_directed_cycle`, `no_odd_perfect_squarefree_m` *(Steuerwald 1937)*, `GoalGRHBoundedEvenExponentsImpossible 0` & `1` ([Proofs/CyclotomicAndGraph.lean](Strategy/Proofs/CyclotomicAndGraph.lean)) | 🔧 `GoalGRHBoundedEvenExponentsImpossible 2` *(McDaniel 1970)* ; 🔬 `GoalGRHBoundedEvenExponentsImpossible E` pour $E$ arbitraire | `AssumeGeneralizedRiemannHypothesis`, `AssumeOchemRaoLowerBound`, `AssumeNielsenOmegaGeTen` |
 | [RadicalAndSpoofTrack.lean](Strategy/RadicalAndSpoofTrack.lean) | **Axe 4** — Radical $\operatorname{rad}(N)$, fenêtres globales & anti-*spoof* | `GoalNoOddPerfectBelow 3185325`, `omega_and_radical_eq_of_params`, `radical_bounds_of_steuerwald` ($3\operatorname{rad}(m) \le m$), `abundancy_radical_totient_bound` ($2\varphi(\operatorname{rad}(n)) < \operatorname{rad}(n)$), `seven_le_omega_of_not_three_dvd`, `four_le_omega`, `radical_cube_le_eight_mul_iff`, `luca_pomerance_forces_large_m`, `nielsen_ochem_rao_seven_le_omega` ($7 \le \omega(n)$), `spoof_radical_lt_formal_of_not_squarefree_base`, `descartesSpoof_true_radical_eq_and_not_perfect` ([Proofs/RadicalAndSpoof.lean](Strategy/Proofs/RadicalAndSpoof.lean)) | 🔬 `GoalGlobalRadicalUpperBound` *(Verrou D — seuil $p^3 m \le 8 p^\alpha k_m^3$)*, `GoalGlobalOmegaUpperBound 9` | `AssumeLucaPomeranceRadical`, `AssumeNielsenOmegaGeTen`, `AssumeNielsenUpperBound`, `AssumeOchemRaoLowerBound` |
-| [MultiComponentABCTrack.lean](Strategy/MultiComponentABCTrack.lean) | **Axe 5** — Couplage multi-composantes *abc*, degrés entrants de $G(N)$ & anti-*spoof* | `GoalPerComponentABCBound`, `GoalIndexOneEffectiveQBound` ($q^{10e_q - 16} < 128 K(1/6)^{12}$), `GoalGraphInDegreeRadicalIdentity`, `GoalGlobalMultiComponentABCBound`, `GoalAlphaOneUniqueEulerGenerator`, `descartesSpoof_violates_unique_generator`, `GoalAlphaOneDrisWindow` ($v < u$, $4sv^2 \le 3su^2 + 3$, $2p < 3d + 2$) ([Proofs/MultiComponentABC.lean](Strategy/Proofs/MultiComponentABC.lean)) | 🔬 `GoalBoundedInDegreeOverlap` *(Front D1)*, `GoalAlphaOneDrisNarrowBandImpossible` *(Front D2)* | `AssumeEffectiveABC`, `AssumeGeneralizedRiemannHypothesis`, `AssumeAcquaahKonyaginUpperBound` |
+| [MultiComponentABCTrack.lean](Strategy/MultiComponentABCTrack.lean) | **Axe 5** — Couplage multi-composantes *abc*, degrés entrants de $G(N)$ & anti-*spoof* | `GoalPerComponentABCBound`, `GoalIndexOneEffectiveQBound` ($q^{10e_q - 16} < 128 K(1/6)^{12}$), `GoalGraphInDegreeRadicalIdentity`, `GoalGlobalMultiComponentABCBound`, `GoalAlphaOneUniqueEulerGenerator`, `descartesSpoof_violates_unique_generator`, `GoalAlphaOneDrisWindow` & `alpha_one_dris_window_unconditional` ($v < u$, $4sv^2 \le 3su^2 + 3$, $2p < 3d + 2$) ([Proofs/MultiComponentABC.lean](Strategy/Proofs/MultiComponentABC.lean)) | 🔬 `GoalBoundedInDegreeOverlap` *(Front D1)*, `GoalAlphaOneDrisNarrowBandImpossible` *(Front D2)* | `AssumeEffectiveABC`, `AssumeGeneralizedRiemannHypothesis`, `AssumeAcquaahKonyaginUpperBound` *(✅)* |
 | [Reductions.lean](Strategy/Reductions.lean) | **Synthèse logique (0 `sorry`)** | `no_odd_perfect_of_alpha_dichotomy`, `no_odd_perfect_of_dris_dichotomy`, `no_odd_perfect_of_omega_le_nine`, `no_odd_perfect_of_radical_contradiction`, `no_odd_perfect_below_10_pow_1500`, `no_odd_perfect_alpha_one_of_dris_and_narrow_band`, `no_odd_perfect_of_multicomponent_abc_overlap` | — | Toutes ci-dessus |
 
 ---
@@ -134,7 +135,7 @@ Le *spoof* de Descartes ($3^2 \cdot 7^2 \cdot 11^2 \cdot 13^2 \cdot 22021^1$) vi
    $$
    De plus, il existe un diviseur $c_* \mid (2 e_{q_*} + 1)$ ($c_* \ge 3$) tel que $p \mid \Phi_{c_*}(q_*)$, donc soit $p \equiv 1 \pmod{c_*}$, soit $p = P^+(c_*)$.
    - **Test anti-*spoof* vérifié en Lean (`descartesSpoof_violates_unique_generator`)** : dans `descartesSpoof`, la base formelle $22021 = 19^2 \cdot 61$ se répartit sur **trois** composantes ($\sigma(7^2) = 3 \cdot 19$, $\sigma(11^2) = 7 \cdot 19$, $\sigma(13^2) = 3 \cdot 61$) et ne provient d'aucun générateur unique !
-2. **`GoalAlphaOneDrisWindowStmt`** (**✅ Prouvé en Lean** — `alpha_one_dris_window` sous `AcquaahKonyaginUpperBoundStmt`) :
+2. **`GoalAlphaOneDrisWindowStmt`** (**✅ Prouvé en Lean — inconditionnel** via `alpha_one_dris_window_unconditional` grâce à [AcquaahKonyagin.lean](../assumptions/Assumptions/Proofs/AcquaahKonyagin.lean)) :
    Lorsque $P.\alpha = 1$, de `alpha_one_euler_prime_sq_lt_three_m_sq` ($p^2 < 3 m^2$), $p = 2 s v^2 - 1$, $m = s u v$ et `no_odd_perfect_below_3185325` (Axe 4), on déduit :
    $$
    v < u, \qquad 4 s v^2 \le 3 s u^2 + 3, \qquad 2 p < 3 d + 2.
@@ -149,12 +150,12 @@ Le *spoof* de Descartes ($3^2 \cdot 7^2 \cdot 11^2 \cdot 13^2 \cdot 22021^1$) vi
 
 ```mermaid
 flowchart TD
-    ASSUMP["Assumptions\n(Euler, Touchard, 105 nmid N prouves ;\nabc effectif, GRH, Acquaah-Konyagin,\nNielsen, Ochem-Rao, Luca-Pomerance)"]
+    ASSUMP["Assumptions\n(Euler, Touchard, 105 nmid N, Acquaah-Konyagin prouves ;\nabc effectif, GRH, Nielsen, Ochem-Rao, Luca-Pomerance)"]
 
     PA["Phase A [OK]\nSocle canonique + Axes 1-4 Niveau 1\n+ Reductions.lean (0 sorry)"]
 
     PB1["B1: Sylvester omega >= 5"]
-    PB2["B2: Acquaah-Konyagin P1^3 < 3N"]
+    PB2["B2 [OK]: Acquaah-Konyagin P1^3 < 3N"]
     PB3["B3: Dickson & Nielsen N < 2^(4^omega)"]
     PB4["B4: Luca-Pomerance 8N < rad(N)^3"]
 
@@ -199,10 +200,10 @@ flowchart TD
 - 3 théorèmes prouvés et déchargés dans [Assumptions/Proofs.lean](../assumptions/Assumptions/Proofs.lean).
 - 41 théorèmes prouvés dans [Strategy/Proofs.lean](Strategy/Proofs.lean) (`CanonicalForm`, `EulerExponent`, `DrisAndIndex`, `CyclotomicAndGraph`, `RadicalAndSpoof`) + 5 réductions dans [Strategy/Reductions.lean](Strategy/Reductions.lean).
 
-#### Phase B — Consolidation inconditionnelle de `./assumptions/Assumptions/Proofs/` (**🔧 Niveau 1**)
+#### Phase B — Consolidation inconditionnelle de `./assumptions/Assumptions/Proofs/` (**B2 ✅ / B1, B3, B4 🔧**)
 Objectif : décharger les 5 hypothèses classiques de la littérature dont la preuve est élémentaire ou modérément analytique (sans arbre de calcul massif), afin de rendre un maximum de nos théorèmes d'Axes 1–5 **inconditionnels** :
 - **Étape B1 (`SylvesterOmegaGeFive`)** : étendre `four_le_omega` (Axe 4) à `5 ≤ omega n` en éliminant les quadruplets admissibles avec $3 \mid n$, $105 \nmid n$ via `cyclotomic_graph_edge_of_dvd_succ` (Axe 3).
-- **Étape B2 (`AcquaahKonyaginUpperBound`)** : formaliser la preuve élémentaire de 4 pages d'Acquaah–Konyagin (2012) pour $P_1(N)^3 < 3 N$. **Effet immédiat** : décharge automatiquement l'hypothèse de `euler_prime_cube_bound`, `alpha_one_euler_prime_sq_lt_three_m_sq` (Axe 2) et de l'étape `C2` (Axe 5.2).
+- **Étape B2 (`AcquaahKonyaginUpperBound`, ✅ Prouvé en Lean)** : [AcquaahKonyagin.lean](../assumptions/Assumptions/Proofs/AcquaahKonyagin.lean) démontre $r^4 < N$ pour tout premier $r \neq p$, $p^2 < 3 m^2$ pour $\alpha = 1$, $r^3 < 3N$ pour tout premier $r \mid N$, et décharge `AssumeAcquaahKonyaginUpperBound`. **Effet réalisé** : corollaires inconditionnels `euler_prime_cube_bound_unconditional`, `alpha_one_euler_prime_sq_lt_three_m_sq_unconditional` (Axe 2) et `alpha_one_dris_window_unconditional` (Axe 5.2).
 - **Étape B3 (`DicksonFinite` & `NielsenUpperBound`)** : formaliser la finitude de Dickson (1913) puis sa version quantitative $N < 2^{4^{\omega(N)}}$ de Nielsen (2003) via suites de fractions égyptiennes / Sylvester. **Effet immédiat** : décharge la moitié de `nielsen_ochem_rao_seven_le_omega` (Axe 4).
 - **Étape B4 (`LucaPomeranceRadical`)** : formaliser la minoration $8 N < \operatorname{rad}(N)^3$ pour $N$ assez grand (Luca–Pomerance 2010), déchargeant `luca_pomerance_forces_large_m` (Axe 4).
 
@@ -227,7 +228,7 @@ Objectif : décharger les 5 hypothèses classiques de la littérature dont la pr
 | :--- | :--- | :--- | :--- | :--- |
 | **C1** | [MultiComponentABCTrack.lean](Strategy/MultiComponentABCTrack.lean) + [Proofs/MultiComponentABC.lean](Strategy/Proofs/MultiComponentABC.lean) | `GoalPerComponentABCBound`, `GoalIndexOneEffectiveQBound`, `GoalGraphInDegreeRadicalIdentity`, `GoalGlobalMultiComponentABCBound` | Axes 1–4 *(✅)*, `EffectiveABCConjectureStmt K` | **✅ Fait** |
 | **C2** | [MultiComponentABCTrack.lean](Strategy/MultiComponentABCTrack.lean) + [Proofs/MultiComponentABC.lean](Strategy/Proofs/MultiComponentABC.lean) | `GoalAlphaOneUniqueEulerGenerator`, `descartesSpoof_violates_unique_generator`, `GoalAlphaOneDrisWindow` ($v < u$, $4sv^2 \le 3su^2 + 3$) | Axes 2–4 *(✅)*, `AcquaahKonyaginUpperBoundStmt` | **✅ Fait** |
-| **B2** | `assumptions/Assumptions/Proofs/AcquaahKonyagin.lean` | `acquaah_konyagin_upper_bound` + `instance : AssumeAcquaahKonyaginUpperBound` | `Euler.lean` *(✅)* | **2 (fort levier)** |
+| **B2** | [AcquaahKonyagin.lean](../assumptions/Assumptions/Proofs/AcquaahKonyagin.lean) | `prime_factor_cube_lt_three_mul`, `acquaah_konyagin_upper_bound` + `instance : AssumeAcquaahKonyaginUpperBound` | `Euler.lean` *(✅)* | **✅ Fait** |
 | **B1** | `assumptions/Assumptions/Proofs/SylvesterOmega.lean` | `sylvester_omega_ge_five` + `instance : AssumeSylvesterOmegaGeFive` | `Sylvester.lean` *(✅)*, `four_le_omega` *(✅)* | **2** |
 | **B3** | `assumptions/Assumptions/Proofs/Dickson.lean` + `Nielsen.lean` | `dickson_finite` + `nielsen_upper_bound` (`instance`) | `Euler.lean` *(✅)*, `abundancy_radical_totient_bound` *(✅)* | **3** |
 | **C3** | `strategy/Strategy/Proofs/NagellLjunggren.lean` | Descente de Ljunggren (1943) $\implies$ `instance : GoalNoOddPerfectAlphaGeFiveSquarefreeOne` + `instance : GoalDrisTwoThirdsBound` | `squarefree_one_two_squares` *(✅)*, `dris_two_thirds_of_no_sf_one` *(✅)* | **3** |

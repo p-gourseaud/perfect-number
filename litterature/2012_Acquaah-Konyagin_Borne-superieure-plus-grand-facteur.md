@@ -3,7 +3,7 @@
 - **Date :** 2012
 - **Auteurs :** Peter Acquaah ; Sergei Konyagin
 - **Volet :** Nombres parfaits impairs
-- **Statut dans ce dépôt Lean :** Non encore formalisé — **Priorité 1** (article court de 4 pages, preuve purement théorique)
+- **Statut dans ce dépôt Lean :** **Prouvé** (`Assumptions.Proofs.acquaah_konyagin_upper_bound` et `instance : AssumeAcquaahKonyaginUpperBound` dans [AcquaahKonyagin.lean](../assumptions/Assumptions/Proofs/AcquaahKonyagin.lean), 0 `sorry`)
 
 ---
 
