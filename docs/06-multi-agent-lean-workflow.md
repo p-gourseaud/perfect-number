@@ -100,3 +100,24 @@ Checklist des pièges déjà rencontrés sur ce dépôt (à consulter avant tout
    - Ne jamais laisser `omega` ou `decide` évaluer `10 ^ 1500`, `σ 1 198585576189`, `Nat.Coprime` sur de grands entiers, ni `rw [pow_mul]` avec un exposant littéral $> 256$.
 5. **Réécriture sur des types dépendants (`OddPerfectParams n`)** :
    - Quand `P : OddPerfectParams n` apparaît dans le but, préférer `conv_rhs => rw [P.hn_eq]` (ou `conv_lhs`) à `rw [P.hn_eq]` pour éviter les erreurs de *motive* dépendant.
+
+---
+
+## 5. Exécution autonome longue durée (ex. 7 heures avec arrêt anticipé)
+
+Pour lancer une recherche autonome multi-agents sur plusieurs heures sans intervention continue :
+
+1. **Cahier des charges et mémoire persistante** :
+   - [PROOF_PLAN.md](../PROOF_PLAN.md) : énoncé exact de `PerfectNumber.no_odd_perfect`, file ordonnée de jalons (`P1` → `P7`), critères d'arrêt anticipé et règles de cycle.
+   - [PROGRESS.md](../PROGRESS.md) : journal des cycles et registre d'impasses/pièges afin de ne jamais rejouer une piste déjà réfutée et de permettre une reprise propre après interruption.
+2. **Garde-fous de permissions (`Allow` / `Deny`) et bac à sable** :
+   - [.agents/autonomous-settings.json](../.agents/autonomous-settings.json) passé en session uniquement via `--settings` (sans modifier `~/.gemini/antigravity-cli/settings.json`), combiné à `--mode auto --sandbox` (jamais `--dangerously-skip-permissions` hors conteneur jetable).
+   - Remarque technique : sous `--sandbox`, `.git/index.lock` est en lecture seule ; le script hôte [scripts/run_autonomous_teamwork.sh](../scripts/run_autonomous_teamwork.sh) exécute donc le contrôle déterministe (`lake build` + intégrité) et le `git commit` sur une branche dédiée `exp/teamwork-oddperfect-<horodatage>` à l'issue de chaque cycle de 20 minutes.
+3. **Lancement détaché dans `tmux` avec logs horodatés** :
+   - Vérifier le quota amont (`agy usage`), puis lancer dans `tmux` :
+     ```bash
+     tmux new -s oddperfect-7h './scripts/run_autonomous_teamwork.sh --hours 7 --cycle-minutes 20 --orchestrator teamwork'
+     ```
+   - Utiliser `--orchestrator planner` pour piloter directement `--agent proof-planner` sans passer par `/teamwork [skip-interview]`.
+4. **Revue post-run obligatoire** :
+   - Inspecter `git log --oneline main..exp/teamwork-oddperfect-...`, relire [PROGRESS.md](../PROGRESS.md), puis exécuter `lake build`, `grep` et `#print axioms` avant toute fusion dans `main`.

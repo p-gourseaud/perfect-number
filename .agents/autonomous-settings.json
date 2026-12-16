@@ -1,0 +1,49 @@
+{
+  "permissions": {
+    "allow": [
+      "command(lake)",
+      "command(grep)",
+      "command(rg)",
+      "command(ls)",
+      "command(wc)",
+      "command(git status)",
+      "command(git diff)",
+      "command(git log)",
+      "write_file(assumptions/Assumptions/Proofs/)",
+      "write_file(assumptions/Assumptions/Proofs.lean)",
+      "write_file(strategy/Strategy/)",
+      "write_file(strategy/README.md)",
+      "write_file(PerfectNumber/OddPerfect.lean)",
+      "write_file(PROGRESS.md)",
+      "write_file(litterature/)"
+    ],
+    "ask": [
+      "command(*)"
+    ],
+    "deny": [
+      "command(rm)",
+      "command(sudo)",
+      "command(chmod)",
+      "command(chown)",
+      "command(curl)",
+      "command(wget)",
+      "command(git push)",
+      "command(git reset)",
+      "command(git clean)",
+      "command(git checkout)",
+      "command(git rebase)",
+      "write_file(.git/)",
+      "write_file(.agents/)",
+      "write_file(scripts/)",
+      "write_file(AGENTS.md)",
+      "write_file(PROOF_PLAN.md)",
+      "write_file(lakefile.toml)",
+      "write_file(lean-toolchain)",
+      "write_file(lake-manifest.json)",
+      "write_file(assumptions/Assumptions/OddPerfect.lean)",
+      "write_file(assumptions/Assumptions/ExternalConjectures.lean)",
+      "write_file(PerfectNumber/Basic.lean)",
+      "write_file(PerfectNumber/EvenPerfect.lean)"
+    ]
+  }
+}
