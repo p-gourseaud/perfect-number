@@ -21,7 +21,7 @@ En particulier, la densité asymptotique des nombres parfaits est nulle ($V(x) =
 
 $$
 \text{Soit } V(x) = \#\bigl\{\, n \in \mathbb{N}^* \;\big|\; n \le x \;\land\; \sigma(n) = 2n \,\bigr\}.
-\text{ Il existe une constante absolue } c > 0 \text{ telle que, pour tout } x \text{ assez grand :}
+\text{ Il existe une constante absolue } c > 0 \text{ telle que, pour tout } x \ge 3 \text{ assez grand :}
 $$
 
 $$
@@ -39,5 +39,5 @@ $$
 
 ## Références bibliographiques
 
-1. Hornfeck, B., & Wirsing, E. (1957). Über die Häufigkeit vollkommener Zahlen. *Mathematische Annalen*, 133(5), 431–438.
+1. Hornfeck, B., & Wirsing, E. (1957). Über die Häufigkeit vollkommener Zahlen. *Mathematische Annalen*, 133(5), 431–438. URL (EuDML) : <https://eudml.org/doc/160561>
 2. Wirsing, E. (1959). Bemerkung zu der Arbeit über vollkommene Zahlen. *Mathematische Annalen*, 137(4), 316–318. DOI : <https://doi.org/10.1007/BF01360967>

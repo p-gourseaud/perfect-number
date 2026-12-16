@@ -20,7 +20,7 @@ Via le théorème d'Euclide–Euler ([theorem_01.md](theorem_01.md)), ce test es
 ## Énoncé formel (LaTeX)
 
 $$
-\text{Soit } p \in \mathbb{P} \text{ un nombre premier impair et } M_p = 2^p - 1.
+\text{Soit } p \in \mathbb{P} \text{ un nombre premier impair } (p \ge 3) \text{ et } M_p = 2^p - 1.
 \text{ On définit la suite } (s_k)_{k \ge 0} \text{ par :}
 $$
 
@@ -42,6 +42,7 @@ $$
 
 ---
 
-## Référence bibliographique
+## Références bibliographiques
 
-- Lehmer, D. H. (1930). An extended theory of Lucas' functions. *Annals of Mathematics*, 31(3), 419–448. DOI : <https://doi.org/10.2307/1968235>
+1. Lucas, É. (1878). Théorie des fonctions numériques simplement périodiques. *American Journal of Mathematics*, 1(2–4), 184–240 et 289–321. DOI (partie 1) : <https://doi.org/10.2307/2369308> ; DOI (partie 2) : <https://doi.org/10.2307/2369311>
+2. Lehmer, D. H. (1930). An extended theory of Lucas' functions. *Annals of Mathematics*, 31(3), 419–448. DOI : <https://doi.org/10.2307/1968235>

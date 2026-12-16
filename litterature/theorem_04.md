@@ -15,7 +15,7 @@ $$
 2 = \frac{\sigma(N)}{N} = \prod_{q^e \parallel N} \frac{\sigma(q^e)}{q^e} < \prod_{q \mid N} \frac{q}{q - 1}.
 $$
 
-Par analyse fine des facteurs premiers forcés par $\sigma(3^{2a})$, $\sigma(5^{2b})$ et $\sigma(7^{2c})$ combinée à la forme d'Euler ([theorem_02.md](theorem_02.md)), Sylvester établit notamment qu'aucun nombre parfait impair n'est divisible par $105 = 3 \cdot 5 \cdot 7$, et qu'un nombre parfait impair possède au moins $5$ facteurs premiers distincts (au moins $8$ s'il n'est pas divisible par $3$).
+Par analyse fine des facteurs premiers forcés par $\sigma(3^{2a})$, $\sigma(5^{2b})$ et $\sigma(7^{2c})$ combinée à la forme d'Euler ([theorem_02.md](theorem_02.md)), Sylvester établit notamment qu'aucun nombre parfait impair n'est divisible par $105 = 3 \cdot 5 \cdot 7$, et qu'un nombre parfait impair possède au moins $4$ (résultat établi indépendamment la même année par Clément Servais), puis au moins $5$ facteurs premiers distincts (au moins $8$ s'il n'est pas divisible par $3$).
 
 **Exploitabilité :** La démonstration de $105 \nmid N$ (et de $\omega(N) \ge 4$) repose sur des arguments élémentaires d'abondance et de divisibilité, excellents jalons à formaliser dans `PerfectNumber/OddPerfect.lean`. C'est également l'ancêtre direct de toute la lignée des bornes inférieures sur $\omega(N)$ culminant avec Nielsen (2015, [theorem_14.md](theorem_14.md)).
 

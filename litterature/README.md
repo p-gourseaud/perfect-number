@@ -15,13 +15,14 @@ Cette revue de littérature recense les résultats scientifiques majeurs établi
 | [theorem_05.md](theorem_05.md) | 1913 | Dickson | Finitude des nombres parfaits impairs à $\omega(N) = k$ fixé | Impair | Priorité 2 |
 | [theorem_06.md](theorem_06.md) | 1953 / 2002 | Touchard, Holdener | $N \equiv 1 \pmod{12}$ ou $N \equiv 9 \pmod{36}$ | Impair | Priorité 1 |
 | [theorem_07.md](theorem_07.md) | 1957 / 1959 | Hornfeck, Wirsing | Densité $V(x) \le x^{c / \log\log x}$ (densité nulle) | Densité | Analytique avancé |
-| [theorem_08.md](theorem_08.md) | 1983 | Wagstaff | Heuristique $\sim \frac{e^\gamma}{\ln 2}\ln x$ premiers de Mersenne | Pair | Heuristique |
+| [theorem_08.md](theorem_08.md) | 1983 | Wagstaff | *Conjecture* : $\sim \frac{e^\gamma}{\ln 2}\ln x$ premiers de Mersenne | Pair | Conjecture heuristique |
 | [theorem_09.md](theorem_09.md) | 1999 / 2000 | Iannucci | $P_2(N) > 10^4$ et $P_3(N) > 100$ | Impair | Calculatoire |
 | [theorem_10.md](theorem_10.md) | 2003 | Nielsen | Borne supérieure effective $N < 2^{4^{\omega(N)}}$ | Impair | Priorité 2 |
 | [theorem_11.md](theorem_11.md) | 2008 | Goto, Ohno | Plus grand facteur premier $P_1(N) > 10^8$ | Impair | Calculatoire |
 | [theorem_12.md](theorem_12.md) | 2012 | Ochem, Rao | $N > 10^{1500}$, $\Omega(N) \ge 101$, $\max p^a > 10^{62}$ | Impair | Calculatoire |
 | [theorem_13.md](theorem_13.md) | 2012 | Acquaah, Konyagin | Borne supérieure $P_1(N) < (3N)^{1/3}$ | Impair | Priorité 1 |
-| [theorem_14.md](theorem_14.md) | 2015 / 2022 | Nielsen ; Andersen et al. | $\omega(N) \ge 10$ et barrière des factorisations *spoof* | Impair | Calculatoire / Obstruction |
+| [theorem_14.md](theorem_14.md) | 2015 | Nielsen | Nombre minimal de facteurs premiers distincts $\omega(N) \ge 10$ | Impair | Calculatoire |
+| [theorem_15.md](theorem_15.md) | 2022 | Andersen, Nielsen et al. | 21 factorisations *spoof* impaires ($k < 7$) et barrière d'obstruction | Impair | Obstruction |
 
 ---
 
@@ -42,7 +43,8 @@ flowchart TD
     T11["11. Goto–Ohno (2008)"]
     T12["12. Ochem–Rao (2012)"]
     T13["13. Acquaah–Konyagin (2012)"]
-    T14["14. Nielsen (2015) & Spoofs (2022)"]
+    T14["14. Nielsen (2015) — ω(N) ≥ 10"]
+    T15["15. Andersen et al. (2022) — Spoofs"]
 
     T01 --> T03
     T01 --> T08
@@ -58,6 +60,7 @@ flowchart TD
     T09 --> T11
     T10 --> T14
     T11 --> T12
+    T14 --> T15
 ```
 
 ---
@@ -71,7 +74,7 @@ flowchart TD
 Les trois siècles de recherche ont accumulé un « entonnoir » de conditions nécessaires impressionnantes ($N > 10^{1500}$, $\omega(N) \ge 10$, $\Omega(N) \ge 101$, $P_1(N) > 10^8$, $P_2(N) > 10^4$, $P_3(N) > 100$, $P_1(N) < (3N)^{1/3}$, $N \equiv 1 \pmod{12}$ ou $9 \pmod{36}$). Pourtant, deux obstacles fondamentaux empêchent de conclure :
 
 1. **L'absence de contradiction globale entre bornes inférieures et supérieures** : les méthodes de *factor chain* (Iannucci, Goto–Ohno, Ochem–Rao, Nielsen) repoussent les bornes inférieures par élimination d'arbres finis, mais l'espace des factorisations admissibles croît avec $\omega(N)$ (borne $N < 2^{4^{\omega(N)}}$), laissant toujours une fenêtre ouverte pour des $\omega(N)$ plus grands.
-2. **La barrière des nombres « spoofs »** ([theorem_14.md](theorem_14.md), Andersen–Nielsen et al., 2022) : il existe des factorisations *spoof* impaires (à commencer par celle de Descartes, $3^2 \cdot 7^2 \cdot 11^2 \cdot 13^2 \cdot 22021^1$) qui satisfont $\tilde{\sigma}(F) = 2F$ ainsi que la quasi-totalité des contraintes algébriques/multiplicatives connues (Euler, Touchard, Sylvester, polynômes cyclotomiques). **Conséquence stratégique :** aucune preuve n'exploitant que la multiplicativité formelle de $\sigma$ et des congruences locales ne pourra démontrer `no_odd_perfect`. Une percée exigera un ingrédient qui **distingue fondamentalement un vrai nombre premier d'un pseudo-facteur composé**.
+2. **La barrière des nombres « spoofs »** ([theorem_15.md](theorem_15.md), Andersen–Nielsen et al., 2022) : il existe 21 factorisations *spoof* impaires primitives non triviales à moins de 7 bases (à commencer par celle de Descartes, $3^2 \cdot 7^2 \cdot 11^2 \cdot 13^2 \cdot 22021^1$) qui satisfont $\tilde{\sigma}(F) = 2F$ ainsi que la quasi-totalité des contraintes algébriques/multiplicatives connues (Euler, Touchard, Sylvester, polynômes cyclotomiques). **Conséquence stratégique :** aucune preuve n'exploitant que la multiplicativité formelle de $\sigma$ et des congruences locales ne pourra démontrer `no_odd_perfect`. Une percée exigera un ingrédient qui **distingue fondamentalement un vrai nombre premier d'un pseudo-facteur composé**.
 
 ### Volet B — Infinité des nombres parfaits pairs (`PerfectNumber.infinite_even_perfect`)
 

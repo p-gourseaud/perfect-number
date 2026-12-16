@@ -40,5 +40,5 @@ $$
 
 ## Références bibliographiques
 
-1. Touchard, J. (1953). On prime numbers and perfect numbers. *Scripta Mathematica*, 19, 35–39.
+1. Touchard, J. (1953). On prime numbers and perfect numbers. *Scripta Mathematica*, 19, 35–39. *(Revue historique sans DOI Crossref ; preuve élémentaire moderne accessible via la référence 2.)*
 2. Holdener, J. A. (2002). A theorem of Touchard on the form of odd perfect numbers. *The American Mathematical Monthly*, 109(7), 661–663. DOI : <https://doi.org/10.1080/00029890.2002.11919899>

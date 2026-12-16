@@ -24,8 +24,8 @@ $$
 \forall n \in \mathbb{N}^*,\quad
 \Bigl(2 \mid n \;\land\; \sigma(n) = 2n\Bigr)
 \;\Longleftrightarrow\;
-\exists p \in \mathbb{N},\;
-\Bigl((2^p - 1) \in \mathbb{P} \;\land\; n = 2^{p-1}(2^p - 1)\Bigr).
+\exists p \in \mathbb{N}^*,\;
+\Bigl(p \ge 2 \;\land\; (2^p - 1) \in \mathbb{P} \;\land\; n = 2^{p-1}(2^p - 1)\Bigr).
 $$
 
 ---

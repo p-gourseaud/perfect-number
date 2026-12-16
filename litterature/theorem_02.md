@@ -1,6 +1,6 @@
 # Théorème 02 — Forme d'Euler des nombres parfaits impairs
 
-- **Date :** ~1747 (publié à titre posthume en 1849)
+- **Date :** 23 février 1747 (lu à l'Académie de Berlin ; publié à titre posthume en 1849, réédité en 1862)
 - **Auteur :** Leonhard Euler
 - **Volet :** Nombres parfaits impairs
 - **Statut dans ce dépôt Lean :** Non encore formalisé — **Priorité 1** pour `PerfectNumber/OddPerfect.lean`
@@ -37,11 +37,11 @@ $$
 ## Chaîne des preuves
 
 - **Dépendances amont :** Multiplicativité de $\sigma$, parité de $\sigma(q^e) = \sum_{i=0}^{e} q^i$ pour $q$ premier impair.
-- **Résultats aval :** [theorem_04.md](theorem_04.md) (Sylvester), [theorem_05.md](theorem_05.md) (Dickson), [theorem_06.md](theorem_06.md) (Touchard), [theorem_09.md](theorem_09.md) (Iannucci), [theorem_11.md](theorem_11.md) (Goto–Ohno), [theorem_12.md](theorem_12.md) (Ochem–Rao), [theorem_13.md](theorem_13.md) (Acquaah–Konyagin), [theorem_14.md](theorem_14.md) (Nielsen).
+- **Résultats aval :** [theorem_04.md](theorem_04.md) (Sylvester), [theorem_05.md](theorem_05.md) (Dickson), [theorem_06.md](theorem_06.md) (Touchard), [theorem_09.md](theorem_09.md) (Iannucci), [theorem_11.md](theorem_11.md) (Goto–Ohno), [theorem_12.md](theorem_12.md) (Ochem–Rao), [theorem_13.md](theorem_13.md) (Acquaah–Konyagin), [theorem_14.md](theorem_14.md) (Nielsen), [theorem_15.md](theorem_15.md) (Andersen et al.).
 
 ---
 
 ## Références bibliographiques
 
-1. Euler, L. (1849 [rédigé v. 1747–1750]). *Tractatus de numerorum doctrina capita sedecim, quae supersunt* (Eneström E792). In *Commentationes arithmeticae collectae*, Vol. 2, pp. 503–575. URL (Euler Archive) : <https://scholarlycommons.pacific.edu/euler-works/792/>
-2. Euler, L. (1849 [rédigé v. 1747]). *De numeris amicibilibus* (Eneström E798). In *Opera postuma*, Vol. 1, pp. 85–100. URL (Euler Archive) : <https://scholarlycommons.pacific.edu/euler-works/798/>
+1. Euler, L. (1849 [rédigé v. 1747–1750]). *Tractatus de numerorum doctrina capita sedecim, quae supersunt* (Eneström E792). In *Commentationes arithmeticae collectae*, Vol. 2, pp. 503–575, Saint-Pétersbourg : Académie Impériale des Sciences. URL (Euler Archive) : <https://scholarlycommons.pacific.edu/euler-works/792/>
+2. Euler, L. (1849 / 1862 [rédigé le 23 février 1747]). *De numeris amicibilibus* (Eneström E798). Première publication dans *Commentationes arithmeticae collectae*, Vol. 2, pp. 627–636 (1849) ; réédité dans *Opera postuma mathematica et physica*, éd. P.-H. Fuss, Vol. 1, pp. 85–100 (1862). URL (Euler Archive) : <https://scholarlycommons.pacific.edu/euler-works/798/>
