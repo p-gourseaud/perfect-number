@@ -9,6 +9,7 @@ Les deux grands problèmes ouverts sont **strictement séparés** :
 - `PerfectNumber/OddPerfect.lean` : **inexistence des nombres parfaits impairs** (`PerfectNumber.no_odd_perfect`, `PerfectNumber.perfect_imp_even`, et résultats partiels associés).
 - `PerfectNumber/EvenPerfect.lean` : **infinité des nombres parfaits pairs** (`PerfectNumber.infinite_even_perfect`, équivalence `infinite_even_perfect_iff_infinite_mersenne_primes`, et résultats associés).
 - `PerfectNumber.lean` : point d'entrée ré-exportant les trois modules.
+- `assumptions/` (bibliothèque Lake `Assumptions`) : traductions Lean 4 des énoncés majeurs de `./litterature/` sous forme de propositions (`...Stmt`) et typeclasses (`class Assume... : Prop`), sans `axiom` global ni `sorry`. Toute preuve consommant une hypothèse la déclare explicitement (`[Assume...]`) et la décharge par `instance` dès qu'elle est prouvée.
 
 ## 2. Invariants non négociables
 
