@@ -24,6 +24,9 @@ Le **théorème d'Euclide–Euler** caractérise complètement les nombres parfa
 
 ```text
 .
+├── AGENTS.md                    # Règles et routage pour les agents IA
+├── .agents/skills/              # Skills Lean 4 dédiés (proof-workflow, mathlib-search, etc.)
+├── docs/                        # Guides de bonnes pratiques Lean 4 / Mathlib (01 à 05)
 ├── lean-toolchain               # Version de Lean 4 (v4.37.0)
 ├── lakefile.toml                # Configuration Lake et dépendance Mathlib (v4.37.0)
 ├── lake-manifest.json           # Versions verrouillées des dépendances
@@ -33,6 +36,15 @@ Le **théorème d'Euclide–Euler** caractérise complètement les nombres parfa
     ├── OddPerfect.lean          # Inexistence des nombres parfaits impairs
     └── EvenPerfect.lean         # Infinité des nombres parfaits pairs et lien avec Mersenne
 ```
+
+## Documentation et bonnes pratiques
+
+Les guides de développement Lean 4 / Mathlib sont disponibles dans [`docs/`](docs/) :
+- [`docs/01-project-and-lake.md`](docs/01-project-and-lake.md) — Lake, cache Mathlib et système `module` (`v4.37.0`)
+- [`docs/02-lean4-coding-style.md`](docs/02-lean4-coding-style.md) — Style, nommage et intégrité des preuves
+- [`docs/03-proof-engineering.md`](docs/03-proof-engineering.md) — Ingénierie de preuves et tactiques
+- [`docs/04-number-theory-mathlib.md`](docs/04-number-theory-mathlib.md) — APIs théorie des nombres dans Mathlib
+- [`docs/05-verification-and-debugging.md`](docs/05-verification-and-debugging.md) — Audit (`#print axioms`), débogage et Git
 
 ## Installation et compilation
 
