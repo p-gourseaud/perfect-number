@@ -11,11 +11,11 @@ Cette revue de littérature recense les résultats scientifiques majeurs établi
 | Fiche | Date | Auteur(s) | Résultat principal | Volet | Statut Lean |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | [1849_Euclide-Euler_Caracterisation-parfaits-pairs.md](1849_Euclide-Euler_Caracterisation-parfaits-pairs.md) | v. -300 / 1747 | Euclide, Euler | $n$ pair parfait $\iff n = 2^{p-1}(2^p - 1)$ avec $2^p-1 \in \mathbb{P}$ | Pair | **Prouvé** (`Basic.lean`) |
-| [1849_Euler_Forme-parfaits-impairs.md](1849_Euler_Forme-parfaits-impairs.md) | 1747 (pub. 1849) | Euler | Forme $N = p^\alpha m^2$, $p \equiv \alpha \equiv 1 \pmod 4$ | Impair | Priorité 1 |
+| [1849_Euler_Forme-parfaits-impairs.md](1849_Euler_Forme-parfaits-impairs.md) | 1747 (pub. 1849) | Euler | Forme $N = p^\alpha m^2$, $p \equiv \alpha \equiv 1 \pmod 4$ | Impair | **Prouvé** (`Assumptions.Proofs.Euler`) |
 | [1878_Lucas-Lehmer_Test-primalite-Mersenne.md](1878_Lucas-Lehmer_Test-primalite-Mersenne.md) | 1878 / 1930 | Lucas, Lehmer | Test déterministe de primalité de $M_p = 2^p - 1$ | Pair | Dans Mathlib |
-| [1888_Sylvester_Facteurs-premiers-parfaits-impairs.md](1888_Sylvester_Facteurs-premiers-parfaits-impairs.md) | 1888 | Sylvester | $105 \nmid N$ et $\omega(N) \ge 5$ | Impair | Priorité 1 |
+| [1888_Sylvester_Facteurs-premiers-parfaits-impairs.md](1888_Sylvester_Facteurs-premiers-parfaits-impairs.md) | 1888 | Sylvester | $105 \nmid N$ et $\omega(N) \ge 5$ | Impair | **Partiel** ($105 \nmid N$ prouvé dans `Assumptions.Proofs.Sylvester`) |
 | [1913_Dickson_Finitude-parfaits-impairs.md](1913_Dickson_Finitude-parfaits-impairs.md) | 1913 | Dickson | Finitude des nombres parfaits impairs à $\omega(N) = k$ fixé | Impair | Priorité 2 |
-| [1953_Touchard-Holdener_Congruences-parfaits-impairs.md](1953_Touchard-Holdener_Congruences-parfaits-impairs.md) | 1953 / 2002 | Touchard, Holdener | $N \equiv 1 \pmod{12}$ ou $N \equiv 9 \pmod{36}$ | Impair | Priorité 1 |
+| [1953_Touchard-Holdener_Congruences-parfaits-impairs.md](1953_Touchard-Holdener_Congruences-parfaits-impairs.md) | 1953 / 2002 | Touchard, Holdener | $N \equiv 1 \pmod{12}$ ou $N \equiv 9 \pmod{36}$ | Impair | **Prouvé** (`Assumptions.Proofs.Touchard`) |
 | [1957_Hornfeck-Wirsing_Densite-nombres-parfaits.md](1957_Hornfeck-Wirsing_Densite-nombres-parfaits.md) | 1957 / 1959 | Hornfeck, Wirsing | Densité $V(x) \le x^{c / \log\log x}$ (densité nulle) | Densité | Analytique avancé |
 | [1983_Wagstaff_Heuristique-premiers-Mersenne.md](1983_Wagstaff_Heuristique-premiers-Mersenne.md) | 1983 | Wagstaff | *Conjecture* : $\sim \frac{e^\gamma}{\ln 2}\ln x$ premiers de Mersenne | Pair | Conjecture heuristique |
 | [1988_Silverman_Wieferich-et-conjecture-abc.md](1988_Silverman_Wieferich-et-conjecture-abc.md) | 1988 | Silverman | *abc* $\implies$ infinité de premiers non-Wieferich ($2^{p-1} \not\equiv 1 \pmod{p^2}$) | Pair (pont *abc*) | Conditionnel à *abc* |

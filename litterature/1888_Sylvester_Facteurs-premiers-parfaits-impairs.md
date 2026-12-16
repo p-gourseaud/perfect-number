@@ -3,7 +3,7 @@
 - **Date :** 1888
 - **Auteur :** James Joseph Sylvester
 - **Volet :** Nombres parfaits impairs
-- **Statut dans ce dépôt Lean :** Non encore formalisé — **Priorité 1** (en particulier $105 \nmid N$ et $\omega(N) \ge 4$)
+- **Statut dans ce dépôt Lean :** **Partiellement prouvé** (`105 ∤ N` prouvé par `Assumptions.Proofs.sylvester_not_dvd_105` dans [assumptions/Assumptions/Proofs/Sylvester.lean](../assumptions/Assumptions/Proofs/Sylvester.lean), décharge `AssumeSylvesterNotDvd105` ; `ω(N) ≥ 5` reste à formaliser)
 
 ---
 

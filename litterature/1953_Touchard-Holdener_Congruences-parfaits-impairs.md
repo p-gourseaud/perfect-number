@@ -3,7 +3,7 @@
 - **Date :** 1953 (Jacques Touchard) ; 2002 (Judy A. Holdener, preuve élémentaire courte)
 - **Auteurs :** Jacques Touchard ; Judy A. Holdener
 - **Volet :** Nombres parfaits impairs
-- **Statut dans ce dépôt Lean :** Non encore formalisé — **Priorité 1** (très accessible via la preuve de Holdener)
+- **Statut dans ce dépôt Lean :** **Prouvé** (`Assumptions.Proofs.touchard_congruence` dans [assumptions/Assumptions/Proofs/Touchard.lean](../assumptions/Assumptions/Proofs/Touchard.lean), décharge `AssumeTouchardCongruence`)
 
 ---
 

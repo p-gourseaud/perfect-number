@@ -24,7 +24,7 @@ namespace Assumptions
 pour tout `ε > 0`, il existe `K > 0` tel que pour tous `a, b, c > 0` avec `a + b = c` et
 `gcd(a, b) = 1`, on ait `c < K * rad(a * b * c) ^ (1 + ε)`.
 Cf. `litterature/2026_OpenAI_Conjecture-abc-ERH-Lean4.md`. -/
-def ABCConjectureStmt : Prop :=
+abbrev ABCConjectureStmt : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ K : ℝ, 0 < K ∧
     ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b →
       (c : ℝ) < K * (radical (a * b * c) : ℝ) ^ (1 + ε)
@@ -34,7 +34,7 @@ class AssumeABCConjecture : Prop where
 
 /-- **Conjecture *abc* effective** : version munie d'une fonction de constante explicite `K(ε)`.
 Cf. `litterature/2026_OpenAI_Conjecture-abc-ERH-Lean4.md`. -/
-def EffectiveABCConjectureStmt (K : ℝ → ℝ) : Prop :=
+abbrev EffectiveABCConjectureStmt (K : ℝ → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → 0 < K ε ∧
     ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b →
       (c : ℝ) < K ε * (radical (a * b * c) : ℝ) ^ (1 + ε)
@@ -54,7 +54,7 @@ class AssumeRiemannHypothesis : Prop where
 /-- **Hypothèse de Riemann Généralisée (GRH)** pour les fonctions `L` de Dirichlet :
 tout zéro non trivial `s` dans la bande critique `0 < Re(s) < 1` vérifie `Re(s) = 1 / 2`.
 Cf. `litterature/2026_Alpoge-Anthropic_Hypothese-Riemann-GRH-Lean4.md`. -/
-def GeneralizedRiemannHypothesisStmt : Prop :=
+abbrev GeneralizedRiemannHypothesisStmt : Prop :=
   ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),
     0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2
 

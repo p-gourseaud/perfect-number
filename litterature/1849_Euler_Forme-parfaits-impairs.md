@@ -3,7 +3,7 @@
 - **Date :** 23 février 1747 (lu à l'Académie de Berlin ; publié à titre posthume en 1849, réédité en 1862)
 - **Auteur :** Leonhard Euler
 - **Volet :** Nombres parfaits impairs
-- **Statut dans ce dépôt Lean :** Non encore formalisé — **Priorité 1** pour `PerfectNumber/OddPerfect.lean`
+- **Statut dans ce dépôt Lean :** **Prouvé** (`Assumptions.Proofs.euler_odd_perfect` dans [assumptions/Assumptions/Proofs/Euler.lean](../assumptions/Assumptions/Proofs/Euler.lean), décharge `AssumeEulerOddPerfect`)
 
 ---
 

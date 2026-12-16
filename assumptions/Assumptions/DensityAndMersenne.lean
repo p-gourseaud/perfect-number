@@ -31,7 +31,7 @@ noncomputable def perfectCount (x : ℕ) : ℕ :=
 /-- **Théorème de Hornfeck–Wirsing (1957 / 1959)** — Il existe `c > 0` tel que pour tout `x ≥ 3`
 assez grand, `V(x) ≤ exp(c * log x / log (log x))`.
 Cf. `litterature/1957_Hornfeck-Wirsing_Densite-nombres-parfaits.md`. -/
-def HornfeckWirsingDensityStmt : Prop :=
+abbrev HornfeckWirsingDensityStmt : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ x : ℕ, X₀ ≤ x →
     (perfectCount x : ℝ) ≤ Real.exp (c * Real.log x / Real.log (Real.log x))
 
@@ -47,7 +47,7 @@ noncomputable def nonWieferichCount (a x : ℕ) : ℕ :=
 il existe `c_a > 0` tel que le nombre de premiers non-Wieferich `≤ x` soit au moins `c_a * log x`
 pour tout `x` assez grand.
 Cf. `litterature/1988_Silverman_Wieferich-et-conjecture-abc.md`. -/
-def SilvermanNonWieferichOfABCStmt : Prop :=
+abbrev SilvermanNonWieferichOfABCStmt : Prop :=
   ABCConjectureStmt →
     ∀ a : ℕ, 2 ≤ a → ∃ c : ℝ, 0 < c ∧ ∃ X₀ : ℕ, ∀ x : ℕ, X₀ ≤ x →
       c * Real.log x ≤ (nonWieferichCount a x : ℝ)
@@ -63,7 +63,7 @@ noncomputable def mersennePrimeExponentCount (x : ℕ) : ℕ :=
 le nombre d'exposants `p ≤ x` donnant un nombre premier de Mersenne est équivalent à
 `(exp γ / log 2) * log x` (avec `γ` la constante d'Euler–Mascheroni).
 Cf. `litterature/1983_Wagstaff_Heuristique-premiers-Mersenne.md`. -/
-def WagstaffMersenneConjectureStmt (eulerMascheroni : ℝ) : Prop :=
+abbrev WagstaffMersenneConjectureStmt (eulerMascheroni : ℝ) : Prop :=
   Tendsto
     (fun x : ℕ ↦
       (mersennePrimeExponentCount x : ℝ) / ((Real.exp eulerMascheroni / Real.log 2) * Real.log x))
