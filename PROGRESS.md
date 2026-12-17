@@ -635,3 +635,12 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `proofs_or_notes/scripts/sprint_02_trackB_t2_audit.py`
   - `proofs_or_notes/track_b/sprint_02_trackB_dag.md`
 - **Rapports de sprint** : `reports/sprint_02_progress.md` et `reports/sprint_02_blockers.md` (journal : `logs/lean_run_20261217_1816.log`).
+
+### Cycle 29 (Sprint 03) — 2026-12-17T19:07:04+01:00 — Checkpoint automatique hôte (code=0, durée=903s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_03_trackB_t3_probe.py`
+  - `proofs_or_notes/scripts/sprint_03_trackB_t3_verify.py`
+  - `proofs_or_notes/scripts/sprint_03_trackC_t4_probe.py`
+  - `proofs_or_notes/track_b/sprint_03_trackB_dag.md`
+- **Rapports de sprint** : `reports/sprint_03_progress.md` et `reports/sprint_03_blockers.md` (journal : `logs/lean_run_20261217_1816.log`).
