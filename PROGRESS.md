@@ -662,3 +662,12 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `proofs_or_notes/scripts/sprint_05_trackC_t5_verify.py`
   - `proofs_or_notes/track_b/sprint_05_trackB_dag.md`
 - **Rapports de sprint** : `reports/sprint_05_progress.md` et `reports/sprint_05_blockers.md` (journal : `logs/lean_run_20261217_1953.log`).
+
+### Cycle 32 (Sprint 06) — 2026-12-17T20:34:55+01:00 — Checkpoint automatique hôte (code=0, durée=1082s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs/LockCStrataTight.lean` (2283 lignes, 31 théorèmes/instances ; derniers : `radical_m₀_ge_of_not_seven_dvd_lct`, `cofactor_one_effective_abc_tight_core_lct`, `cofactor_one_baker_abc_tight_core_lct`, `alpha_one_cofactor_one_tight_structure`, `alpha_one_cofactor_one_tight_abc_and_baker_bounds`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_06_trackB_t5_audit.py`
+  - `proofs_or_notes/scripts/sprint_06_trackC_t6_probe.py`
+- **Rapports de sprint** : `reports/sprint_06_progress.md` et `reports/sprint_06_blockers.md` (journal : `logs/lean_run_20261217_1953.log`).
