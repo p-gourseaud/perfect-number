@@ -21,7 +21,7 @@ set -euo pipefail
 # Options :
 #   --hours <N>              Durée maximale en heures (défaut : 7)
 #   --cycle-minutes <M>      Durée cible d'un cycle en minutes (défaut : 35)
-#   --min-cycle-seconds <S>  Temps restant minimal pour lancer un cycle (défaut : 600)
+#   --min-cycle-seconds <S>  Temps restant minimal pour lancer un cycle (défaut : 900)
 #   --orchestrator <mode>    teamwork (défaut, /teamwork [skip-interview])
 #                            ou planner (--agent proof-planner)
 #   --branch <nom>           Nom de la branche dédiée (défaut : horodaté)
@@ -33,7 +33,7 @@ set -euo pipefail
 
 HOURS=7
 CYCLE_MINUTES=35
-MIN_CYCLE_SECONDS=600
+MIN_CYCLE_SECONDS=900
 ORCHESTRATOR="teamwork"
 BRANCH_NAME=""
 RESUME=0
@@ -387,10 +387,10 @@ while true; do
   echo "========================================================================"
 
   CYCLE_PROMPT="Cycle ${CYCLE} d'une session autonome Lean 4 (budget ~${CYCLE_MINUTES} min).
-1. Lis PROOF_PLAN.md, PROGRESS.md et AGENTS.md. Ne rejoue aucune impasse de PROGRESS.md (IMP-01 à IMP-11).
-2. Reprends exactement au prochain jalon non complété du Run #2 (R1 -> R6) en vérifiant d'abord les fichiers déjà présents afin de CONTINUER tout travail partiel au lieu de repartir de zéro.
-3. Orchestre math-strategist (esquisse atomique + cas limites + anti-spoof), lean-prover (formalisation modulaire par blocs de 300-800 lignes + lake build ciblé) et proof-auditor (lake build + -DwarningAsError=true + #print axioms + fidélité sémantique).
-4. Respecte strictement : système module Lean v4.37.0, zéro sorry/admit/axiom/unsafe/native_decide, zéro avertissement, Assumptions n'importe jamais Strategy, aucune signature existante affaiblie. Privilégie les preuves inconditionnelles sur R1-R2 et déclare explicitement toute hypothèse externe (EffectiveABC, BakerExplicitABC, NTermABC, EffectiveLinnikERH) sur R3-R6.
+1. Lis PROOF_PLAN.md, PROGRESS.md et AGENTS.md. Ne rejoue aucune impasse de PROGRESS.md (IMP-01 à IMP-12 et toute impasse ultérieure).
+2. Reprends exactement au prochain jalon non complété de PROOF_PLAN.md en vérifiant d'abord les fichiers déjà présents afin de CONTINUER tout travail partiel au lieu de repartir de zéro.
+3. Orchestre math-strategist (esquisse atomique + vérification des cas limites + anti-spoof), lean-prover (formalisation modulaire par blocs de 300-800 lignes + lake build ciblé) et proof-auditor (lake build + -DwarningAsError=true + #print axioms + contrôle anti-IMP-12 et fidélité sémantique).
+4. Respecte strictement : système module Lean v4.37.0, zéro sorry/admit/axiom/unsafe/native_decide, zéro avertissement, Assumptions n'importe jamais Strategy, aucune signature existante affaiblie, instances paramétrées par un littéral nommées explicitement (IMP-06), et aucune réduction tautologique (IMP-12 : jamais '∀ B, GoalNoOddPerfectBelowStmt B' en hypothèse ni '∃ B, GoalNoOddPerfectBelowStmt B → ... → OddPerfectTarget' en conclusion). Déclare explicitement toute hypothèse externe utilisée.
 5. Respecte IMP-11 : garde au moins 7 min de marge avant la fin du cycle pour l'audit proof-auditor et la mise à jour de PROGRESS.md (ne lance jamais un nouveau gros bloc à moins de 12 min du timeout). Ne tente pas de git push (le script hôte valide et commite automatiquement)."
 
   CYCLE_START="$(date +%s)"

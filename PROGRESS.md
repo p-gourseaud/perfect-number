@@ -35,6 +35,18 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 | **Cycle 14** | **R6 — Synthèse, Réductions & Assemblage final** | `strategy/Strategy/Proofs/AssemblyStatus.lean` | **✅ Prouvé & audité** | **Complet (Blocs 0–3, 931 l., 19 thms publics, `[propext, Classical.choice, Quot.sound]`, 7 585 jobs)** : synthèse incond. 14 bornes + réduction exacte en 3 verrous + spécialisations propres de `Reductions.lean` (R4/R6 exclus IMP-08/IMP-12), couplages `5 ≤ α ∧ m < p^α` (`s^4`, optimum `s^2`, Baker `s^22`), fermeture 5 modes du Verrou A, réductions anti-IMP-12 aux **2 verrous résiduels** (`EffectiveABC`, seuil/`OchemRao`, `NTermABC`, `BakerExplicitABC`), finitude globale unifiée (4 régimes) & anti-*spoof* (`no_odd_perfect` reste ouvert) |
 | **Cycle 15** | **Post-R6 — Pont `Baker → EffectiveABC → ABC` & Resserrement des 2 verrous résiduels** | `strategy/Strategy/Proofs/ResidualLocksTight.lean` | **✅ Prouvé & audité** | **Complet (Blocs 0–3, 2 648 l., 2 `@[expose] def` + 14 thms publics, `[propext, Classical.choice, Quot.sound]`, 7 587 jobs)** : pont explicite **`BakerExplicitABC → EffectiveABC → ABC`** + **Silverman** sous Baker/`NTermABC` (écrase le gap Baker `s^22` → `5*a < 3*b`), Verrou B `5 ≤ α` (congruences `sA/sB` mod 4, famille continue `α₀*a < (α₀-2)*b`, borne universelle **`16 v^4 < (max K(1/24) 1)^4 p^α`**, demi-équations `sB ≤ S` / `sA ≤ S` → finitude de `n` dans `m < p^α`), Verrou C `α = 1` (cofacteur `g = σ(q₀^(2e₀))/p`, identité universelle + *abc* `3 ≤ e₀` sans majorer `gcd`, seuil **`3125 < K(1/12)`**, finitude 6-uplet à `g*s ≤ M`), réductions anti-`IMP-12` resserrées & anti-*spoof* |
 
+### Plan d'avancement du Run #3 (4 heures — Cycles 17 → 22 + Bonus, voir `PROOF_PLAN.md`)
+
+| Cycle cible | Jalon | Cible Lean | Statut | Notes / Axiomes |
+| :---: | :--- | :--- | :--- | :--- |
+| **Cycle 17** | **R7 — Zelinsky (2019) $P_k(n)$, ponts Iannucci/Goto–Ohno & Roberts (2008)** | `strategy/Strategy/Proofs/ZelinskyAndRoberts.lean` | **⏳ À faire** | 100 % `ℕ` : $P_2^5 < n$, $P_1^2 P_2^2 < n$, $P_3^6 < n$, $P_k^{2k-1} < n$, ponts Iannucci/Goto–Ohno, Roberts (2008), `bigOmega n`, anti-*spoof* |
+| **Cycle 18** | **R8 — Verrou B (`5 ≤ α`) : 3-factorisation cyclotomique (`α = 5` & `5 ≤ α`)** | `strategy/Strategy/Proofs/LockBFactorization.lean` | **⏳ À faire** | $\sigma(p^5)/2 = \frac{p+1}{2}(p^2-p+1)(p^2+p+1)$, $3 \le s_1, s_2$, $21 \le s_A$, $7 \le s$ ($21 \le s$ si $p \equiv 1 \pmod 3$), couplage *abc*, anti-*spoof* |
+| **Cycle 19** | **R9 — Verrou C (`α = 1 ∧ p < m`) : Strate `ω(d) = 2` & régime `g = 1`** | `strategy/Strategy/Proofs/LockCAlphaOneStrata.lean` | **⏳ À faire** | Structure `ω(d) = 2` ($q_0 \in \{q_1, q_2\}$), régime `g = 1 ∧ p < m` ($d = \sigma(m_0^2)$), finitude & bornes *abc*, anti-*spoof* |
+| **Cycle 20** | **R10 — Axe 3 : Extensions Kanold / Brauer / Hagis–McDaniel & `bigOmega`** | `strategy/Strategy/Proofs/EvenExponentsObstructions.lean` | **⏳ À faire** | 100 % `ℕ` (strict anti-`IMP-07`) : familles uniformes/congrues (`e_q = 3, 5, 6` ou `{1,2}` avec `3 ∤ n`), Brauer petits $q_0 \equiv 1 \pmod 3$, `bigOmega` |
+| **Cycle 21** | **R11 — Vers `ω(n) ≥ 6` (`5 ∤ n`) & Relèvement `GoalNoOddPerfectBelow`** | `strategy/Strategy/Proofs/OmegaSixAndLowerBound.lean` | **⏳ À faire** | 100 % `ℕ` : Kühnel (1949) `¬ (5 ∣ n) → 6 ≤ ω(n)`, relèvement massif `GoalNoOddPerfectBelow` (`instance` nommée, `IMP-06`) |
+| **Cycle 22** | **R12 — Consolidation globale, Réductions v2 & Assemblage final** | `strategy/Strategy/Proofs/AssemblyStatusV2.lean` | **⏳ À faire** | Synthèse Run #2 + Run #3, réduction anti-`IMP-12` aux 2 verrous résiduels resserrés, finitude élargie, audit final |
+| **Bonus** | **R13 — Post-R12 (`ω(n) ≥ 6` complet `3,5 ∣ n` ou raffinement radical/strate)** | `OmegaSixComplete.lean` / `LockCAlphaOneStrata.lean` | **⏳ Bonus** | Uniquement si `R7`–`R12` complétés avec ≥ 20 min restantes |
+
 ---
 
 ## 2. Journal des cycles (checkpoints)
@@ -380,6 +392,10 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `#print axioms` sur **tous les 14 théorèmes publics** : exclusivement `[propext, Classical.choice, Quot.sound]`.
   - Test anti-collision aval multi-modules (`Assumptions`, `Assumptions.Proofs`, `Strategy`, `Strategy.Proofs`, `PerfectNumber`, `-DwarningAsError=true`) + dépliage `@[expose]` par `rfl` (`effectiveABCConstOfBaker`, `eulerGeneratorCofactor`) + `inferInstance` (5 classes clés) + fidélité sémantique complète (anti-`IMP-12`, zéro troncature `ℕ`, `max (K (1/24)) 1`, cas limites `ε ≥ 2`, `R = 0`, `S = 0`, `S_p = ∅`, `0 ∈ S_p`) : **OK**, zéro collision.
 - **Socle cumulé du dépôt après Cycle 15** : `Assumptions.Proofs` (**9 théorèmes majeurs déchargés par `instance`**), `Strategy.Proofs` (**18 modules**, tous exportés et audités), `lake build` vert à **7 587 jobs**.
+
+### Cycle 16 — `2026-12-17T12:00+01:00` → `12:28+01:00` — **Clôture Run #2 (conception DAG R7, 0 fichier modifié)**
+- **Statut** : `math-strategist` a conçu le DAG initial pour Zelinsky (2019), Roberts (2008), la 3-factorisation du Verrou B et la strate $\omega(d) = 2$ du Verrou C ; `lean-prover` a atteint le timeout de fin de budget Run #2 (`1 684 s`) avant toute édition → clôture propre à 0 fichier modifié, `lake build` intact (`7 587 jobs`), puis merge fast-forward dans `main`.
+- **Prochaine action exacte (Cycle 17 — démarrage Run #3)** : attaquer **R7 (`strategy/Strategy/Proofs/ZelinskyAndRoberts.lean`)** selon [PROOF_PLAN.md](PROOF_PLAN.md).
 
 ---
 
