@@ -16,3 +16,4 @@ public import Strategy.Proofs.GrunAndMinFac
 public import Strategy.Proofs.DrisNarrowBandTight
 public import Strategy.Proofs.AlphaGeFiveStructure
 public import Strategy.Proofs.SmallEulerPowerBounds
+public import Strategy.Proofs.AssemblyStatus
