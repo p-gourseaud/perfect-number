@@ -3,7 +3,7 @@
 - **Date :** 1957 (Bernhard Hornfeck & Eduard Wirsing) ; 1959 (Eduard Wirsing, amélioration)
 - **Auteurs :** Bernhard Hornfeck ; Eduard Wirsing
 - **Volet :** Densité globale (nombres parfaits pairs et impairs)
-- **Statut dans ce dépôt Lean :** Non formalisé (théorie analytique des nombres avancée)
+- **Statut dans ce dépôt Lean :** **Prouvé** (`Assumptions.Proofs.hornfeck_wirsing_density` et `instance : AssumeHornfeckWirsingDensity` dans [HornfeckWirsing.lean](../assumptions/Assumptions/Proofs/HornfeckWirsing.lean), preuve élémentaire de Wirsing 1959 avec $c = 99$, 0 `sorry`)
 
 ---
 

@@ -25,11 +25,14 @@ Le **théorème d'Euclide–Euler** caractérise complètement les nombres parfa
 ```text
 .
 ├── AGENTS.md                    # Règles et routage pour les agents IA
+├── .agents/agents/              # 4 agents Lean spécialisés (proof-planner, math-strategist, lean-prover, proof-auditor)
 ├── .agents/skills/              # Skills Lean 4 dédiés (proof-workflow, mathlib-search, etc.)
-├── docs/                        # Guides de bonnes pratiques Lean 4 / Mathlib (01 à 05)
+├── docs/                        # Guides de bonnes pratiques Lean 4 / Mathlib (01 à 06)
 ├── litterature/                 # Revue de littérature scientifique (20 fiches chronologiques, dont IA + Lean 2026)
-├── assumptions/                 # Traductions Lean 4 des théorèmes de la littérature (bibliothèque Assumptions)
-├── strategy/                    # Plan d'attaque Lean 4 pour OddPerfect : théorèmes intermédiaires & réductions (bibliothèque Strategy)
+├── assumptions/                 # Traductions & preuves Lean 4 de la littérature (9 théorèmes majeurs déjà déchargés)
+├── strategy/                    # Plan d'attaque Lean 4 pour OddPerfect : 5 axes, 11 modules de preuves & réductions (0 sorry)
+├── PROOF_PLAN.md / PROGRESS.md  # Cahier des charges & journal d'avancement des sessions autonomes
+├── scripts/                     # Script d'orchestration autonome multi-cycles (`run_autonomous_teamwork.sh`)
 ├── lean-toolchain               # Version de Lean 4 (v4.37.0)
 ├── lakefile.toml                # Configuration Lake et dépendance Mathlib (v4.37.0)
 ├── lake-manifest.json           # Versions verrouillées des dépendances
@@ -47,9 +50,10 @@ Les guides de développement Lean 4 / Mathlib sont disponibles dans [`docs/`](do
 - [`docs/02-lean4-coding-style.md`](docs/02-lean4-coding-style.md) — Style, nommage et intégrité des preuves
 - [`docs/03-proof-engineering.md`](docs/03-proof-engineering.md) — Ingénierie de preuves et tactiques
 - [`docs/04-number-theory-mathlib.md`](docs/04-number-theory-mathlib.md) — APIs théorie des nombres dans Mathlib
-- [`docs/05-verification-and-debugging.md`](docs/05-verification-and-debugging.md) — Audit (`#print axioms`), débogage et Git
+- [`docs/05-verification-and-debugging.md`](docs/05-verification-and-debugging.md) — Audit (`#print axioms`), fidélité sémantique, débogage et Git
+- [`docs/06-multi-agent-lean-workflow.md`](docs/06-multi-agent-lean-workflow.md) — Orchestration multi-agents `agy` et exécution autonome longue durée
 
-La revue de littérature scientifique (état de l'art, chaîne des preuves, références DOI et feuille de route Lean 4) est disponible dans [`litterature/README.md`](litterature/README.md).
+La revue de littérature scientifique (état de l'art, chaîne des preuves, références DOI et feuille de route Lean 4) est disponible dans [`litterature/README.md`](litterature/README.md), et le plan d'attaque complet de `OddPerfect` dans [`strategy/README.md`](strategy/README.md).
 
 ## Installation et compilation
 

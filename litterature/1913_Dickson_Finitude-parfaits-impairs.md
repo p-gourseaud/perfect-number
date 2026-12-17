@@ -3,7 +3,7 @@
 - **Date :** 1913
 - **Auteur :** Leonard Eugene Dickson
 - **Volet :** Nombres parfaits impairs
-- **Statut dans ce dépôt Lean :** Non encore formalisé — **Priorité 2**
+- **Statut dans ce dépôt Lean :** **Prouvé** (`Assumptions.Proofs.dickson_finite` et `instance : AssumeDicksonFinite` dans [Dickson.lean](../assumptions/Assumptions/Proofs/Dickson.lean), déduit de [Nielsen.lean](../assumptions/Assumptions/Proofs/Nielsen.lean), 0 `sorry`)
 
 ---
 

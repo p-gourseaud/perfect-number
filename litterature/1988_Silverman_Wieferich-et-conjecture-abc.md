@@ -3,7 +3,7 @@
 - **Date :** 1988
 - **Auteur :** Joseph H. Silverman
 - **Volet :** Nombres parfaits pairs (nombres de Mersenne) — pont conditionnel sous la conjecture *abc*
-- **Statut dans ce dépôt Lean :** Non formalisé (résultat conditionnel à la conjecture *abc*)
+- **Statut dans ce dépôt Lean :** **Prouvé** (`Assumptions.Proofs.silverman_nonWieferich_of_abc` et `instance : AssumeSilvermanNonWieferichOfABC` dans [Silverman.lean](../assumptions/Assumptions/Proofs/Silverman.lean), conditionnel à `ABCConjectureStmt`, 0 `sorry`)
 
 ---
 

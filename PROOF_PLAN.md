@@ -1,6 +1,6 @@
-# PROOF_PLAN.md — Cahier des charges pour la session autonome (7 h max)
+# PROOF_PLAN.md — Cahier des charges pour les sessions autonomes (7 h max)
 
-Ce document fixe le **cahier des charges strict** d'une exécution autonome multi-agents (`agy` + `/teamwork` ou `proof-planner`) visant la démonstration en **Lean `v4.37.0` + Mathlib `v4.37.0`** de l'inexistence des nombres parfaits impairs.
+Ce document fixe le **cahier des charges strict** d'une exécution autonome multi-agents (`agy` + `proof-planner` ou `/teamwork`) visant la démonstration en **Lean `v4.37.0` + Mathlib `v4.37.0`** de l'inexistence des nombres parfaits impairs.
 
 ---
 
@@ -20,60 +20,47 @@ La mission est considérée **terminée** dès que **toutes** les conditions sui
 4. `#print axioms PerfectNumber.no_odd_perfect` renvoie exclusivement un sous-ensemble de `[propext, Classical.choice, Quot.sound]`.
 5. Aucune signature cible (`no_odd_perfect`, `infinite_even_perfect`, ni aucun `...Stmt` dans `assumptions/` ou `strategy/`) n'a été affaiblie ou altérée.
 
-### Critère de succès intermédiaire (progrès incrémental sur 7 h)
-Le problème des nombres parfaits impairs étant un problème ouvert majeur, la session autonome doit **maximiser les théorèmes intermédiaires entièrement prouvés, compilés et déchargés par `instance`** selon l'ordre de priorité de la section 3, tout en documentant toute nouvelle impasse dans [PROGRESS.md](PROGRESS.md).
+---
+
+## 2. État de départ acquis après les Cycles 1–8 (NE PAS REFAIRE)
+
+Socle entièrement prouvé, compilé (`lake build` vert à **7 573 jobs**) et vérifié par `#print axioms` (`[propext, Classical.choice, Quot.sound]`) :
+
+- **Bibliothèque `Assumptions`** (`assumptions/Assumptions/Proofs/`, **9 théorèmes déchargés par `instance`**) :
+  - `Euler.lean` (`AssumeEulerOddPerfect`), `Touchard.lean` (`AssumeTouchardCongruence`), `Sylvester.lean` (`AssumeSylvesterNotDvd105`), `SylvesterOmega.lean` (`AssumeSylvesterOmegaGeFive`), `AcquaahKonyagin.lean` (`AssumeAcquaahKonyaginUpperBound`), `Nielsen.lean` (`AssumeNielsenUpperBound`), `Dickson.lean` (`AssumeDicksonFinite`), `Silverman.lean` (`AssumeSilvermanNonWieferichOfABC`), `HornfeckWirsing.lean` (`AssumeHornfeckWirsingDensity`).
+- **Bibliothèque `Strategy`** (`strategy/Strategy/Proofs/`, **11 modules** + `Reductions.lean`) :
+  - `CanonicalForm.lean`, `EulerExponent.lean`, `DrisAndIndex.lean`, `CyclotomicAndGraph.lean`, `RadicalAndSpoof.lean`, `MultiComponentABC.lean`, `NagellLjunggren.lean` ($s = 1$ fermé + `GoalDrisTwoThirdsBound` + `sq_sigma_three_pow_even_iff`), `LucaPomeranceUpper.lean` (Klurman 2016 $\operatorname{rad}(n)^{14} < n^9$, vrai Luca–Pomerance 2010 $\operatorname{rad}(n)^{26} < 2^{26} n^{17}$, `GoalNoOddPerfectBelow 538319925`), `SteuerwaldExtended.lean` (Kanold 1941, McDaniel 1970, Brauer 1943 pour tout $q_0 \not\equiv 1 \pmod 3$), `DrisNarrowBandABC.lean` (caractérisation rigide $m < p$ + finitude effective sous *abc* de $\{n \mid m < p\}$), `IndexBounds.lean` (Chen–Chen 2012, `15 ≤ d`, `6435 ≤ m`, `α = 1 → 7431 ≤ d`, $(\prod_{r \mid m} r^{\operatorname{inDeg}_m(r)}) \mid d$).
+- **Impasses définitivement écartées (NE PAS REJOUER — voir [PROGRESS.md](PROGRESS.md) section 3)** :
+  - `IMP-07` : `GoalGRHBoundedEvenExponentsImpossible 2` (mixte $\{2, 4\}$) est un problème ouvert.
+  - `IMP-08` : `LucaPomeranceRadicalStmt` (`8 * n < rad(n)^3`) inverse le vrai théorème de 2010 et est ouvert.
+  - `IMP-11` : ne pas tenter `53599 ≤ P.index` ni la branche explosive Brauer `q₀ % 3 = 1` en fin de cycle.
 
 ---
 
-## 2. État de départ acquis (NE PAS REFAIRE)
+## 3. File de jalons et axes de recherche prioritaires (Cycles 9+)
 
-Socle déjà prouvé, compilé (`lake build` vert à 7549 jobs) et vérifié par `#print axioms` au commit `1837dbf` :
+Consulter [PROGRESS.md](PROGRESS.md) au début de chaque cycle pour reprendre exactement au jalon actif :
 
-- **Bibliothèque `Assumptions`** (`assumptions/Assumptions/Proofs/`) :
-  - `Euler.lean` : `AssumeEulerOddPerfect` ($N = p^\alpha m^2$, $p \equiv \alpha \equiv 1 \pmod 4$, $\gcd(p, m) = 1$).
-  - `Touchard.lean` : `AssumeTouchardCongruence` ($N \equiv 1 \pmod{12} \lor N \equiv 9 \pmod{36}$).
-  - `Sylvester.lean` : `AssumeSylvesterNotDvd105` ($105 \nmid N$).
-  - `AcquaahKonyagin.lean` (**B2**) : `AssumeAcquaahKonyaginUpperBound` ($r^4 < N$ pour $r \neq p$, $p^2 < 3m^2$ pour $\alpha = 1$, $r^3 < 3N$ pour tout $r \mid N$).
-- **Bibliothèque `Strategy`** (`strategy/Strategy/Proofs/` et `Reductions.lean`) :
-  - `CanonicalForm.lean` : paramétrisation canonique $(p, \alpha, s, u, v)$, triplet *abc* d'Euler, $p^\alpha \neq m$.
-  - `EulerExponent.lean` (Axe 1) : bornes *abc* effectives sur $s$ et sur $s = 1$ ($17 \le \alpha$, $p \equiv 1 \pmod 8$, $p^{69} < 16384 K(1/6)^{12}$).
-  - `DrisAndIndex.lean` (Axe 2) : inégalité de Dris, équivalences $3p^\alpha < 2m^2 \iff d \neq 1 \iff p^\alpha < m^2$, obstruction $d = 1$ ($\sigma(q^{2e}) = p^{2t}, e \ge 2$), corollaires inconditionnels de B2.
-  - `CyclotomicAndGraph.lean` (Axe 3) : factorisation cyclotomique de $\sigma(q^e)$, Bang–Zsigmondy élémentaire, fermeture et cycles de $G(N)$, **Steuerwald (1937)** (`no_odd_perfect_squarefree_m`, `GoalGRHBoundedEvenExponentsImpossible 0` & `1`).
-  - `RadicalAndSpoof.lean` (Axe 4) : $4 \le \omega(n)$ inconditionnel, $3\,185\,325 \le n$ algébrique, critères sur $\operatorname{rad}(N)$ et filtre anti-*spoof* sur `descartesSpoof`.
-  - `MultiComponentABC.lean` (Axe 5, **C1–C2**) : *abc* par composante et global multi-composantes, borne $q^4 < 128 K(1/6)^{12}$ sur $d = 1$, identité des degrés entrants $\operatorname{inDeg}_m(r)$, unicité anti-*spoof* du générateur $q_*$ pour $\alpha = 1$, fenêtre de Dris inconditionnelle ($v < u$, $4sv^2 \le 3su^2 + 3$, $2p < 3d + 2$).
-  - `Reductions.lean` : 7 réductions logiques prouvées sans `sorry` reliant les axes à `OddPerfectTarget`.
+| Priorité | Axe / Jalon | Fichier Lean cible | Énoncé / objectif | Niveau |
+| :---: | :--- | :--- | :--- | :---: |
+| **P1 (D0a)** | **Couplage Axe 5.1 (`IndexBounds` + `MultiComponentABC`)** | `strategy/Strategy/Proofs/IndexABC.lean` (ou extension `MultiComponentABC.lean`) | Prouver $(\prod_{r \mid n} r^{\operatorname{inDeg}_m(r)}) \mid p^\alpha d$ (et $\mid p d$ pour $\alpha = 1$), puis éliminer $\operatorname{inDeg}_m$ dans `global_multicomponent_abc_bound` pour obtenir des bornes *abc* multi-composantes explicites en $(d, p^\alpha, \operatorname{rad}(m))$ | 🔧 Niveau 1 |
+| **P2 (D0b)** | **Classiques élémentaires de renforcement** | `assumptions/Assumptions/Proofs/` ou `strategy/Strategy/Proofs/` | **Grün (1952)** ($3 P_{\min}(N) < 2\omega(N) + 6$), **Sylvester étendu** ($3 \nmid N \implies 8 \le \omega(N)$), raffinements sur `P.index` / `GoalNoOddPerfectBelow` | 🔧 Niveau 1 |
+| **P3 (D2a)** | **Bande étroite de Dris (`m < p` : finitude → impossibilité)** | `strategy/Strategy/Proofs/DrisNarrowBandABC.lean` | Exploiter `σ(r^(2 e_r)) = q^c` pour tout $r \mid v$ (équations de Nagell–Ljunggren couplées + *abc* / formes linéaires en logarithmes) vers `GoalAlphaOneDrisNarrowBandImpossible` | 🔬 Niveau 2 |
+| **P4 (D1)** | **Axe 5.1 + variantes fortes d'*abc* / ERH (Chebotarev effectif)** | `strategy/Strategy/MultiComponentABCTrack.lean` + `Proofs/` | Explorer le contrôle de $s$ (**Verrou B**, $\alpha \ge 5, s \neq 1$) et des degrés entrants de $G(N)$ sous *abc* renforcé (`SharpHigherABC` / *n*-termes) et/ou Chebotarev effectif sous ERH (si ajoutés en `Prop`/typeclass dans `ExternalConjectures.lean`) | 🔬 Niveau 2 |
+| **P5 (D2b)** | **Régime `p ^ α < m` (Verrou C)** | `strategy/Strategy/Proofs/` | Exploiter `15 * P.p ^ P.α < 2 * P.m ^ 2`, `4n < 5d^3`, `7431 ≤ d` ($\alpha = 1$) et Klurman ($\operatorname{rad}(n)^{14} < n^9$) vers `GoalNoOddPerfectSmallEulerPower` | 🔬 Niveau 2 |
+| **P6 (E)** | **Assemblage final** | `PerfectNumber/OddPerfect.lean` | Prouver `no_odd_perfect` sans `sorry` dès qu'une voie complète de [Reductions.lean](strategy/Strategy/Reductions.lean) est déchargée | 🏁 Final |
 
 ---
 
-## 3. File de jalons prioritaires pour la session de 7 heures
+## 4. Règles strictes d'exécution par cycle (35 minutes)
 
-Traiter les jalons **dans cet ordre** (consulter [PROGRESS.md](PROGRESS.md) au début de chaque cycle pour reprendre exactement au jalon actif et éviter les pistes déjà écartées) :
-
-| Priorité | Jalon | Fichier Lean cible | Énoncé / `instance` à prouver | Prérequis directs |
-| :---: | :--- | :--- | :--- | :--- |
-| **P1** | **B1 — Sylvester $\omega(N) \ge 5$** | `assumptions/Assumptions/Proofs/SylvesterOmega.lean` (+ export `Assumptions/Proofs.lean`) | `sylvester_omega_ge_five : SylvesterOmegaGeFiveStmt` + `instance : AssumeSylvesterOmegaGeFive` | `Euler.lean`, `Sylvester.lean` ($105 \nmid N$), minoration d'abondance + cas $\omega(n) = 4$ avec $3 \mid n$. *(Attention : `Assumptions` ne doit pas importer `Strategy` !)* |
-| **P2** | **B3 — Dickson (1913) & Nielsen (2003)** | `assumptions/Assumptions/Proofs/Dickson.lean` & `Nielsen.lean` | `dickson_finite : DicksonFiniteStmt`, `nielsen_upper_bound : NielsenUpperBoundStmt` + `instance`s | `Euler.lean`, fractions égyptiennes / suite de Sylvester ($N < 2^{4^{\omega(N)}}$). |
-| **P3** | **C3 — Ljunggren (1943) / fermeture $s = 1$** | `strategy/Strategy/Proofs/NagellLjunggren.lean` (+ export `Strategy/Proofs.lean`) | `instance : GoalNoOddPerfectAlphaGeFiveSquarefreeOne` + `instance : GoalDrisTwoThirdsBound` ($3p^\alpha < 2m^2$) | `squarefree_one_two_squares`, `squarefree_one_alpha_mod_16`, `dris_two_thirds_of_no_sf_one`. |
-| **P4** | **C4 — McDaniel (1970) / Steuerwald $E = 2$** | `strategy/Strategy/Proofs/SteuerwaldExtended.lean` | `instance : GoalGRHBoundedEvenExponentsImpossible 2` (pas tous les exposants pairs dans $\{2, 4\}$) | `CyclotomicAndGraph.lean`, `SylvesterOmega.lean` (P1). |
-| **P5** | **B4 — Luca–Pomerance (2010)** | `assumptions/Assumptions/Proofs/LucaPomerance.lean` | `luca_pomerance_radical : LucaPomeranceRadicalStmt` ($8N < \operatorname{rad}(N)^3$ pour $N \ge N_0$) + `instance` | `Euler.lean`, `AcquaahKonyagin.lean`. |
-| **P6** | **D1 / D2 — Front de recherche** | Extensions de `strategy/Strategy/MultiComponentABCTrack.lean` & `Proofs/` | Lemmes nouveaux vers `GoalAlphaOneDrisNarrowBandImpossible` (bande $\frac{2}{\sqrt{3}} v \le u < 2v$) ou `GoalBoundedInDegreeOverlap` (degrés entrants dans $G(N)$ sous *abc* + GRH) | Phases A–C + filtre anti-*spoof* obligatoire. |
-| **P7** | **E — Assemblage final** | `PerfectNumber/OddPerfect.lean` | Prouver `no_odd_perfect` sans `sorry` dès qu'une voie complète de `Reductions.lean` est déchargée | Une voie complète de `Reductions.lean`. |
-
----
-
-## 4. Règles strictes d'exécution par cycle (15–20 minutes)
-
-1. **Lecture obligatoire en début de cycle** : lire `PROOF_PLAN.md`, `PROGRESS.md` et `AGENTS.md`. Ne jamais rejouer une impasse consignée dans la section 3 de `PROGRESS.md`.
+1. **Lecture obligatoire en début de cycle** : lire `PROOF_PLAN.md`, `PROGRESS.md` et `AGENTS.md`. Ne jamais rejouer une impasse de la section 3 de `PROGRESS.md` (`IMP-01` à `IMP-11`).
 2. **Séparation exploration / formalisation / audit** :
-   - Utiliser **`math-strategist`** pour concevoir les lemmes atomiques, vérifier les cas limites (`n = 0`, `c = 0`, `ℕ` vs `ℤ`) et appliquer le test anti-*spoof* (`descartesSpoof`).
-   - Utiliser **`lean-prover`** pour formaliser **un ou deux lemmes atomiques à la fois** et lancer `lake build <Module>` après chaque édition.
-   - Utiliser **`proof-auditor`** en fin de cycle pour valider `lake build`, l'inventaire `grep` des primitives interdites, `#print axioms` et la fidélité sémantique.
+   - **`math-strategist`** : DAG de lemmes atomiques, vérification des cas limites (`n = 0`, `c = 0`, `ℕ` vs `ℤ`) et **test anti-*spoof*** systématique sur `descartesSpoof`.
+   - **`lean-prover`** : formalisation pas à pas + compilation ciblée (`lake build <Module>` / `lake env lean <fichier>`) après chaque édition.
+   - **`proof-auditor`** : `lake build`, `lake env lean -DwarningAsError=true`, `grep` primitives interdites, `#print axioms` et fidélité sémantique (en gardant ≥ 7 min de marge avant le timeout).
 3. **Architecture Lake inviolable** :
-   - Système `module` Lean `v4.37.0` (`module`, imports ciblés, `public section`, `@[expose]` si nécessaire).
+   - Système `module` Lean `v4.37.0`, zéro `sorry`/`admit`/`axiom`/`unsafe`/`native_decide`, zéro avertissement.
    - `Assumptions` ne doit **jamais** importer `Strategy` (DAG strict : `Assumptions` → `Strategy` → `PerfectNumber`).
    - Ne jamais modifier `lakefile.toml`, `lean-toolchain`, `AGENTS.md`, ni affaiblir un `...Stmt` existant.
-4. **Règle anti-boucle (max 3 essais)** : si un lemme ou une tactique échoue après 3 essais ou dépasse `maxHeartbeats`, ne pas insister : consigner l'impasse précise (but `goals`, hypothèses, cause) dans `PROGRESS.md` et soit reformuler via `math-strategist`, soit passer au jalon suivant.
-5. **Checkpoint disque obligatoire avant fin de cycle** :
-   - Laisser l'arbre dans un état qui **compile intégralement (`lake build` code 0, zéro `sorry` ajouté, zéro avertissement)**.
-   - Mettre à jour `PROGRESS.md` (jalon travaillé, lemmes prouvés + sortie `#print axioms`, impasses découvertes, prochaine étape exacte).
-   - **Note Git / Sandbox** : si l'exécution tourne dans `--sandbox`, `.git/index.lock` est en lecture seule ; ne pas tenter de `git commit` forcé ni de contournement sandbox — le script hôte (`scripts/run_autonomous_teamwork.sh`) se charge du contrôle final et du commit Git sur la branche dédiée à la fin de chaque cycle.
+4. **Checkpoint disque obligatoire** : mettre à jour `PROGRESS.md` dès qu'un bloc significatif compile, et laisser l'arbre 100 % vert pour le commit automatique du script hôte (`scripts/run_autonomous_teamwork.sh`).

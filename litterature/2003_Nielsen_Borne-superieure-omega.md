@@ -3,7 +3,7 @@
 - **Date :** 2003
 - **Auteur :** Pace P. Nielsen
 - **Volet :** Nombres parfaits impairs
-- **Statut dans ce dépôt Lean :** Non encore formalisé — **Priorité 2** (preuve purement théorique, courte et sans ordinateur)
+- **Statut dans ce dépôt Lean :** **Prouvé** (`Assumptions.Proofs.nielsen_upper_bound` et `instance : AssumeNielsenUpperBound` dans [Nielsen.lean](../assumptions/Assumptions/Proofs/Nielsen.lean), preuve 100 % sur `ℕ`, 0 `sorry`)
 
 ---
 
