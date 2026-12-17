@@ -699,3 +699,7 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `grep` primitives interdites : `0` occurrence en code hors les 2 conjectures ouvertes ; `0` `instance` dans `LockBTightBounds.lean` et `RadicalRegimeTight.lean`.
   - `#print axioms` (`-DwarningAsError=true`, import simultané `Assumptions`, `Assumptions.Proofs`, `Strategy`, `Strategy.Proofs`, `PerfectNumber`) : **`[propext, Classical.choice, Quot.sound]`** vérifié sur les **20/20 théorèmes publics** (`11` de `LockBTightBounds` + `9` de `RadicalRegimeTight`).
 - **File prioritaire prête pour Run #6** (`exp/swarm-oddperfect-run6` alignée sur `main`) : **T1a-reprise** (`OmegaSixRegimes.lean`, 4 tranches `≤ 250` l.), **T2** (`OmegaSixLowerBoundTight.lean`, $10^{17}$, DAG prêt), **T7** (`AssemblyStatusV3.lean`, intégrant T3 + T4 + T6 `rad(n)^62 < n^39`).
+
+### Cycle 34 (Sprint 08) — 2026-12-17T23:21:03+01:00 — ÉCHEC DE VALIDATION HÔTE (rollback .lean automatique)
+- Le contrôle hôte `lake build` / `lake env lean` / intégrité a échoué (durée=1203s, A=0, B=0, C=0).
+- Les fichiers `.lean` modifiés ont été restaurés au dernier commit vert ; les notes/scripts `proofs_or_notes/` et les rapports ont été préservés (journal : `logs/lean_run_20261217_2300.log`).
