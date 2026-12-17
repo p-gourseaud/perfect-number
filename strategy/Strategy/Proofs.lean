@@ -25,6 +25,7 @@ public import Strategy.Proofs.EvenExponentsObstructions
 public import Strategy.Proofs.OmegaSixAndLowerBound
 public import Strategy.Proofs.AssemblyStatusV2
 public import Strategy.Proofs.OmegaSixBase
+public import Strategy.Proofs.OmegaSixRegimes
 public import Strategy.Proofs.LockCStrataTight
 public import Strategy.Proofs.LockBTightBounds
 public import Strategy.Proofs.RadicalRegimeTight
