@@ -22,3 +22,4 @@ public import Strategy.Proofs.ZelinskyAndRoberts
 public import Strategy.Proofs.LockBFactorization
 public import Strategy.Proofs.LockCAlphaOneStrata
 public import Strategy.Proofs.EvenExponentsObstructions
+public import Strategy.Proofs.OmegaSixAndLowerBound
