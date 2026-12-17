@@ -648,3 +648,17 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 ### Cycle 30 (Sprint 04) — 2026-12-17T19:13:41+01:00 — ÉCHEC DE VALIDATION HÔTE (rollback .lean automatique)
 - Le contrôle hôte `lake build` / `lake env lean` / intégrité a échoué (durée=374s, A=0, B=0, C=0).
 - Les fichiers `.lean` modifiés ont été restaurés au dernier commit vert ; les notes/scripts `proofs_or_notes/` et les rapports ont été préservés (journal : `logs/lean_run_20261217_1816.log`).
+
+### Cycle 31 (Sprint 05) — 2026-12-17T20:14:15+01:00 — Checkpoint automatique hôte (code=0, durée=1083s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs.lean` (28 lignes, 0 théorèmes/instances ; derniers : (aucun théorème nommé))
+  - `strategy/Strategy/Proofs/LockCStrataTight.lean` (1348 lignes, 23 théorèmes/instances ; derniers : `sigma_prime_pow_not_prime_of_mod_dvd_lct`, `sigma_prime_pow_four_and_two_mod_lct`, `omega_two_q1_eq_three_ne_eleven_lct`, `alpha_one_omega_index_eq_two_tight`, `alpha_one_omega_two_cofactor_one_structure`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_05_trackB_t4_verify.py`
+  - `proofs_or_notes/scripts/sprint_05_trackC_t5_extra.py`
+  - `proofs_or_notes/scripts/sprint_05_trackC_t5_probe.py`
+  - `proofs_or_notes/scripts/sprint_05_trackC_t5_refine.py`
+  - `proofs_or_notes/scripts/sprint_05_trackC_t5_verify.py`
+  - `proofs_or_notes/track_b/sprint_05_trackB_dag.md`
+- **Rapports de sprint** : `reports/sprint_05_progress.md` et `reports/sprint_05_blockers.md` (journal : `logs/lean_run_20261217_1953.log`).
