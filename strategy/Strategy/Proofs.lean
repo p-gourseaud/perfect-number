@@ -9,3 +9,4 @@ public import Strategy.Proofs.MultiComponentABC
 public import Strategy.Proofs.NagellLjunggren
 public import Strategy.Proofs.LucaPomeranceUpper
 public import Strategy.Proofs.SteuerwaldExtended
+public import Strategy.Proofs.DrisNarrowBandABC

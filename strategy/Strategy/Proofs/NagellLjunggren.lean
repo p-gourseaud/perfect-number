@@ -509,6 +509,109 @@ theorem no_sq_sigma_prime_pow_even_of_prime_ge_five {p k x : ℕ}
     exact pow_dvd_pow p ht2
   exact not_prime_sq_dvd_pellZ_half hp hp5 hp2_dvd
 
+/-- **[Théorème de Ljunggren (1943), branche `q = 3`]** :
+Les seules solutions entières de `σ 1 (3 ^ (2 * e)) = y ^ 2` sont `(e, y) = (0, 1)` (`1 = 1 ^ 2`)
+et `(e, y) = (2, 11)` (`σ 1 (3 ^ 4) = 121 = 11 ^ 2`). -/
+theorem sq_sigma_three_pow_even_iff {e y : ℕ} :
+    σ 1 (3 ^ (2 * e)) = y ^ 2 ↔ (e = 0 ∧ y = 1) ∨ (e = 2 ∧ y = 11) := by
+  constructor
+  · intro hy
+    by_cases he0 : e = 0
+    · subst he0
+      rw [mul_zero, sigma_one_prime_pow Nat.prime_three] at hy
+      simp only [zero_add, Finset.range_one, Finset.sum_singleton, pow_zero] at hy
+      have hy1 : y = 1 := by
+        rw [sq] at hy
+        exact Nat.eq_one_of_mul_eq_one_right hy.symm
+      exact Or.inl ⟨rfl, hy1⟩
+    · right
+      have he1 : 1 ≤ e := by omega
+      have hPell : 1 + (3 - 1) * y ^ 2 = 3 * (3 ^ e) ^ 2 := by
+        have h1 := one_add_pred_mul_sigma_one_prime_pow Nat.prime_three (2 * e)
+        rw [hy, pow_succ' 3 (2 * e), mul_comm 2 e, pow_mul] at h1
+        exact h1
+      obtain ⟨n, hZ, hX⟩ := exists_pellPair_of_eq (by decide : 2 ≤ 3) (3 ^ e) y hPell
+      have h3_dvd_Z : 3 ∣ pellZ 3 n := by
+        rw [← hZ]
+        exact dvd_pow_self 3 (by omega)
+      have h3_dvd_odd : 3 ∣ 2 * n + 1 :=
+        prime_dvd_pellZ_imp_dvd_two_mul_add_one Nat.prime_three h3_dvd_Z
+      rcases h3_dvd_odd with ⟨m, hm⟩
+      have hm_odd : m % 2 = 1 := by omega
+      by_cases hm1 : m = 1
+      · have hn1 : n = 1 := by omega
+        subst hn1
+        have hZ1 : pellZ 3 1 = 3 ^ 2 := by decide
+        rw [hZ1] at hZ
+        have he2 : e = 2 := Nat.pow_right_injective (by decide : 1 < 3) hZ
+        have hy11 : y = 11 := by
+          rw [hX]
+          decide
+        exact ⟨he2, hy11⟩
+      · exfalso
+        obtain ⟨r, hr_prime, hr_dvd_m⟩ := Nat.exists_prime_and_dvd hm1
+        have hr_odd : r % 2 = 1 := by
+          rcases hr_prime.eq_two_or_odd with rfl | hodd
+          · rcases hr_dvd_m with ⟨k, rfl⟩
+            omega
+          · exact hodd
+        have hr3 : 3 ≤ r := by
+          have := hr_prime.two_le
+          omega
+        by_cases hr_eq3 : r = 3
+        · subst hr_eq3
+          have h9_dvd : 2 * 4 + 1 ∣ 2 * n + 1 := by
+            rcases hr_dvd_m with ⟨k, rfl⟩
+            exact ⟨k, by omega⟩
+          have hZ4_dvd : pellZ 3 4 ∣ 3 ^ e := by
+            rw [hZ]
+            exact pellZ_dvd_of_odd_dvd (by decide) h9_dvd
+          obtain ⟨t, _, ht⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hZ4_dvd
+          have hZ4_val : pellZ 3 4 = 8721 := by decide
+          rw [hZ4_val] at ht
+          by_cases ht8 : t ≤ 8
+          · have hle : 3 ^ t ≤ 3 ^ 8 := Nat.pow_le_pow_right (by decide) ht8
+            have h38 : 3 ^ 8 = 6561 := by decide
+            omega
+          · have ht9 : 9 ≤ t := by omega
+            have hge : 3 ^ 9 ≤ 3 ^ t := Nat.pow_le_pow_right (by decide) ht9
+            have h39 : 3 ^ 9 = 19683 := by decide
+            omega
+        · have hr5 : 5 ≤ r := by omega
+          set a : ℕ := (r - 1) / 2
+          have h2a : 2 * a + 1 = r := by omega
+          have hZa_dvd : pellZ 3 a ∣ 3 ^ e := by
+            rw [hZ]
+            refine pellZ_dvd_of_odd_dvd (by decide) ?_
+            rw [h2a]
+            exact dvd_trans hr_dvd_m ⟨3, by rw [hm, mul_comm]⟩
+          have hZa_gt1 : 1 < pellZ 3 a := by
+            rw [pellZ_eq_sum (by decide : 2 ≤ 3) a, Finset.sum_range_succ', mul_zero, zero_add,
+              Nat.choose_one_right, pow_zero, mul_one, Nat.sub_zero]
+            have hpow : 1 ≤ (3 - 1) ^ a := Nat.one_le_pow a (3 - 1) (by decide)
+            have hmul : 2 * a + 1 ≤ (2 * a + 1) * (3 - 1) ^ a := Nat.le_mul_of_pos_right _ hpow
+            omega
+          obtain ⟨t, _, ht⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hZa_dvd
+          have ht1 : 1 ≤ t := by
+            by_contra h
+            have h0 : t = 0 := by omega
+            rw [h0, pow_zero] at ht
+            omega
+          have h3_dvd_Za : 3 ∣ pellZ 3 a := by
+            rw [ht]
+            exact dvd_pow_self 3 (by omega)
+          have h3_dvd_r : 3 ∣ r := by
+            rw [← h2a]
+            exact prime_dvd_pellZ_imp_dvd_two_mul_add_one Nat.prime_three h3_dvd_Za
+          have hr3_eq : r = 3 :=
+            ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hr_prime).mp h3_dvd_r).symm
+          omega
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · rw [mul_zero, sigma_one_prime_pow Nat.prime_three]
+      decide
+    · rw [sigma_one_prime_pow Nat.prime_three]
+      decide
+
 /-- **[Axe 1 — Fermeture inconditionnelle du régime `s = 1`, `α ≥ 5`]** :
 Aucun nombre parfait impair ne vérifie simultanément `5 ≤ P.α` et `P.s = 1`. -/
 theorem no_odd_perfect_alpha_ge_five_squarefree_one :
