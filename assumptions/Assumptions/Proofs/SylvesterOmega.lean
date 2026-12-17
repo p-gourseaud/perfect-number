@@ -1330,4 +1330,628 @@ private theorem not_four_primes_three_seven {n q₃ q₄ : ℕ}
         exact absurd hpow (by decide)
       · exact hr_ne rfl
 
+private theorem eq_or_eq_of_two_mul_odd_prime_dvd_two_pow_mul_two_primes
+    {d p₁ p₂ k : ℕ} (hd : d.Prime) (hd_odd : Odd d) (hp₁ : p₁.Prime) (hp₂ : p₂.Prime)
+    (h : 2 * d ∣ 2 ^ (k + 1) * (p₁ * p₂)) : d = p₁ ∨ d = p₂ := by
+  rw [pow_succ', mul_assoc] at h
+  have hd' : d ∣ 2 ^ k * (p₁ * p₂) := (mul_dvd_mul_iff_left (by decide : 2 ≠ 0)).mp h
+  have hdp : d ∣ p₁ * p₂ := (hd_odd.coprime_two_right.pow_right k).dvd_of_dvd_mul_left hd'
+  rcases hd.dvd_mul.mp hdp with h1 | h2
+  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hd hp₁).mp h1)
+  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hd hp₂).mp h2)
+
+private theorem eleven_pow_three_mod_thirtyone : 11 ^ 3 % 31 = 29 := by
+  have h2 : 11 ^ 2 % 31 = 28 := by decide
+  rw [show (3 : ℕ) = 2 + 1 by rfl, pow_add, pow_one, Nat.mul_mod, h2]
+
+private theorem eleven_pow_five_mod_thirtyone : 11 ^ 5 % 31 = 6 := by
+  have h2 : 11 ^ 2 % 31 = 28 := by decide
+  rw [show (5 : ℕ) = 3 + 2 by rfl, pow_add, Nat.mul_mod, eleven_pow_three_mod_thirtyone, h2]
+
+private theorem eleven_pow_five_mod_fortyone : 11 ^ 5 % 41 = 3 := by
+  have h2 : 11 ^ 2 % 41 = 39 := by decide
+  have h4 : 11 ^ 4 % 41 = 4 := by
+    rw [show (4 : ℕ) = 2 + 2 by rfl, pow_add, Nat.mul_mod, h2]
+  rw [show (5 : ℕ) = 4 + 1 by rfl, pow_add, pow_one, Nat.mul_mod, h4]
+
+private theorem eleven_pow_three_mod_sixtyone : 11 ^ 3 % 61 = 50 := by
+  have h2 : 11 ^ 2 % 61 = 60 := by decide
+  rw [show (3 : ℕ) = 2 + 1 by rfl, pow_add, pow_one, Nat.mul_mod, h2]
+
+private theorem eleven_pow_five_mod_sixtyone : 11 ^ 5 % 61 = 11 := by
+  have h2 : 11 ^ 2 % 61 = 60 := by decide
+  have h4 : 11 ^ 4 % 61 = 1 := by
+    rw [show (4 : ℕ) = 2 + 2 by rfl, pow_add, Nat.mul_mod, h2]
+  rw [show (5 : ℕ) = 4 + 1 by rfl, pow_add, pow_one, Nat.mul_mod, h4]
+
+private theorem eleven_pow_five_mod_seventyone : 11 ^ 5 % 71 = 23 := by
+  have h2 : 11 ^ 2 % 71 = 50 := by decide
+  have h4 : 11 ^ 4 % 71 = 15 := by
+    rw [show (4 : ℕ) = 2 + 2 by rfl, pow_add, Nat.mul_mod, h2]
+  rw [show (5 : ℕ) = 4 + 1 by rfl, pow_add, pow_one, Nat.mul_mod, h4]
+
+private theorem eleven_pow_seven_mod_seventyone : 11 ^ 7 % 71 = 14 := by
+  have h2 : 11 ^ 2 % 71 = 50 := by decide
+  rw [show (7 : ℕ) = 5 + 2 by rfl, pow_add, Nat.mul_mod, eleven_pow_five_mod_seventyone, h2]
+
+private theorem not_three_killer_target_29_89_149 {d r : ℕ}
+    (hd : d.Prime) (hd_odd : Odd d) (hr : r = 29 ∨ r = 89 ∨ r = 149)
+    (h2d : 2 * d ∣ r - 1) (hpow : 3 ^ d % r = 1) : False := by
+  rcases hr with rfl | rfl | rfl
+  · have hd7 : d = 7 := eq_of_two_mul_odd_prime_dvd_two_pow_mul_prime_pow
+      (k := 1) (m := 1) hd hd_odd (by decide) h2d
+    rw [hd7, three_pow_seven_mod_twentynine] at hpow
+    omega
+  · have hd11 : d = 11 := eq_of_two_mul_odd_prime_dvd_two_pow_mul_prime_pow
+      (k := 2) (m := 1) hd hd_odd (by decide) h2d
+    rw [hd11, three_pow_eleven_mod_eightynine] at hpow
+    omega
+  · have hd37 : d = 37 := eq_of_two_mul_odd_prime_dvd_two_pow_mul_prime_pow
+      (k := 1) (m := 1) hd hd_odd (by decide) h2d
+    rw [hd37, three_pow_thirtyseven_mod_onefortynine] at hpow
+    omega
+
+/-- **L18a** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 11, q₄}` avec
+`11 < q₄`. -/
+private theorem not_four_primes_three_five_eleven {n q₄ : ℕ}
+    (hodd : Odd n) (hperf : Nat.Perfect n) (h11lt : 11 < q₄)
+    (hpf : n.primeFactors = {3, 5, 11, q₄}) : False := by
+  obtain ⟨hq₄_p, _, _⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₄) (by rw [hpf]; simp)
+  obtain ⟨p, α, m, hp, hcop, hp4, hα4, hn_eq⟩ := euler_odd_perfect n hodd hperf
+  obtain ⟨_, hnon_euler, hmod3⟩ :=
+    euler_prime_mem_and_non_euler_even hperf hp hcop hp4 hα4 hn_eq
+  have h3_mem : 3 ∈ n.primeFactors := by rw [hpf]; simp
+  have h5_mem : 5 ∈ n.primeFactors := by rw [hpf]; simp
+  have h11_mem : 11 ∈ n.primeFactors := by rw [hpf]; simp
+  have hgd := grand_dichotomy_three_five_four_primes hodd hperf hp hcop hp4 hα4 hn_eq
+    le_rfl h11lt hpf
+  have hq₄_ne13 : q₄ ≠ 13 := by
+    intro h13
+    subst h13
+    rcases hgd with ⟨_, h1⟩ | ⟨hp_in, hp20⟩
+    · omega
+    · simp only [mem_insert, mem_singleton] at hp_in
+      omega
+  have h3_ge4 : 4 ≤ n.factorization 3 := by
+    obtain ⟨_, h3_ev, h3_ge2⟩ := hmod3 3 h3_mem rfl
+    by_contra hlt
+    have hv3 : n.factorization 3 = 2 := by
+      rcases h3_ev with ⟨k, hk⟩
+      omega
+    have hσ9 : σ 1 (3 ^ 2) = 13 := by
+      rw [sigma_one_prime_pow (by decide) 2]
+      decide
+    have h13_dvd : 13 ∣ σ 1 (3 ^ n.factorization 3) := by
+      rw [hv3, hσ9]
+    have h13_mem : 13 ∈ n.primeFactors :=
+      (prime_mem_primeFactors_of_dvd_sigma_pow hperf h3_mem (by decide) (by decide) h13_dvd).1
+    rw [hpf] at h13_mem
+    simp only [mem_insert, mem_singleton] at h13_mem
+    omega
+  have h5_ge1 : 1 ≤ n.factorization 5 :=
+    ((by decide : Nat.Prime 5).dvd_iff_one_le_factorization hperf.2.ne').mp
+      (Nat.dvd_of_mem_primeFactors h5_mem)
+  have h11_ne_p : 11 ≠ p := (hmod3 11 h11_mem rfl).1
+  have h11_ge2 : 2 ≤ n.factorization 11 := (hmod3 11 h11_mem rfl).2.2
+  by_cases h5_ge2 : 2 ≤ n.factorization 5
+  · let T : Finset ℕ := {3, 5, 11}
+    let L : ℕ → ℕ := fun q ↦ if q = 3 then 4 else 2
+    have hT : T ⊆ n.primeFactors := by
+      intro q hq
+      rw [hpf]
+      simp only [T, mem_insert, mem_singleton] at hq ⊢
+      rcases hq with rfl | rfl | rfl <;> omega
+    have hL : ∀ q ∈ T, L q ≤ n.factorization q := by
+      intro q hq
+      simp only [T, mem_insert, mem_singleton] at hq
+      rcases hq with rfl | rfl | rfl
+      · exact h3_ge4
+      · exact h5_ge2
+      · exact h11_ge2
+    have hlb := abundancy_lower_bound_subset hperf hT L hL
+    dsimp only [T] at hlb
+    rw [prod_three_of_lt (by decide) (by decide), prod_three_of_lt (by decide) (by decide)] at hlb
+    dsimp only [L] at hlb
+    have hσ3 : σ 1 (3 ^ 4) = 121 := by rw [sigma_one_prime_pow (by decide) 4]; decide
+    have hσ5 : σ 1 (5 ^ 2) = 31 := by rw [sigma_one_prime_pow (by decide) 2]; decide
+    have hσ11 : σ 1 (11 ^ 2) = 133 := by rw [sigma_one_prime_pow (by decide) 2]; decide
+    rw [show (if (3 : ℕ) = 3 then 4 else 2) = 4 by decide,
+      show (if (5 : ℕ) = 3 then 4 else 2) = 2 by decide,
+      show (if (11 : ℕ) = 3 then 4 else 2) = 2 by decide, hσ3, hσ5, hσ11] at hlb
+    omega
+  · have hv5 : n.factorization 5 = 1 := by omega
+    have hp5 : p = 5 := by
+      by_contra hne
+      have hge2 := (hnon_euler 5 h5_mem (Ne.symm hne)).2
+      omega
+    have hq₄_mod10 : q₄ % 10 = 1 := by
+      rcases hgd with ⟨_, h1⟩ | ⟨_, hp20⟩
+      · exact h1
+      · omega
+    have herase : n.primeFactors.erase 5 = {3, 11, q₄} := by
+      ext x
+      simp only [hpf, mem_erase, mem_insert, mem_singleton]
+      omega
+    have hub := abundancy_upper_bound_exact_one hperf h5_mem ⟨3, by rw [herase]; simp⟩
+    rw [hv5, herase, prod_three_of_lt (by decide) h11lt, prod_three_of_lt (by decide) h11lt] at hub
+    have hσ5 : σ 1 (5 ^ 1) = 6 := by rw [sigma_one_prime_pow (by decide) 1]; decide
+    rw [hσ5] at hub
+    have hq₄_le99 : q₄ ≤ 99 := by omega
+    have hq₄_eq : q₄ = 10 * (q₄ / 10) + 1 := by omega
+    set k := q₄ / 10
+    have hk_lo : 2 ≤ k := by omega
+    have hk_hi : k ≤ 9 := by omega
+    have hq₄_cases : q₄ = 31 ∨ q₄ = 41 ∨ q₄ = 61 ∨ q₄ = 71 := by
+      interval_cases k <;> rw [hq₄_eq] at hq₄_p ⊢
+      all_goals first
+        | exact absurd hq₄_p (by decide)
+        | exact Or.inl rfl
+        | exact Or.inr (Or.inl rfl)
+        | exact Or.inr (Or.inr (Or.inl rfl))
+        | exact Or.inr (Or.inr (Or.inr rfl))
+    obtain ⟨d, r, hd, hd_odd, hr_mem, hr_ne, h2d, hpow⟩ :=
+      non_euler_has_killer_successor hodd hperf hp hcop hp4 hα4 hn_eq h11_mem h11_ne_p
+    rw [hpf] at hr_mem
+    simp only [mem_insert, mem_singleton] at hr_mem
+    rcases hr_mem with rfl | rfl | rfl | rfl
+    · exact not_two_mul_odd_prime_dvd_two_pow (k := 0) hd hd_odd h2d
+    · exact not_two_mul_odd_prime_dvd_two_pow (k := 1) hd hd_odd h2d
+    · exact hr_ne rfl
+    · rcases hq₄_cases with rfl | rfl | rfl | rfl
+      · rcases eq_or_eq_of_two_mul_odd_prime_dvd_two_pow_mul_two_primes
+            (p₁ := 3) (p₂ := 5) (k := 0) hd hd_odd (by decide) (by decide) h2d with rfl | rfl
+        · rw [eleven_pow_three_mod_thirtyone] at hpow
+          omega
+        · rw [eleven_pow_five_mod_thirtyone] at hpow
+          omega
+      · have hd5 : d = 5 := eq_of_two_mul_odd_prime_dvd_two_pow_mul_prime_pow
+          (k := 2) (m := 1) hd hd_odd (by decide) h2d
+        rw [hd5, eleven_pow_five_mod_fortyone] at hpow
+        omega
+      · rcases eq_or_eq_of_two_mul_odd_prime_dvd_two_pow_mul_two_primes
+            (p₁ := 3) (p₂ := 5) (k := 1) hd hd_odd (by decide) (by decide) h2d with rfl | rfl
+        · rw [eleven_pow_three_mod_sixtyone] at hpow
+          omega
+        · rw [eleven_pow_five_mod_sixtyone] at hpow
+          omega
+      · rcases eq_or_eq_of_two_mul_odd_prime_dvd_two_pow_mul_two_primes
+            (p₁ := 5) (p₂ := 7) (k := 0) hd hd_odd (by decide) (by decide) h2d with rfl | rfl
+        · rw [eleven_pow_five_mod_seventyone] at hpow
+          omega
+        · rw [eleven_pow_seven_mod_seventyone] at hpow
+          omega
+
+/-- **L18b** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 13, q₄}` avec
+`13 < q₄`. -/
+private theorem not_four_primes_three_five_thirteen {n q₄ : ℕ}
+    (hodd : Odd n) (hperf : Nat.Perfect n) (h13lt : 13 < q₄)
+    (hpf : n.primeFactors = {3, 5, 13, q₄}) : False := by
+  obtain ⟨p, α, m, hp, hcop, hp4, hα4, hn_eq⟩ := euler_odd_perfect n hodd hperf
+  obtain ⟨_, hnon_euler, hmod3⟩ :=
+    euler_prime_mem_and_non_euler_even hperf hp hcop hp4 hα4 hn_eq
+  have h3_mem : 3 ∈ n.primeFactors := by rw [hpf]; simp
+  have h5_mem : 5 ∈ n.primeFactors := by rw [hpf]; simp
+  have h13_mem : 13 ∈ n.primeFactors := by rw [hpf]; simp
+  have hgd := grand_dichotomy_three_five_four_primes hodd hperf hp hcop hp4 hα4 hn_eq
+    (by decide) h13lt hpf
+  have hp_eq : p = q₄ ∧ q₄ % 20 = 9 := by
+    rcases hgd with ⟨h13_1, _⟩ | ⟨hp_in, hp20⟩
+    · omega
+    · simp only [mem_insert, mem_singleton] at hp_in
+      rcases hp_in with rfl | rfl
+      · omega
+      · exact ⟨rfl, hp20⟩
+  obtain ⟨hp_q₄, hq₄_mod20⟩ := hp_eq
+  have h5_ne_p : 5 ≠ p := by omega
+  have h13_ne_p : 13 ≠ p := by omega
+  have h3_ev : Even (n.factorization 3) := (hmod3 3 h3_mem rfl).2.1
+  have h3_ge2 : 2 ≤ n.factorization 3 := (hmod3 3 h3_mem rfl).2.2
+  have h5_ge2 : 2 ≤ n.factorization 5 := (hnon_euler 5 h5_mem h5_ne_p).2
+  have h13_ge2 : 2 ≤ n.factorization 13 := (hnon_euler 13 h13_mem h13_ne_p).2
+  by_cases h3_ge4 : 4 ≤ n.factorization 3
+  · let T : Finset ℕ := {3, 5, 13}
+    let L : ℕ → ℕ := fun q ↦ if q = 3 then 4 else 2
+    have hT : T ⊆ n.primeFactors := by
+      intro q hq
+      rw [hpf]
+      simp only [T, mem_insert, mem_singleton] at hq ⊢
+      rcases hq with rfl | rfl | rfl <;> omega
+    have hL : ∀ q ∈ T, L q ≤ n.factorization q := by
+      intro q hq
+      simp only [T, mem_insert, mem_singleton] at hq
+      rcases hq with rfl | rfl | rfl
+      · exact h3_ge4
+      · exact h5_ge2
+      · exact h13_ge2
+    have hlb := abundancy_lower_bound_subset hperf hT L hL
+    dsimp only [T] at hlb
+    rw [prod_three_of_lt (by decide) (by decide), prod_three_of_lt (by decide) (by decide)] at hlb
+    dsimp only [L] at hlb
+    have hσ3 : σ 1 (3 ^ 4) = 121 := by rw [sigma_one_prime_pow (by decide) 4]; decide
+    have hσ5 : σ 1 (5 ^ 2) = 31 := by rw [sigma_one_prime_pow (by decide) 2]; decide
+    have hσ13 : σ 1 (13 ^ 2) = 183 := by rw [sigma_one_prime_pow (by decide) 2]; decide
+    rw [show (if (3 : ℕ) = 3 then 4 else 2) = 4 by decide,
+      show (if (5 : ℕ) = 3 then 4 else 2) = 2 by decide,
+      show (if (13 : ℕ) = 3 then 4 else 2) = 2 by decide, hσ3, hσ5, hσ13] at hlb
+    omega
+  · have hv3 : n.factorization 3 = 2 := by
+      rcases h3_ev with ⟨k, hk⟩
+      omega
+    have herase : n.primeFactors.erase 3 = {5, 13, q₄} := by
+      ext x
+      simp only [hpf, mem_erase, mem_insert, mem_singleton]
+      omega
+    have hub := abundancy_upper_bound_exact_one hperf h3_mem ⟨5, by rw [herase]; simp⟩
+    rw [hv3, herase, prod_three_of_lt (by decide) h13lt, prod_three_of_lt (by decide) h13lt] at hub
+    have hσ3 : σ 1 (3 ^ 2) = 13 := by rw [sigma_one_prime_pow (by decide) 2]; decide
+    rw [hσ3] at hub
+    have hq₄_eq29 : q₄ = 29 := by omega
+    subst hq₄_eq29
+    obtain ⟨d, r, hd, hd_odd, hr_mem, hr_ne, h2d, hpow⟩ :=
+      non_euler_has_killer_successor hodd hperf hp hcop hp4 hα4 hn_eq h5_mem h5_ne_p
+    rw [hpf] at hr_mem
+    simp only [mem_insert, mem_singleton] at hr_mem
+    rcases hr_mem with rfl | rfl | rfl | rfl
+    · exact not_two_mul_odd_prime_dvd_two_pow (k := 0) hd hd_odd h2d
+    · exact hr_ne rfl
+    · have hd3 : d = 3 := eq_of_two_mul_odd_prime_dvd_two_pow_mul_prime_pow
+        (k := 1) (m := 1) hd hd_odd (by decide) h2d
+      rw [hd3] at hpow
+      exact absurd hpow (by decide)
+    · have hd7 : d = 7 := eq_of_two_mul_odd_prime_dvd_two_pow_mul_prime_pow
+        (k := 1) (m := 1) hd hd_odd (by decide) h2d
+      rw [hd7, five_pow_seven_mod_twentynine] at hpow
+      omega
+
+private theorem not_prime_of_mul {n a b : ℕ} (hab : n = a * b) (ha : 1 < a) (hb : 1 < b) :
+    ¬ n.Prime := by
+  intro hp
+  rcases hp.eq_one_or_self_of_dvd a ⟨b, hab⟩ with h1 | hself
+  · omega
+  · have hlt : a < a * b := by
+      calc
+        a = a * 1 := (mul_one a).symm
+        _ < a * b := Nat.mul_lt_mul_of_pos_left hb (by omega)
+    omega
+
+private theorem prime_mod20_eq_9_le_255 {q : ℕ} (hq : q.Prime) (h17 : 17 < q) (h255 : q ≤ 255)
+    (hmod : q % 20 = 9) : (q = 29 ∨ q = 89 ∨ q = 149) ∨ q = 109 ∨ q = 229 := by
+  have hq_eq : q = 20 * (q / 20) + 9 := by omega
+  set k := q / 20
+  have hk_lo : 1 ≤ k := by omega
+  have hk_hi : k ≤ 12 := by omega
+  interval_cases k <;> rw [hq_eq] at hq ⊢
+  · exact Or.inl (Or.inl rfl)
+  · exact absurd hq (not_prime_of_mul (a := 7) (b := 7) rfl (by omega) (by omega))
+  · exact absurd hq (not_prime_of_mul (a := 3) (b := 23) rfl (by omega) (by omega))
+  · exact Or.inl (Or.inr (Or.inl rfl))
+  · exact Or.inr (Or.inl rfl)
+  · exact absurd hq (not_prime_of_mul (a := 3) (b := 43) rfl (by omega) (by omega))
+  · exact Or.inl (Or.inr (Or.inr rfl))
+  · exact absurd hq (not_prime_of_mul (a := 13) (b := 13) rfl (by omega) (by omega))
+  · exact absurd hq (not_prime_of_mul (a := 3) (b := 63) rfl (by omega) (by omega))
+  · exact absurd hq (not_prime_of_mul (a := 11) (b := 19) rfl (by omega) (by omega))
+  · exact Or.inr (Or.inr rfl)
+  · exact absurd hq (not_prime_of_mul (a := 3) (b := 83) rfl (by omega) (by omega))
+
+private theorem prime_between_11_and_30 {q : ℕ} (hq : q.Prime) (h11 : 11 ≤ q) (h30 : q ≤ 30) :
+    q = 11 ∨ q = 13 ∨ q = 17 ∨ q = 19 ∨ q = 23 ∨ q = 29 := by
+  interval_cases q
+  · exact Or.inl rfl
+  · exact absurd hq (not_prime_of_mul (a := 2) (b := 6) rfl (by omega) (by omega))
+  · exact Or.inr (Or.inl rfl)
+  · exact absurd hq (not_prime_of_mul (a := 2) (b := 7) rfl (by omega) (by omega))
+  · exact absurd hq (not_prime_of_mul (a := 3) (b := 5) rfl (by omega) (by omega))
+  · exact absurd hq (not_prime_of_mul (a := 2) (b := 8) rfl (by omega) (by omega))
+  · exact Or.inr (Or.inr (Or.inl rfl))
+  · exact absurd hq (not_prime_of_mul (a := 2) (b := 9) rfl (by omega) (by omega))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
+  · exact absurd hq (not_prime_of_mul (a := 2) (b := 10) rfl (by omega) (by omega))
+  · exact absurd hq (not_prime_of_mul (a := 3) (b := 7) rfl (by omega) (by omega))
+  · exact absurd hq (not_prime_of_mul (a := 2) (b := 11) rfl (by omega) (by omega))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+  · exact absurd hq (not_prime_of_mul (a := 2) (b := 12) rfl (by omega) (by omega))
+  · exact absurd hq (not_prime_of_mul (a := 5) (b := 5) rfl (by omega) (by omega))
+  · exact absurd hq (not_prime_of_mul (a := 2) (b := 13) rfl (by omega) (by omega))
+  · exact absurd hq (not_prime_of_mul (a := 3) (b := 9) rfl (by omega) (by omega))
+  · exact absurd hq (not_prime_of_mul (a := 2) (b := 14) rfl (by omega) (by omega))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
+  · exact absurd hq (not_prime_of_mul (a := 2) (b := 15) rfl (by omega) (by omega))
+
+/-- **L18c** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 17, q₄}` avec
+`17 < q₄`. -/
+private theorem not_four_primes_three_five_seventeen {n q₄ : ℕ}
+    (hodd : Odd n) (hperf : Nat.Perfect n) (h17lt : 17 < q₄)
+    (hpf : n.primeFactors = {3, 5, 17, q₄}) : False := by
+  obtain ⟨hq₄_p, _, _⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₄) (by rw [hpf]; simp)
+  obtain ⟨p, α, m, hp, hcop, hp4, hα4, hn_eq⟩ := euler_odd_perfect n hodd hperf
+  have hgd := grand_dichotomy_three_five_four_primes hodd hperf hp hcop hp4 hα4 hn_eq
+    (by decide) h17lt hpf
+  have hp_eq : p = q₄ ∧ q₄ % 20 = 9 := by
+    rcases hgd with ⟨h17_1, _⟩ | ⟨hp_in, hp20⟩
+    · omega
+    · simp only [mem_insert, mem_singleton] at hp_in
+      rcases hp_in with rfl | rfl
+      · omega
+      · exact ⟨rfl, hp20⟩
+  obtain ⟨hp_q₄, hq₄_mod20⟩ := hp_eq
+  have h5 := abundancy_upper_bound_primeFactors hperf
+  rw [hpf, prod_four_of_lt (by decide) (by decide) h17lt,
+    prod_four_of_lt (by decide) (by decide) h17lt] at h5
+  have hq₄_le255 : q₄ ≤ 255 := by
+    by_contra hgt
+    have h256 : 256 ≤ q₄ := by omega
+    have hbad := abundancy_bound_four (by decide : 2 ≤ 3) (by decide : 2 ≤ 5)
+      (by decide : 2 ≤ 17) (by decide : 2 ≤ 256) le_rfl le_rfl le_rfl h256 h5
+    omega
+  have hq₄_cases := prime_mod20_eq_9_le_255 hq₄_p h17lt hq₄_le255 hq₄_mod20
+  rcases hq₄_cases with h29 | rfl | rfl
+  · have h3_ne_p : 3 ≠ p := by omega
+    obtain ⟨d, r, hd, hd_odd, hr_mem, hr_ne, h2d, hpow⟩ :=
+      non_euler_has_killer_successor hodd hperf hp hcop hp4 hα4 hn_eq
+        (by rw [hpf]; simp) h3_ne_p
+    rw [hpf] at hr_mem
+    simp only [mem_insert, mem_singleton] at hr_mem
+    rcases hr_mem with rfl | rfl | rfl | rfl
+    · exact hr_ne rfl
+    · exact not_two_mul_odd_prime_dvd_two_pow (k := 1) hd hd_odd h2d
+    · exact not_two_mul_odd_prime_dvd_two_pow (k := 3) hd hd_odd h2d
+    · exact not_three_killer_target_29_89_149 hd hd_odd h29 h2d hpow
+  · subst hp_q₄
+    have h11_mem : 11 ∈ n.primeFactors :=
+      (prime_mem_primeFactors_of_dvd_euler_succ hperf hp hcop hp4 hα4 hn_eq
+        (by decide) (by decide) (by decide : 11 ∣ 109 + 1)).1
+    rw [hpf] at h11_mem
+    simp only [mem_insert, mem_singleton] at h11_mem
+    omega
+  · subst hp_q₄
+    have h23_mem : 23 ∈ n.primeFactors :=
+      (prime_mem_primeFactors_of_dvd_euler_succ hperf hp hcop hp4 hα4 hn_eq
+        (by decide) (by decide) (by decide : 23 ∣ 229 + 1)).1
+    rw [hpf] at h23_mem
+    simp only [mem_insert, mem_singleton] at h23_mem
+    omega
+
+/-- **L18d** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 19, q₄}` avec
+`19 < q₄`. -/
+private theorem not_four_primes_three_five_nineteen {n q₄ : ℕ}
+    (hodd : Odd n) (hperf : Nat.Perfect n) (h19lt : 19 < q₄)
+    (hpf : n.primeFactors = {3, 5, 19, q₄}) : False := by
+  obtain ⟨hq₄_p, _, _⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₄) (by rw [hpf]; simp)
+  obtain ⟨p, α, m, hp, hcop, hp4, hα4, hn_eq⟩ := euler_odd_perfect n hodd hperf
+  have hgd := grand_dichotomy_three_five_four_primes hodd hperf hp hcop hp4 hα4 hn_eq
+    (by decide) h19lt hpf
+  have hq₄_mod20 : q₄ % 20 = 9 := by
+    rcases hgd with ⟨h19_1, _⟩ | ⟨hp_in, hp20⟩
+    · omega
+    · simp only [mem_insert, mem_singleton] at hp_in
+      rcases hp_in with rfl | rfl
+      · omega
+      · exact hp20
+  have h5 := abundancy_upper_bound_primeFactors hperf
+  rw [hpf, prod_four_of_lt (by decide) (by decide) h19lt,
+    prod_four_of_lt (by decide) (by decide) h19lt] at h5
+  have hq₄_le95 : q₄ ≤ 95 := by
+    by_contra hgt
+    have h96 : 96 ≤ q₄ := by omega
+    have hbad := abundancy_bound_four (by decide : 2 ≤ 3) (by decide : 2 ≤ 5)
+      (by decide : 2 ≤ 19) (by decide : 2 ≤ 96) le_rfl le_rfl le_rfl h96 h5
+    omega
+  have hq₄_eq : q₄ = 20 * (q₄ / 20) + 9 := by omega
+  set k := q₄ / 20
+  have hk_lo : 1 ≤ k := by omega
+  have hk_hi : k ≤ 4 := by omega
+  have hq₄_cases : q₄ = 29 ∨ q₄ = 89 ∨ q₄ = 149 := by
+    interval_cases k <;> rw [hq₄_eq] at hq₄_p ⊢
+    all_goals first
+      | exact absurd hq₄_p (by decide)
+      | exact Or.inl rfl
+      | exact Or.inr (Or.inl rfl)
+  have h3_ne_p : 3 ≠ p := by omega
+  obtain ⟨d, r, hd, hd_odd, hr_mem, hr_ne, h2d, hpow⟩ :=
+    non_euler_has_killer_successor hodd hperf hp hcop hp4 hα4 hn_eq
+      (by rw [hpf]; simp) h3_ne_p
+  rw [hpf] at hr_mem
+  simp only [mem_insert, mem_singleton] at hr_mem
+  rcases hr_mem with rfl | rfl | rfl | rfl
+  · exact hr_ne rfl
+  · exact not_two_mul_odd_prime_dvd_two_pow (k := 1) hd hd_odd h2d
+  · have hd3 : d = 3 := eq_of_two_mul_odd_prime_dvd_two_pow_mul_prime_pow
+      (k := 0) (m := 2) hd hd_odd (by decide) h2d
+    rw [hd3] at hpow
+    exact absurd hpow (by decide)
+  · exact not_three_killer_target_29_89_149 hd hd_odd hq₄_cases h2d hpow
+
+/-- **L18e** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 23, q₄}` avec
+`23 < q₄`. -/
+private theorem not_four_primes_three_five_twentythree {n q₄ : ℕ}
+    (hodd : Odd n) (hperf : Nat.Perfect n) (h23lt : 23 < q₄)
+    (hpf : n.primeFactors = {3, 5, 23, q₄}) : False := by
+  obtain ⟨hq₄_p, _, _⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₄) (by rw [hpf]; simp)
+  obtain ⟨p, α, m, hp, hcop, hp4, hα4, hn_eq⟩ := euler_odd_perfect n hodd hperf
+  have hgd := grand_dichotomy_three_five_four_primes hodd hperf hp hcop hp4 hα4 hn_eq
+    (by decide) h23lt hpf
+  have hp_eq : p = q₄ ∧ q₄ % 20 = 9 := by
+    rcases hgd with ⟨h23_1, _⟩ | ⟨hp_in, hp20⟩
+    · omega
+    · simp only [mem_insert, mem_singleton] at hp_in
+      rcases hp_in with rfl | rfl
+      · omega
+      · exact ⟨rfl, hp20⟩
+  obtain ⟨hp_q₄, hq₄_mod20⟩ := hp_eq
+  have h5 := abundancy_upper_bound_primeFactors hperf
+  rw [hpf, prod_four_of_lt (by decide) (by decide) h23lt,
+    prod_four_of_lt (by decide) (by decide) h23lt] at h5
+  have hq₄_le50 : q₄ ≤ 50 := by
+    by_contra hgt
+    have h51 : 51 ≤ q₄ := by omega
+    have hbad := abundancy_bound_four (by decide : 2 ≤ 3) (by decide : 2 ≤ 5)
+      (by decide : 2 ≤ 23) (by decide : 2 ≤ 51) le_rfl le_rfl le_rfl h51 h5
+    omega
+  have hq₄_29 : q₄ = 29 := by
+    have hcases : q₄ = 29 ∨ q₄ = 49 := by omega
+    rcases hcases with rfl | rfl
+    · rfl
+    · exact absurd hq₄_p (by decide)
+  subst hq₄_29
+  have h5_ne_p : 5 ≠ p := by omega
+  obtain ⟨d, r, hd, hd_odd, hr_mem, hr_ne, h2d, hpow⟩ :=
+    non_euler_has_killer_successor hodd hperf hp hcop hp4 hα4 hn_eq
+      (by rw [hpf]; simp) h5_ne_p
+  rw [hpf] at hr_mem
+  simp only [mem_insert, mem_singleton] at hr_mem
+  rcases hr_mem with rfl | rfl | rfl | rfl
+  · exact not_two_mul_odd_prime_dvd_two_pow (k := 0) hd hd_odd h2d
+  · exact hr_ne rfl
+  · have hd11 : d = 11 := eq_of_two_mul_odd_prime_dvd_two_pow_mul_prime_pow
+      (k := 0) (m := 1) hd hd_odd (by decide) h2d
+    rw [hd11, five_pow_eleven_mod_twentythree] at hpow
+    omega
+  · have hd7 : d = 7 := eq_of_two_mul_odd_prime_dvd_two_pow_mul_prime_pow
+      (k := 1) (m := 1) hd hd_odd (by decide) h2d
+    rw [hd7, five_pow_seven_mod_twentynine] at hpow
+    omega
+
+/-- **L18f** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 29, q₄}` avec
+`29 < q₄`. -/
+private theorem not_four_primes_three_five_twentynine {n q₄ : ℕ}
+    (hodd : Odd n) (hperf : Nat.Perfect n) (h29lt : 29 < q₄)
+    (hpf : n.primeFactors = {3, 5, 29, q₄}) : False := by
+  obtain ⟨hq₄_p, hq₄_o, _⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₄) (by rw [hpf]; simp)
+  have h5 := abundancy_upper_bound_primeFactors hperf
+  rw [hpf, prod_four_of_lt (by decide) (by decide) h29lt,
+    prod_four_of_lt (by decide) (by decide) h29lt] at h5
+  have hq₄_le34 : q₄ ≤ 34 := by
+    by_contra hgt
+    have h35 : 35 ≤ q₄ := by omega
+    have hbad := abundancy_bound_four (by decide : 2 ≤ 3) (by decide : 2 ≤ 5)
+      (by decide : 2 ≤ 29) (by decide : 2 ≤ 35) le_rfl le_rfl le_rfl h35 h5
+    omega
+  have hq₄_31 : q₄ = 31 := by
+    have hmod := Nat.odd_iff.mp hq₄_o
+    have hcases : q₄ = 31 ∨ q₄ = 33 := by omega
+    rcases hcases with rfl | rfl
+    · rfl
+    · exact absurd hq₄_p (by decide)
+  subst hq₄_31
+  obtain ⟨p, α, m, hp, hcop, hp4, hα4, hn_eq⟩ := euler_odd_perfect n hodd hperf
+  have h3_ne_p : 3 ≠ p := by omega
+  obtain ⟨d, r, hd, hd_odd, hr_mem, hr_ne, h2d, hpow⟩ :=
+    non_euler_has_killer_successor hodd hperf hp hcop hp4 hα4 hn_eq
+      (by rw [hpf]; simp) h3_ne_p
+  rw [hpf] at hr_mem
+  simp only [mem_insert, mem_singleton] at hr_mem
+  rcases hr_mem with rfl | rfl | rfl | rfl
+  · exact hr_ne rfl
+  · exact not_two_mul_odd_prime_dvd_two_pow (k := 1) hd hd_odd h2d
+  · exact not_three_killer_target_29_89_149 hd hd_odd (Or.inl rfl) h2d hpow
+  · rcases eq_or_eq_of_two_mul_odd_prime_dvd_thirty hd h2d with rfl | rfl <;>
+      exact absurd hpow (by decide)
+
+/-- **L18** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, q₃, q₄}` avec
+`11 ≤ q₃ < q₄`. -/
+private theorem not_four_primes_three_five {n q₃ q₄ : ℕ}
+    (hodd : Odd n) (hperf : Nat.Perfect n)
+    (h11 : 11 ≤ q₃) (hqlt : q₃ < q₄)
+    (hpf : n.primeFactors = {3, 5, q₃, q₄}) : False := by
+  have h5 := abundancy_upper_bound_primeFactors hperf
+  rw [hpf, prod_four_of_lt (by decide) (by omega) hqlt,
+    prod_four_of_lt (by decide) (by omega) hqlt] at h5
+  obtain ⟨hq₃_p, _, _⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₃) (by rw [hpf]; simp)
+  obtain ⟨hq₄_p, hq₄_o, _⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₄) (by rw [hpf]; simp)
+  have hq₃_le30 : q₃ ≤ 30 := by
+    by_contra hgt
+    have h31 : 31 ≤ q₃ := by omega
+    have h37 : 37 ≤ q₄ := (next_odd_prime_ge hq₄_p hq₄_o hqlt).2.2.2.2.2 h31
+    have hbad := abundancy_bound_four (by decide : 2 ≤ 3) (by decide : 2 ≤ 5)
+      (by decide : 2 ≤ 31) (by decide : 2 ≤ 37) le_rfl le_rfl h31 h37 h5
+    omega
+  rcases prime_between_11_and_30 hq₃_p h11 hq₃_le30 with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact not_four_primes_three_five_eleven hodd hperf hqlt hpf
+  · exact not_four_primes_three_five_thirteen hodd hperf hqlt hpf
+  · exact not_four_primes_three_five_seventeen hodd hperf hqlt hpf
+  · exact not_four_primes_three_five_nineteen hodd hperf hqlt hpf
+  · exact not_four_primes_three_five_twentythree hodd hperf hqlt hpf
+  · exact not_four_primes_three_five_twentynine hodd hperf hqlt hpf
+
+/-- **L19** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, q₂, q₃, q₄}` avec
+`11 ≤ q₂ < q₃ < q₄`. -/
+private theorem not_four_primes_three_ge_eleven {n q₂ q₃ q₄ : ℕ}
+    (hodd : Odd n) (hperf : Nat.Perfect n)
+    (h11 : 11 ≤ q₂) (h23 : q₂ < q₃) (h34 : q₃ < q₄)
+    (hpf : n.primeFactors = {3, q₂, q₃, q₄}) : False := by
+  have h5 := abundancy_upper_bound_primeFactors hperf
+  rw [hpf, prod_four_of_lt (by omega) h23 h34, prod_four_of_lt (by omega) h23 h34] at h5
+  obtain ⟨hq₃_p, hq₃_o, _⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₃) (by rw [hpf]; simp)
+  obtain ⟨hq₄_p, hq₄_o, _⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₄) (by rw [hpf]; simp)
+  have h13 : 13 ≤ q₃ := (next_odd_prime_ge hq₃_p hq₃_o h23).2.2.1 h11
+  have h17 : 17 ≤ q₄ := (next_odd_prime_ge hq₄_p hq₄_o h34).2.2.2.1 h13
+  have hbad := abundancy_bound_four (by decide : 2 ≤ 3) (by decide : 2 ≤ 11)
+    (by decide : 2 ≤ 13) (by decide : 2 ≤ 17) le_rfl h11 h13 h17 h5
+  omega
+
+/-- **L20** : Si `3 ∣ n`, aucun nombre parfait impair ne vérifie `ω(n) = 4`. -/
+private theorem not_omega_eq_four_of_three_dvd {n : ℕ}
+    (hodd : Odd n) (hperf : Nat.Perfect n) (h3 : 3 ∣ n) : omega n ≠ 4 := by
+  intro h4c
+  obtain ⟨q₁, q₂, q₃, q₄, h12, h23, h34, hpf⟩ := eq_quad_lt_of_card_four h4c
+  have h3_mem : 3 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨by decide, h3, hperf.2.ne'⟩
+  obtain ⟨_, _, hq₁_3⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₁) (by rw [hpf]; simp)
+  obtain ⟨hq₂_p, hq₂_o, _⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₂) (by rw [hpf]; simp)
+  obtain ⟨hq₃_p, hq₃_o, _⟩ :=
+    odd_prime_mem_primeFactors_ge_three hodd (q := q₃) (by rw [hpf]; simp)
+  have hq₁ : q₁ = 3 := by
+    rw [hpf] at h3_mem
+    simp only [mem_insert, mem_singleton] at h3_mem
+    omega
+  subst hq₁
+  have hq₂_cases : q₂ = 5 ∨ q₂ = 7 ∨ 11 ≤ q₂ := by
+    have hmod := Nat.odd_iff.mp hq₂_o
+    by_contra hnone
+    have h9 : q₂ = 9 := by omega
+    rw [h9] at hq₂_p
+    exact absurd hq₂_p (by decide)
+  rcases hq₂_cases with rfl | rfl | h11
+  · have hq₃_ne7 : q₃ ≠ 7 := by
+      intro h
+      subst h
+      exact not_three_five_seven_mem hodd hperf (by rw [hpf]; simp) (by rw [hpf]; simp)
+        (by rw [hpf]; simp)
+    have hq₃_ge11 : 11 ≤ q₃ := by
+      have hmod := Nat.odd_iff.mp hq₃_o
+      by_contra hlt
+      have h9 : q₃ = 9 := by omega
+      rw [h9] at hq₃_p
+      exact absurd hq₃_p (by decide)
+    exact not_four_primes_three_five hodd hperf hq₃_ge11 h34 hpf
+  · have hq₃_ge11 : 11 ≤ q₃ := (next_odd_prime_ge hq₃_p hq₃_o h23).2.1 le_rfl
+    exact not_four_primes_three_seven hodd hperf hq₃_ge11 h34 hpf
+  · exact not_four_primes_three_ge_eleven hodd hperf h11 h23 h34 hpf
+
+/-- **Théorème de Sylvester (1888)** : tout nombre parfait impair possède au moins `5` facteurs
+premiers distincts (`ω(n) ≥ 5`). -/
+theorem sylvester_omega_ge_five : SylvesterOmegaGeFiveStmt := by
+  intro n hodd hperf
+  by_contra hlt
+  have hle4 : omega n ≤ 4 := by omega
+  by_cases h3 : 3 ∣ n
+  · have hgt2 : ¬ (omega n ≤ 2) := not_omega_le_two hodd hperf
+    have hne3 : omega n ≠ 3 := not_omega_eq_three_of_three_dvd hodd hperf h3
+    have hne4 : omega n ≠ 4 := not_omega_eq_four_of_three_dvd hodd hperf h3
+    omega
+  · exact not_omega_le_four_of_not_three_dvd hodd hperf h3 hle4
+
+instance : AssumeSylvesterOmegaGeFive := ⟨sylvester_omega_ge_five⟩
+
 end Assumptions.Proofs

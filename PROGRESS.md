@@ -13,8 +13,8 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 | Phase A | Socle canonique + Axes 1–4 Niveau 1 + 5 réductions | `strategy/Strategy/Proofs/*.lean` | **✅ Prouvé** | 41 théorèmes, 0 `sorry` |
 | C1–C2 | Axe 5 Niveau 1 (*abc* multi-composantes + générateur $q_*$ + fenêtre Dris) + 2 réductions | `strategy/Strategy/Proofs/MultiComponentABC.lean` | **✅ Prouvé** | 7 théorèmes, 6 `instance`s, 0 `sorry` |
 | **B2** | Acquaah–Konyagin ($P_1(N)^3 < 3N$) + corollaires inconditionnels | `assumptions/Assumptions/Proofs/AcquaahKonyagin.lean` | **✅ Prouvé** | `instance : AssumeAcquaahKonyaginUpperBound`, 7549 jobs |
-| **P1 (B1)** | Sylvester $\omega(N) \ge 5$ (`AssumeSylvesterOmegaGeFive`) | `assumptions/Assumptions/Proofs/SylvesterOmega.lean` | **🔧 En cours (~85 % prouvé)** | 1 333 lignes (49 théorèmes) compilées sans `sorry` au Cycle 1 ; reste le cas `{3, 5, q₃, q₄}` + assemblage `sylvester_omega_ge_five` + export `Assumptions/Proofs.lean` |
-| **P2 (B3)** | Dickson (1913) & Nielsen (2003) (`N < 2 ^ (4 ^ ω(N))`) | `assumptions/Assumptions/Proofs/{Dickson,Nielsen}.lean` | **⬜ À faire** | Fractions égyptiennes / suite de Sylvester |
+| **P1 (B1)** | Sylvester $\omega(N) \ge 5$ (`AssumeSylvesterOmegaGeFive`) | `assumptions/Assumptions/Proofs/SylvesterOmega.lean` | **✅ Prouvé** | `instance : AssumeSylvesterOmegaGeFive`, 1 957 lignes (71 théorèmes), `[propext, Classical.choice, Quot.sound]`, 7 551 jobs |
+| **P2 (B3)** | Dickson (1913) & Nielsen (2003) (`N < 2 ^ (4 ^ ω(N))`) | `assumptions/Assumptions/Proofs/{Nielsen,Dickson}.lean` | **✅ Prouvé** | `instance : AssumeNielsenUpperBound` & `AssumeDicksonFinite`, 1 642 + 34 lignes, `[propext, Classical.choice, Quot.sound]`, 7 555 jobs |
 | **P3 (C3)** | Ljunggren (1943) / $s = 1$ $\implies$ `GoalDrisTwoThirdsBound` | `strategy/Strategy/Proofs/NagellLjunggren.lean` | **⬜ À faire** | Ferme aussi `GoalDrisTwoThirdsBound` via `dris_two_thirds_of_no_sf_one` |
 | **P4 (C4)** | McDaniel (1970) / Steuerwald $E = 2$ | `strategy/Strategy/Proofs/SteuerwaldExtended.lean` | **⬜ À faire** | `GoalGRHBoundedEvenExponentsImpossible 2` |
 | **P5 (B4)** | Luca–Pomerance (2010) ($8N < \operatorname{rad}(N)^3$) | `assumptions/Assumptions/Proofs/LucaPomerance.lean` | **⬜ À faire** | `AssumeLucaPomeranceRadical` |
@@ -48,6 +48,24 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   2. assembler `theorem sylvester_omega_ge_five : SylvesterOmegaGeFiveStmt` et `instance : AssumeSylvesterOmegaGeFive := ⟨sylvester_omega_ge_five⟩` ;
   3. ajouter `public import Assumptions.Proofs.SylvesterOmega` dans `assumptions/Assumptions/Proofs.lean` ;
   4. auditer via `proof-auditor` (`lake build`, `grep`, `#print axioms`, `inferInstance`) puis passer à **P2 (`B3 — Dickson & Nielsen`)**.
+
+### Cycle 2 — `2026-12-17T03:18+01:00` → `03:53+01:00` — **P1 (`B1 — SylvesterOmegaGeFive`) & P2 (`B3 — Nielsen & Dickson`) terminés & audités**
+- **Objectif** : achever et auditer **P1 (`SylvesterOmega`)**, puis formaliser et auditer **P2 (`Nielsen` & `Dickson`)** dans `assumptions/Assumptions/Proofs/`.
+- **Lemmes prouvés & compilés (0 `sorry`, 0 avertissement)** :
+  - **P1 (`B1`)** — `assumptions/Assumptions/Proofs/SylvesterOmega.lean` (+624 lignes, 1 957 lignes au total, 71 théorèmes) : utilitaires modulaires sur `11 ^ d % r`, `not_three_killer_target_29_89_149`, élimination complète de `{3, 5, q₃, q₄}` (`q₃ ∈ {11, 13, 17, 19, 23, 29}`, y compris les cas à `q₄` non borné pour `q₃ ∈ {11, 13}` via `abundancy_lower_bound_subset` + `abundancy_upper_bound_exact_one`), `not_four_primes_three_ge_eleven`, `not_omega_eq_four_of_three_dvd`, **`sylvester_omega_ge_five : SylvesterOmegaGeFiveStmt`** et **`instance : AssumeSylvesterOmegaGeFive`**.
+  - **P2 (`B3`)** — `assumptions/Assumptions/Proofs/Nielsen.lean` (1 642 lignes, 39 théorèmes) : preuve 100 % sur `ℕ` (sans `ℝ`, `ℚ` ni `Real.log`, `zify` local uniquement sur 2 identités polynomiales) du Lemme 1 de Nielsen (`nielsen_prod_bound`), de la récurrence symétrique sur partitions `(U, W, Z)` (`nielsen_outer_induction`), **`nielsen_upper_bound : NielsenUpperBoundStmt`** et **`instance : AssumeNielsenUpperBound`**.
+  - **P2 (`B3`)** — `assumptions/Assumptions/Proofs/Dickson.lean` (34 lignes) : corollaire direct de `nielsen_upper_bound` via `Set.finite_Iio_nat (2 ^ (4 ^ k))`, **`dickson_finite : DicksonFiniteStmt`** et **`instance : AssumeDicksonFinite`**.
+  - `assumptions/Assumptions/Proofs.lean` : ajout de `public import Assumptions.Proofs.SylvesterOmega`, `public import Assumptions.Proofs.Nielsen` et `public import Assumptions.Proofs.Dickson`.
+- **Audits indépendants (`proof-auditor`) — APPROUVÉS (`PASS`)** :
+  - `lake build` : **OK** (7 555 jobs, 0 avertissement hors les 2 `sorry` ouverts de `PerfectNumber/OddPerfect.lean` et `PerfectNumber/EvenPerfect.lean`).
+  - `lake env lean -DwarningAsError=true` : **OK (code 0)** sur `SylvesterOmega.lean`, `Nielsen.lean`, `Dickson.lean`, `Assumptions/Proofs.lean`, `Assumptions.lean` et `Strategy.lean`.
+  - `grep` des primitives interdites : **0 occurrence** en code hors les 2 conjectures ouvertes.
+  - `#print axioms` :
+    - `Assumptions.Proofs.sylvester_omega_ge_five` : `[propext, Classical.choice, Quot.sound]`
+    - `Assumptions.Proofs.nielsen_upper_bound` : `[propext, Classical.choice, Quot.sound]`
+    - `Assumptions.Proofs.dickson_finite` : `[propext, Classical.choice, Quot.sound]`
+  - `inferInstance` validé sans collision de noms avec `Assumptions` + `Strategy` + `PerfectNumber` ouverts simultanément pour `AssumeSylvesterOmegaGeFive`, `AssumeNielsenUpperBound` et `AssumeDicksonFinite`.
+- **Prochaine action exacte (Cycle 3)** : attaquer **P3 (`C3 — Ljunggren (1943) / fermeture s = 1`)** dans `strategy/Strategy/Proofs/NagellLjunggren.lean` (+ export `strategy/Strategy/Proofs.lean`) afin de prouver `instance : GoalNoOddPerfectAlphaGeFiveSquarefreeOne` et décharger `instance : GoalDrisTwoThirdsBound` (`3 * p ^ α < 2 * m ^ 2`) via `dris_two_thirds_of_no_sf_one` (en commençant par l'esquisse atomique `math-strategist` sur l'équation de Nagell–Ljunggren $(x^n - 1)/(x - 1) = y^2$ / le cas $s = 1$ déjà préparé dans `Strategy/Proofs/EulerExponent.lean` et `DrisAndIndex.lean`).
 
 ---
 
