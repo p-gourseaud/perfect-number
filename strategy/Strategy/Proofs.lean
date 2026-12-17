@@ -13,3 +13,4 @@ public import Strategy.Proofs.DrisNarrowBandABC
 public import Strategy.Proofs.IndexBounds
 public import Strategy.Proofs.IndexABC
 public import Strategy.Proofs.GrunAndMinFac
+public import Strategy.Proofs.DrisNarrowBandTight
