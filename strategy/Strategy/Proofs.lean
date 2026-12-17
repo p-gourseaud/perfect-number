@@ -15,3 +15,4 @@ public import Strategy.Proofs.IndexABC
 public import Strategy.Proofs.GrunAndMinFac
 public import Strategy.Proofs.DrisNarrowBandTight
 public import Strategy.Proofs.AlphaGeFiveStructure
+public import Strategy.Proofs.SmallEulerPowerBounds
