@@ -12,3 +12,4 @@ public import Strategy.Proofs.SteuerwaldExtended
 public import Strategy.Proofs.DrisNarrowBandABC
 public import Strategy.Proofs.IndexBounds
 public import Strategy.Proofs.IndexABC
+public import Strategy.Proofs.GrunAndMinFac
