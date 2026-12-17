@@ -548,3 +548,7 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 - [ ] `PerfectNumber/OddPerfect.lean` ne contient plus `sorry`
 - [ ] `lake build` passe sans erreur ni avertissement inattendu
 - [ ] `#print axioms PerfectNumber.no_odd_perfect` $\subseteq$ `[propext, Classical.choice, Quot.sound]`
+
+### Cycle 22 — 2026-12-17T16:04:22+01:00 — ÉCHEC DE VALIDATION HÔTE (rollback automatique)
+- Le contrôle hôte `lake build` / `lake env lean` / intégrité a échoué en fin de cycle (code agy=0, durée=2103s).
+- Les fichiers `.lean` modifiés sur ce cycle ont été restaurés au dernier commit vert ; consulter `logs/lean_run_20261217_1256.log` pour le diagnostic exact avant de reprendre.
