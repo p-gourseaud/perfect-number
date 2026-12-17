@@ -578,6 +578,10 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   1. Relecture froide (`spec-reviewer`) du plan R13a dans `SPEC.md` ;
   2. Formalisation modulaire en 2 fichiers de 500–700 lignes : `strategy/Strategy/Proofs/OmegaSixBase.lean` (Blocs A–B : socle `_k6`, `powModB`/`smoothUpTo`, 190 paires & Régimes 1–3) puis `strategy/Strategy/Proofs/OmegaSixComplete.lean` (Blocs C–D : Régime 4, `not_five_primes_three_five_k6`, `kuhnel_omega_ge_six`, `descartesSpoof_kuhnel_complete_filter`) + export `public import Strategy.Proofs.OmegaSixComplete` dans `strategy/Strategy/Proofs.lean`.
 
+### Cycle 26 — `2026-12-17T17:25+01:00` → `17:53+01:00` — **Clôture Run #3 (timeout sur R13a, 0 fichier modifié)**
+- **Statut** : arrêté proprement au soft timeout (`1 653 s`, reste global `171 s < 900 s`) sans modification de fichier ; `lake build` vert (`7 599 jobs`), intégrité syntaxique OK, puis merge fast-forward de `exp/teamwork-oddperfect-run3` dans `main`.
+- **Prochaine action si reprise** : formaliser le bonus **R13a (`OmegaSixBase.lean` / `OmegaSixComplete.lean`)** à partir du DAG validé au Cycle 25.
+
 ---
 
 ## 3. Registre des impasses et pièges connus (NE PAS REJOUER)

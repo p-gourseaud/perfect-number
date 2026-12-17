@@ -30,7 +30,7 @@ Le **théorème d'Euclide–Euler** caractérise complètement les nombres parfa
 ├── docs/                        # Guides de bonnes pratiques Lean 4 / Mathlib (01 à 06)
 ├── litterature/                 # Revue de littérature scientifique (20 fiches chronologiques, dont IA + Lean 2026)
 ├── assumptions/                 # Traductions & preuves Lean 4 de la littérature (9 théorèmes majeurs déjà déchargés)
-├── strategy/                    # Plan d'attaque Lean 4 pour OddPerfect : 5 axes, 18 modules de preuves & réductions (0 sorry)
+├── strategy/                    # Plan d'attaque Lean 4 pour OddPerfect : 5 axes, 24 modules de preuves & réductions (0 sorry)
 ├── PROOF_PLAN.md / PROGRESS.md  # Cahier des charges & journal d'avancement des sessions autonomes
 ├── scripts/                     # Script d'orchestration autonome multi-cycles (`run_autonomous_teamwork.sh`)
 ├── lean-toolchain               # Version de Lean 4 (v4.37.0)
