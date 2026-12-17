@@ -55,12 +55,15 @@ agy --agent proof-planner --mode plan                                           
 
 ## 5. Agents spécialisés (`.agents/agents/`)
 
-Architecture orchestrée pour démontrer et auditer des théorèmes en Lean 4 (détails dans [docs/06-multi-agent-lean-workflow.md](docs/06-multi-agent-lean-workflow.md)) :
+Architecture essaim à **5 agents spécialisés** pour accélérer la recherche et garantir la rigueur en Lean 4 (détails dans [docs/06-multi-agent-lean-workflow.md](docs/06-multi-agent-lean-workflow.md)) :
 
-- **`proof-planner`** ([proof-planner.md](.agents/agents/proof-planner.md)) — *Chef de projet planificateur* (`mainAgent: true`, `subagent: true`) : fige le plan (`/plan` / `--mode plan`), décompose le théorème en DAG de lemmes atomiques, suit l'avancement et les impasses, isole les tentatives risquées et coordonne les 3 spécialistes.
-- **`math-strategist`** ([math-strategist.md](.agents/agents/math-strategist.md)) — *Mathématicien / Stratège* (`subagent: true`, lecture seule) : conçoit les preuves brouillon, vérifie cas limites et filtre anti-*spoof*, propose contre-exemples ou reformulations en cas de blocage.
-- **`lean-prover`** ([lean-prover.md](.agents/agents/lean-prover.md)) — *Formalisateur Lean / Mathlib* (`subagent: true`, `acceptEdits`) : cherche dans Mathlib, formalise chaque lemme atomique sans `sorry`, compile après chaque édition et escalade proprement les blocages (`goals`).
-- **`proof-auditor`** ([proof-auditor.md](.agents/agents/proof-auditor.md)) — *Auditeur / Vérificateur* (`subagent: true`, lecture seule) : vérifie `lake build`, l'absence de `sorry`/`axiom`/`admit`/`unsafe`/`native_decide`, `#print axioms`, la fidélité sémantique des énoncés et consigne les pièges récurrents.
+- **`proof-planner`** ([proof-planner.md](.agents/agents/proof-planner.md)) — *Orchestrateur / Planificateur* (`mainAgent: true`, `subagent: true`) : maintient [state/backlog.md](state/backlog.md), orchestre les spécialistes en parallèle (dont `run_workflow`), impose la rotation après 2 sprints bloqués et consolide les rapports `reports/sprint_XX_{progress,blockers}.md`.
+- **`math-strategist`** ([math-strategist.md](.agents/agents/math-strategist.md)) — *Explorateur théorique* (`subagent: true`, lecture seule, `xhigh`) : conçoit les esquisses sur $\sigma(n)$, $I(n) = \sigma(n)/n$ et la forme d'Euler, découpe en lemmes atomiques, applique le filtre anti-*spoof* et co-conçoit les tests de falsification.
+- **`computational-prober`** ([computational-prober.md](.agents/agents/computational-prober.md)) — *Chercheur de contre-exemples / Calcul symbolique* (`subagent: true`, Python/SymPy/NumPy + sondes `lake env lean --stdin`) : falsifie rapidement les lemmes candidats dans `proofs_or_notes/scripts/`, vérifie les inégalités en arithmétique exacte et benchmarke `decide`/`powModB` sans jamais modifier les `.lean` ni lancer `lake build`.
+- **`lean-prover`** ([lean-prover.md](.agents/agents/lean-prover.md)) — *Formalisateur Lean / Mathlib* (`subagent: true`, `acceptEdits`, `xhigh`) : formalise par blocs atomiques de 250–600 lignes sans `sorry`, compile après chaque bloc et escalade après 3 essais (`goals`).
+- **`proof-auditor`** ([proof-auditor.md](.agents/agents/proof-auditor.md)) — *Auditeur de rigueur* (`subagent: true`, lecture seule) : vérifie les 6 contrôles (`lake build`, `grep`, `#print axioms` + `inferInstance`, fidélité sémantique anti-`IMP-08`/`IMP-12`/`IMP-13`, hygiène Git, et contrôle anti-hallucination des rapports de sprint).
+
+**Persistance d'essaim** : [state/backlog.md](state/backlog.md) (file active & rotation), [proofs_or_notes/](proofs_or_notes/README.md) (scripts SymPy & DAGs parallèles), [reports/](reports/README.md) (`sprint_XX_progress.md` / `sprint_XX_blockers.md`) et [checkpoints/](checkpoints/README.md) (snapshots horodatés + commits Git automatiques).
 
 ## 6. Skills disponibles (`.agents/skills/`)
 

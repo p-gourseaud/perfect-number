@@ -25,14 +25,17 @@ Le **théorème d'Euclide–Euler** caractérise complètement les nombres parfa
 ```text
 .
 ├── AGENTS.md                    # Règles et routage pour les agents IA
-├── .agents/agents/              # 4 agents Lean spécialisés (proof-planner, math-strategist, lean-prover, proof-auditor)
+├── .agents/agents/              # 5 agents essaim (proof-planner, math-strategist, computational-prober, lean-prover, proof-auditor)
 ├── .agents/skills/              # Skills Lean 4 dédiés (proof-workflow, mathlib-search, etc.)
 ├── docs/                        # Guides de bonnes pratiques Lean 4 / Mathlib (01 à 06)
 ├── litterature/                 # Revue de littérature scientifique (20 fiches chronologiques, dont IA + Lean 2026)
 ├── assumptions/                 # Traductions & preuves Lean 4 de la littérature (9 théorèmes majeurs déjà déchargés)
 ├── strategy/                    # Plan d'attaque Lean 4 pour OddPerfect : 5 axes, 24 modules de preuves & réductions (0 sorry)
+├── state/ / reports/            # Backlog de l'essaim (`state/backlog.md`) et rapports progrès/blocages par sprint
+├── proofs_or_notes/             # Scripts Python/SymPy (`computational-prober`) et DAGs exploratoires parallèles
+├── checkpoints/                 # Snapshots horodatés automatiques en fin de sprint
 ├── PROOF_PLAN.md / PROGRESS.md  # Cahier des charges & journal d'avancement des sessions autonomes
-├── scripts/                     # Script d'orchestration autonome multi-cycles (`run_autonomous_teamwork.sh`)
+├── scripts/                     # Script d'orchestration essaim multi-pistes (`run_autonomous_teamwork.sh`)
 ├── lean-toolchain               # Version de Lean 4 (v4.37.0)
 ├── lakefile.toml                # Configuration Lake et dépendance Mathlib (v4.37.0)
 ├── lake-manifest.json           # Versions verrouillées des dépendances

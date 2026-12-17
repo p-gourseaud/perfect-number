@@ -2,10 +2,13 @@
   "permissions": {
     "allow": [
       "command(lake)",
+      "command(python3)",
       "command(grep)",
       "command(rg)",
       "command(ls)",
       "command(wc)",
+      "command(head)",
+      "command(tail)",
       "command(git status)",
       "command(git diff)",
       "command(git log)",
@@ -15,6 +18,10 @@
       "write_file(strategy/README.md)",
       "write_file(PerfectNumber/OddPerfect.lean)",
       "write_file(PROGRESS.md)",
+      "write_file(state/backlog.md)",
+      "write_file(proofs_or_notes/)",
+      "write_file(reports/)",
+      "write_file(checkpoints/)",
       "write_file(litterature/)"
     ],
     "ask": [
