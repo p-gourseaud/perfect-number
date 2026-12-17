@@ -52,7 +52,7 @@ $$
 | Silverman (1988) | [Silverman.lean](../assumptions/Assumptions/Proofs/Silverman.lean) | `AssumeSilvermanNonWieferichOfABC` : *abc* $\implies$ non-Wieferich $\gg \log x$ |
 | Hornfeck–Wirsing (1957 / 1959) | [HornfeckWirsing.lean](../assumptions/Assumptions/Proofs/HornfeckWirsing.lean) | `AssumeHornfeckWirsingDensity` : $V(x) \le \exp(c \log x / \log\log x)$ |
 
-*(Hypothèses restantes non déchargées dans `Assumptions` : 4 résultats calculatoires massifs — Iannucci $P_2, P_3$, Goto–Ohno $P_1 > 10^8$, Ochem–Rao $N > 10^{1500}$, Nielsen $\omega \ge 10$ ; 4 conjectures externes — `ABC`, `EffectiveABC`, `RH`, `GRH` ; et 1 énoncé inversé `LucaPomeranceRadicalStmt`, cf. `IMP-08` ci-dessous.)*
+*(Hypothèses restantes non déchargées dans `Assumptions` : 4 résultats calculatoires massifs — Iannucci $P_2, P_3$, Goto–Ohno $P_1 > 10^8$, Ochem–Rao $N > 10^{1500}$, Nielsen $\omega \ge 10$ ; 7 conjectures/conséquences externes dans [ExternalConjectures.lean](../assumptions/Assumptions/ExternalConjectures.lean) — `ABC`, `EffectiveABC`, `BakerExplicitABC`, `NTermABC`, `RH`, `GRH`, `EffectiveLinnikERH` ; et 1 énoncé inversé `LucaPomeranceRadicalStmt`, cf. `IMP-08` ci-dessous.)*
 
 ### B. Modules de `./strategy/` et bilan des 5 Axes (**11 modules de preuves** + `Reductions.lean`)
 
@@ -64,7 +64,7 @@ $$
 | [CyclotomicAndGraphTrack.lean](Strategy/CyclotomicAndGraphTrack.lean) / [Proofs/CyclotomicAndGraph.lean](Strategy/Proofs/CyclotomicAndGraph.lean) + [Proofs/SteuerwaldExtended.lean](Strategy/Proofs/SteuerwaldExtended.lean) | **Axe 3** — Cyclotomie $\Phi_d(q)$, Bang–Zsigmondy, graphe $G(N)$ | `GoalCyclotomicSigmaFactorization`, `GoalGraphClosure`, `GoalZsigmondyPrimitiveDivisor`, **Steuerwald (1937)** (`GoalGRHBoundedEvenExponentsImpossible 0` & `1`), **Kanold (1941)** ($e_q = 2$, $e_q \equiv 7 \pmod{15}$, $e_q = 7$), **McDaniel (1970)** ($e_q \equiv 1 \pmod 3 \implies 3^8 \mid n$, $e_q \equiv 4 \pmod 9 \implies 3^{26} \mid n$, $e_q = 4$), **Brauer (1943)** ($3 \mid n$ tout $q_0$, élimination pour tout $q_0 \not\equiv 1 \pmod 3$) | ⛔ `GoalGRHBoundedEvenExponentsImpossible 2` *(mixte $\{2, 4\}$ : ouvert, `IMP-07`)* ; 🔬 cas $E \ge 2$ arbitraire |
 | [RadicalAndSpoofTrack.lean](Strategy/RadicalAndSpoofTrack.lean) / [Proofs/RadicalAndSpoof.lean](Strategy/Proofs/RadicalAndSpoof.lean) + [Proofs/LucaPomeranceUpper.lean](Strategy/Proofs/LucaPomeranceUpper.lean) | **Axe 4** — Radical $\operatorname{rad}(N)$, fenêtres globales & anti-*spoof* | **`GoalNoOddPerfectBelow 538319925`** (algébrique), `abundancy_radical_totient_bound`, **`klurman_odd_perfect_radical_bound`** ($\operatorname{rad}(n)^{14} < n^9$), **`luca_pomerance_perfect_upper_bound`** ($\operatorname{rad}(n)^{26} < 2^{26} n^{17}$), filtres anti-*spoof* (`descartesSpoof`) | ⛔ `LucaPomeranceRadicalStmt` (`8n < rad(n)^3`, minoration inversée ouverte, `IMP-08`) ; 🔬 `GoalGlobalRadicalUpperBound`, `GoalGlobalOmegaUpperBound 9` |
 | [MultiComponentABCTrack.lean](Strategy/MultiComponentABCTrack.lean) / [Proofs/MultiComponentABC.lean](Strategy/Proofs/MultiComponentABC.lean) + [Proofs/DrisNarrowBandABC.lean](Strategy/Proofs/DrisNarrowBandABC.lean) + [Proofs/IndexBounds.lean](Strategy/Proofs/IndexBounds.lean) | **Axe 5** — Couplage multi-composantes *abc*, degrés entrants de $G(N)$ & bande de Dris | `GoalPerComponentABCBound`, `GoalIndexOneEffectiveQBound`, `GoalGraphInDegreeRadicalIdentity`, `GoalGlobalMultiComponentABCBound`, `GoalAlphaOneUniqueEulerGenerator`, `alpha_one_dris_window_unconditional`, **`dris_narrow_band_characterization`** (`m < p ⇒ α = 1 ∧ s = 1 ∧ 6 ≤ ω(n) ∧ rad(n)^12 < 4n^7`), **`small_m_odd_perfect_effective_finite`** (finitude effective sous *abc* de $\{n \mid m < p\}$), **`prod_primeFactorInDegreeFromM_dvd_index`** ($(\prod_{r \mid m} r^{\operatorname{inDeg}_m(r)}) \mid d$) | 🔧 Couplage `IndexBounds` + `MultiComponentABC` (éliminer $\operatorname{inDeg}_m$) ; 🔬 `GoalBoundedInDegreeOverlap` *(D1)*, `GoalAlphaOneDrisNarrowBandImpossible` *(D2)* |
-| [Reductions.lean](Strategy/Reductions.lean) | **Synthèse logique (0 `sorry`)** | `no_odd_perfect_of_alpha_dichotomy`, `no_odd_perfect_of_dris_dichotomy`, `no_odd_perfect_of_omega_le_nine`, `no_odd_perfect_of_radical_contradiction` *(cf. `IMP-08`)*, `no_odd_perfect_below_10_pow_1500`, `no_odd_perfect_alpha_one_of_dris_and_narrow_band`, `no_odd_perfect_of_multicomponent_abc_overlap` *(cf. `IMP-08`)* | — |
+| [Reductions.lean](Strategy/Reductions.lean) | **Synthèse logique (0 `sorry`, 9 réductions)** | `no_odd_perfect_of_alpha_dichotomy`, `no_odd_perfect_of_dris_dichotomy`, `no_odd_perfect_of_omega_le_nine`, `no_odd_perfect_of_radical_contradiction` *(cf. `IMP-08`)*, `no_odd_perfect_below_10_pow_1500`, `no_odd_perfect_alpha_one_of_dris_and_narrow_band`, `no_odd_perfect_of_multicomponent_abc_overlap` *(cf. `IMP-08`)*, **`no_odd_perfect_of_effective_bound`**, **`no_odd_perfect_alpha_one_of_narrow_band_bound`** | — |
 
 ---
 
@@ -131,15 +131,16 @@ flowchart TD
 
 ---
 
-## 5. Tableau de suivi des prochaines tâches Lean 4
+## 5. Tableau de suivi des prochaines tâches Lean 4 (Run autonome #2 : `R1` → `R6`, voir [PROOF_PLAN.md](../PROOF_PLAN.md))
 
 | Priorité | Étape | Fichier Lean cible | Objectif | Statut |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | **D0a — Couplage Axe 5.1** | `strategy/Strategy/Proofs/MultiComponentABC.lean` (ou nouveau `IndexABC.lean`) | Éliminer $\operatorname{inDeg}_m$ via `prod_primeFactorInDegreeFromM_dvd_index`, nouvelles bornes *abc* en $(d, p^\alpha, \operatorname{rad}(m))$ | **🔧 Prêt** |
-| **2** | **D0b — Classiques bonus** | `assumptions/Assumptions/Proofs/` ou `strategy/Strategy/Proofs/` | Grün (1952 : $3 P_{\min} < 2\omega + 6$), Sylvester $3 \nmid n \implies \omega \ge 8$, raffinements `IndexBounds` | **🔧 Prêt** |
-| **3** | **D1a — Assumptions ERH / *abc* fort** | `assumptions/Assumptions/ExternalConjectures.lean` | Définir proprement (en `Prop`/typeclass, sans `axiom`) Chebotarev effectif sous ERH & variante forte d'*abc* (`HigherABC` / Baker) si retenus | **🔧 À valider** |
-| **4** | **D2a — Bande étroite Dris** | `strategy/Strategy/Proofs/DrisNarrowBandABC.lean` | Exploiter $\sigma(r^{2e_r}) = q^{c_r}$ + Nagell–Ljunggren / *abc* fort vers `GoalAlphaOneDrisNarrowBandImpossible` | **🔬 Recherche** |
-| **5** | **D1b / D2b — Verrous A, B, C** | `strategy/Strategy/Proofs/` + `Reductions.lean` | Attaques conditionnelles (sous *abc* / ERH) de `GoalNoOddPerfectSmallEulerPower` (Verrou C) et `GoalNoOddPerfectAlphaGeFive` (Verrou B) | **🔬 Recherche** |
+| :---: | :--- | :--- | :--- | :---: |
+| **1** | **R1 — Couplage Axe 5.1** | `strategy/Strategy/Proofs/IndexABC.lean` | Éliminer $\operatorname{inDeg}_m$ via `prod_primeFactorInDegreeFromM_dvd_index`, bornes *abc* / `BakerExplicitABC` en $(d, p^\alpha, \operatorname{rad}(m))$ | **🔧 Prêt (Cycle 9)** |
+| **2** | **R2 — Classiques élémentaires** | `strategy/Strategy/Proofs/GrunAndMinFac.lean` | Grün (1952 : $3 P_{\min} < 2\omega + 6$), Sylvester $3 \nmid n \implies 8 \le \omega(n)$, rehaussement `GoalNoOddPerfectBelow` | **🔧 Prêt (Cycle 10)** |
+| **3** | **R3 — Bande étroite Dris** | `strategy/Strategy/Proofs/DrisNarrowBandABC.lean` (ou `DrisNarrowBandTight.lean`) | Obstructions sur $\sigma(r^{2e_r}) = q^{c_r}$ + raffinements sous `BakerExplicitABC` / `NTermABC` | **🔬 Prêt (Cycle 11)** |
+| **4** | **R4 — Verrou B (`α ≥ 5, s ≠ 1`)** | `strategy/Strategy/Proofs/AlphaGeFiveStructure.lean` | Structure cyclotomique de $s \mid m, d$ + finitude conditionnelle sous *abc* / `EffectiveLinnikERH` | **🔬 Prêt (Cycle 12)** |
+| **5** | **R5 — Verrou C (`p^α < m`)** | `strategy/Strategy/Proofs/SmallEulerPowerBounds.lean` | Couplage `15 p^α < 2 m^2`, `7431 ≤ d`, Klurman, `IndexABC` + filtre anti-*spoof* | **🔬 Prêt (Cycle 13)** |
+| **6** | **R6 — Synthèse & Assemblage** | `strategy/Strategy/Proofs/AssemblyStatus.lean` (+ `OddPerfect.lean` si fermé) | Relier toutes les `instance`s à [Reductions.lean](Strategy/Reductions.lean) (`no_odd_perfect_alpha_one_of_narrow_band_bound`) | **🏁 Prêt (Cycle 14)** |
 
 ---
 

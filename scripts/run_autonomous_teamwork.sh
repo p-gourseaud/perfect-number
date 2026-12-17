@@ -21,6 +21,7 @@ set -euo pipefail
 # Options :
 #   --hours <N>              Durée maximale en heures (défaut : 7)
 #   --cycle-minutes <M>      Durée cible d'un cycle en minutes (défaut : 35)
+#   --min-cycle-seconds <S>  Temps restant minimal pour lancer un cycle (défaut : 600)
 #   --orchestrator <mode>    teamwork (défaut, /teamwork [skip-interview])
 #                            ou planner (--agent proof-planner)
 #   --branch <nom>           Nom de la branche dédiée (défaut : horodaté)
@@ -32,6 +33,7 @@ set -euo pipefail
 
 HOURS=7
 CYCLE_MINUTES=35
+MIN_CYCLE_SECONDS=600
 ORCHESTRATOR="teamwork"
 BRANCH_NAME=""
 RESUME=0
@@ -48,6 +50,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --cycle-minutes)
       CYCLE_MINUTES="$2"
+      shift 2
+      ;;
+    --min-cycle-seconds)
+      MIN_CYCLE_SECONDS="$2"
       shift 2
       ;;
     --orchestrator)
@@ -71,7 +77,7 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     -h|--help)
-      sed -n '3,31p' "$0"
+      sed -n '3,32p' "$0"
       exit 0
       ;;
     *)
@@ -138,7 +144,7 @@ echo "[$(date -Is)] Démarrage session autonome Lean 4 (OddPerfect)"
 echo "  Dépôt        : $REPO_ROOT"
 echo "  Orchestrateur: $ORCHESTRATOR"
 echo "  Mode reprise : $RESUME"
-echo "  Durée max    : ${HOURS}h | Cycle cible : ${CYCLE_MINUTES}min"
+echo "  Durée max    : ${HOURS}h | Cycle cible : ${CYCLE_MINUTES}min | Seuil min : ${MIN_CYCLE_SECONDS}s"
 echo "  Branche      : $BRANCH_NAME"
 echo "  Paramètres   : $SETTINGS_FILE"
 [[ -n "$MODEL_OVERRIDE" ]] && echo "  Modèle forcé : $MODEL_OVERRIDE"
@@ -356,8 +362,8 @@ EXTRA_AGY_ARGS=()
 while true; do
   NOW="$(date +%s)"
   REMAINING=$((DEADLINE - NOW))
-  if (( REMAINING < 180 )); then
-    echo "[$(date -Is)] Temps imparti (${HOURS}h) atteint (reste ${REMAINING}s). Fin de la session."
+  if (( REMAINING < MIN_CYCLE_SECONDS )); then
+    echo "[$(date -Is)] Temps imparti (${HOURS}h) atteint ou insuffisant pour un cycle utile (reste ${REMAINING}s < ${MIN_CYCLE_SECONDS}s). Fin de la session."
     break
   fi
 
@@ -381,11 +387,11 @@ while true; do
   echo "========================================================================"
 
   CYCLE_PROMPT="Cycle ${CYCLE} d'une session autonome Lean 4 (budget ~${CYCLE_MINUTES} min).
-1. Lis PROOF_PLAN.md, PROGRESS.md et AGENTS.md. Ne rejoue aucune impasse de PROGRESS.md.
-2. Vérifie d'abord les fichiers déjà présents pour le jalon en cours (par ex. SylvesterOmega.lean s'il est partiellement terminé) afin de CONTINUER le travail existant au lieu de repartir de zéro.
-3. Orchestre math-strategist (esquisse atomique + cas limites + anti-spoof), lean-prover (formalisation pas à pas + lake build ciblé) et proof-auditor (lake build + #print axioms + fidélité sémantique).
-4. Respecte strictement : système module Lean v4.37.0, zéro sorry/admit/axiom/unsafe/native_decide, zéro avertissement, Assumptions n'importe jamais Strategy, aucune signature existante affaiblie.
-5. Mets à jour PROGRESS.md dès qu'un bloc significatif compile (sans attendre la toute fin du budget) et assure-toi qu'à la fin du cycle tous les fichiers .lean compilent proprement (lake build + fichier cible). Ne tente pas de git push (le script hôte valide et commite automatiquement)."
+1. Lis PROOF_PLAN.md, PROGRESS.md et AGENTS.md. Ne rejoue aucune impasse de PROGRESS.md (IMP-01 à IMP-11).
+2. Reprends exactement au prochain jalon non complété du Run #2 (R1 -> R6) en vérifiant d'abord les fichiers déjà présents afin de CONTINUER tout travail partiel au lieu de repartir de zéro.
+3. Orchestre math-strategist (esquisse atomique + cas limites + anti-spoof), lean-prover (formalisation modulaire par blocs de 300-800 lignes + lake build ciblé) et proof-auditor (lake build + -DwarningAsError=true + #print axioms + fidélité sémantique).
+4. Respecte strictement : système module Lean v4.37.0, zéro sorry/admit/axiom/unsafe/native_decide, zéro avertissement, Assumptions n'importe jamais Strategy, aucune signature existante affaiblie. Privilégie les preuves inconditionnelles sur R1-R2 et déclare explicitement toute hypothèse externe (EffectiveABC, BakerExplicitABC, NTermABC, EffectiveLinnikERH) sur R3-R6.
+5. Respecte IMP-11 : garde au moins 7 min de marge avant la fin du cycle pour l'audit proof-auditor et la mise à jour de PROGRESS.md (ne lance jamais un nouveau gros bloc à moins de 12 min du timeout). Ne tente pas de git push (le script hôte valide et commite automatiquement)."
 
   CYCLE_START="$(date +%s)"
   set +e

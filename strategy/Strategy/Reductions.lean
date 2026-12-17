@@ -152,4 +152,31 @@ theorem no_odd_perfect_of_multicomponent_abc_overlap
     OddPerfectTarget :=
   no_odd_perfect_of_radical_contradiction hLP (hOverlap hABC hGRH) hFin
 
+/-- **Réduction 7 (Générique — Élimination par borne effective)** :
+Dès que tout nombre parfait impair vérifie une majoration effective `n < B` et que
+`GoalNoOddPerfectBelowStmt B` est établi, on conclut formellement `OddPerfectTarget`. -/
+theorem no_odd_perfect_of_effective_bound (B : ℕ)
+    (hBound : ∀ n : ℕ, Odd n → Nat.Perfect n → n < B)
+    (hBelow : GoalNoOddPerfectBelowStmt B) :
+    OddPerfectTarget := by
+  intro n hodd hperf
+  exact hBelow n (hBound n hodd hperf) hodd hperf
+
+/-- **Réduction 8 (Axe 5.2 — Fermeture du Verrou A `α = 1` par borne effective sur la bande étroite de Dris)** :
+Si toute solution dans la bande étroite de Dris (`P.α = 1`, `P.v < P.u < 2 * P.v`) vérifie une
+borne effective `n < B` (comme `dris_narrow_band_effective_abc_bound` sous *abc* effectif),
+alors `GoalNoOddPerfectBelowStmt B`, `AcquaahKonyaginUpperBoundStmt`, `GoalAlphaOneDrisWindowStmt`
+et `GoalNoOddPerfectSmallEulerPowerStmt` ferment ensemble `GoalNoOddPerfectAlphaOneStmt`. -/
+theorem no_odd_perfect_alpha_one_of_narrow_band_bound (B : ℕ)
+    (hAK : AcquaahKonyaginUpperBoundStmt)
+    (hWin : GoalAlphaOneDrisWindowStmt)
+    (hNarrowBound : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
+      P.α = 1 → P.v < P.u → P.u < 2 * P.v → n < B)
+    (hBelow : GoalNoOddPerfectBelowStmt B)
+    (hSmall : GoalNoOddPerfectSmallEulerPowerStmt) :
+    GoalNoOddPerfectAlphaOneStmt := by
+  refine no_odd_perfect_alpha_one_of_dris_and_narrow_band hAK hWin ?_ hSmall
+  intro n hodd hperf P hα1 hv hu
+  exact hBelow n (hNarrowBound n hodd hperf P hα1 hv hu) hodd hperf
+
 end Strategy

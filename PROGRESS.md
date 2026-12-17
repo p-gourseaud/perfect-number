@@ -23,6 +23,17 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 | **P6 (D1–D2)** | Front de recherche (bande Dris $\alpha = 1$ / overlap $G(N)$ / indice $d$) | `strategy/Strategy/Proofs/{DrisNarrowBandABC,IndexBounds}.lean` | **🔬 Avancées majeures D1 & D2 (✅ compilées & auditées)** | **`DrisNarrowBandABC.lean`** (1 556 lignes, 10 théorèmes publics : caractérisation rigide `m < p`, `(5 ≤ α ∨ s ≠ 1) → p < m`, `(rad n)^12 < 4 n^7`, finitude *abc* de `{n | m < p}`) + **`IndexBounds.lean`** (1 185 lignes, 14 théorèmes publics, 100 % `ℕ`/`ZMod` : Chen–Chen 2012 `¬ d.Prime`, `d ≠ q^2`, `15 ≤ d`, `15 p^α < 2 m^2`, `α = 1` `d ≠ q^(2b+1)`, `4n < 5d^3`, `6435 ≤ m`, `7431 ≤ d`, et bornes Axe 5.1 sur `inDeg_m(r)` avec `(∏_{r ∣ m} r ^ inDeg_m(r)) ∣ d`, `[propext, Classical.choice, Quot.sound]`, 7 573 jobs) |
 | **P7 (E)** | Assemblage final `PerfectNumber.no_odd_perfect` | `PerfectNumber/OddPerfect.lean` | **🔬 Ouvert** | Critère d'arrêt anticipé |
 
+### Plan d'avancement du Run #2 (4 heures — Cycles 9 → 14, voir `PROOF_PLAN.md`)
+
+| Cycle cible | Jalon | Cible Lean | Statut | Notes / Axiomes |
+| :---: | :--- | :--- | :--- | :--- |
+| **Cycle 9** | **R1 — Couplage Axe 5.1 (`IndexBounds` + `MultiComponentABC`)** | `strategy/Strategy/Proofs/IndexABC.lean` | **⬜ À faire (prochain)** | Éliminer `inDeg_m` via `prod_primeFactorInDegreeFromM_dvd_index`, variantes `EffectiveABC` & `BakerExplicitABC` |
+| **Cycle 10** | **R2 — Grün (1952) & Sylvester `3 ∤ n → 8 ≤ ω(n)`** | `strategy/Strategy/Proofs/GrunAndMinFac.lean` | **⬜ À faire** | 100 % inconditionnel sur `ℕ` + rehaussement `GoalNoOddPerfectBelow` |
+| **Cycle 11** | **R3 — Bande étroite Dris (`m < p`) : obstructions & bornes fortes** | `strategy/Strategy/Proofs/DrisNarrowBandABC.lean` (ou `DrisNarrowBandTight.lean`) | **⬜ À faire** | Contraintes sur `σ(r^(2e_r)) = q^c` + raffinements `BakerExplicitABC` / `NTermABC` |
+| **Cycle 12** | **R4 — Front D1 : Verrou B (`α ≥ 5, s ≠ 1`)** | `strategy/Strategy/Proofs/AlphaGeFiveStructure.lean` | **⬜ À faire** | Structure cyclotomique de `s ∣ m & d` + finitude conditionnelle sous *abc* / `EffectiveLinnikERH` |
+| **Cycle 13** | **R5 — Front D2 : Régime `p ^ α < m` (Verrou C)** | `strategy/Strategy/Proofs/SmallEulerPowerBounds.lean` | **⬜ À faire** | Couplage `15 p^α < 2 m^2`, `7431 ≤ d`, Klurman, `IndexABC` + anti-*spoof* |
+| **Cycle 14** | **R6 — Synthèse, Réductions & Assemblage final** | `strategy/Strategy/Proofs/AssemblyStatus.lean` | **⬜ À faire** | Branchement sur `Reductions.lean` (`no_odd_perfect_alpha_one_of_narrow_band_bound`), assemblage si fermé |
+
 ---
 
 ## 2. Journal des cycles (checkpoints)
@@ -183,12 +194,9 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `grep` primitives interdites : **0 occurrence** en code hors les 2 conjectures ouvertes ; zéro diff sur les fichiers protégés et les signatures existantes ; cloisonnement Lake (`Assumptions` n'importe jamais `Strategy`) et fidélité sémantique vérifiés.
   - `#print axioms` sur les **20 nouveaux théorèmes publics** (+ les 4 préexistants de `SteuerwaldExtended.lean`) : exclusivement `[propext, Classical.choice, Quot.sound]`.
   - Test anti-collision aval multi-modules (`Assumptions`, `Assumptions.Proofs`, `Strategy`, `Strategy.Proofs`, `PerfectNumber`, `-DwarningAsError=true`) + `inferInstance` (`GoalNoOddPerfectAlphaGeFiveSquarefreeOne`, `GoalDrisTwoThirdsBound`, `GoalAlphaOneDrisWindow`, `GoalGraphInDegreeRadicalIdentity`) : **OK**, zéro collision.
-- **Prochaine action exacte (Cycle 9)** :
-  1. **Couplage Axe 5.1 (`IndexBounds` + `MultiComponentABC`)** : exploiter `prod_primeFactorInDegreeFromM_dvd_index` et `primeFactorInDegreeFromM_euler_prime_bounds` pour prouver `(∏ r ∈ n.primeFactors, r ^ primeFactorInDegreeFromM P r) ∣ σ 1 (P.m ^ 2)` (`= P.p ^ P.α * P.index`, et `∣ P.p * P.index` pour `α = 1`), puis éliminer complètement le produit des degrés entrants dans `global_multicomponent_abc_bound` afin d'obtenir de nouvelles bornes *abc* multi-composantes explicites (sans `inDeg_m`, couplées à `rad(P.m) * φ(rad(P.m)) * P.p ^ P.α * P.index` et aux bornes de radical / `omega`), avec test anti-*spoof* systématique.
-  2. **Renforcements inconditionnels `Assumptions` / `Strategy` (100 % démontrables, zéro risque)** :
-     - **Grün (1952)** dans `assumptions/Assumptions/Proofs/` ou `strategy/Strategy/Proofs/` : `3 * n.minFac < 2 * omega n + 6` (ou `¬ (3 ∣ n) → 8 ≤ omega n` / `9 ≤ omega n` dans `Assumptions`, sans importer `Strategy`) ;
-     - **Raffinement de `GoalNoOddPerfectBelow` & bornes sur `P.index` / `P.u` / `P.v`** (exploiter `m_ge_6435`, `alpha_one_index_ge_7431`, `dris_narrow_band_characterization` et `SteuerwaldExtended` pour pousser `index` hors des formes simples ou raffiner `Dris` / `Cohen–Sorli`).
-     - *(Ne pas rejouer IMP-07, IMP-08, IMP-11 ni la branche explosive Brauer `q₀ % 3 = 1`.)*
+- **Prochaine action exacte (Cycle 9 — début du Run #2 sur `exp/teamwork-oddperfect-run2`)** :
+  - Suivre la file **R1 → R6** de `PROOF_PLAN.md`, en démarrant directement par **R1 (`strategy/Strategy/Proofs/IndexABC.lean`)** : prouver `(∏ r ∈ n.primeFactors, r ^ primeFactorInDegreeFromM P r) ∣ P.p ^ P.α * P.index`, éliminer `primeFactorInDegreeFromM` dans `global_multicomponent_abc_bound` (et variante `BakerExplicitABCStmt`), auditer via `proof-auditor` avec ≥ 7 min de marge, puis enchaîner sur **R2 (`GrunAndMinFac.lean`)** au Cycle 10.
+  - *(Ne pas rejouer IMP-01 à IMP-11 ni la branche explosive Brauer `q₀ % 3 = 1`.)*
 
 ---
 

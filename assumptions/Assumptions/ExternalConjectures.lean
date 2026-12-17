@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Nat.Totient
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Assumptions.Helpers
@@ -60,5 +61,53 @@ abbrev GeneralizedRiemannHypothesisStmt : Prop :=
 
 class AssumeGeneralizedRiemannHypothesis : Prop where
   out : GeneralizedRiemannHypothesisStmt
+
+/-- **Conjecture *abc* explicite de Baker (1998 / 2004)** :
+il existe une constante absolue `C > 0` telle que pour tout `ε > 0` et tout triplet copremier
+`a + b = c` (`a, b > 0`),
+`c < C * ε ^ (-(ω(a * b * c) : ℤ)) * rad(a * b * c) ^ (1 + ε)`.
+Utile pour exploiter la dépendance explicite en `ε` et `ω` dans le couplage multi-composantes
+(cf. `litterature/2026_OpenAI_Conjecture-abc-ERH-Lean4.md`, audit sémantique humain en cours). -/
+abbrev BakerExplicitABCStmt : Prop :=
+  ∃ C : ℝ, 0 < C ∧
+    ∀ ε : ℝ, 0 < ε →
+      ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b →
+        (c : ℝ) < C * ε ^ (-(omega (a * b * c) : ℤ)) * (radical (a * b * c) : ℝ) ^ (1 + ε)
+
+class AssumeBakerExplicitABC : Prop where
+  out : BakerExplicitABCStmt
+
+/-- **Conjecture *abc* multi-termes (`NTermABC` / Browkin–Brzeziński / `SharpHigherABC`)** :
+pour tout `k ≥ 3` et tout `ε > 0`, il existe `K k ε > 0` tel que pour toute liste `L : List ℤ`
+de longueur `k` sans élément nul, globalement première entre eux, de somme nulle et sans
+sous-liste stricte non vide de somme nulle, chaque terme vérifie
+`|x| < K k ε * rad(∏ |y|) ^ (2 * k - 5 + ε)` (retrouve *abc* standard pour `k = 3`).
+Cf. `litterature/2026_OpenAI_Conjecture-abc-ERH-Lean4.md` (Family 383, audit sémantique humain en cours). -/
+abbrev NTermABCConjectureStmt (K : ℕ → ℝ → ℝ) : Prop :=
+  ∀ (k : ℕ), 3 ≤ k → ∀ ε : ℝ, 0 < ε → 0 < K k ε ∧
+    ∀ L : List ℤ, L.length = k → (∀ x ∈ L, x ≠ 0) →
+      L.foldr (fun x g ↦ Nat.gcd x.natAbs g) 0 = 1 →
+      L.sum = 0 →
+      (∀ S : List ℤ, S.Sublist L → S ≠ [] → S.length < L.length → S.sum ≠ 0) →
+      ∀ x ∈ L, (x.natAbs : ℝ) <
+        K k ε * (radical (L.map Int.natAbs).prod : ℝ) ^ (2 * (k : ℝ) - 5 + ε)
+
+class AssumeNTermABC (K : ℕ → ℝ → ℝ) : Prop where
+  out : NTermABCConjectureStmt K
+
+/-- **Borne effective de Linnik–Bach–Lagarias–Odlyzko sous ERH / GRH** :
+il existe `C > 0` tel que pour tout module `q ≥ 2` et tout `a` premier avec `q`, le plus petit
+nombre premier `p ≡ a [MOD q]` vérifie `p ≤ C * (φ(q) * log q) ^ 2`.
+Formulation opérationnelle en `ℕ` / `ℝ` évitant le trou de prolongement analytique de
+`NumberField.dedekindZeta` dans Mathlib `v4.37.0` (`dedekindZeta K s = 0` pour `Re(s) ≤ 1`).
+Cf. `litterature/2026_OpenAI_Conjecture-abc-ERH-Lean4.md` (Family 384, audit sémantique humain en cours). -/
+abbrev EffectiveLinnikERHStmt : Prop :=
+  ∃ C : ℝ, 0 < C ∧
+    ∀ q a : ℕ, 2 ≤ q → Nat.Coprime a q →
+      ∃ p : ℕ, p.Prime ∧ p % q = a % q ∧
+        (p : ℝ) ≤ C * ((q.totient : ℝ) * Real.log (q : ℝ)) ^ 2
+
+class AssumeEffectiveLinnikERH : Prop where
+  out : EffectiveLinnikERHStmt
 
 end Assumptions
