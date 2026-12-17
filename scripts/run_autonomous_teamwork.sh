@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 
 # ==============================================================================
 # Session autonome Essaim Lean 4 (`OddPerfect`) — Mode Haute Vélocité & Marathon
@@ -28,10 +29,10 @@ set -euo pipefail
 #                              * marathon-4h : 4h, sprints 35 min, 1 piste, xhigh/high
 #   --hours <N>              Durée maximale en heures (défaut : 2 en turbo-2h, 4 sinon)
 #   --cycle-minutes <M>      Durée cible d'un sprint en minutes (défaut : 18 en turbo-2h, 35 sinon)
-#   --min-cycle-seconds <S>  Temps restant minimal pour lancer un sprint (défaut : 480 / 900)
+#   --min-cycle-seconds <S>  Temps restant minimal pour lancer un sprint (défaut : 780 / 900)
 #   --parallel-tracks <1-3>  Nombre de pistes parallèles (1=Track A seule, 2=A+B, 3=A+B+C)
-#   --orchestrator <mode>    teamwork (défaut, /teamwork [skip-interview])
-#                            ou planner (--agent proof-planner)
+#   --orchestrator <mode>    Track A : teamwork (défaut) ou planner (--agent proof-planner)
+#   --scout-orchestrator <m> Track B/C : planner (défaut, synchrone), teamwork ou print
 #   --branch <nom>           Nom de la branche dédiée (défaut : horodaté)
 #   --resume                 Reprendre sur la branche dédiée courante (interdit sur main)
 #   --model <nom>            Forcer explicitement un modèle agy (optionnel)
@@ -46,6 +47,7 @@ CYCLE_MINUTES=35
 MIN_CYCLE_SECONDS=900
 PARALLEL_TRACKS=1
 ORCHESTRATOR="teamwork"
+SCOUT_ORCHESTRATOR="planner"
 BRANCH_NAME=""
 RESUME=0
 MODEL_OVERRIDE=""
@@ -64,7 +66,7 @@ for ((i=0; i<${#ARGS[@]}; i++)); do
       turbo-2h)
         HOURS=2
         CYCLE_MINUTES=18
-        MIN_CYCLE_SECONDS=480
+        MIN_CYCLE_SECONDS=780
         PARALLEL_TRACKS=2
         EFFORT_OVERRIDE="xhigh"
         REPORT_EFFORT="high"
@@ -110,6 +112,10 @@ while [[ $# -gt 0 ]]; do
       ORCHESTRATOR="$2"
       shift 2
       ;;
+    --scout-orchestrator)
+      SCOUT_ORCHESTRATOR="$2"
+      shift 2
+      ;;
     --branch)
       BRANCH_NAME="$2"
       shift 2
@@ -147,6 +153,11 @@ done
 
 if [[ "$ORCHESTRATOR" != "teamwork" && "$ORCHESTRATOR" != "planner" ]]; then
   echo "Erreur : --orchestrator doit valoir 'teamwork' ou 'planner'." >&2
+  exit 2
+fi
+
+if [[ "$SCOUT_ORCHESTRATOR" != "planner" && "$SCOUT_ORCHESTRATOR" != "teamwork" && "$SCOUT_ORCHESTRATOR" != "print" ]]; then
+  echo "Erreur : --scout-orchestrator doit valoir 'planner', 'teamwork' ou 'print'." >&2
   exit 2
 fi
 
@@ -217,7 +228,7 @@ echo "========================================================================"
 echo "[$(date -Is)] Démarrage session autonome Essaim Lean 4 (OddPerfect)"
 echo "  Dépôt          : $REPO_ROOT"
 echo "  Preset         : ${PRESET:-custom}"
-echo "  Orchestrateur  : $ORCHESTRATOR | Pistes parallèles : $PARALLEL_TRACKS"
+echo "  Orchestrateur  : Track A=$ORCHESTRATOR | Track B/C=$SCOUT_ORCHESTRATOR | Pistes : $PARALLEL_TRACKS"
 echo "  Mode reprise   : $RESUME"
 echo "  Durée max      : ${HOURS}h | Sprint cible : ${CYCLE_MINUTES}min | Seuil min : ${MIN_CYCLE_SECONDS}s"
 echo "  Branche        : $BRANCH_NAME"
@@ -635,18 +646,18 @@ MISSION :
 
   set +e
   if (( PARALLEL_TRACKS >= 2 )); then
-    echo "[$(date -Is)] [Track B] Lancement en parallèle (log : ${TRACK_B_LOG})..."
+    echo "[$(date -Is)] [Track B] Lancement en parallèle (${SCOUT_ORCHESTRATOR}, log : ${TRACK_B_LOG})..."
     (
-      run_agy_worker "$ORCHESTRATOR" "$EFFORT_OVERRIDE" "$SOFT_TIMEOUT" "$HARD_TIMEOUT" "$TRACK_B_PROMPT"
+      run_agy_worker "$SCOUT_ORCHESTRATOR" "$EFFORT_OVERRIDE" "$SOFT_TIMEOUT" "$HARD_TIMEOUT" "$TRACK_B_PROMPT"
     ) > "$TRACK_B_LOG" 2>&1 &
     PID_B=$!
     ACTIVE_PIDS+=("$PID_B")
   fi
 
   if (( PARALLEL_TRACKS >= 3 )); then
-    echo "[$(date -Is)] [Track C] Lancement en parallèle (log : ${TRACK_C_LOG})..."
+    echo "[$(date -Is)] [Track C] Lancement en parallèle (${SCOUT_ORCHESTRATOR}, log : ${TRACK_C_LOG})..."
     (
-      run_agy_worker "$ORCHESTRATOR" "$EFFORT_OVERRIDE" "$SOFT_TIMEOUT" "$HARD_TIMEOUT" "$TRACK_C_PROMPT"
+      run_agy_worker "$SCOUT_ORCHESTRATOR" "$EFFORT_OVERRIDE" "$SOFT_TIMEOUT" "$HARD_TIMEOUT" "$TRACK_C_PROMPT"
     ) > "$TRACK_C_LOG" 2>&1 &
     PID_C=$!
     ACTIVE_PIDS+=("$PID_C")

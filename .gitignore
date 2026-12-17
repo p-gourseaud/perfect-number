@@ -1,2 +1,5 @@
 /.lake
 /logs
+__pycache__/
+*.pyc
+*.pyo
