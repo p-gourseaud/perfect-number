@@ -1368,4 +1368,1869 @@ theorem alpha_mod_six_eq_five_sylvester_and_roberts
   exact ⟨h3_dvd_m, h3_dvd_n, hrob.1, hp_ne5, hp13, hp_mod7_imp, h5_imp,
     fun hm1 ↦ ⟨(hrob.2.1 hm1).1, (hrob.2.1 hm1).2.1⟩, hrob.2.2⟩
 
+/-! ### Bloc 2 — Structure cyclotomique demi-équation, obstructions mod 3 / mod 8 et indice (`100 % ℕ`/`ℤ`) -/
+
+private theorem prime_dvd_finset_prod_int_lbf {ι : Type*} (S : Finset ι) (f : ι → ℤ)
+    {q : ℕ} (hq : q.Prime) (hdvd : (q : ℤ) ∣ ∏ i ∈ S, f i) :
+    ∃ i ∈ S, (q : ℤ) ∣ f i := by
+  classical
+  induction S using Finset.induction_on with
+  | empty =>
+    rw [Finset.prod_empty] at hdvd
+    exact absurd (Int.natCast_dvd_natCast.mp hdvd) hq.not_dvd_one
+  | @insert a s ha ih =>
+    rw [Finset.prod_insert ha] at hdvd
+    have hq_int : Prime (q : ℤ) := Nat.prime_iff_prime_int.mp hq
+    rcases hq_int.dvd_or_dvd hdvd with hda | hds
+    · exact ⟨a, Finset.mem_insert_self a s, hda⟩
+    · obtain ⟨i, hi, hdi⟩ := ih hds
+      exact ⟨i, Finset.mem_insert_of_mem hi, hdi⟩
+
+private theorem mod_nine_pow_odd_not_three_dvd_lbf {p k : ℕ}
+    (hp3 : p % 3 = 2) (hp9 : p % 9 ≠ 8) (hk : Odd k) (hk3 : ¬ (3 ∣ k)) :
+    ¬ (9 ∣ p ^ k + 1) := by
+  have hp9_cases : p % 9 = 2 ∨ p % 9 = 5 := by omega
+  have hk6_cases : k % 6 = 1 ∨ k % 6 = 5 := by
+    have hk2 := Nat.odd_iff.mp hk
+    omega
+  have hp6_mod9 : p ^ 6 % 9 = 1 := by
+    rw [Nat.pow_mod]
+    rcases hp9_cases with h | h <;> rw [h]
+  have hk_split : k = 6 * (k / 6) + k % 6 := (Nat.div_add_mod k 6).symm
+  have hpk_mod9 : p ^ k % 9 = 2 ∨ p ^ k % 9 = 5 := by
+    rw [hk_split, pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod (p ^ 6) (k / 6) 9, hp6_mod9,
+      one_pow, Nat.one_mod, one_mul, Nat.mod_mod, Nat.pow_mod p (k % 6) 9]
+    rcases hp9_cases with h | h <;> rcases hk6_cases with hk1 | hk5
+    · rw [h, hk1]; decide
+    · rw [h, hk5]; decide
+    · rw [h, hk1]; decide
+    · rw [h, hk5]; decide
+  intro h9
+  have h0 : (p ^ k + 1) % 9 = 0 := Nat.mod_eq_zero_of_dvd h9
+  omega
+
+/-- **[Bloc 2 — Théorème 5 (100 % `ℕ`/`ℤ`)]** Dichotomie cyclotomique complète sur les deux
+moitiés `σ 1 (P.p ^ (k - 1)) = sA * x ^ 2` et `P.p ^ k + 1 = 2 * sB * y ^ 2` lorsque `5 ≤ P.α`
+(`k = (P.α + 1) / 2`) : facteurs `Φ_c(p)` (`c ∣ k`) sur `sA`, facteurs `p + 1` ou `Φ_{2*c}(p)`
+(`c ∣ k`, `3 ≤ c`) sur `sB`, encadrements stricts et scission exacte `3 ∣ k` vs `¬ (3 ∣ k)`
+(sans jamais affirmer `sB ≠ 1` lorsque `P.p % 8 = 1 ∧ ¬ (3 ∣ k)`). -/
+theorem alpha_ge_five_cyclotomic_half_factorization
+    (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
+    let k := (P.α + 1) / 2
+    Odd k ∧ 3 ≤ k ∧ 2 * k = P.α + 1 ∧
+    Nat.Coprime (σ 1 (P.p ^ (k - 1))) ((P.p ^ k + 1) / 2) ∧
+    ∃ sA sB x y : ℕ,
+      0 < sA ∧ 0 < sB ∧ 0 < x ∧ 0 < y ∧
+      Squarefree sA ∧ Squarefree sB ∧ Odd sA ∧ Odd sB ∧ Odd x ∧ Odd y ∧
+      Nat.Coprime sA sB ∧ Nat.Coprime x y ∧
+      P.s = sA * sB ∧ P.v = x * y ∧
+      σ 1 (P.p ^ (k - 1)) = sA * x ^ 2 ∧
+      P.p ^ k + 1 = 2 * sB * y ^ 2 ∧
+      4 * sA * x ^ 2 < P.p ^ k ∧ P.p ^ (k - 1) < sA * x ^ 2 ∧
+      sB * y ^ 2 < P.p ^ k ∧ P.p ^ k < 2 * sB * y ^ 2 ∧
+      3 ≤ sA ∧ 1 ≤ omega sA ∧ Nat.Coprime sA (P.p + 1) ∧ ¬ (P.s ∣ P.p + 1) ∧
+      (∀ q ∈ sA.primeFactors,
+        ¬ (q ∣ P.p + 1) ∧
+        ∃ c : ℕ, c ∣ k ∧ Odd c ∧ 3 ≤ c ∧
+          (q : ℤ) ∣ (Polynomial.cyclotomic c ℤ).eval (P.p : ℤ) ∧
+          (q % c = 1 ∨ q ∣ c)) ∧
+      (∀ q ∈ sB.primeFactors,
+        q ∣ P.p + 1 ∨
+        ∃ c : ℕ, c ∣ k ∧ Odd c ∧ 3 ≤ c ∧
+          (q : ℤ) ∣ (Polynomial.cyclotomic (2 * c) ℤ).eval (P.p : ℤ) ∧
+          (q % (2 * c) = 1 ∨ q ∣ c)) ∧
+      (3 ∣ k → 7 ≤ sB ∧ 39 ≤ P.s ∧ 2 ≤ omega P.s) ∧
+      (¬ (3 ∣ k) → ¬ (3 ∣ sA) ∧ 5 ≤ sA ∧ (P.p % 3 = 1 → ¬ (3 ∣ sB) ∧ ¬ (3 ∣ P.s))) := by
+  intro k
+  have hp5 : 5 ≤ P.p := hp5_lbf P
+  have hp_odd : Odd P.p := Nat.odd_iff.mpr (by have := P.hp4; omega)
+  obtain ⟨hk_odd, hk3, hk_eq, sA, sB, x, y, hsA_pos, hsB_pos, hx_pos, hy_pos,
+      hsA_sf, hsB_sf, hsA_odd, hsB_odd, hcop_sAB, hcop_xy, hs_eq, hv_eq, hA_fac, hB_fac,
+      hsA_ge3, hsA_ω1, hcop_sA_p1, hs_ndvd_p1, hsA_pf, _⟩ :=
+    alpha_ge_five_s_half_factorization n P hα5
+  change 3 ≤ k at hk3
+  obtain ⟨hsA_odd', hsB_odd', hx_odd, hy_odd, _, _, _, _, _, h4sAx2, hpk1_lt, hsBy2_lt,
+      hpk_lt_2sBy2⟩ :=
+    alpha_ge_five_half_factorization_mod_four_and_bounds n P hα5 sA sB x y
+      hsA_pos hsB_pos hx_pos hy_pos hA_fac hB_fac
+  have hcop_AB : Nat.Coprime (σ 1 (P.p ^ (k - 1))) ((P.p ^ k + 1) / 2) := by
+    refine Nat.coprime_of_dvd fun q hq hqA hqB ↦ ?_
+    have hA_odd : Odd (σ 1 (P.p ^ (k - 1))) := by
+      rw [hA_fac]
+      exact hsA_odd.mul (hx_odd.pow)
+    have hq_pk1 : q ∣ P.p ^ k + 1 := by
+      rw [show P.p ^ k + 1 = 2 * ((P.p ^ k + 1) / 2) by
+        have hpk_odd : Odd (P.p ^ k) := hp_odd.pow
+        have hpk2 : P.p ^ k % 2 = 1 := Nat.odd_iff.mp hpk_odd
+        omega]
+      exact dvd_mul_of_dvd_right hqB 2
+    have h1 : 1 + (P.p - 1) * σ 1 (P.p ^ (k - 1)) = P.p ^ k := by
+      have hsub : k - 1 + 1 = k := by omega
+      have h := one_add_pred_mul_sigma_one_prime_pow P.hp_prime (k - 1)
+      rwa [hsub] at h
+    have hq_lhs : q ∣ (P.p - 1) * σ 1 (P.p ^ (k - 1)) := dvd_mul_of_dvd_right hqA (P.p - 1)
+    have hq_2 : q ∣ 2 := by
+      have hsum : (P.p - 1) * σ 1 (P.p ^ (k - 1)) + 2 = P.p ^ k + 1 := by
+        have hpos : 1 ≤ P.p ^ k := pow_pos P.hp_prime.pos k
+        omega
+      rw [← hsum] at hq_pk1
+      exact (Nat.dvd_add_right hq_lhs).mp hq_pk1
+    have hq_eq2 : q = 2 := (Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp hq_2
+    rw [hq_eq2] at hqA
+    exact (Nat.not_even_iff_odd.mpr hA_odd) (even_iff_two_dvd.mpr hqA)
+  have hsA_pf' : ∀ q ∈ sA.primeFactors,
+      ¬ (q ∣ P.p + 1) ∧
+      ∃ c : ℕ, c ∣ k ∧ Odd c ∧ 3 ≤ c ∧
+        (q : ℤ) ∣ (Polynomial.cyclotomic c ℤ).eval (P.p : ℤ) ∧
+        (q % c = 1 ∨ q ∣ c) := by
+    intro q hq
+    obtain ⟨_, hndvd, c, hc_dvd, hc_odd, hc3, hq_phi, hmod⟩ := hsA_pf q hq
+    refine ⟨hndvd, c, hc_dvd, hc_odd, hc3, hq_phi, ?_⟩
+    rcases hmod with h1 | ⟨hqc, _, _⟩
+    · exact Or.inl h1
+    · exact Or.inr hqc
+  have hsB_pf : ∀ q ∈ sB.primeFactors,
+      q ∣ P.p + 1 ∨
+      ∃ c : ℕ, c ∣ k ∧ Odd c ∧ 3 ≤ c ∧
+        (q : ℤ) ∣ (Polynomial.cyclotomic (2 * c) ℤ).eval (P.p : ℤ) ∧
+        (q % (2 * c) = 1 ∨ q ∣ c) := by
+    intro q hq
+    have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors hq
+    have hq_dvd_sB : q ∣ sB := Nat.dvd_of_mem_primeFactors hq
+    have hq_odd : Odd q := odd_of_dvd_odd_lbf hsB_odd hq_dvd_sB
+    have hq_dvd_pk1 : q ∣ P.p ^ k + 1 := dvd_trans hq_dvd_sB ⟨2 * y ^ 2, by rw [hB_fac]; ring⟩
+    have hk_dvd_2k : k ∣ 2 * k := ⟨2, by ring⟩
+    have hpoly := Polynomial.X_pow_sub_one_mul_prod_cyclotomic_eq_X_pow_sub_one_of_dvd ℤ hk_dvd_2k
+      (by omega : 2 * k ≠ 0)
+    have heval := congrArg (Polynomial.evalRingHom (P.p : ℤ)) hpoly
+    simp only [map_mul, map_sub, map_pow, map_one, map_prod, Polynomial.coe_evalRingHom,
+      Polynomial.eval_X] at heval
+    have hdiff : (P.p : ℤ) ^ (2 * k) - 1 = ((P.p : ℤ) ^ k - 1) * ((P.p : ℤ) ^ k + 1) := by
+      rw [two_mul, pow_add]
+      ring
+    have hpk_gt1 : (1 : ℤ) < (P.p : ℤ) ^ k := by
+      have h1 : 1 < P.p ^ k := by
+        calc
+          1 < P.p := P.hp_prime.one_lt
+          _ = P.p ^ 1 := (pow_one P.p).symm
+          _ ≤ P.p ^ k := Nat.pow_le_pow_right P.hp_prime.pos (by omega)
+      exact_mod_cast h1
+    have hne0 : (P.p : ℤ) ^ k - 1 ≠ 0 := by omega
+    have hprod_eq :
+        ∏ d ∈ (2 * k).divisors \ k.divisors, (Polynomial.cyclotomic d ℤ).eval (P.p : ℤ) =
+          ((P.p ^ k + 1 : ℕ) : ℤ) := by
+      have hmul_eq : ((P.p : ℤ) ^ k - 1) *
+          ∏ d ∈ (2 * k).divisors \ k.divisors, (Polynomial.cyclotomic d ℤ).eval (P.p : ℤ) =
+          ((P.p : ℤ) ^ k - 1) * ((P.p : ℤ) ^ k + 1) := heval.trans hdiff
+      have hcancel := mul_left_cancel₀ hne0 hmul_eq
+      push_cast
+      exact hcancel
+    have hq_dvd_prod :
+        (q : ℤ) ∣ ∏ d ∈ (2 * k).divisors \ k.divisors, (Polynomial.cyclotomic d ℤ).eval (P.p : ℤ) := by
+      rw [hprod_eq]
+      exact Int.natCast_dvd_natCast.mpr hq_dvd_pk1
+    obtain ⟨d, hd_mem, hq_phi⟩ := prime_dvd_finset_prod_int_lbf _ _ hq_prime hq_dvd_prod
+    rcases Finset.mem_sdiff.mp hd_mem with ⟨hd_2k, hd_nk⟩
+    have hd_dvd_2k : d ∣ 2 * k := Nat.dvd_of_mem_divisors hd_2k
+    have hd_ndvd_k : ¬ (d ∣ k) := fun hd_k ↦
+      hd_nk (Nat.mem_divisors.mpr ⟨hd_k, by omega⟩)
+    have h2_dvd_d : 2 ∣ d := by
+      by_contra h2nd
+      have hcop_2d : Nat.Coprime d 2 := (Nat.prime_two.coprime_iff_not_dvd.mpr h2nd).symm
+      exact hd_ndvd_k (hcop_2d.dvd_of_dvd_mul_left hd_dvd_2k)
+    obtain ⟨c, rfl⟩ := h2_dvd_d
+    have hc_dvd_k : c ∣ k := Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2) hd_dvd_2k
+    have hc_odd : Odd c := odd_of_dvd_odd_lbf hk_odd hc_dvd_k
+    have hc_pos : 0 < c := Nat.pos_of_dvd_of_pos hc_dvd_k (by omega)
+    by_cases hc1 : c = 1
+    · left
+      rw [hc1, mul_one] at hq_phi
+      have hphi2 : (Polynomial.cyclotomic 2 ℤ).eval (P.p : ℤ) = ((P.p + 1 : ℕ) : ℤ) := by
+        rw [Polynomial.cyclotomic_two, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one,
+          Nat.cast_add, Nat.cast_one]
+      rw [hphi2] at hq_phi
+      exact Int.natCast_dvd_natCast.mp hq_phi
+    · right
+      have hc3 : 3 ≤ c := by
+        have := Nat.odd_iff.mp hc_odd
+        omega
+      refine ⟨c, hc_dvd_k, hc_odd, hc3, hq_phi, ?_⟩
+      rcases cyclotomic_prime_dvd_intrinsic_or_mod_eq_one P.hp_prime hp_odd (by omega : 3 ≤ 2 * c)
+          hq_prime hq_phi with hmod1 | ⟨hq_2c, _, _⟩
+      · exact Or.inl hmod1
+      · right
+        have hcop_q2 : Nat.Coprime q 2 := (Nat.prime_two.coprime_iff_not_dvd.mpr fun h2q ↦ by
+          have := Nat.odd_iff.mp hq_odd
+          have := Nat.mod_eq_zero_of_dvd h2q
+          omega).symm
+        exact hcop_q2.dvd_of_dvd_mul_left hq_2c
+  have h3_dvd_k_imp : 3 ∣ k → 7 ≤ sB ∧ 39 ≤ P.s ∧ 2 ≤ omega P.s := by
+    intro hk3_dvd
+    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _,
+        _, _, _, _, _, _, _, sB', _, y',
+        _, _, _, _, _, _, _, _, _, hy'_pos,
+        _, _, _, _, hsB'_sf, _, _,
+        _, _, _, _, hB'_fac, _, _,
+        _, _, _, _, _, _,
+        _, hsB'_ge7, _, _, hs_ge39, _, _, hω_s, _, _, _, _⟩ :=
+      alpha_mod_six_eq_five_three_factorization n P hα5 hk3_dvd
+    have heq_sB : sB = sB' := by
+      have h2eq : 2 * (sB * y ^ 2) = 2 * (sB' * y' ^ 2) := by
+        calc
+          2 * (sB * y ^ 2) = 2 * sB * y ^ 2 := by ring
+          _ = P.p ^ k + 1 := hB_fac.symm
+          _ = 2 * sB' * y' ^ 2 := hB'_fac
+          _ = 2 * (sB' * y' ^ 2) := by ring
+      have heq_sq : sB * y ^ 2 = sB' * y' ^ 2 := by omega
+      exact eq_of_squarefree_mul_sq_eq_lbf hsB_sf hsB'_sf hy_pos hy'_pos heq_sq
+    exact ⟨heq_sB ▸ hsB'_ge7, hs_ge39, hω_s⟩
+  have h3_ndvd_k_imp : ¬ (3 ∣ k) → ¬ (3 ∣ sA) ∧ 5 ≤ sA ∧ (P.p % 3 = 1 → ¬ (3 ∣ sB) ∧ ¬ (3 ∣ P.s)) := by
+    intro hk3_ndvd
+    have hp_ndvd3 : ¬ (3 ∣ P.p) := fun h3p ↦ by
+      have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three P.hp_prime).mp h3p
+      omega
+    have hp3_cases : P.p % 3 = 1 ∨ P.p % 3 = 2 := by omega
+    have hndvd3_A : ¬ (3 ∣ σ 1 (P.p ^ (k - 1))) := by
+      have hk_sub : k - 1 + 1 = k := by omega
+      rw [sigma_one_prime_pow P.hp_prime, hk_sub]
+      rcases hp3_cases with hp3_1 | hp3_2
+      · have hsum_mod3 : (∑ i ∈ Finset.range k, P.p ^ i) % 3 = k % 3 := by
+          have hpow : ∀ i : ℕ, P.p ^ i % 3 = 1 := fun i ↦ by
+            rw [Nat.pow_mod, hp3_1, one_pow]; decide
+          have hgen : ∀ m : ℕ, (∑ i ∈ Finset.range m, P.p ^ i) % 3 = m % 3 := by
+            intro m
+            induction m with
+            | zero => simp only [Finset.range_zero, Finset.sum_empty, Nat.zero_mod]
+            | succ m ih =>
+              rw [Finset.sum_range_succ, Nat.add_mod, ih, hpow m]
+              have hm3 : m % 3 < 3 := Nat.mod_lt m (by decide)
+              omega
+          exact hgen k
+        intro h3
+        have h0 : (∑ i ∈ Finset.range k, P.p ^ i) % 3 = 0 := Nat.mod_eq_zero_of_dvd h3
+        exact hk3_ndvd (Nat.dvd_of_mod_eq_zero (by omega))
+      · have hmod1 := sum_pow_mod_three_eq_one_lbf hp3_2 hk_odd
+        intro h3
+        have h0 : (∑ i ∈ Finset.range k, P.p ^ i) % 3 = 0 := Nat.mod_eq_zero_of_dvd h3
+        exact absurd (hmod1.symm.trans h0) (by decide)
+    have hndvd3_sA : ¬ (3 ∣ sA) := fun h3sA ↦ hndvd3_A (dvd_trans h3sA ⟨x ^ 2, hA_fac⟩)
+    have hsA_ge5 : 5 ≤ sA := by
+      have hsA_ne3 : sA ≠ 3 := fun h3 ↦ hndvd3_sA (h3 ▸ dvd_rfl)
+      have := Nat.odd_iff.mp hsA_odd
+      omega
+    refine ⟨hndvd3_sA, hsA_ge5, fun hp3_1 ↦ ?_⟩
+    have hpk_mod3 : P.p ^ k % 3 = 1 := by
+      rw [pow_odd_mod_three_lbf hp_ndvd3 hk_odd, hp3_1]
+    have hndvd3_pk1 : ¬ (3 ∣ P.p ^ k + 1) := fun h3 ↦ by
+      have h0 : (P.p ^ k + 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h3
+      omega
+    have hndvd3_sB : ¬ (3 ∣ sB) := fun h3sB ↦
+      hndvd3_pk1 (dvd_trans h3sB ⟨2 * y ^ 2, by rw [hB_fac]; ring⟩)
+    have hndvd3_s : ¬ (3 ∣ P.s) := by
+      rw [hs_eq]
+      intro h3s
+      rcases Nat.prime_three.dvd_mul.mp h3s with h3A | h3B
+      · exact hndvd3_sA h3A
+      · exact hndvd3_sB h3B
+    exact ⟨hndvd3_sB, hndvd3_s⟩
+  exact ⟨hk_odd, hk3, hk_eq, hcop_AB, sA, sB, x, y, hsA_pos, hsB_pos, hx_pos, hy_pos,
+    hsA_sf, hsB_sf, hsA_odd, hsB_odd, hx_odd, hy_odd, hcop_sAB, hcop_xy, hs_eq, hv_eq,
+    hA_fac, hB_fac, h4sAx2, hpk1_lt, hsBy2_lt, hpk_lt_2sBy2, hsA_ge3, hsA_ω1,
+    hcop_sA_p1, hs_ndvd_p1, hsA_pf', hsB_pf, h3_dvd_k_imp, h3_ndvd_k_imp⟩
+
+/-- **[Bloc 2 — Théorème 6 (100 % `ℕ`)]** Invariants complets modulo `4` et modulo `8` ainsi
+qu'obstructions modulo `3` (et modulo `9` / `12` / `24` / `36`) sur toute factorisation en deux
+moitiés `(sA, sB, x, y)` lorsque `5 ≤ P.α`. -/
+theorem alpha_ge_five_mod_three_and_mod_eight_obstructions
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
+    let k := (P.α + 1) / 2
+    ∀ sA sB x y : ℕ, 0 < sA → 0 < sB → 0 < x → 0 < y →
+      σ 1 (P.p ^ (k - 1)) = sA * x ^ 2 → P.p ^ k + 1 = 2 * sB * y ^ 2 → P.s = sA * sB →
+      (P.p % 4 = 1 ∧ P.α % 4 = 1 ∧ (P.p % 8 = 1 ∨ P.p % 8 = 5) ∧ (P.α % 8 = 1 ∨ P.α % 8 = 5)) ∧
+      (n % 8 = P.p % 8 ∧ P.index % 4 = P.s % 4) ∧
+      (sA % 4 = k % 4 ∧ sB % 4 = ((P.p + 1) / 2) % 4) ∧
+      ((P.α % 8 = 1 ↔ k % 4 = 1) ∧ (P.α % 8 = 5 ↔ k % 4 = 3)) ∧
+      ((P.p % 8 = 1 → sB % 4 = 1) ∧
+        (P.p % 8 = 5 → sB % 4 = 3 ∧ 3 ≤ sB ∧ 2 ≤ omega P.s ∧ 15 ≤ P.s)) ∧
+      ((P.α % 8 = 1 → sA % 4 = 1 ∧ 5 ≤ sA) ∧ (P.α % 8 = 5 → sA % 4 = 3)) ∧
+      (P.s % 4 = 1 ↔ (P.p % 8 = 1 ↔ P.α % 8 = 1)) ∧
+      (P.s % 4 = 3 ↔ ((P.p % 8 = 1 ∧ P.α % 8 = 5) ∨ (P.p % 8 = 5 ∧ P.α % 8 = 1))) ∧
+      (∀ q : ℕ, Odd q → (q % 8 = 1 ∨ q % 8 = 3 ∨ q % 8 = 5 ∨ q % 8 = 7) ∧ q ^ 2 % 8 = 1) ∧
+      (P.p % 3 = 1 ∨ P.p % 3 = 2) ∧
+      (P.p % 3 = 1 → ¬ (3 ∣ k) → ¬ (3 ∣ P.s) ∧ ¬ (3 ∣ P.v) ∧ ¬ (3 ∣ sA) ∧ ¬ (3 ∣ sB)) ∧
+      (P.p % 3 = 1 → 3 ∣ k → 3 ∣ P.m ∧ 3 ∣ n ∧ n % 36 = 9) ∧
+      (P.p % 3 = 2 → ¬ (3 ∣ sA) ∧ ¬ (3 ∣ x) ∧ 3 ∣ P.m ∧ 3 ∣ n ∧ n % 36 = 9 ∧
+        (¬ (3 ∣ k) → P.p % 9 ≠ 8 → 3 ∣ sB ∧ 3 ∣ P.s)) ∧
+      (¬ (3 ∣ n) → P.p % 12 = 1 ∧ n % 12 = 1 ∧ ¬ (3 ∣ k) ∧
+        ¬ (3 ∣ P.s) ∧ ¬ (3 ∣ P.v) ∧ ¬ (3 ∣ sA) ∧ ¬ (3 ∣ sB) ∧
+        (P.p % 8 = 1 ↔ n % 24 = 1) ∧ (P.p % 8 = 5 ↔ n % 24 = 13)) := by
+  intro k sA sB x y hsA_pos hsB_pos hx_pos hy_pos hA_fac hB_fac hs_eq
+  have hp5 : 5 ≤ P.p := hp5_lbf P
+  have hk_odd : Odd k := Nat.odd_iff.mpr (by have := P.hα4; omega)
+  have hk_eq : 2 * k = P.α + 1 := by have := P.hα4; omega
+  have hp_ndvd3 : ¬ (3 ∣ P.p) := fun h3p ↦ by
+    have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three P.hp_prime).mp h3p
+    omega
+  have hp3_cases : P.p % 3 = 1 ∨ P.p % 3 = 2 := by omega
+  have hsA_sf : Squarefree sA := P.hs_squarefree.squarefree_of_dvd ⟨sB, hs_eq⟩
+  have hsB_sf : Squarefree sB := P.hs_squarefree.squarefree_of_dvd ⟨sA, by rw [hs_eq, mul_comm]⟩
+  obtain ⟨_, _, _, _, hsA_mod4, hsB_mod4, hp8_1, hα8_1, hα8_5, _⟩ :=
+    alpha_ge_five_half_factorization_mod_four_and_bounds n P hα5 sA sB x y
+      hsA_pos hsB_pos hx_pos hy_pos hA_fac hB_fac
+  have heul := euler_s_index_mod_congruences n hodd hperf P
+  have hmod48_basic : P.p % 4 = 1 ∧ P.α % 4 = 1 ∧
+      (P.p % 8 = 1 ∨ P.p % 8 = 5) ∧ (P.α % 8 = 1 ∨ P.α % 8 = 5) :=
+    ⟨P.hp4, P.hα4, by have := P.hp4; omega, by have := P.hα4; omega⟩
+  have hn_ind : n % 8 = P.p % 8 ∧ P.index % 4 = P.s % 4 := ⟨heul.2.1, heul.2.2.1⟩
+  have hk_mod4_iff : (P.α % 8 = 1 ↔ k % 4 = 1) ∧ (P.α % 8 = 5 ↔ k % 4 = 3) := by
+    have := P.hα4
+    constructor <;> constructor <;> intro h <;> omega
+  have hp8_5_imp : P.p % 8 = 5 → sB % 4 = 3 ∧ 3 ≤ sB ∧ 2 ≤ omega P.s ∧ 15 ≤ P.s := by
+    intro hp8
+    obtain ⟨_, _, _, sA', sB', x', y', _, hsB'_pos, _, hy'_pos, _, hsB'_sf, _, _, _, _,
+        _, _, hA'_fac, hB'_fac, _, _, _, _, _, hmod8_5⟩ :=
+      alpha_ge_five_s_half_factorization n P hα5
+    have hsB_eq : sB = sB' := by
+      have h2eq : 2 * (sB * y ^ 2) = 2 * (sB' * y' ^ 2) := by
+        calc
+          2 * (sB * y ^ 2) = 2 * sB * y ^ 2 := by ring
+          _ = P.p ^ k + 1 := hB_fac.symm
+          _ = 2 * sB' * y' ^ 2 := hB'_fac
+          _ = 2 * (sB' * y' ^ 2) := by ring
+      exact eq_of_squarefree_mul_sq_eq_lbf hsB_sf hsB'_sf hy_pos hy'_pos (by omega)
+    obtain ⟨hsB'_3, hsB'_mod4, hω_s, hs_15⟩ := hmod8_5 hp8
+    rw [← hsB_eq] at hsB'_3 hsB'_mod4
+    exact ⟨hsB'_mod4, hsB'_3, hω_s, hs_15⟩
+  have hs_mod4_3_iff :
+      P.s % 4 = 3 ↔ ((P.p % 8 = 1 ∧ P.α % 8 = 5) ∨ (P.p % 8 = 5 ∧ P.α % 8 = 1)) := by
+    have hs_odd : Odd P.s := odd_of_dvd_odd_lbf hodd (by
+      have hs_m : P.s ∣ P.m := ⟨P.u * P.v, by dsimp only [OddPerfectParams.m]; ring⟩
+      conv_rhs => rw [P.hn_eq]
+      exact dvd_mul_of_dvd_right (dvd_pow hs_m (by decide)) _)
+    have hs4_cases : P.s % 4 = 1 ∨ P.s % 4 = 3 := by
+      have := Nat.odd_iff.mp hs_odd
+      omega
+    have hp8_c := hmod48_basic.2.2.1
+    have hα8_c := hmod48_basic.2.2.2
+    have h1 := heul.2.2.2.1
+    constructor
+    · intro hs3
+      have hnot : ¬ (P.p % 8 = 1 ↔ P.α % 8 = 1) := fun hiff ↦ by
+        have := h1.mpr hiff
+        omega
+      rcases hp8_c with hp1 | hp5 <;> rcases hα8_c with hα1 | hα5'
+      · exact absurd ⟨fun _ ↦ hα1, fun _ ↦ hp1⟩ hnot
+      · exact Or.inl ⟨hp1, hα5'⟩
+      · exact Or.inr ⟨hp5, hα1⟩
+      · exfalso
+        exact hnot ⟨fun hp1 ↦ by omega, fun hα1 ↦ by omega⟩
+    · intro hdisj
+      have hnot : ¬ (P.p % 8 = 1 ↔ P.α % 8 = 1) := by
+        rcases hdisj with ⟨hp1, hα5'⟩ | ⟨hp5, hα1⟩
+        · intro hiff; have := hiff.mp hp1; omega
+        · intro hiff; have := hiff.mpr hα1; omega
+      have hne1 : P.s % 4 ≠ 1 := fun hs1 ↦ hnot (h1.mp hs1)
+      omega
+  have hodd_sq8 : ∀ q : ℕ, Odd q → (q % 8 = 1 ∨ q % 8 = 3 ∨ q % 8 = 5 ∨ q % 8 = 7) ∧ q ^ 2 % 8 = 1 := by
+    intro q hq
+    have hq8 : q % 8 = 1 ∨ q % 8 = 3 ∨ q % 8 = 5 ∨ q % 8 = 7 := by
+      have := Nat.odd_iff.mp hq
+      omega
+    refine ⟨hq8, ?_⟩
+    rw [sq, Nat.mul_mod]
+    rcases hq8 with h | h | h | h <;> rw [h]
+  have hσ_dvd_2n : σ 1 (P.p ^ P.α) ∣ 2 * n := by
+    have hmul : σ 1 (P.p ^ P.α) * σ 1 (P.m ^ 2) = 2 * n := by
+      rw [P.hsigma_p, P.hsigma_m]
+      conv_rhs => rw [P.hn_eq]
+      ring
+    exact ⟨σ 1 (P.m ^ 2), hmul.symm⟩
+  have hmod3_1_notk : P.p % 3 = 1 → ¬ (3 ∣ k) →
+      ¬ (3 ∣ P.s) ∧ ¬ (3 ∣ P.v) ∧ ¬ (3 ∣ sA) ∧ ¬ (3 ∣ sB) := by
+    intro hp3_1 hk3_ndvd
+    have hndvd3_A : ¬ (3 ∣ σ 1 (P.p ^ (k - 1))) := by
+      have hk_sub : k - 1 + 1 = k := by omega
+      rw [sigma_one_prime_pow P.hp_prime, hk_sub]
+      have hpow : ∀ i : ℕ, P.p ^ i % 3 = 1 := fun i ↦ by
+        rw [Nat.pow_mod, hp3_1, one_pow]; decide
+      have hgen : ∀ m : ℕ, (∑ i ∈ Finset.range m, P.p ^ i) % 3 = m % 3 := by
+        intro m
+        induction m with
+        | zero => simp only [Finset.range_zero, Finset.sum_empty, Nat.zero_mod]
+        | succ m ih =>
+          rw [Finset.sum_range_succ, Nat.add_mod, ih, hpow m]
+          have hm3 : m % 3 < 3 := Nat.mod_lt m (by decide)
+          omega
+      intro h3
+      have h0 : (∑ i ∈ Finset.range k, P.p ^ i) % 3 = 0 := Nat.mod_eq_zero_of_dvd h3
+      have hkm := hgen k
+      exact hk3_ndvd (Nat.dvd_of_mod_eq_zero (by omega))
+    have hndvd3_sA : ¬ (3 ∣ sA) := fun h3sA ↦ hndvd3_A (dvd_trans h3sA ⟨x ^ 2, hA_fac⟩)
+    have hpk_mod3 : P.p ^ k % 3 = 1 := by
+      rw [pow_odd_mod_three_lbf hp_ndvd3 hk_odd, hp3_1]
+    have hndvd3_pk1 : ¬ (3 ∣ P.p ^ k + 1) := fun h3 ↦ by
+      have h0 : (P.p ^ k + 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h3
+      omega
+    have hndvd3_sB : ¬ (3 ∣ sB) := fun h3sB ↦
+      hndvd3_pk1 (dvd_trans h3sB ⟨2 * y ^ 2, by rw [hB_fac]; ring⟩)
+    have hndvd3_s : ¬ (3 ∣ P.s) := by
+      rw [hs_eq]
+      intro h3s
+      rcases Nat.prime_three.dvd_mul.mp h3s with h3A | h3B
+      · exact hndvd3_sA h3A
+      · exact hndvd3_sB h3B
+    have hndvd3_v : ¬ (3 ∣ P.v) := by
+      intro h3v
+      have h3_2sv2 : 3 ∣ 2 * P.s * P.v ^ 2 :=
+        dvd_mul_of_dvd_right (dvd_pow h3v (by decide)) _
+      have hα_2k : P.α = 2 * k - 1 := by omega
+      have hfac : 2 * P.s * P.v ^ 2 = σ 1 (P.p ^ (k - 1)) * (P.p ^ k + 1) := by
+        rw [← P.hsigma_p, hα_2k]
+        exact sigma_one_prime_pow_factor_half_lbf P.hp_prime (by omega)
+      rw [hfac] at h3_2sv2
+      rcases Nat.prime_three.dvd_mul.mp h3_2sv2 with h3A | h3B
+      · exact hndvd3_A h3A
+      · exact hndvd3_pk1 h3B
+    exact ⟨hndvd3_s, hndvd3_v, hndvd3_sA, hndvd3_sB⟩
+  have hmod3_1_k : P.p % 3 = 1 → 3 ∣ k → 3 ∣ P.m ∧ 3 ∣ n ∧ n % 36 = 9 := by
+    intro _ hk3_dvd
+    have hsyl := alpha_mod_six_eq_five_sylvester_and_roberts n hodd hperf P hα5 hk3_dvd
+    exact ⟨hsyl.1, hsyl.2.1, hsyl.2.2.1⟩
+  have hmod3_2 : P.p % 3 = 2 →
+      ¬ (3 ∣ sA) ∧ ¬ (3 ∣ x) ∧ 3 ∣ P.m ∧ 3 ∣ n ∧ n % 36 = 9 ∧
+      (¬ (3 ∣ k) → P.p % 9 ≠ 8 → 3 ∣ sB ∧ 3 ∣ P.s) := by
+    intro hp3_2
+    have hndvd3_A : ¬ (3 ∣ σ 1 (P.p ^ (k - 1))) := by
+      have hk_sub : k - 1 + 1 = k := by omega
+      rw [sigma_one_prime_pow P.hp_prime, hk_sub]
+      have hmod1 := sum_pow_mod_three_eq_one_lbf hp3_2 hk_odd
+      intro h3
+      have h0 : (∑ i ∈ Finset.range k, P.p ^ i) % 3 = 0 := Nat.mod_eq_zero_of_dvd h3
+      exact absurd (hmod1.symm.trans h0) (by decide)
+    have hndvd3_sA : ¬ (3 ∣ sA) := fun h3sA ↦ hndvd3_A (dvd_trans h3sA ⟨x ^ 2, hA_fac⟩)
+    have hndvd3_x : ¬ (3 ∣ x) := fun h3x ↦ by
+      have h3x2 : 3 ∣ x ^ 2 := dvd_pow h3x (by decide : 2 ≠ 0)
+      exact hndvd3_A (dvd_trans h3x2 ⟨sA, by rw [hA_fac, mul_comm]⟩)
+    have h3_p1 : 3 ∣ P.p + 1 := Nat.dvd_of_mod_eq_zero (by omega)
+    have hp1_dvd_σ : P.p + 1 ∣ σ 1 (P.p ^ P.α) := by
+      have hα_2k : P.α = 2 * k - 1 := by omega
+      rw [hα_2k, sigma_one_prime_pow_factor_half_lbf P.hp_prime (by omega)]
+      exact dvd_mul_of_dvd_right (add_one_dvd_pow_add_one_of_odd_lbf hk_odd) _
+    have h3_2sv2 : 3 ∣ 2 * P.s * P.v ^ 2 := by
+      rw [← P.hsigma_p]
+      exact dvd_trans h3_p1 hp1_dvd_σ
+    have h3_sv2 : 3 ∣ P.s * P.v ^ 2 :=
+      (by decide : Nat.Coprime 3 2).dvd_of_dvd_mul_left
+        (by rwa [show 2 * P.s * P.v ^ 2 = 2 * (P.s * P.v ^ 2) by ring] at h3_2sv2)
+    have h3_m : 3 ∣ P.m := by
+      rcases Nat.prime_three.dvd_mul.mp h3_sv2 with h3s | h3v2
+      · exact dvd_trans h3s ⟨P.u * P.v, by dsimp only [OddPerfectParams.m]; ring⟩
+      · exact dvd_trans (Nat.prime_three.dvd_of_dvd_pow h3v2)
+          ⟨P.s * P.u, by dsimp only [OddPerfectParams.m]; ring⟩
+    have h3_n : 3 ∣ n := by
+      rw [P.hn_eq]
+      exact dvd_mul_of_dvd_right (dvd_trans h3_m (dvd_pow_self P.m (by decide))) _
+    have hn36 : n % 36 = 9 := (roberts_touchard_congruence_refinement n hodd hperf P).2.2 h3_n |>.1
+    have hnot3k_imp : ¬ (3 ∣ k) → P.p % 9 ≠ 8 → 3 ∣ sB ∧ 3 ∣ P.s := by
+      intro hk3_ndvd hp9
+      have hnot9 : ¬ (9 ∣ P.p ^ k + 1) :=
+        mod_nine_pow_odd_not_three_dvd_lbf hp3_2 hp9 hk_odd hk3_ndvd
+      have h3_pk1 : 3 ∣ P.p ^ k + 1 :=
+        dvd_trans h3_p1 (add_one_dvd_pow_add_one_of_odd_lbf hk_odd)
+      rw [hB_fac] at h3_pk1 hnot9
+      have h3_sBy2 : 3 ∣ sB * y ^ 2 :=
+        (by decide : Nat.Coprime 3 2).dvd_of_dvd_mul_left
+          (by rwa [show 2 * sB * y ^ 2 = 2 * (sB * y ^ 2) by ring] at h3_pk1)
+      have hndvd3_y : ¬ (3 ∣ y) := fun h3y ↦ by
+        have h9y2 : 9 ∣ y ^ 2 := by simpa only [sq] using Nat.mul_dvd_mul h3y h3y
+        exact hnot9 (dvd_mul_of_dvd_right h9y2 (2 * sB))
+      have h3_sB : 3 ∣ sB := by
+        rcases Nat.prime_three.dvd_mul.mp h3_sBy2 with h3sB | h3y2
+        · exact h3sB
+        · exact absurd (Nat.prime_three.dvd_of_dvd_pow h3y2) hndvd3_y
+      exact ⟨h3_sB, hs_eq ▸ dvd_mul_of_dvd_right h3_sB sA⟩
+    exact ⟨hndvd3_sA, hndvd3_x, h3_m, h3_n, hn36, hnot3k_imp⟩
+  have hnot3n : ¬ (3 ∣ n) → P.p % 12 = 1 ∧ n % 12 = 1 ∧ ¬ (3 ∣ k) ∧
+      ¬ (3 ∣ P.s) ∧ ¬ (3 ∣ P.v) ∧ ¬ (3 ∣ sA) ∧ ¬ (3 ∣ sB) ∧
+      (P.p % 8 = 1 ↔ n % 24 = 1) ∧ (P.p % 8 = 5 ↔ n % 24 = 13) := by
+    intro h3n
+    obtain ⟨hp12, hn12, h24_1, h24_5⟩ := (roberts_touchard_congruence_refinement n hodd hperf P).2.1 h3n
+    have hp3_1 : P.p % 3 = 1 := by omega
+    have hk3_ndvd : ¬ (3 ∣ k) := fun hk3 ↦ h3n (hmod3_1_k hp3_1 hk3).2.1
+    obtain ⟨hns, hnv, hnsA, hnsB⟩ := hmod3_1_notk hp3_1 hk3_ndvd
+    exact ⟨hp12, hn12, hk3_ndvd, hns, hnv, hnsA, hnsB, h24_1.symm, h24_5.symm⟩
+  exact ⟨hmod48_basic, hn_ind, ⟨hsA_mod4, hsB_mod4⟩, hk_mod4_iff,
+    ⟨hp8_1, hp8_5_imp⟩, ⟨fun h ↦ ⟨(hα8_1 h).2.1, (hα8_1 h).2.2 hsA_sf⟩, fun h ↦ (hα8_5 h).2⟩,
+    heul.2.2.2.1, hs_mod4_3_iff, hodd_sq8, hp3_cases, hmod3_1_notk, hmod3_1_k, hmod3_2, hnot3n⟩
+
+/-- **[Bloc 2 — Théorème 7 (100 % `ℕ`)]** Structure complète de l'indice `P.index`, des
+fonctions `omega` et `bigOmega`, borne `6125 * (radical n) ^ 2 ≤ n`, branches `(P.p % 8 = 5 ∨ 3 ∣ k)`,
+`3 ∣ k` et couplage `¬ (3 ∣ n)` avec Sylvester/Norton/Brauer (`8 ≤ omega n`, `2 * omega n + 7 ≤ bigOmega n`,
+`23 ≤ bigOmega n`, `37 ≤ bigOmega n`, `61 ≤ bigOmega n`). -/
+theorem alpha_ge_five_index_and_omega_structure
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
+    15 ≤ P.index ∧ P.s ∣ P.index ∧ P.s ∣ radical P.index ∧ P.s ≤ radical P.index ∧
+    radical P.index ≤ P.index ∧
+    1 ≤ omega P.s ∧ omega P.s ≤ omega P.index ∧ omega P.index ≤ omega P.m ∧
+    omega P.m + 1 = omega n ∧ 5 ≤ omega n ∧
+    6125 * (radical n) ^ 2 ≤ n ∧ 2 * omega n + 5 ≤ bigOmega n ∧ 15 ≤ bigOmega n ∧
+    ((P.p % 8 = 5 ∨ 3 ∣ (P.α + 1) / 2) →
+      2 ≤ omega P.s ∧ 2 ≤ omega P.index ∧ 15 ≤ P.s ∧ 15 ≤ radical P.index) ∧
+    (3 ∣ (P.α + 1) / 2 →
+      39 ≤ P.s ∧ 39 ≤ radical P.index ∧ 39 ≤ P.index ∧
+      2 ≤ omega P.s ∧ 2 ≤ omega P.index ∧
+      3 ∣ P.m ∧ 3 ∣ n ∧ n % 36 = 9 ∧ P.p ≠ 5 ∧ 13 ≤ P.p ∧
+      (P.p % 3 = 2 → 91 ≤ P.s ∧ 91 ≤ radical P.index) ∧
+      (5 ∣ n → P.p % 7 = 1 ∧ ¬ (7 ∣ n) ∧ 9 * radical P.m ≤ P.m)) ∧
+    (¬ (3 ∣ n) →
+      ¬ (3 ∣ (P.α + 1) / 2) ∧ 8 ≤ omega n ∧ 7 ≤ omega P.m ∧
+      2 * omega n + 7 ≤ bigOmega n ∧ 23 ≤ bigOmega n ∧
+      (¬ (5 ∣ n) → 15 ≤ omega n ∧ 37 ≤ bigOmega n) ∧
+      (¬ (5 ∣ n) → ¬ (7 ∣ n) → 27 ≤ omega n ∧ 61 ≤ bigOmega n)) := by
+  have hd_pos : 0 < P.index := index_pos_lbf P
+  have hm_pos : 0 < P.m := m_pos_lbf P
+  have hd15 : 15 ≤ P.index := fifteen_le_index n hodd hperf P
+  have hstruct := alpha_ge_five_s_arith_structure n hodd hperf P hα5
+  have hs_ω1 : 1 ≤ omega P.s := hstruct.2.2.2.2.1
+  have hs_dvd_d : P.s ∣ P.index := hstruct.2.2.2.2.2.2.2.2.1
+  have hs_dvd_rad_d : P.s ∣ radical P.index := hstruct.2.2.2.2.2.2.2.2.2.2.1
+  have hrad_d_pos : 0 < radical P.index := (radical_dvd_self hd_pos.ne').2
+  have hs_le_rad_d : P.s ≤ radical P.index := Nat.le_of_dvd hrad_d_pos hs_dvd_rad_d
+  have hrad_d_le_d : radical P.index ≤ P.index :=
+    Nat.le_of_dvd hd_pos (radical_dvd_self hd_pos.ne').1
+  have hω_s_d : omega P.s ≤ omega P.index := by
+    have hsub : P.s.primeFactors ⊆ P.index.primeFactors := fun q hq ↦
+      Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hq,
+        dvd_trans (Nat.dvd_of_mem_primeFactors hq) hs_dvd_d, hd_pos.ne'⟩
+    exact Finset.card_le_card hsub
+  have hω_d_m : omega P.index ≤ omega P.m := by
+    have hd_dvd_m2 : P.index ∣ P.m ^ 2 := by
+      refine ⟨P.s * P.v ^ 2, ?_⟩
+      dsimp only [OddPerfectParams.index, OddPerfectParams.m]
+      ring
+    have hsub : P.index.primeFactors ⊆ P.m.primeFactors := fun q hq ↦ by
+      have hqp := Nat.prime_of_mem_primeFactors hq
+      have hqd := Nat.dvd_of_mem_primeFactors hq
+      have hqm : q ∣ P.m := hqp.dvd_of_dvd_pow (dvd_trans hqd hd_dvd_m2)
+      exact Nat.mem_primeFactors.mpr ⟨hqp, hqm, hm_pos.ne'⟩
+    exact Finset.card_le_card hsub
+  have hω_eq : omega P.m + 1 = omega n := (omega_and_radical_eq_of_params n P).2.2.1.symm
+  have hω_5 : 5 ≤ omega n := sylvester_omega_ge_five n hodd hperf
+  have h6125 : 6125 * (radical n) ^ 2 ≤ n :=
+    (small_euler_power_parametric_radical_bound n hodd hperf P).2.2.2 hα5
+  have hΩ_lb := (odd_perfect_bigOmega_lower_bounds n hodd hperf P).2.2.1 hα5
+  have hbranch_8_or_3 : (P.p % 8 = 5 ∨ 3 ∣ (P.α + 1) / 2) →
+      2 ≤ omega P.s ∧ 2 ≤ omega P.index ∧ 15 ≤ P.s ∧ 15 ≤ radical P.index := by
+    intro hdisj
+    have h2s : 2 ≤ omega P.s ∧ 15 ≤ P.s := by
+      rcases hdisj with hp8 | hk3
+      · obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
+            _, _, _, _, _, hmod8⟩ := alpha_ge_five_s_half_factorization n P hα5
+        exact ⟨(hmod8 hp8).2.2.1, (hmod8 hp8).2.2.2⟩
+      · obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _,
+            _, _, _, _, _, _, _, _, _, _,
+            _, _, _, _, _, _, _, _, _, _,
+            _, _, _, _, _, _, _,
+            _, _, _, _, _, _, _,
+            _, _,
+            _, _, _, _,
+            _, _, _, _, hs39, _, _, hωs, _, _, _, _⟩ :=
+          alpha_mod_six_eq_five_three_factorization n P hα5 hk3
+        exact ⟨hωs, by omega⟩
+    exact ⟨h2s.1, le_trans h2s.1 hω_s_d, h2s.2, le_trans h2s.2 hs_le_rad_d⟩
+  have hbranch_k3 : 3 ∣ (P.α + 1) / 2 →
+      39 ≤ P.s ∧ 39 ≤ radical P.index ∧ 39 ≤ P.index ∧
+      2 ≤ omega P.s ∧ 2 ≤ omega P.index ∧
+      3 ∣ P.m ∧ 3 ∣ n ∧ n % 36 = 9 ∧ P.p ≠ 5 ∧ 13 ≤ P.p ∧
+      (P.p % 3 = 2 → 91 ≤ P.s ∧ 91 ≤ radical P.index) ∧
+      (5 ∣ n → P.p % 7 = 1 ∧ ¬ (7 ∣ n) ∧ 9 * radical P.m ≤ P.m) := by
+    intro hk3
+    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _,
+        _, _, _, _, _, _, _, _, _, _,
+        _, _, _, _, _, _, _, _, _, _,
+        _, _, _, _, _, _, _,
+        _, _, _, _, _, _, _,
+        _, _,
+        _, _, _, _,
+        _, _, _, _, hs39, _, _, hωs, hd39, hωd, _, hbr2⟩ :=
+      alpha_mod_six_eq_five_three_factorization n P hα5 hk3
+    have hsyl := alpha_mod_six_eq_five_sylvester_and_roberts n hodd hperf P hα5 hk3
+    refine ⟨hs39, le_trans hs39 hs_le_rad_d, hd39, hωs, hωd,
+      hsyl.1, hsyl.2.1, hsyl.2.2.1, hsyl.2.2.2.1, hsyl.2.2.2.2.1,
+      fun hp3_2 ↦ ?_, hsyl.2.2.2.2.2.2.1⟩
+    have h91 := (hbr2 hp3_2).2.2.2.2.2
+    exact ⟨h91, le_trans h91 hs_le_rad_d⟩
+  have hbranch_not3 : ¬ (3 ∣ n) →
+      ¬ (3 ∣ (P.α + 1) / 2) ∧ 8 ≤ omega n ∧ 7 ≤ omega P.m ∧
+      2 * omega n + 7 ≤ bigOmega n ∧ 23 ≤ bigOmega n ∧
+      (¬ (5 ∣ n) → 15 ≤ omega n ∧ 37 ≤ bigOmega n) ∧
+      (¬ (5 ∣ n) → ¬ (7 ∣ n) → 27 ≤ omega n ∧ 61 ≤ bigOmega n) := by
+    intro h3n
+    have hk3_ndvd : ¬ (3 ∣ (P.α + 1) / 2) := fun hk3 ↦ h3n (hbranch_k3 hk3).2.2.2.2.2.2.1
+    have hω8 : 8 ≤ omega n := eight_le_omega_of_not_three_dvd n hodd hperf h3n
+    have hωm7 : 7 ≤ omega P.m := by omega
+    obtain ⟨hid, _, hk2⟩ := odd_perfect_bigOmega_identity n hodd hperf P
+    have hno : ¬ ∃ q₀ ∈ P.m.primeFactors, P.m.factorization q₀ = 2 ∧
+        ∀ q ∈ P.m.primeFactors, q ≠ q₀ → P.m.factorization q = 1 := by
+      rintro ⟨q₀, hq₀_mem, hq₀_e, hrest⟩
+      exact h3n (brauer_three_dvd n hodd hperf P hq₀_mem hq₀_e hrest)
+    have hbig2 : 2 ≤ bigOmega (P.m / radical P.m) := hk2 hno
+    have hΩ_23 : 2 * omega n + 7 ≤ bigOmega n := by omega
+    refine ⟨hk3_ndvd, hω8, hωm7, hΩ_23, by omega, fun h5n ↦ ?_, fun h5n h7n ↦ ?_⟩
+    · have hω15 : 15 ≤ omega n := fifteen_le_omega_of_not_three_five_dvd n hodd hperf h3n h5n
+      exact ⟨hω15, by omega⟩
+    · have hω27 : 27 ≤ omega n :=
+        twentyseven_le_omega_of_not_three_five_seven_dvd n hodd hperf h3n h5n h7n
+      exact ⟨hω27, by omega⟩
+  exact ⟨hd15, hs_dvd_d, hs_dvd_rad_d, hs_le_rad_d, hrad_d_le_d, hs_ω1, hω_s_d, hω_d_m,
+    hω_eq, hω_5, h6125, hΩ_lb.1, hΩ_lb.2, hbranch_8_or_3, hbranch_k3, hbranch_not3⟩
+
+/-! ### Bloc 3 — `halfBBakerOmega`, bornes *abc* & Baker, finitude, anti-`IMP-12` et filtre anti-*spoof* -/
+
+/-- Nombre de facteurs premiers distincts du produit du triplet *abc* demi-équation
+`1 + p ^ k = 2 * sB * y ^ 2` : `ω(1 * p ^ k * (2 * sB * y ^ 2))`. -/
+@[expose] def halfBBakerOmega (p k sB y : ℕ) : ℕ :=
+  omega (1 * p ^ k * (2 * sB * y ^ 2))
+
+private theorem squarefree_dvd_and_sq_dvd_of_mul_sq_eq_lbf {s A y z : ℕ}
+    (hs : Squarefree s) (hs_pos : 0 < s) (hA_pos : 0 < A) (hy_pos : 0 < y) (hz_pos : 0 < z)
+    (heq : s * y ^ 2 = A * z ^ 2) :
+    s ∣ A ∧ z ∣ y := by
+  have hs_dvd_A : s ∣ A := by
+    rw [← Nat.factorization_le_iff_dvd hs_pos.ne' hA_pos.ne']
+    intro q
+    by_cases hq : q.Prime
+    · have hsf : s.factorization q ≤ 1 := factorization_le_one_of_squarefree_lbf hs hq
+      have hL : (s * y ^ 2).factorization q = s.factorization q + 2 * y.factorization q := by
+        rw [Nat.factorization_mul hs_pos.ne' (pow_ne_zero 2 hy_pos.ne'), add_apply,
+          Nat.factorization_pow, smul_apply, smul_eq_mul]
+      have hR : (A * z ^ 2).factorization q = A.factorization q + 2 * z.factorization q := by
+        rw [Nat.factorization_mul hA_pos.ne' (pow_ne_zero 2 hz_pos.ne'), add_apply,
+          Nat.factorization_pow, smul_apply, smul_eq_mul]
+      have hq_eq : (s * y ^ 2).factorization q = (A * z ^ 2).factorization q := by rw [heq]
+      omega
+    · rw [Nat.factorization_eq_zero_of_not_prime s hq]
+      exact Nat.zero_le _
+  obtain ⟨C, hC⟩ := hs_dvd_A
+  have hyz_sq : y ^ 2 = C * z ^ 2 := by
+    have hmul : s * y ^ 2 = s * (C * z ^ 2) := by
+      rw [heq, hC, mul_assoc]
+    exact Nat.mul_left_cancel hs_pos hmul
+  have hz_dvd_y : z ∣ y := by
+    rw [← Nat.factorization_le_iff_dvd hz_pos.ne' hy_pos.ne']
+    intro q
+    have hC_pos : 0 < C := Nat.pos_of_ne_zero fun h0 ↦ by
+      rw [h0, zero_mul] at hyz_sq
+      exact (pow_pos hy_pos 2).ne' hyz_sq
+    have hL : (y ^ 2).factorization q = 2 * y.factorization q := by
+      rw [Nat.factorization_pow, smul_apply, smul_eq_mul]
+    have hR : (C * z ^ 2).factorization q = C.factorization q + 2 * z.factorization q := by
+      rw [Nat.factorization_mul hC_pos.ne' (pow_ne_zero 2 hz_pos.ne'), add_apply,
+        Nat.factorization_pow, smul_apply, smul_eq_mul]
+    have hq_eq : (y ^ 2).factorization q = (C * z ^ 2).factorization q := by rw [hyz_sq]
+    omega
+  exact ⟨⟨C, hC⟩, hz_dvd_y⟩
+
+private theorem half_b_pow_five_k_sub_fourteen_abc_lbf {K : ℝ → ℝ}
+    (hABC : EffectiveABCConjectureStmt K) {n k sB y : ℕ} (P : OddPerfectParams n)
+    (hk3 : 3 ≤ k) (hsB_pos : 0 < sB) (hy_pos : 0 < y)
+    (hB_eq : P.p ^ k + 1 = 2 * sB * y ^ 2) :
+    (P.p : ℝ) ^ (5 * k - 14) < 2187 * K (1 / 6) ^ 12 * (sB : ℝ) ^ 7 ∧
+    (P.p : ℝ) ^ (9 * k - 22) < 177147 * K (1 / 10) ^ 20 * (sB : ℝ) ^ 11 := by
+  have hp5 : 5 ≤ P.p := hp5_lbf P
+  have hp_rpos : (0 : ℝ) < (P.p : ℝ) := Nat.cast_pos.mpr P.hp_prime.pos
+  set R_B : ℕ := 2 * P.p * sB * y
+  have hRB_pos : 0 < R_B :=
+    Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by decide) P.hp_prime.pos) hsB_pos) hy_pos
+  have hrad_le : radical (1 * P.p ^ k * (2 * sB * y ^ 2)) ≤ R_B := by
+    refine radical_le_of_primeFactors_dvd hRB_pos fun q hq ↦ ?_
+    have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors hq
+    have hq_dvd : q ∣ 1 * P.p ^ k * (2 * sB * y ^ 2) := Nat.dvd_of_mem_primeFactors hq
+    rw [one_mul] at hq_dvd
+    rcases hq_prime.dvd_mul.mp hq_dvd with hpk | hright
+    · exact dvd_mul_of_dvd_left
+        (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (hq_prime.dvd_of_dvd_pow hpk) 2) sB) y
+    · rcases hq_prime.dvd_mul.mp hright with h2sB | hy2
+      · rcases hq_prime.dvd_mul.mp h2sB with h2 | hsB
+        · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left h2 P.p) sB) y
+        · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hsB (2 * P.p)) y
+      · exact dvd_mul_of_dvd_right (hq_prime.dvd_of_dvd_pow hy2) _
+  have hpk_ge3 : 3 ≤ P.p ^ k := by
+    calc
+      3 ≤ P.p := by omega
+      _ = P.p ^ 1 := (pow_one P.p).symm
+      _ ≤ P.p ^ k := Nat.pow_le_pow_right P.hp_prime.pos (by omega)
+  have hRB_sq_lt : R_B ^ 2 < 3 * P.p ^ (k + 2) * sB := by
+    have h2pk1 : 2 * (P.p ^ k + 1) < 3 * P.p ^ k := by omega
+    have hfac_pos : 0 < P.p ^ 2 * sB := Nat.mul_pos (pow_pos P.hp_prime.pos 2) hsB_pos
+    have hpow : P.p ^ 2 * P.p ^ k = P.p ^ (k + 2) := by rw [← pow_add]; congr 1; omega
+    calc
+      R_B ^ 2 = (P.p ^ 2 * sB) * (2 * (2 * sB * y ^ 2)) := by dsimp only [R_B]; ring
+      _ = (P.p ^ 2 * sB) * (2 * (P.p ^ k + 1)) := by rw [← hB_eq]
+      _ < (P.p ^ 2 * sB) * (3 * P.p ^ k) := Nat.mul_lt_mul_of_pos_left h2pk1 hfac_pos
+      _ = 3 * (P.p ^ 2 * P.p ^ k) * sB := by ring
+      _ = 3 * P.p ^ (k + 2) * sB := by rw [hpow]
+  have hparam : ∀ ε : ℝ, 0 < ε →
+      (P.p : ℝ) ^ ((1 - ε) * (k : ℝ) - (2 + 2 * ε)) <
+        K ε ^ 2 * (3 : ℝ) ^ (1 + ε) * (sB : ℝ) ^ (1 + ε) := by
+    intro ε hε
+    obtain ⟨hK_pos, hABC_ineq⟩ := hABC ε hε
+    have heq_abc : 1 + P.p ^ k = 2 * sB * y ^ 2 := by omega
+    have habc := hABC_ineq 1 (P.p ^ k) (2 * sB * y ^ 2) Nat.zero_lt_one
+      (pow_pos P.hp_prime.pos k) heq_abc (Nat.coprime_one_left _)
+    have hstep : ((2 * sB * y ^ 2 : ℕ) : ℝ) < K ε * (R_B : ℝ) ^ (1 + ε) := by
+      have hrpow := Real.rpow_le_rpow (Nat.cast_nonneg _) (Nat.cast_le.mpr hrad_le)
+        (by linarith : (0 : ℝ) ≤ 1 + ε)
+      exact lt_of_lt_of_le habc (mul_le_mul_of_nonneg_left hrpow hK_pos.le)
+    have hpk_lt : (P.p : ℝ) ^ k < K ε * (R_B : ℝ) ^ (1 + ε) := by
+      have h1 : (P.p : ℝ) ^ k < ((2 * sB * y ^ 2 : ℕ) : ℝ) := by
+        have hnat : P.p ^ k < 2 * sB * y ^ 2 := by omega
+        have hcast : ((P.p ^ k : ℕ) : ℝ) < ((2 * sB * y ^ 2 : ℕ) : ℝ) := by exact_mod_cast hnat
+        rwa [Nat.cast_pow] at hcast
+      exact lt_trans h1 hstep
+    have hsq := pow_lt_pow_left₀ hpk_lt (by positivity) (by decide : 2 ≠ 0)
+    have hL2 : ((P.p : ℝ) ^ k) ^ 2 = (P.p : ℝ) ^ (2 * k) := by rw [← pow_mul, mul_comm]
+    have hR2 : ((R_B : ℝ) ^ (1 + ε)) ^ (2 : ℕ) = ((R_B : ℝ) ^ 2) ^ (1 + ε) := by
+      rw [← Real.rpow_natCast ((R_B : ℝ) ^ (1 + ε)) 2, ← Real.rpow_mul (Nat.cast_nonneg R_B),
+        ← Real.rpow_natCast (R_B : ℝ) 2, ← Real.rpow_mul (Nat.cast_nonneg R_B), mul_comm (1 + ε)]
+    rw [hL2, mul_pow, hR2] at hsq
+    have hRB2_r : (R_B : ℝ) ^ 2 < 3 * (P.p : ℝ) ^ (k + 2) * (sB : ℝ) := by
+      have hcast : ((R_B ^ 2 : ℕ) : ℝ) < ((3 * P.p ^ (k + 2) * sB : ℕ) : ℝ) := by
+        exact_mod_cast hRB_sq_lt
+      simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using hcast
+    have hRB2_rpow :
+        ((R_B : ℝ) ^ 2) ^ (1 + ε) <
+          (3 : ℝ) ^ (1 + ε) * (P.p : ℝ) ^ (((k + 2 : ℕ) : ℝ) * (1 + ε)) * (sB : ℝ) ^ (1 + ε) := by
+      have hlt := Real.rpow_lt_rpow (sq_nonneg _) hRB2_r (by linarith : (0 : ℝ) < 1 + ε)
+      rw [Real.mul_rpow (by positivity) (Nat.cast_nonneg sB),
+        Real.mul_rpow (by norm_num) (by positivity),
+        ← Real.rpow_natCast (P.p : ℝ) (k + 2), ← Real.rpow_mul hp_rpos.le] at hlt
+      exact hlt
+    have hsplit : (P.p : ℝ) ^ (2 * k) =
+        (P.p : ℝ) ^ ((1 - ε) * (k : ℝ) - (2 + 2 * ε)) *
+          (P.p : ℝ) ^ (((k + 2 : ℕ) : ℝ) * (1 + ε)) := by
+      rw [← Real.rpow_natCast (P.p : ℝ) (2 * k), ← Real.rpow_add hp_rpos]
+      congr 1
+      push_cast
+      ring
+    have hcomb :
+        (P.p : ℝ) ^ ((1 - ε) * (k : ℝ) - (2 + 2 * ε)) *
+            (P.p : ℝ) ^ (((k + 2 : ℕ) : ℝ) * (1 + ε)) <
+          (K ε ^ 2 * (3 : ℝ) ^ (1 + ε) * (sB : ℝ) ^ (1 + ε)) *
+            (P.p : ℝ) ^ (((k + 2 : ℕ) : ℝ) * (1 + ε)) := by
+      calc
+        (P.p : ℝ) ^ ((1 - ε) * (k : ℝ) - (2 + 2 * ε)) *
+            (P.p : ℝ) ^ (((k + 2 : ℕ) : ℝ) * (1 + ε))
+          = (P.p : ℝ) ^ (2 * k) := hsplit.symm
+        _ < K ε ^ 2 * ((R_B : ℝ) ^ 2) ^ (1 + ε) := hsq
+        _ < K ε ^ 2 * ((3 : ℝ) ^ (1 + ε) * (P.p : ℝ) ^ (((k + 2 : ℕ) : ℝ) * (1 + ε)) *
+              (sB : ℝ) ^ (1 + ε)) := mul_lt_mul_of_pos_left hRB2_rpow (pow_pos hK_pos 2)
+        _ = (K ε ^ 2 * (3 : ℝ) ^ (1 + ε) * (sB : ℝ) ^ (1 + ε)) *
+              (P.p : ℝ) ^ (((k + 2 : ℕ) : ℝ) * (1 + ε)) := by ring
+    exact lt_of_mul_lt_mul_right hcomb (Real.rpow_pos_of_pos hp_rpos _).le
+  have hp6 : (P.p : ℝ) ^ (5 * k - 14) < 2187 * K (1 / 6) ^ 12 * (sB : ℝ) ^ 7 := by
+    have h1 := hparam (1 / 6) (by norm_num)
+    have hpow6 := pow_lt_pow_left₀ h1 (by positivity) (by decide : 6 ≠ 0)
+    have hL6 : ((P.p : ℝ) ^ ((1 - (1 / 6 : ℝ)) * (k : ℝ) - (2 + 2 * (1 / 6 : ℝ)))) ^ (6 : ℕ) =
+        (P.p : ℝ) ^ (5 * k - 14) := by
+      rw [← Real.rpow_natCast ((P.p : ℝ) ^ _) 6, ← Real.rpow_mul hp_rpos.le]
+      have hexp : ((1 - (1 / 6 : ℝ)) * (k : ℝ) - (2 + 2 * (1 / 6 : ℝ))) * (6 : ℕ) =
+          ((5 * k - 14 : ℕ) : ℝ) := by
+        rw [Nat.cast_sub (by omega : 14 ≤ 5 * k)]
+        push_cast
+        ring
+      rw [hexp, Real.rpow_natCast]
+    have hR6 :
+        (K (1 / 6) ^ 2 * (3 : ℝ) ^ (1 + (1 / 6 : ℝ)) * (sB : ℝ) ^ (1 + (1 / 6 : ℝ))) ^ (6 : ℕ) =
+          2187 * K (1 / 6) ^ 12 * (sB : ℝ) ^ 7 := by
+      rw [mul_pow, mul_pow, ← pow_mul, ← Real.rpow_natCast ((3 : ℝ) ^ _) 6,
+        ← Real.rpow_mul (by norm_num), ← Real.rpow_natCast ((sB : ℝ) ^ _) 6,
+        ← Real.rpow_mul (Nat.cast_nonneg sB)]
+      have h7 : (1 + (1 / 6 : ℝ)) * (6 : ℕ) = (7 : ℕ) := by norm_num
+      rw [h7, Real.rpow_natCast, Real.rpow_natCast]
+      have h37 : (3 : ℝ) ^ 7 = 2187 := by norm_num
+      rw [h37]
+      ring
+    rwa [hL6, hR6] at hpow6
+  have hp10 : (P.p : ℝ) ^ (9 * k - 22) < 177147 * K (1 / 10) ^ 20 * (sB : ℝ) ^ 11 := by
+    have h1 := hparam (1 / 10) (by norm_num)
+    have hpow10 := pow_lt_pow_left₀ h1 (by positivity) (by decide : 10 ≠ 0)
+    have hL10 :
+        ((P.p : ℝ) ^ ((1 - (1 / 10 : ℝ)) * (k : ℝ) - (2 + 2 * (1 / 10 : ℝ)))) ^ (10 : ℕ) =
+          (P.p : ℝ) ^ (9 * k - 22) := by
+      rw [← Real.rpow_natCast ((P.p : ℝ) ^ _) 10, ← Real.rpow_mul hp_rpos.le]
+      have hexp : ((1 - (1 / 10 : ℝ)) * (k : ℝ) - (2 + 2 * (1 / 10 : ℝ))) * (10 : ℕ) =
+          ((9 * k - 22 : ℕ) : ℝ) := by
+        rw [Nat.cast_sub (by omega : 22 ≤ 9 * k)]
+        push_cast
+        ring
+      rw [hexp, Real.rpow_natCast]
+    have hR10 :
+        (K (1 / 10) ^ 2 * (3 : ℝ) ^ (1 + (1 / 10 : ℝ)) * (sB : ℝ) ^ (1 + (1 / 10 : ℝ))) ^ (10 : ℕ) =
+          177147 * K (1 / 10) ^ 20 * (sB : ℝ) ^ 11 := by
+      rw [mul_pow, mul_pow, ← pow_mul, ← Real.rpow_natCast ((3 : ℝ) ^ _) 10,
+        ← Real.rpow_mul (by norm_num), ← Real.rpow_natCast ((sB : ℝ) ^ _) 10,
+        ← Real.rpow_mul (Nat.cast_nonneg sB)]
+      have h11 : (1 + (1 / 10 : ℝ)) * (10 : ℕ) = (11 : ℕ) := by norm_num
+      rw [h11, Real.rpow_natCast, Real.rpow_natCast]
+      have h311 : (3 : ℝ) ^ 11 = 177147 := by norm_num
+      rw [h311]
+      ring
+    rwa [hL10, hR10] at hpow10
+  exact ⟨hp6, hp10⟩
+
+/-- **[Bloc 3 — Théorème 8]** Bornes *abc* effectives resserrées sur la 3-factorisation exacte
+pour `P.α = 5` (incluant `P.p ^ 5 < 177147 * K (1 / 10) ^ 20 * sB ^ 11`, majorations sur
+`y₀, z₁, y, P.v, n`, et majorations améliorées lorsque `P.m < P.p ^ 5`). -/
+theorem alpha_five_effective_abc_tight_bounds (K : ℝ → ℝ)
+    (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα5 : P.α = 5) :
+    ∃ s₀ s₁ s₂ sB y₀ z₁ z₂ y : ℕ,
+      0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < sB ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧ 0 < y ∧
+      Squarefree s₀ ∧ Squarefree s₁ ∧ Squarefree s₂ ∧ Squarefree sB ∧
+      P.s = s₂ * sB ∧ P.v = z₂ * y ∧ sB * y ^ 2 = s₀ * s₁ * (y₀ * z₁) ^ 2 ∧
+      13 ≤ s₁ ∧ 3 ≤ s₂ ∧ 7 ≤ sB ∧ 39 ≤ P.s ∧
+      128 * (P.p : ℝ) ^ 9 < K (1 / 6) ^ 12 * ((s₂ * sB : ℕ) : ℝ) ^ 7 ∧
+      128 ^ 5 * ((P.p ^ 5 : ℕ) : ℝ) ^ 9 < K (1 / 6) ^ 60 * ((s₂ * sB : ℕ) : ℝ) ^ 35 ∧
+      (P.p : ℝ) < 2187 * K (1 / 6) ^ 12 * (sB : ℝ) ^ 7 ∧
+      (P.p : ℝ) ^ 5 < 177147 * K (1 / 10) ^ 20 * (sB : ℝ) ^ 11 ∧
+      ((y₀ : ℝ) ^ 7 ≤ (y : ℝ) ^ 7 ∧ (z₁ : ℝ) ^ 7 ≤ (y : ℝ) ^ 7 ∧
+        (y : ℝ) ^ 7 < 2 * K (1 / 6) ^ 6 * (P.p : ℝ) ^ 10) ∧
+      (16 * (P.v : ℝ) ^ 4 < (max (K (1 / 24)) 1) ^ 4 * (P.p : ℝ) ^ 5 ∧
+        128 ^ 5 * (P.v : ℝ) ^ 18 < K (1 / 6) ^ 60 * ((s₂ * sB : ℕ) : ℝ) ^ 26) ∧
+      ((n : ℝ) < (P.index : ℝ) * 177147 ^ 2 * K (1 / 10) ^ 40 * (sB : ℝ) ^ 22 ∧
+        128 ^ 10 * (n : ℝ) ^ 9 < K (1 / 6) ^ 120 * (P.index : ℝ) ^ 9 * ((s₂ * sB : ℕ) : ℝ) ^ 70) ∧
+      (P.m < P.p ^ 5 →
+        (P.m : ℝ) < 177147 * K (1 / 10) ^ 20 * (sB : ℝ) ^ 11 ∧
+        (n : ℝ) < 177147 ^ 3 * K (1 / 10) ^ 60 * (sB : ℝ) ^ 33) := by
+  obtain ⟨s₀, s₁, s₂, sB, y₀, z₁, z₂, y,
+      hs₀_pos, hs₁_pos, hs₂_pos, hsB_pos, hy₀_pos, hz₁_pos, hz₂_pos, hy_pos,
+      hs₀_sf, hs₁_sf, hs₂_sf, hsB_sf, _, _, _, _, hB_eq, hsBy2, hPs, hPv,
+      hs₁_ge13, hs₂_ge3, _, _, _, _, hsB_ge7, hs_ge39, _, _, _, _⟩ :=
+    alpha_five_exact_three_factorization n P hα5
+  have hK10_pos : 0 < K (1 / 10) := (hABC (1 / 10) (by norm_num)).1
+  have habc_e := alpha_ge_five_effective_abc_explicit_bounds K hABC n hodd hperf P (by omega)
+  have hb_p9 : 128 * (P.p : ℝ) ^ 9 < K (1 / 6) ^ 12 * ((s₂ * sB : ℕ) : ℝ) ^ 7 := by
+    simpa only [← hPs] using habc_e.2.1
+  have hb_p5 : 128 ^ 5 * ((P.p ^ 5 : ℕ) : ℝ) ^ 9 < K (1 / 6) ^ 60 * ((s₂ * sB : ℕ) : ℝ) ^ 35 := by
+    simpa only [← hPs, ← hα5] using habc_e.2.2.2.1
+  have hk_eq : (P.α + 1) / 2 = 3 := by omega
+  have hhalf_k3 := half_b_pow_five_k_sub_fourteen_abc_lbf hABC P (by decide : 3 ≤ 3)
+    hsB_pos hy_pos hB_eq
+  have hb_p1 : (P.p : ℝ) < 2187 * K (1 / 6) ^ 12 * (sB : ℝ) ^ 7 := by
+    simpa only [show 5 * 3 - 14 = 1 by decide, pow_one] using hhalf_k3.1
+  have hb_p5_sB : (P.p : ℝ) ^ 5 < 177147 * K (1 / 10) ^ 20 * (sB : ℝ) ^ 11 := by
+    simpa only [show 9 * 3 - 22 = 5 by decide] using hhalf_k3.2
+  have hs01_pos : 0 < s₀ * s₁ := Nat.mul_pos hs₀_pos hs₁_pos
+  have hy0z1_pos : 0 < y₀ * z₁ := Nat.mul_pos hy₀_pos hz₁_pos
+  have hdvd_y : y₀ * z₁ ∣ y :=
+    (squarefree_dvd_and_sq_dvd_of_mul_sq_eq_lbf hsB_sf hsB_pos hs01_pos hy_pos hy0z1_pos hsBy2).2
+  have hy₀_le : (y₀ : ℝ) ^ 7 ≤ (y : ℝ) ^ 7 := by
+    have hle : y₀ ≤ y := Nat.le_of_dvd hy_pos (dvd_trans ⟨z₁, rfl⟩ hdvd_y)
+    exact pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hle) 7
+  have hz₁_le : (z₁ : ℝ) ^ 7 ≤ (y : ℝ) ^ 7 := by
+    have hle : z₁ ≤ y := Nat.le_of_dvd hy_pos (dvd_trans ⟨y₀, by ring⟩ hdvd_y)
+    exact pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hle) 7
+  have hy7 : (y : ℝ) ^ 7 < 2 * K (1 / 6) ^ 6 * (P.p : ℝ) ^ 10 := by
+    have hB_eq' : P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 := by rwa [hk_eq]
+    have h := ((alpha_ge_five_half_equations_abc_bounds K hABC n P (by omega)).1 sB y
+      hsB_pos hy_pos hB_eq').2.1
+    rwa [hk_eq] at h
+  have hv4 : 16 * (P.v : ℝ) ^ 4 < (max (K (1 / 24)) 1) ^ 4 * (P.p : ℝ) ^ 5 := by
+    have h := ((alpha_ge_five_universal_v_and_excess_abc_bounds K hABC n hodd hperf P).2.1
+      (by omega)).2.2.2.2
+    simpa only [hα5, Nat.cast_pow] using h
+  have hv18 : 128 ^ 5 * (P.v : ℝ) ^ 18 < K (1 / 6) ^ 60 * ((s₂ * sB : ℕ) : ℝ) ^ 26 := by
+    simpa only [← hPs] using habc_e.2.2.2.2.1
+  have hn_sB : (n : ℝ) < (P.index : ℝ) * 177147 ^ 2 * K (1 / 10) ^ 40 * (sB : ℝ) ^ 22 := by
+    have hn_lt := (alpha_ge_five_s_arith_structure n hodd hperf P (by omega)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    have hn_r : (n : ℝ) < (P.index : ℝ) * ((P.p : ℝ) ^ 5) ^ 2 := by
+      have hcast : (n : ℝ) < ((P.index * (P.p ^ P.α) ^ 2 : ℕ) : ℝ) := by exact_mod_cast hn_lt
+      simpa only [hα5, Nat.cast_mul, Nat.cast_pow] using hcast
+    have hp10_lt := pow_lt_pow_left₀ hb_p5_sB (by positivity) (by decide : 2 ≠ 0)
+    have hR2 : (177147 * K (1 / 10) ^ 20 * (sB : ℝ) ^ 11) ^ 2 =
+        177147 ^ 2 * K (1 / 10) ^ 40 * (sB : ℝ) ^ 22 := by ring
+    rw [hR2] at hp10_lt
+    have hd_rpos : (0 : ℝ) < (P.index : ℝ) := Nat.cast_pos.mpr (index_pos_lbf P)
+    calc
+      (n : ℝ) < (P.index : ℝ) * ((P.p : ℝ) ^ 5) ^ 2 := hn_r
+      _ < (P.index : ℝ) * (177147 ^ 2 * K (1 / 10) ^ 40 * (sB : ℝ) ^ 22) :=
+          mul_lt_mul_of_pos_left hp10_lt hd_rpos
+      _ = (P.index : ℝ) * 177147 ^ 2 * K (1 / 10) ^ 40 * (sB : ℝ) ^ 22 := by ring
+  have hn9_sB :
+      128 ^ 10 * (n : ℝ) ^ 9 < K (1 / 6) ^ 120 * (P.index : ℝ) ^ 9 * ((s₂ * sB : ℕ) : ℝ) ^ 70 := by
+    simpa only [← hPs] using habc_e.2.2.2.2.2.2.2.2.1
+  have hm_lt_imp : P.m < P.p ^ 5 →
+      (P.m : ℝ) < 177147 * K (1 / 10) ^ 20 * (sB : ℝ) ^ 11 ∧
+      (n : ℝ) < 177147 ^ 3 * K (1 / 10) ^ 60 * (sB : ℝ) ^ 33 := by
+    intro hm_lt
+    have hm_r : (P.m : ℝ) < (P.p : ℝ) ^ 5 := by exact_mod_cast hm_lt
+    have hm_b : (P.m : ℝ) < 177147 * K (1 / 10) ^ 20 * (sB : ℝ) ^ 11 := lt_trans hm_r hb_p5_sB
+    have hn_nat : n < (P.p ^ 5) ^ 3 := by
+      have hsq : P.m ^ 2 < (P.p ^ 5) ^ 2 := Nat.pow_lt_pow_left hm_lt (by decide : 2 ≠ 0)
+      calc
+        n = P.p ^ P.α * P.m ^ 2 := P.hn_eq
+        _ = P.p ^ 5 * P.m ^ 2 := by rw [hα5]
+        _ < P.p ^ 5 * (P.p ^ 5) ^ 2 := Nat.mul_lt_mul_of_pos_left hsq (pow_pos P.hp_prime.pos 5)
+        _ = (P.p ^ 5) ^ 3 := by ring
+    have hn_r : (n : ℝ) < ((P.p : ℝ) ^ 5) ^ 3 := by
+      have hcast : (n : ℝ) < (((P.p ^ 5) ^ 3 : ℕ) : ℝ) := by exact_mod_cast hn_nat
+      simpa only [Nat.cast_pow] using hcast
+    have hp15_lt := pow_lt_pow_left₀ hb_p5_sB (by positivity) (by decide : 3 ≠ 0)
+    have hR3 : (177147 * K (1 / 10) ^ 20 * (sB : ℝ) ^ 11) ^ 3 =
+        177147 ^ 3 * K (1 / 10) ^ 60 * (sB : ℝ) ^ 33 := by ring
+    rw [hR3] at hp15_lt
+    exact ⟨hm_b, lt_trans hn_r hp15_lt⟩
+  exact ⟨s₀, s₁, s₂, sB, y₀, z₁, z₂, y,
+    hs₀_pos, hs₁_pos, hs₂_pos, hsB_pos, hy₀_pos, hz₁_pos, hz₂_pos, hy_pos,
+    hs₀_sf, hs₁_sf, hs₂_sf, hsB_sf, hPs, hPv, hsBy2,
+    hs₁_ge13, hs₂_ge3, hsB_ge7, hs_ge39,
+    hb_p9, hb_p5, hb_p1, hb_p5_sB, ⟨hy₀_le, hz₁_le, hy7⟩, ⟨hv4, hv18⟩, ⟨hn_sB, hn9_sB⟩,
+    hm_lt_imp⟩
+
+/-- **[Bloc 3 — Théorème 9]** Bornes *abc* effectives sur la 3-factorisation généralisée lorsque
+`5 ≤ P.α` et `3 ∣ (P.α + 1) / 2` (`r := (P.α + 1) / 2 / 3`) : divisibilités `y₀ * z₁ ∣ y`,
+`z₂ ∣ x`, `sB ∣ s₀ * s₁`, bornes sur `(P.p : ℝ) ^ (15 * r - 14)`, `P.p ^ k`, `P.p ^ P.α`,
+`y ^ 7`, `x ^ 7`, et pour `3 ≤ r` sur `(P.p : ℝ) ^ (21 * r - 27)` et `sA`. -/
+theorem alpha_mod_six_eq_five_third_factor_abc_bounds (K : ℝ → ℝ)
+    (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) (hk3 : 3 ∣ (P.α + 1) / 2) :
+    let k := (P.α + 1) / 2
+    let r := k / 3
+    ∃ s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y : ℕ,
+      0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧
+      0 < sA ∧ 0 < sB ∧ 0 < x ∧ 0 < y ∧
+      Squarefree s₀ ∧ Squarefree s₁ ∧ Squarefree s₂ ∧ Squarefree sA ∧ Squarefree sB ∧
+      P.s = sA * sB ∧ P.v = x * y ∧
+      σ 1 (P.p ^ (k - 1)) = sA * x ^ 2 ∧ P.p ^ k + 1 = 2 * sB * y ^ 2 ∧
+      s₁ * s₂ ∣ 3 * P.s ∧ 7 ≤ sB ∧ 39 ≤ P.s ∧
+      (y₀ * z₁ ∣ y ∧ z₂ ∣ x ∧ sB ∣ s₀ * s₁ ∧ s₁ * s₂ ≤ 3 * P.s ∧
+        s₁ * s₂ ≤ 3 * radical P.index) ∧
+      ((P.p : ℝ) ^ (15 * r - 14) < 2187 * K (1 / 6) ^ 12 * (sB : ℝ) ^ 7 ∧
+        (5 : ℝ) ^ (15 * r - 14) < 2187 * K (1 / 6) ^ 12 * (sB : ℝ) ^ 7) ∧
+      (((P.p ^ k : ℕ) : ℝ) < 2187 ^ 3 * K (1 / 6) ^ 36 * (sB : ℝ) ^ 21 ∧
+        ((P.p ^ P.α : ℕ) : ℝ) < 2187 ^ 6 * K (1 / 6) ^ 72 * (sB : ℝ) ^ 42) ∧
+      ((y₀ : ℝ) ^ 7 ≤ (y : ℝ) ^ 7 ∧ (z₁ : ℝ) ^ 7 ≤ (y : ℝ) ^ 7 ∧
+        (y : ℝ) ^ 7 < 2 * K (1 / 6) ^ 6 * (P.p : ℝ) ^ (3 * r + 7)) ∧
+      ((z₂ : ℝ) ^ 7 ≤ (x : ℝ) ^ 7 ∧ (x : ℝ) ^ 7 < K (1 / 6) ^ 6 * (P.p : ℝ) ^ (3 * r + 7)) ∧
+      (3 ≤ r →
+        (P.p : ℝ) ^ (21 * r - 27) < K (1 / 8) ^ 16 * (sA : ℝ) ^ 9 ∧
+        ((P.p ^ P.α : ℕ) : ℝ) < K (1 / 8) ^ 80 * (sA : ℝ) ^ 45) ∧
+      (((s₁ * s₂ : ℕ) : ℝ) ^ 7 ≤ 2187 * (P.s : ℝ) ^ 7 ∧
+        128 * (P.p : ℝ) ^ (5 * P.α - 16) < K (1 / 6) ^ 12 * (P.s : ℝ) ^ 7) := by
+  intro k r
+  set Q := P.p ^ r
+  have hp5 : 5 ≤ P.p := hp5_lbf P
+  have hk_eq : 2 * k = P.α + 1 := by have := P.hα4; omega
+  obtain ⟨_, hr1, h3r, _, _, _, hA_split, hB_split, _, _, _, _, _, _,
+      s₀, s₁, s₂, y₀, z₁, z₂, sA, sB, x, y,
+      hs₀_pos, hs₁_pos, hs₂_pos, hy₀_pos, hz₁_pos, hz₂_pos, hsA_pos, hsB_pos, hx_pos, hy_pos,
+      hs₀_sf, hs₁_sf, hs₂_sf, hsA_sf, hsB_sf, _, _,
+      hF0_fac, hF1_fac, hF2_fac, hA_fac, hB_fac, hs_eq, hv_eq,
+      hs12_dvd_3s, hs12_dvd_3rad, _, _, _, _,
+      _, hsB_ge7, _, _, hs_ge39, _, _, _, _, _, _, _⟩ :=
+    alpha_mod_six_eq_five_three_factorization n P hα5 hk3
+  have hB_half_eq : sB * y ^ 2 = (s₀ * s₁) * (y₀ * z₁) ^ 2 := by
+    have h2F0 : 2 * ((Q + 1) / 2) = Q + 1 := by
+      have hQ_odd : Odd Q := (Nat.odd_iff.mpr (by have := P.hp4; omega)).pow
+      have hQ2 := Nat.odd_iff.mp hQ_odd
+      omega
+    have h2 : 2 * (sB * y ^ 2) = 2 * ((s₀ * s₁) * (y₀ * z₁) ^ 2) := by
+      calc
+        2 * (sB * y ^ 2) = 2 * sB * y ^ 2 := by ring
+        _ = P.p ^ k + 1 := hB_fac.symm
+        _ = (Q + 1) * (Q ^ 2 - Q + 1) := hB_split
+        _ = (2 * ((Q + 1) / 2)) * (Q ^ 2 - Q + 1) := by rw [h2F0]
+        _ = (2 * (s₀ * y₀ ^ 2)) * (s₁ * z₁ ^ 2) := by rw [hF0_fac, hF1_fac]
+        _ = 2 * ((s₀ * s₁) * (y₀ * z₁) ^ 2) := by ring
+    omega
+  have hs01_pos : 0 < s₀ * s₁ := Nat.mul_pos hs₀_pos hs₁_pos
+  have hy0z1_pos : 0 < y₀ * z₁ := Nat.mul_pos hy₀_pos hz₁_pos
+  have hsB_div := squarefree_dvd_and_sq_dvd_of_mul_sq_eq_lbf hsB_sf hsB_pos hs01_pos hy_pos
+    hy0z1_pos hB_half_eq
+  have hsA_half_eq : sA * x ^ 2 = (σ 1 (P.p ^ (r - 1)) * s₂) * z₂ ^ 2 := by
+    calc
+      sA * x ^ 2 = σ 1 (P.p ^ (k - 1)) := hA_fac.symm
+      _ = σ 1 (P.p ^ (r - 1)) * (Q ^ 2 + Q + 1) := hA_split
+      _ = σ 1 (P.p ^ (r - 1)) * (s₂ * z₂ ^ 2) := by rw [hF2_fac]
+      _ = (σ 1 (P.p ^ (r - 1)) * s₂) * z₂ ^ 2 := by ring
+  have hσr_pos : 0 < σ 1 (P.p ^ (r - 1)) := by
+    rw [sigma_one_prime_pow P.hp_prime, Finset.sum_range_succ]
+    have hpow_pos : 0 < P.p ^ (r - 1) := pow_pos P.hp_prime.pos (r - 1)
+    omega
+  have hz₂_dvd_x : z₂ ∣ x :=
+    (squarefree_dvd_and_sq_dvd_of_mul_sq_eq_lbf hsA_sf hsA_pos (Nat.mul_pos hσr_pos hs₂_pos)
+      hx_pos hz₂_pos hsA_half_eq).2
+  have hs12_le_3s : s₁ * s₂ ≤ 3 * P.s :=
+    Nat.le_of_dvd (Nat.mul_pos (by decide) P.hs_pos) hs12_dvd_3s
+  have hrad_d_pos : 0 < radical P.index := (radical_dvd_self (index_pos_lbf P).ne').2
+  have hs12_le_3rad : s₁ * s₂ ≤ 3 * radical P.index :=
+    Nat.le_of_dvd (Nat.mul_pos (by decide) hrad_d_pos) hs12_dvd_3rad
+  have hhalf := alpha_ge_five_half_equations_abc_bounds K hABC n P hα5
+  have hB_abc := hhalf.1 sB y hsB_pos hy_pos hB_fac
+  have hA_abc := hhalf.2 sA x hsA_pos hx_pos hA_fac
+  have h15r : (P.p : ℝ) ^ (15 * r - 14) < 2187 * K (1 / 6) ^ 12 * (sB : ℝ) ^ 7 := by
+    have h := hB_abc.2.2.1
+    have h5k : 5 * k - 14 = 15 * r - 14 := by omega
+    rwa [h5k] at h
+  have h5_15r : (5 : ℝ) ^ (15 * r - 14) < 2187 * K (1 / 6) ^ 12 * (sB : ℝ) ^ 7 := by
+    have h5p : (5 : ℝ) ≤ (P.p : ℝ) := by exact_mod_cast hp5
+    have hpow : (5 : ℝ) ^ (15 * r - 14) ≤ (P.p : ℝ) ^ (15 * r - 14) :=
+      pow_le_pow_left₀ (by norm_num) h5p _
+    exact lt_of_le_of_lt hpow h15r
+  have hy₀_le : (y₀ : ℝ) ^ 7 ≤ (y : ℝ) ^ 7 := by
+    have hle : y₀ ≤ y := Nat.le_of_dvd hy_pos (dvd_trans ⟨z₁, rfl⟩ hsB_div.2)
+    exact pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hle) 7
+  have hz₁_le : (z₁ : ℝ) ^ 7 ≤ (y : ℝ) ^ 7 := by
+    have hle : z₁ ≤ y := Nat.le_of_dvd hy_pos (dvd_trans ⟨y₀, by ring⟩ hsB_div.2)
+    exact pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hle) 7
+  have hy7 : (y : ℝ) ^ 7 < 2 * K (1 / 6) ^ 6 * (P.p : ℝ) ^ (3 * r + 7) := by
+    have h := hB_abc.2.1
+    have hk7 : k + 7 = 3 * r + 7 := by omega
+    rwa [hk7] at h
+  have hz₂_le : (z₂ : ℝ) ^ 7 ≤ (x : ℝ) ^ 7 := by
+    have hle : z₂ ≤ x := Nat.le_of_dvd hx_pos hz₂_dvd_x
+    exact pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hle) 7
+  have hx7 : (x : ℝ) ^ 7 < K (1 / 6) ^ 6 * (P.p : ℝ) ^ (3 * r + 7) := by
+    have h1 := hA_abc.1 (1 / 6) (by norm_num)
+    have hpow6 := pow_lt_pow_left₀ h1 (by positivity) (by decide : 6 ≠ 0)
+    have hL6 : ((x : ℝ) ^ (1 + (1 / 6 : ℝ))) ^ (6 : ℕ) = (x : ℝ) ^ 7 := by
+      rw [← Real.rpow_natCast ((x : ℝ) ^ _) 6, ← Real.rpow_mul (Nat.cast_nonneg x)]
+      have h7 : (1 + (1 / 6 : ℝ)) * (6 : ℕ) = (7 : ℕ) := by norm_num
+      rw [h7, Real.rpow_natCast]
+    have hp_rpos : (0 : ℝ) < (P.p : ℝ) := Nat.cast_pos.mpr P.hp_prime.pos
+    have hR6 :
+        (K (1 / 6) * (P.p : ℝ) ^ (1 + ((k + 1 : ℕ) : ℝ) * (1 / 6 : ℝ))) ^ (6 : ℕ) =
+          K (1 / 6) ^ 6 * (P.p : ℝ) ^ (3 * r + 7) := by
+      rw [mul_pow, ← Real.rpow_natCast ((P.p : ℝ) ^ _) 6, ← Real.rpow_mul hp_rpos.le]
+      have hexp : (1 + ((k + 1 : ℕ) : ℝ) * (1 / 6 : ℝ)) * (6 : ℕ) = ((3 * r + 7 : ℕ) : ℝ) := by
+        have hk3r : k = 3 * r := h3r.symm
+        rw [hk3r]
+        push_cast
+        ring
+      rw [hexp, Real.rpow_natCast]
+    rwa [hL6, hR6] at hpow6
+  have hr3_imp : 3 ≤ r →
+      (P.p : ℝ) ^ (21 * r - 27) < K (1 / 8) ^ 16 * (sA : ℝ) ^ 9 ∧
+      ((P.p ^ P.α : ℕ) : ℝ) < K (1 / 8) ^ 80 * (sA : ℝ) ^ 45 := by
+    intro hr3
+    have hα9 : 9 ≤ P.α := by omega
+    have hA9 := hA_abc.2 hα9
+    have h7k : 7 * k - 27 = 21 * r - 27 := by omega
+    exact ⟨h7k ▸ hA9.2.1, hA9.2.2.2.2⟩
+  have hs12_pow : ((s₁ * s₂ : ℕ) : ℝ) ^ 7 ≤ 2187 * (P.s : ℝ) ^ 7 := by
+    have hle_r : ((s₁ * s₂ : ℕ) : ℝ) ≤ 3 * (P.s : ℝ) := by exact_mod_cast hs12_le_3s
+    have hpow := pow_le_pow_left₀ (Nat.cast_nonneg _) hle_r 7
+    have h37 : (3 * (P.s : ℝ)) ^ 7 = 2187 * (P.s : ℝ) ^ 7 := by
+      rw [mul_pow]
+      norm_num
+    rwa [h37] at hpow
+  have hp5α : 128 * (P.p : ℝ) ^ (5 * P.α - 16) < K (1 / 6) ^ 12 * (P.s : ℝ) ^ 7 :=
+    (alpha_ge_five_effective_abc_explicit_bounds K hABC n hodd hperf P hα5).1
+  exact ⟨s₀, s₁, s₂, y₀, z₁, z₂, sA, sB, x, y,
+    hs₀_pos, hs₁_pos, hs₂_pos, hy₀_pos, hz₁_pos, hz₂_pos, hsA_pos, hsB_pos, hx_pos, hy_pos,
+    hs₀_sf, hs₁_sf, hs₂_sf, hsA_sf, hsB_sf, hs_eq, hv_eq, hA_fac, hB_fac,
+    hs12_dvd_3s, hsB_ge7, hs_ge39,
+    ⟨hsB_div.2, hz₂_dvd_x, hsB_div.1, hs12_le_3s, hs12_le_3rad⟩,
+    ⟨h15r, h5_15r⟩, ⟨hB_abc.2.2.2.1, hB_abc.2.2.2.2⟩,
+    ⟨hy₀_le, hz₁_le, hy7⟩, ⟨hz₂_le, hx7⟩, hr3_imp, ⟨hs12_pow, hp5α⟩⟩
+
+private theorem radical_le_prod_filter_prime_lbf {M : ℕ} {S : Finset ℕ}
+    (hsub : M.primeFactors ⊆ S) :
+    radical M ≤ ∏ q ∈ S.filter Nat.Prime, q := by
+  unfold radical
+  refine Finset.prod_le_prod_of_subset_of_one_le (fun q hq ↦ ?_) (fun q hq _ ↦ ?_)
+  · exact Finset.mem_filter.mpr ⟨hsub hq, Nat.prime_of_mem_primeFactors hq⟩
+  · exact (Finset.mem_filter.mp hq).2.one_le
+
+private theorem mod_six_eq_five_captured_finite_core_lbf (K : ℝ → ℝ)
+    (hABC : EffectiveABCConjectureStmt K) (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
+    (R S : ℕ) (S_p : Finset ℕ) :
+    {t : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ |
+      ∃ n : ℕ, Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
+        5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2 ∧
+        ∃ s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y : ℕ,
+          0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧
+          0 < sA ∧ 0 < sB ∧ 0 < x ∧ 0 < y ∧
+          Squarefree s₀ ∧ Squarefree s₁ ∧ Squarefree s₂ ∧ Squarefree sA ∧ Squarefree sB ∧
+          ((P.p ^ ((P.α + 1) / 2 / 3) + 1) / 2 = s₀ * y₀ ^ 2) ∧
+          ((P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 - P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₁ * z₁ ^ 2) ∧
+          ((P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 + P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₂ * z₂ ^ 2) ∧
+          σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧
+          P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧
+          P.s = sA * sB ∧ P.v = x * y ∧
+          (sB ≤ S ∨ s₀ * s₁ ≤ S ∨ P.s ≤ S ∨ radical P.index ≤ R ∨ P.index.primeFactors ⊆ S_p ∨
+            (9 ≤ P.α ∧ sA ≤ S)) ∧
+          t = (P.p, P.α, s₀, s₁, s₂, sB, P.s, P.v)}.Finite ∧
+    {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
+      5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2 ∧
+      (radical P.index ≤ R ∨ P.index.primeFactors ⊆ S_p ∨
+        (P.m < P.p ^ P.α ∧
+          (P.s ^ b ≤ (P.p ^ P.α) ^ a ∨ P.s ≤ S ∨
+            (∃ sB y : ℕ, 0 < sB ∧ 0 < y ∧ P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧ sB ≤ S) ∨
+            (9 ≤ P.α ∧ ∃ sA x : ℕ, 0 < sA ∧ 0 < x ∧
+              σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧ sA ≤ S))))}.Finite := by
+  have hK6_pos : 0 < K (1 / 6) := (hABC (1 / 6) (by norm_num)).1
+  have hK8_pos : 0 < K (1 / 8) := (hABC (1 / 8) (by norm_num)).1
+  set R₀ : ℕ := max R (∏ q ∈ S_p.filter Nat.Prime, q)
+  obtain ⟨B_B, hB_B⟩ := exists_nat_gt ((2187 : ℝ) ^ 6 * K (1 / 6) ^ 72 * ((max S 1 : ℕ) : ℝ) ^ 42)
+  obtain ⟨B_A, hB_A⟩ := exists_nat_gt (K (1 / 8) ^ 80 * ((max S 1 : ℕ) : ℝ) ^ 45)
+  obtain ⟨B_C, hB_C⟩ := bounded_radical_index_odd_perfect_effective_bound K hABC R₀
+  set B : ℕ := max (max B_B B_A) B_C
+  constructor
+  · refine ((Finset.range B ×ˢ Finset.range B ×ˢ Finset.range B ×ˢ Finset.range B ×ˢ
+        Finset.range B ×ˢ Finset.range B ×ˢ Finset.range B ×ˢ Finset.range B :
+          Finset (ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ)).finite_toSet).subset ?_
+    rintro t ⟨n, hodd, hperf, P, hα5, hk3, s₀, s₁, s₂, y₀, z₁, z₂, sA, sB, x, y,
+      hs₀_pos, hs₁_pos, hs₂_pos, hy₀_pos, hz₁_pos, hz₂_pos, hsA_pos, hsB_pos, hx_pos, hy_pos,
+      hs₀_sf, hs₁_sf, hs₂_sf, hsA_sf, hsB_sf, hF0_fac, hF1_fac, hF2_fac, hA_fac, hB_fac,
+      hs_eq, hv_eq, hcond, rfl⟩
+    have hpα_lt : P.p ^ P.α < B := by
+      have hbound_B : sB ≤ S → P.p ^ P.α < B_B := fun hsB_le ↦ by
+        have hlt := ((alpha_ge_five_half_equations_abc_bounds K hABC n P hα5).1 sB y
+          hsB_pos hy_pos hB_fac).2.2.2.2
+        have hsB_r : (sB : ℝ) ≤ ((max S 1 : ℕ) : ℝ) := by
+          exact_mod_cast le_trans hsB_le (le_max_left S 1)
+        have hpow := pow_le_pow_left₀ (Nat.cast_nonneg sB) hsB_r 42
+        exact Nat.cast_lt.mp (lt_trans (lt_of_lt_of_le hlt
+          (mul_le_mul_of_nonneg_left hpow (by positivity))) hB_B)
+      rcases hcond with hsB_le | hs01_le | hs_le | hrad | hsub | ⟨hα9, hsA_le⟩
+      · exact lt_of_lt_of_le (hbound_B hsB_le) (le_trans (le_max_left _ _) (le_max_left _ _))
+      · set k := (P.α + 1) / 2
+        set r := k / 3
+        set Q := P.p ^ r
+        have hk_eq : 2 * k = P.α + 1 := by have := P.hα4; omega
+        have h3r : 3 * r = k := Nat.mul_div_cancel' hk3
+        have hQ_odd : Odd Q := (Nat.odd_iff.mpr (by have := P.hp4; omega)).pow
+        have hQ1 : 1 ≤ Q := pow_pos P.hp_prime.pos r
+        have hQ2_le : Q ≤ Q ^ 2 := by
+          calc Q = Q * 1 := (mul_one Q).symm
+            _ ≤ Q * Q := Nat.mul_le_mul_left Q hQ1
+            _ = Q ^ 2 := (sq Q).symm
+        have hB_half_eq : sB * y ^ 2 = (s₀ * s₁) * (y₀ * z₁) ^ 2 := by
+          have hQ2 : Q % 2 = 1 := Nat.odd_iff.mp hQ_odd
+          have h2F0 : 2 * ((Q + 1) / 2) = Q + 1 := by omega
+          have hB_split : P.p ^ k + 1 = (Q + 1) * (Q ^ 2 - Q + 1) := by
+            have hpk : P.p ^ k = Q ^ 3 := by
+              dsimp only [Q]
+              rw [← h3r, mul_comm 3 r, pow_mul]
+            rw [hpk]
+            zify [hQ2_le]
+            ring
+          have h2 : 2 * (sB * y ^ 2) = 2 * ((s₀ * s₁) * (y₀ * z₁) ^ 2) := by
+            calc
+              2 * (sB * y ^ 2) = 2 * sB * y ^ 2 := by ring
+              _ = P.p ^ k + 1 := hB_fac.symm
+              _ = (Q + 1) * (Q ^ 2 - Q + 1) := hB_split
+              _ = (2 * ((Q + 1) / 2)) * (Q ^ 2 - Q + 1) := by rw [h2F0]
+              _ = (2 * (s₀ * y₀ ^ 2)) * (s₁ * z₁ ^ 2) := by rw [hF0_fac, hF1_fac]
+              _ = 2 * ((s₀ * s₁) * (y₀ * z₁) ^ 2) := by ring
+          omega
+        have hsB_dvd := (squarefree_dvd_and_sq_dvd_of_mul_sq_eq_lbf hsB_sf hsB_pos
+          (Nat.mul_pos hs₀_pos hs₁_pos) hy_pos (Nat.mul_pos hy₀_pos hz₁_pos) hB_half_eq).1
+        have hsB_le : sB ≤ S := le_trans (Nat.le_of_dvd (Nat.mul_pos hs₀_pos hs₁_pos) hsB_dvd) hs01_le
+        exact lt_of_lt_of_le (hbound_B hsB_le) (le_trans (le_max_left _ _) (le_max_left _ _))
+      · have hsB_le : sB ≤ S :=
+          le_trans (Nat.le_of_dvd P.hs_pos ⟨sA, by rw [hs_eq, mul_comm]⟩) hs_le
+        exact lt_of_lt_of_le (hbound_B hsB_le) (le_trans (le_max_left _ _) (le_max_left _ _))
+      · have hn_lt := hB_C n hodd hperf P (le_trans hrad (le_max_left _ _))
+        have hpα_le_n : P.p ^ P.α ≤ n := by
+          conv_rhs => rw [P.hn_eq]
+          exact Nat.le_mul_of_pos_right _ (pow_pos (m_pos_lbf P) 2)
+        exact lt_of_le_of_lt hpα_le_n (lt_of_lt_of_le hn_lt (le_max_right _ _))
+      · have hn_lt := hB_C n hodd hperf P
+          (le_trans (radical_le_prod_filter_prime_lbf hsub) (le_max_right _ _))
+        have hpα_le_n : P.p ^ P.α ≤ n := by
+          conv_rhs => rw [P.hn_eq]
+          exact Nat.le_mul_of_pos_right _ (pow_pos (m_pos_lbf P) 2)
+        exact lt_of_le_of_lt hpα_le_n (lt_of_lt_of_le hn_lt (le_max_right _ _))
+      · have hlt := (((alpha_ge_five_half_equations_abc_bounds K hABC n P hα5).2 sA x
+          hsA_pos hx_pos hA_fac).2 hα9).2.2.2.2
+        have hsA_r : (sA : ℝ) ≤ ((max S 1 : ℕ) : ℝ) := by
+          exact_mod_cast le_trans hsA_le (le_max_left S 1)
+        have hpow := pow_le_pow_left₀ (Nat.cast_nonneg sA) hsA_r 45
+        have hpα_lt_A : P.p ^ P.α < B_A :=
+          Nat.cast_lt.mp (lt_trans (lt_of_lt_of_le hlt
+            (mul_le_mul_of_nonneg_left hpow (pow_nonneg hK8_pos.le 80))) hB_A)
+        exact lt_of_lt_of_le hpα_lt_A (le_trans (le_max_right _ _) (le_max_left _ _))
+    have hp5 : 5 ≤ P.p := hp5_lbf P
+    have hk_eq : 2 * ((P.α + 1) / 2) = P.α + 1 := by have := P.hα4; omega
+    have h3r : 3 * ((P.α + 1) / 2 / 3) = (P.α + 1) / 2 := Nat.mul_div_cancel' hk3
+    have hr1 : 1 ≤ (P.α + 1) / 2 / 3 := by omega
+    have hp_lt : P.p < B := by
+      have hp_le : P.p ≤ P.p ^ P.α := by
+        calc P.p = P.p ^ 1 := (pow_one P.p).symm
+          _ ≤ P.p ^ P.α := Nat.pow_le_pow_right P.hp_prime.pos (by omega)
+      exact lt_of_le_of_lt hp_le hpα_lt
+    have hα_lt : P.α < B := lt_trans (Nat.lt_pow_self P.hp_prime.one_lt) hpα_lt
+    have hstruct := alpha_ge_five_s_arith_structure n hodd hperf P hα5
+    have hs_lt : P.s < B := lt_trans hstruct.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hpα_lt
+    have hv_lt : P.v < B := by
+      have hv_le : P.v ≤ P.s * P.v ^ 2 := by
+        have hv_v2 : P.v ≤ P.v ^ 2 := by rw [sq]; exact Nat.le_mul_of_pos_right P.v P.hv_pos
+        exact le_trans hv_v2 (Nat.le_mul_of_pos_left (P.v ^ 2) P.hs_pos)
+      exact lt_trans (lt_of_le_of_lt hv_le hstruct.2.2.2.2.2.2.2.2.2.2.2.2.2.1) hpα_lt
+    have hsB_lt : sB < B :=
+      lt_of_le_of_lt (Nat.le_of_dvd P.hs_pos ⟨sA, by rw [hs_eq, mul_comm]⟩) hs_lt
+    set Q := P.p ^ ((P.α + 1) / 2 / 3)
+    have hQ2_lt : 2 * Q ^ 2 < P.p ^ P.α := by
+      have h2r1 : 2 * ((P.α + 1) / 2 / 3) + 1 ≤ P.α := by omega
+      have h2lt : 2 * Q ^ 2 < P.p * Q ^ 2 := Nat.mul_lt_mul_of_pos_right (by omega)
+        (pow_pos (pow_pos P.hp_prime.pos _) 2)
+      have hpow : P.p * Q ^ 2 = P.p ^ (2 * ((P.α + 1) / 2 / 3) + 1) := by
+        dsimp only [Q]
+        rw [← pow_mul, mul_comm ((P.α + 1) / 2 / 3) 2, ← pow_succ']
+      rw [hpow] at h2lt
+      exact lt_of_lt_of_le h2lt (Nat.pow_le_pow_right P.hp_prime.pos h2r1)
+    have hs₀_lt : s₀ < B := by
+      have hs₀_le : s₀ ≤ (Q + 1) / 2 := by
+        have h1 : s₀ ≤ s₀ * y₀ ^ 2 := Nat.le_mul_of_pos_right s₀ (pow_pos hy₀_pos 2)
+        omega
+      have hQ_le : Q ≤ Q ^ 2 := by
+        calc Q = Q * 1 := (mul_one Q).symm
+          _ ≤ Q * Q := Nat.mul_le_mul_left Q (by omega)
+          _ = Q ^ 2 := (sq Q).symm
+      have hlt_pα : s₀ < P.p ^ P.α := by omega
+      exact lt_trans hlt_pα hpα_lt
+    have hs₁_lt : s₁ < B := by
+      have hs₁_le : s₁ ≤ Q ^ 2 - Q + 1 := by
+        have h1 : s₁ ≤ s₁ * z₁ ^ 2 := Nat.le_mul_of_pos_right s₁ (pow_pos hz₁_pos 2)
+        omega
+      have hQ_ge2 : 2 ≤ Q := by
+        calc 2 ≤ P.p := by omega
+          _ = P.p ^ 1 := (pow_one P.p).symm
+          _ ≤ Q := Nat.pow_le_pow_right P.hp_prime.pos hr1
+      have hlt_pα : s₁ < P.p ^ P.α := by omega
+      exact lt_trans hlt_pα hpα_lt
+    have hs₂_lt : s₂ < B := by
+      have hs₂_le : s₂ ≤ Q ^ 2 + Q + 1 := by
+        have h1 : s₂ ≤ s₂ * z₂ ^ 2 := Nat.le_mul_of_pos_right s₂ (pow_pos hz₂_pos 2)
+        omega
+      have hQ_ge2 : 2 ≤ Q := by
+        calc 2 ≤ P.p := by omega
+          _ = P.p ^ 1 := (pow_one P.p).symm
+          _ ≤ Q := Nat.pow_le_pow_right P.hp_prime.pos hr1
+      have hQ1_le : Q + 1 ≤ Q ^ 2 := by
+        calc Q + 1 ≤ Q + Q := by omega
+          _ = 2 * Q := by ring
+          _ ≤ Q * Q := Nat.mul_le_mul_right Q hQ_ge2
+          _ = Q ^ 2 := (sq Q).symm
+      have hlt_pα : s₂ < P.p ^ P.α := by omega
+      exact lt_trans hlt_pα hpα_lt
+    rw [Finset.mem_coe, Finset.mem_product, Finset.mem_product, Finset.mem_product,
+      Finset.mem_product, Finset.mem_product, Finset.mem_product, Finset.mem_product,
+      Finset.mem_range, Finset.mem_range, Finset.mem_range, Finset.mem_range,
+      Finset.mem_range, Finset.mem_range, Finset.mem_range, Finset.mem_range]
+    exact ⟨hp_lt, hα_lt, hs₀_lt, hs₁_lt, hs₂_lt, hsB_lt, hs_lt, hv_lt⟩
+  · have hglob := (global_tight_captured_odd_perfect_finite_of_abc a b hb_pos hab R S S_p).1 K hABC
+    refine hglob.subset ?_
+    rintro n ⟨hodd, hperf, P, hα5, _, hcap⟩
+    refine ⟨hodd, hperf, P, ?_⟩
+    rcases hcap with hrad | hsub | ⟨hm_lt, hclause⟩
+    · exact Or.inr (Or.inl hrad)
+    · exact Or.inr (Or.inr (Or.inl hsub))
+    · refine Or.inr (Or.inr (Or.inr ⟨hα5, hm_lt, ?_⟩))
+      rcases hclause with hsb | hs_le | hsB | hsA
+      · exact Or.inl hsb
+      · right; left
+        obtain ⟨_, _, _, sA, sB, _, y, _, hsB_pos, _, hy_pos, _, _, _, _, _, _,
+            hs_eq, _, _, hB_fac, _, _, _, _, _, _⟩ := alpha_ge_five_s_half_factorization n P hα5
+        exact ⟨sB, y, hsB_pos, hy_pos, hB_fac,
+          le_trans (Nat.le_of_dvd P.hs_pos ⟨sA, by rw [hs_eq, mul_comm]⟩) hs_le⟩
+      · exact Or.inr (Or.inl hsB)
+      · exact Or.inr (Or.inr hsA)
+
+/-- **[Bloc 3 — Théorème 10]** Finitude unifiée sous chacune des 4 variantes de *abc*
+(`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`) pour le Verrou B en `α ≡ 5 [MOD 6]` :
+8-uplets `(P.p, P.α, s₀, s₁, s₂, sB, P.s, P.v)` et entiers `n` capturés. -/
+theorem alpha_mod_six_eq_five_captured_finite_of_abc
+    (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b) (R S : ℕ) (S_p : Finset ℕ) :
+    (∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K →
+      {t : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ |
+        ∃ n : ℕ, Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
+          5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2 ∧
+          ∃ s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y : ℕ,
+            0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧
+            0 < sA ∧ 0 < sB ∧ 0 < x ∧ 0 < y ∧
+            Squarefree s₀ ∧ Squarefree s₁ ∧ Squarefree s₂ ∧ Squarefree sA ∧ Squarefree sB ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3) + 1) / 2 = s₀ * y₀ ^ 2) ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 - P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₁ * z₁ ^ 2) ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 + P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₂ * z₂ ^ 2) ∧
+            σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧
+            P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧
+            P.s = sA * sB ∧ P.v = x * y ∧
+            (sB ≤ S ∨ s₀ * s₁ ≤ S ∨ P.s ≤ S ∨ radical P.index ≤ R ∨ P.index.primeFactors ⊆ S_p ∨
+              (9 ≤ P.α ∧ sA ≤ S)) ∧
+            t = (P.p, P.α, s₀, s₁, s₂, sB, P.s, P.v)}.Finite ∧
+      {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
+        5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2 ∧
+        (radical P.index ≤ R ∨ P.index.primeFactors ⊆ S_p ∨
+          (P.m < P.p ^ P.α ∧
+            (P.s ^ b ≤ (P.p ^ P.α) ^ a ∨ P.s ≤ S ∨
+              (∃ sB y : ℕ, 0 < sB ∧ 0 < y ∧ P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧ sB ≤ S) ∨
+              (9 ≤ P.α ∧ ∃ sA x : ℕ, 0 < sA ∧ 0 < x ∧
+                σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧ sA ≤ S))))}.Finite) ∧
+    (ABCConjectureStmt →
+      {t : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ |
+        ∃ n : ℕ, Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
+          5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2 ∧
+          ∃ s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y : ℕ,
+            0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧
+            0 < sA ∧ 0 < sB ∧ 0 < x ∧ 0 < y ∧
+            Squarefree s₀ ∧ Squarefree s₁ ∧ Squarefree s₂ ∧ Squarefree sA ∧ Squarefree sB ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3) + 1) / 2 = s₀ * y₀ ^ 2) ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 - P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₁ * z₁ ^ 2) ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 + P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₂ * z₂ ^ 2) ∧
+            σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧
+            P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧
+            P.s = sA * sB ∧ P.v = x * y ∧
+            (sB ≤ S ∨ s₀ * s₁ ≤ S ∨ P.s ≤ S ∨ radical P.index ≤ R ∨ P.index.primeFactors ⊆ S_p ∨
+              (9 ≤ P.α ∧ sA ≤ S)) ∧
+            t = (P.p, P.α, s₀, s₁, s₂, sB, P.s, P.v)}.Finite ∧
+      {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
+        5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2 ∧
+        (radical P.index ≤ R ∨ P.index.primeFactors ⊆ S_p ∨
+          (P.m < P.p ^ P.α ∧
+            (P.s ^ b ≤ (P.p ^ P.α) ^ a ∨ P.s ≤ S ∨
+              (∃ sB y : ℕ, 0 < sB ∧ 0 < y ∧ P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧ sB ≤ S) ∨
+              (9 ≤ P.α ∧ ∃ sA x : ℕ, 0 < sA ∧ 0 < x ∧
+                σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧ sA ≤ S))))}.Finite) ∧
+    (∀ (K : ℕ → ℝ → ℝ), NTermABCConjectureStmt K →
+      {t : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ |
+        ∃ n : ℕ, Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
+          5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2 ∧
+          ∃ s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y : ℕ,
+            0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧
+            0 < sA ∧ 0 < sB ∧ 0 < x ∧ 0 < y ∧
+            Squarefree s₀ ∧ Squarefree s₁ ∧ Squarefree s₂ ∧ Squarefree sA ∧ Squarefree sB ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3) + 1) / 2 = s₀ * y₀ ^ 2) ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 - P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₁ * z₁ ^ 2) ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 + P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₂ * z₂ ^ 2) ∧
+            σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧
+            P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧
+            P.s = sA * sB ∧ P.v = x * y ∧
+            (sB ≤ S ∨ s₀ * s₁ ≤ S ∨ P.s ≤ S ∨ radical P.index ≤ R ∨ P.index.primeFactors ⊆ S_p ∨
+              (9 ≤ P.α ∧ sA ≤ S)) ∧
+            t = (P.p, P.α, s₀, s₁, s₂, sB, P.s, P.v)}.Finite ∧
+      {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
+        5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2 ∧
+        (radical P.index ≤ R ∨ P.index.primeFactors ⊆ S_p ∨
+          (P.m < P.p ^ P.α ∧
+            (P.s ^ b ≤ (P.p ^ P.α) ^ a ∨ P.s ≤ S ∨
+              (∃ sB y : ℕ, 0 < sB ∧ 0 < y ∧ P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧ sB ≤ S) ∨
+              (9 ≤ P.α ∧ ∃ sA x : ℕ, 0 < sA ∧ 0 < x ∧
+                σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧ sA ≤ S))))}.Finite) ∧
+    (BakerExplicitABCStmt →
+      {t : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ |
+        ∃ n : ℕ, Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
+          5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2 ∧
+          ∃ s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y : ℕ,
+            0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧
+            0 < sA ∧ 0 < sB ∧ 0 < x ∧ 0 < y ∧
+            Squarefree s₀ ∧ Squarefree s₁ ∧ Squarefree s₂ ∧ Squarefree sA ∧ Squarefree sB ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3) + 1) / 2 = s₀ * y₀ ^ 2) ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 - P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₁ * z₁ ^ 2) ∧
+            ((P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 + P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₂ * z₂ ^ 2) ∧
+            σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧
+            P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧
+            P.s = sA * sB ∧ P.v = x * y ∧
+            (sB ≤ S ∨ s₀ * s₁ ≤ S ∨ P.s ≤ S ∨ radical P.index ≤ R ∨ P.index.primeFactors ⊆ S_p ∨
+              (9 ≤ P.α ∧ sA ≤ S)) ∧
+            t = (P.p, P.α, s₀, s₁, s₂, sB, P.s, P.v)}.Finite ∧
+      {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
+        5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2 ∧
+        (radical P.index ≤ R ∨ P.index.primeFactors ⊆ S_p ∨
+          (P.m < P.p ^ P.α ∧
+            (P.s ^ b ≤ (P.p ^ P.α) ^ a ∨ P.s ≤ S ∨
+              (∃ sB y : ℕ, 0 < sB ∧ 0 < y ∧ P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧ sB ≤ S) ∨
+              (9 ≤ P.α ∧ ∃ sA x : ℕ, 0 < sA ∧ 0 < x ∧
+                σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧ sA ≤ S))))}.Finite) := by
+  refine ⟨fun K hABC ↦ mod_six_eq_five_captured_finite_core_lbf K hABC a b hb_pos hab R S S_p,
+    fun hABC ↦ ?_,
+    fun K hNT ↦ mod_six_eq_five_captured_finite_core_lbf (K 3) (effective_abc_of_nterm_abc K hNT)
+      a b hb_pos hab R S S_p,
+    fun hBaker ↦ ?_⟩
+  · classical
+    obtain ⟨K, hEff⟩ : ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K :=
+      ⟨fun ε ↦ if h : 0 < ε then (hABC ε h).choose else 1, fun ε hε ↦ by
+        simp only [dite_eq_left, hε]
+        exact (hABC ε hε).choose_spec⟩
+    exact mod_six_eq_five_captured_finite_core_lbf K hEff a b hb_pos hab R S S_p
+  · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
+    exact mod_six_eq_five_captured_finite_core_lbf K hEff a b hb_pos hab R S S_p
+
+/-- **[Bloc 3 — Théorème 11]** Bornes directes sur la demi-équation B `P.p ^ k + 1 = 2 * sB * y ^ 2`
+sous `BakerExplicitABCStmt` (encadrement de `halfBBakerOmega`, borne paramétrique en `ε`, et
+élimination symbolique à `ε = 1 / 12` via `B = 12 ^ 12`) et sous `NTermABCConjectureStmt K`
+(via `EffectiveABCConjectureStmt (K 3)`). -/
+theorem lock_b_half_baker_and_nterm_abc_bounds :
+    (BakerExplicitABCStmt →
+      ∃ C C₁ : ℝ, 0 < C ∧ 0 < C₁ ∧
+        ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n), 5 ≤ P.α →
+          let k := (P.α + 1) / 2
+          ∀ sB y : ℕ, 0 < sB → 0 < y → P.p ^ k + 1 = 2 * sB * y ^ 2 →
+            Odd P.p ∧ Odd sB ∧ Odd y ∧
+            3 ≤ halfBBakerOmega P.p k sB y ∧
+            halfBBakerOmega P.p k sB y ≤ 2 + omega sB + omega y ∧
+            (∀ ε : ℝ, 0 < ε →
+              (P.p : ℝ) ^ k <
+                C * ε ^ (-(halfBBakerOmega P.p k sB y : ℤ)) *
+                  ((2 * P.p * sB * y : ℕ) : ℝ) ^ (1 + ε)) ∧
+            (P.p : ℝ) ^ (5 * k - 14) < 2187 * C₁ * (sB : ℝ) ^ 7 ∧
+            ((P.p ^ k : ℕ) : ℝ) < 2187 ^ 3 * C₁ ^ 3 * (sB : ℝ) ^ 21 ∧
+            ((P.p ^ P.α : ℕ) : ℝ) < 2187 ^ 6 * C₁ ^ 6 * (sB : ℝ) ^ 42 ∧
+            (y : ℝ) ^ 14 < 16384 * C₁ * (P.p : ℝ) ^ (2 * k + 14)) ∧
+    (∀ (K : ℕ → ℝ → ℝ), NTermABCConjectureStmt K →
+      EffectiveABCConjectureStmt (K 3) ∧
+      (∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n), P.α = 5 →
+        ∃ s₀ s₁ s₂ sB y₀ z₁ z₂ y : ℕ,
+          0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < sB ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧ 0 < y ∧
+          P.s = s₂ * sB ∧ P.v = z₂ * y ∧
+          (P.p : ℝ) ^ 5 < 177147 * K 3 (1 / 10) ^ 20 * (sB : ℝ) ^ 11 ∧
+          (n : ℝ) < (P.index : ℝ) * 177147 ^ 2 * K 3 (1 / 10) ^ 40 * (sB : ℝ) ^ 22) ∧
+      (∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
+        5 ≤ P.α → 3 ∣ (P.α + 1) / 2 →
+        let k := (P.α + 1) / 2
+        let r := k / 3
+        ∃ s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y : ℕ,
+          0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧
+          0 < sA ∧ 0 < sB ∧ 0 < x ∧ 0 < y ∧
+          P.s = sA * sB ∧ P.v = x * y ∧ s₁ * s₂ ∣ 3 * P.s ∧
+          (P.p : ℝ) ^ (15 * r - 14) < 2187 * K 3 (1 / 6) ^ 12 * (sB : ℝ) ^ 7 ∧
+          ((P.p ^ P.α : ℕ) : ℝ) < 2187 ^ 6 * K 3 (1 / 6) ^ 72 * (sB : ℝ) ^ 42)) := by
+  constructor
+  · rintro ⟨C, hC_pos, hBaker⟩
+    obtain ⟨B, hB_eq⟩ : ∃ B : ℕ, B = 12 ^ 12 := ⟨12 ^ 12, rfl⟩
+    have hB_pos : 1 ≤ B := by
+      rw [hB_eq]
+      exact pow_pos (by decide : 0 < 12) 12
+    obtain ⟨C₁, hC₁_eq⟩ : ∃ C₁ : ℝ, C₁ = C ^ 12 * (B : ℝ) ^ B := ⟨_, rfl⟩
+    have hC₁_pos : 0 < C₁ := by
+      rw [hC₁_eq]
+      have hB_rpos : (0 : ℝ) < (B : ℝ) := Nat.cast_pos.mpr hB_pos
+      positivity
+    refine ⟨C, C₁, hC_pos, hC₁_pos, fun n _ _ P hα5 sB y hsB_pos hy_pos hB_eq_nat ↦ ?_⟩
+    set k := (P.α + 1) / 2
+    change P.p ^ k + 1 = 2 * sB * y ^ 2 at hB_eq_nat
+    have hB_eq_mul : P.p ^ k + 1 = 2 * (sB * y ^ 2) := by rw [hB_eq_nat]; ring
+    have hp5 : 5 ≤ P.p := hp5_lbf P
+    have hp_odd : Odd P.p := Nat.odd_iff.mpr (by have := P.hp4; omega)
+    have hk_eq : 2 * k = P.α + 1 := by have := P.hα4; omega
+    have hk_odd : Odd k := Nat.odd_iff.mpr (by have := P.hα4; omega)
+    have hk3 : 3 ≤ k := by omega
+    have hpk_mod4 : P.p ^ k % 4 = 1 := by
+      rw [Nat.pow_mod, P.hp4, one_pow]
+      decide
+    have hsBy2_odd : Odd (sB * y ^ 2) := by
+      rw [Nat.odd_iff]
+      omega
+    have hsB_odd : Odd sB := odd_of_dvd_odd_lbf hsBy2_odd ⟨y ^ 2, rfl⟩
+    have hy_odd : Odd y := odd_of_dvd_odd_lbf hsBy2_odd ⟨sB * y, by ring⟩
+    set M : ℕ := 1 * P.p ^ k * (2 * sB * y ^ 2)
+    have hM_pos : 0 < M :=
+      Nat.mul_pos (Nat.mul_pos Nat.zero_lt_one (pow_pos P.hp_prime.pos k))
+        (Nat.mul_pos (Nat.mul_pos (by decide) hsB_pos) (pow_pos hy_pos 2))
+    have h2_mem : 2 ∈ M.primeFactors := Nat.mem_primeFactors.mpr
+      ⟨Nat.prime_two, ⟨P.p ^ k * sB * y ^ 2, by dsimp only [M]; ring⟩, hM_pos.ne'⟩
+    have hp_mem : P.p ∈ M.primeFactors := Nat.mem_primeFactors.mpr
+      ⟨P.hp_prime, dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (dvd_pow_self P.p (by omega)) 1) _,
+        hM_pos.ne'⟩
+    have hpk_ge5 : 5 ^ 3 ≤ P.p ^ k := by
+      calc 5 ^ 3 ≤ P.p ^ 3 := Nat.pow_le_pow_left hp5 3
+        _ ≤ P.p ^ k := Nat.pow_le_pow_right P.hp_prime.pos hk3
+    have hsBy2_gt1 : 1 < sB * y ^ 2 := by omega
+    obtain ⟨q, hq_mem⟩ := Nat.nonempty_primeFactors.mpr hsBy2_gt1
+    have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors hq_mem
+    have hq_dvd_sBy2 : q ∣ sB * y ^ 2 := Nat.dvd_of_mem_primeFactors hq_mem
+    have hq_odd : Odd q := odd_of_dvd_odd_lbf hsBy2_odd hq_dvd_sBy2
+    have hq_ne2 : q ≠ 2 := by
+      have := Nat.odd_iff.mp hq_odd
+      omega
+    have hq_ne_p : q ≠ P.p := by
+      intro hqp
+      have hq_pk1 : q ∣ P.p ^ k + 1 := dvd_trans hq_dvd_sBy2 ⟨2, by rw [hB_eq_nat]; ring⟩
+      have hq_pk : q ∣ P.p ^ k := hqp ▸ dvd_pow_self P.p (by omega : k ≠ 0)
+      have hq_1 : q ∣ 1 := (Nat.dvd_add_right hq_pk).mp hq_pk1
+      exact hq_prime.not_dvd_one hq_1
+    have hq_mem_M : q ∈ M.primeFactors := Nat.mem_primeFactors.mpr
+      ⟨hq_prime, by
+        simpa only [M, mul_assoc] using
+          dvd_mul_of_dvd_right (dvd_mul_of_dvd_right hq_dvd_sBy2 2) (1 * P.p ^ k),
+        hM_pos.ne'⟩
+    have hW_lb : 3 ≤ halfBBakerOmega P.p k sB y := by
+      unfold halfBBakerOmega omega
+      have hsub : ({2, P.p, q} : Finset ℕ) ⊆ M.primeFactors := by
+        intro r hr
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hr
+        rcases hr with rfl | rfl | rfl
+        · exact h2_mem
+        · exact hp_mem
+        · exact hq_mem_M
+      have hp_ne2 : P.p ≠ 2 := by omega
+      have hcard3 : ({2, P.p, q} : Finset ℕ).card = 3 := by
+        rw [Finset.card_insert_of_notMem (by simp only [Finset.mem_insert, Finset.mem_singleton]; tauto),
+          Finset.card_pair (fun h ↦ hq_ne_p h.symm)]
+      rw [← hcard3]
+      exact Finset.card_le_card hsub
+    have hW_ub : halfBBakerOmega P.p k sB y ≤ 2 + omega sB + omega y := by
+      have hsub :
+          M.primeFactors ⊆ insert 2 (insert P.p (sB.primeFactors ∪ y.primeFactors)) := by
+        intro r hr
+        have hr_prime : r.Prime := Nat.prime_of_mem_primeFactors hr
+        have hr_dvd : r ∣ M := Nat.dvd_of_mem_primeFactors hr
+        dsimp only [M] at hr_dvd
+        rw [one_mul] at hr_dvd
+        rw [Finset.mem_insert, Finset.mem_insert, Finset.mem_union]
+        rcases hr_prime.dvd_mul.mp hr_dvd with hpk | hright
+        · right; left
+          exact (Nat.prime_dvd_prime_iff_eq hr_prime P.hp_prime).mp (hr_prime.dvd_of_dvd_pow hpk)
+        · rcases hr_prime.dvd_mul.mp hright with h2sB | hy2
+          · rcases hr_prime.dvd_mul.mp h2sB with h2 | hsB
+            · left; exact (Nat.prime_dvd_prime_iff_eq hr_prime Nat.prime_two).mp h2
+            · right; right; left
+              exact Nat.mem_primeFactors.mpr ⟨hr_prime, hsB, hsB_pos.ne'⟩
+          · right; right; right
+            exact Nat.mem_primeFactors.mpr ⟨hr_prime, hr_prime.dvd_of_dvd_pow hy2, hy_pos.ne'⟩
+      unfold halfBBakerOmega omega
+      change M.primeFactors.card ≤ _
+      have h1 := Finset.card_le_card hsub
+      have h2 := Finset.card_insert_le 2 (insert P.p (sB.primeFactors ∪ y.primeFactors))
+      have h3 := Finset.card_insert_le P.p (sB.primeFactors ∪ y.primeFactors)
+      have h4 := Finset.card_union_le sB.primeFactors y.primeFactors
+      omega
+    set R_B : ℕ := 2 * P.p * sB * y
+    have hRB_pos : 0 < R_B :=
+      Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (by decide) P.hp_prime.pos) hsB_pos) hy_pos
+    have hrad_le : radical M ≤ R_B := by
+      refine radical_le_of_primeFactors_dvd hRB_pos fun r hr ↦ ?_
+      have hr_prime : r.Prime := Nat.prime_of_mem_primeFactors hr
+      have hr_dvd : r ∣ M := Nat.dvd_of_mem_primeFactors hr
+      dsimp only [M] at hr_dvd
+      rw [one_mul] at hr_dvd
+      rcases hr_prime.dvd_mul.mp hr_dvd with hpk | hright
+      · exact dvd_mul_of_dvd_left
+          (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (hr_prime.dvd_of_dvd_pow hpk) 2) sB) y
+      · rcases hr_prime.dvd_mul.mp hright with h2sB | hy2
+        · rcases hr_prime.dvd_mul.mp h2sB with h2 | hsB
+          · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left h2 P.p) sB) y
+          · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hsB (2 * P.p)) y
+        · exact dvd_mul_of_dvd_right (hr_prime.dvd_of_dvd_pow hy2) _
+    have hparam : ∀ ε : ℝ, 0 < ε →
+        (P.p : ℝ) ^ k <
+          C * ε ^ (-(halfBBakerOmega P.p k sB y : ℤ)) * (R_B : ℝ) ^ (1 + ε) := by
+      intro ε hε
+      have heq_abc : 1 + P.p ^ k = 2 * sB * y ^ 2 := by omega
+      have hb := hBaker ε hε 1 (P.p ^ k) (2 * sB * y ^ 2) Nat.zero_lt_one
+        (pow_pos P.hp_prime.pos k) heq_abc (Nat.coprime_one_left _)
+      change ((2 * sB * y ^ 2 : ℕ) : ℝ) <
+          C * ε ^ (-(halfBBakerOmega P.p k sB y : ℤ)) * (radical M : ℝ) ^ (1 + ε) at hb
+      have hpk_lt : (P.p : ℝ) ^ k < ((2 * sB * y ^ 2 : ℕ) : ℝ) := by
+        have hnat : P.p ^ k < 2 * sB * y ^ 2 := by omega
+        have hcast : ((P.p ^ k : ℕ) : ℝ) < ((2 * sB * y ^ 2 : ℕ) : ℝ) := by exact_mod_cast hnat
+        rwa [Nat.cast_pow] at hcast
+      have hrpow := Real.rpow_le_rpow (Nat.cast_nonneg _) (Nat.cast_le.mpr hrad_le)
+        (by linarith : (0 : ℝ) ≤ 1 + ε)
+      exact lt_of_lt_of_le (lt_trans hpk_lt hb) (mul_le_mul_of_nonneg_left hrpow (by positivity))
+    have h12 : (P.p : ℝ) ^ (12 * k) < C₁ * (R_B : ℝ) ^ 14 := by
+      have h1 := hparam (1 / 12) (by norm_num)
+      have h13 : (1 : ℝ) + 1 / 12 = 13 / 12 := by norm_num
+      have hinv : ((1 : ℝ) / 12) ^ (-(halfBBakerOmega P.p k sB y : ℤ)) =
+          (12 : ℝ) ^ halfBBakerOmega P.p k sB y := by
+        rw [zpow_neg, zpow_natCast, ← inv_pow, one_div, inv_inv]
+      rw [h13, hinv] at h1
+      have hp12 := pow_lt_pow_left₀ h1 (by positivity) (by decide : 12 ≠ 0)
+      have hL : ((P.p : ℝ) ^ k) ^ 12 = (P.p : ℝ) ^ (12 * k) := by
+        rw [← pow_mul, mul_comm k 12]
+      have hR13 : ((R_B : ℝ) ^ ((13 : ℝ) / 12)) ^ (12 : ℕ) = (R_B : ℝ) ^ 13 := by
+        rw [← Real.rpow_natCast ((R_B : ℝ) ^ ((13 : ℝ) / 12)) 12,
+          ← Real.rpow_mul (Nat.cast_nonneg R_B)]
+        have h13' : (13 : ℝ) / 12 * (12 : ℕ) = (13 : ℕ) := by norm_num
+        rw [h13', Real.rpow_natCast]
+      have h12W : ((12 : ℝ) ^ halfBBakerOmega P.p k sB y) ^ 12 =
+          (B : ℝ) ^ halfBBakerOmega P.p k sB y := by
+        have h1212 : (12 : ℝ) ^ 12 = (B : ℝ) := by
+          rw [hB_eq, Nat.cast_pow, Nat.cast_ofNat]
+        rw [← pow_mul, mul_comm (halfBBakerOmega P.p k sB y) 12, pow_mul, h1212]
+      have hBW_nat : B ^ halfBBakerOmega P.p k sB y ≤ B ^ B * R_B :=
+        le_trans (pow_omega_le_pow_self_mul_radical B M hB_pos) (Nat.mul_le_mul_left _ hrad_le)
+      have hBW : (B : ℝ) ^ halfBBakerOmega P.p k sB y ≤ (B : ℝ) ^ B * (R_B : ℝ) := by
+        have hcast : ((B ^ halfBBakerOmega P.p k sB y : ℕ) : ℝ) ≤ ((B ^ B * R_B : ℕ) : ℝ) := by
+          exact_mod_cast hBW_nat
+        simpa only [Nat.cast_mul, Nat.cast_pow] using hcast
+      calc
+        (P.p : ℝ) ^ (12 * k) = ((P.p : ℝ) ^ k) ^ 12 := hL.symm
+        _ < (C * (12 : ℝ) ^ halfBBakerOmega P.p k sB y * (R_B : ℝ) ^ ((13 : ℝ) / 12)) ^ 12 := hp12
+        _ = C ^ 12 * ((12 : ℝ) ^ halfBBakerOmega P.p k sB y) ^ 12 *
+              ((R_B : ℝ) ^ ((13 : ℝ) / 12)) ^ 12 := by rw [mul_pow, mul_pow]
+        _ = C ^ 12 * (B : ℝ) ^ halfBBakerOmega P.p k sB y * (R_B : ℝ) ^ 13 := by rw [h12W, hR13]
+        _ ≤ C ^ 12 * ((B : ℝ) ^ B * (R_B : ℝ)) * (R_B : ℝ) ^ 13 :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hBW (pow_nonneg hC_pos.le 12)) (by positivity)
+        _ = C₁ * (R_B : ℝ) ^ 14 := by
+            rw [hC₁_eq]
+            ring
+    have hp_rpos : (0 : ℝ) < (P.p : ℝ) := Nat.cast_pos.mpr P.hp_prime.pos
+    have hp_ge1 : (1 : ℝ) ≤ (P.p : ℝ) := Nat.one_le_cast.mpr P.hp_prime.one_le
+    have hp5k : (P.p : ℝ) ^ (5 * k - 14) < 2187 * C₁ * (sB : ℝ) ^ 7 := by
+      have hRB_sq_lt : R_B ^ 2 < 3 * P.p ^ (k + 2) * sB := by
+        have h2pk1 : 2 * (P.p ^ k + 1) < 3 * P.p ^ k := by omega
+        have hfac_pos : 0 < P.p ^ 2 * sB := Nat.mul_pos (pow_pos P.hp_prime.pos 2) hsB_pos
+        have hpow : P.p ^ 2 * P.p ^ k = P.p ^ (k + 2) := by rw [← pow_add]; congr 1; omega
+        calc
+          R_B ^ 2 = (P.p ^ 2 * sB) * (2 * (2 * sB * y ^ 2)) := by dsimp only [R_B]; ring
+          _ = (P.p ^ 2 * sB) * (2 * (P.p ^ k + 1)) := by rw [← hB_eq_nat]
+          _ < (P.p ^ 2 * sB) * (3 * P.p ^ k) := Nat.mul_lt_mul_of_pos_left h2pk1 hfac_pos
+          _ = 3 * (P.p ^ 2 * P.p ^ k) * sB := by ring
+          _ = 3 * P.p ^ (k + 2) * sB := by rw [hpow]
+      have hRB2_r : (R_B : ℝ) ^ 2 < 3 * (P.p : ℝ) ^ (k + 2) * (sB : ℝ) := by
+        have hcast : ((R_B ^ 2 : ℕ) : ℝ) < ((3 * P.p ^ (k + 2) * sB : ℕ) : ℝ) := by
+          exact_mod_cast hRB_sq_lt
+        simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using hcast
+      have hRB14_lt : (R_B : ℝ) ^ 14 < 2187 * (P.p : ℝ) ^ (7 * k + 14) * (sB : ℝ) ^ 7 := by
+        have h7 := pow_lt_pow_left₀ hRB2_r (sq_nonneg _) (by decide : 7 ≠ 0)
+        have hL7 : ((R_B : ℝ) ^ 2) ^ 7 = (R_B : ℝ) ^ 14 := by rw [← pow_mul]
+        have hR7 : (3 * (P.p : ℝ) ^ (k + 2) * (sB : ℝ)) ^ 7 =
+            2187 * (P.p : ℝ) ^ (7 * k + 14) * (sB : ℝ) ^ 7 := by
+          rw [mul_pow, mul_pow, ← pow_mul]
+          have h37 : (3 : ℝ) ^ 7 = 2187 := by norm_num
+          have h7k : (k + 2) * 7 = 7 * k + 14 := by ring
+          rw [h37, h7k]
+        rwa [hL7, hR7] at h7
+      have hsplit : (P.p : ℝ) ^ (12 * k) =
+          (P.p : ℝ) ^ (5 * k - 14) * (P.p : ℝ) ^ (7 * k + 14) := by
+        rw [← pow_add]
+        congr 1
+        omega
+      have hcomb :
+          (P.p : ℝ) ^ (5 * k - 14) * (P.p : ℝ) ^ (7 * k + 14) <
+            (2187 * C₁ * (sB : ℝ) ^ 7) * (P.p : ℝ) ^ (7 * k + 14) := by
+        calc
+          (P.p : ℝ) ^ (5 * k - 14) * (P.p : ℝ) ^ (7 * k + 14)
+            = (P.p : ℝ) ^ (12 * k) := hsplit.symm
+          _ < C₁ * (R_B : ℝ) ^ 14 := h12
+          _ < C₁ * (2187 * (P.p : ℝ) ^ (7 * k + 14) * (sB : ℝ) ^ 7) :=
+              mul_lt_mul_of_pos_left hRB14_lt hC₁_pos
+          _ = (2187 * C₁ * (sB : ℝ) ^ 7) * (P.p : ℝ) ^ (7 * k + 14) := by ring
+      exact lt_of_mul_lt_mul_right hcomb (by positivity)
+    have hpk_bound : ((P.p ^ k : ℕ) : ℝ) < 2187 ^ 3 * C₁ ^ 3 * (sB : ℝ) ^ 21 := by
+      have hcube := pow_lt_pow_left₀ hp5k (by positivity) (by decide : 3 ≠ 0)
+      have hle : ((P.p ^ k : ℕ) : ℝ) ≤ ((P.p : ℝ) ^ (5 * k - 14)) ^ 3 := by
+        rw [Nat.cast_pow, ← pow_mul]
+        exact pow_le_pow_right₀ hp_ge1 (by omega)
+      have hR : (2187 * C₁ * (sB : ℝ) ^ 7) ^ 3 = 2187 ^ 3 * C₁ ^ 3 * (sB : ℝ) ^ 21 := by ring
+      rw [hR] at hcube
+      exact lt_of_le_of_lt hle hcube
+    have hpα_bound : ((P.p ^ P.α : ℕ) : ℝ) < 2187 ^ 6 * C₁ ^ 6 * (sB : ℝ) ^ 42 := by
+      have hsq := pow_lt_pow_left₀ hpk_bound (by positivity) (by decide : 2 ≠ 0)
+      have hle : ((P.p ^ P.α : ℕ) : ℝ) ≤ ((P.p ^ k : ℕ) : ℝ) ^ 2 := by
+        rw [Nat.cast_pow, Nat.cast_pow, ← pow_mul]
+        exact pow_le_pow_right₀ hp_ge1 (by omega)
+      have hR : (2187 ^ 3 * C₁ ^ 3 * (sB : ℝ) ^ 21) ^ 2 =
+          2187 ^ 6 * C₁ ^ 6 * (sB : ℝ) ^ 42 := by ring
+      rw [hR] at hsq
+      exact lt_of_le_of_lt hle hsq
+    have hy14 : (y : ℝ) ^ 14 < 16384 * C₁ * (P.p : ℝ) ^ (2 * k + 14) := by
+      have hyRB_nat : y * R_B < 2 * P.p ^ (k + 1) := by
+        have hlt : 2 * sB * y ^ 2 < 2 * P.p ^ k := by omega
+        calc
+          y * R_B = P.p * (2 * sB * y ^ 2) := by dsimp only [R_B]; ring
+          _ < P.p * (2 * P.p ^ k) := Nat.mul_lt_mul_of_pos_left hlt P.hp_prime.pos
+          _ = 2 * (P.p * P.p ^ k) := by ring
+          _ = 2 * P.p ^ (k + 1) := by rw [← pow_succ']
+      have hyRB_r : (y : ℝ) * (R_B : ℝ) < 2 * (P.p : ℝ) ^ (k + 1) := by
+        have hcast : ((y * R_B : ℕ) : ℝ) < ((2 * P.p ^ (k + 1) : ℕ) : ℝ) := by
+          exact_mod_cast hyRB_nat
+        simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using hcast
+      have hyRB14 : ((y : ℝ) * (R_B : ℝ)) ^ 14 < 16384 * (P.p : ℝ) ^ (14 * k + 14) := by
+        have h14 := pow_lt_pow_left₀ hyRB_r (by positivity) (by decide : 14 ≠ 0)
+        have hR14 : (2 * (P.p : ℝ) ^ (k + 1)) ^ 14 = 16384 * (P.p : ℝ) ^ (14 * k + 14) := by
+          rw [mul_pow, ← pow_mul]
+          have h214 : (2 : ℝ) ^ 14 = 16384 := by norm_num
+          have h14k : (k + 1) * 14 = 14 * k + 14 := by ring
+          rw [h214, h14k]
+        rwa [hR14] at h14
+      have hsplit : (P.p : ℝ) ^ (14 * k + 14) =
+          (P.p : ℝ) ^ (2 * k + 14) * (P.p : ℝ) ^ (12 * k) := by
+        rw [← pow_add]
+        congr 1
+        ring
+      have hy14_pos : (0 : ℝ) < (y : ℝ) ^ 14 := pow_pos (Nat.cast_pos.mpr hy_pos) 14
+      have hcomb :
+          (y : ℝ) ^ 14 * (P.p : ℝ) ^ (12 * k) <
+            (16384 * C₁ * (P.p : ℝ) ^ (2 * k + 14)) * (P.p : ℝ) ^ (12 * k) := by
+        calc
+          (y : ℝ) ^ 14 * (P.p : ℝ) ^ (12 * k)
+            < (y : ℝ) ^ 14 * (C₁ * (R_B : ℝ) ^ 14) := mul_lt_mul_of_pos_left h12 hy14_pos
+          _ = C₁ * ((y : ℝ) * (R_B : ℝ)) ^ 14 := by rw [mul_pow]; ring
+          _ < C₁ * (16384 * (P.p : ℝ) ^ (14 * k + 14)) := mul_lt_mul_of_pos_left hyRB14 hC₁_pos
+          _ = (16384 * C₁ * (P.p : ℝ) ^ (2 * k + 14)) * (P.p : ℝ) ^ (12 * k) := by
+              rw [hsplit]; ring
+      exact lt_of_mul_lt_mul_right hcomb (by positivity)
+    exact ⟨hp_odd, hsB_odd, hy_odd, hW_lb, hW_ub, hparam, hp5k, hpk_bound, hpα_bound, hy14⟩
+  · intro K hNT
+    have hEff := effective_abc_of_nterm_abc K hNT
+    refine ⟨hEff, fun n hodd hperf P hα5 ↦ ?_, fun n hodd hperf P hα5 hk3 ↦ ?_⟩
+    · obtain ⟨s₀, s₁, s₂, sB, y₀, z₁, z₂, y,
+          hs₀_pos, hs₁_pos, hs₂_pos, hsB_pos, hy₀_pos, hz₁_pos, hz₂_pos, hy_pos,
+          _, _, _, _, hPs, hPv, _, _, _, _, _, _, _, _, hb_p5, _, _, ⟨hn_sB, _⟩, _⟩ :=
+        alpha_five_effective_abc_tight_bounds (K 3) hEff n hodd hperf P hα5
+      exact ⟨s₀, s₁, s₂, sB, y₀, z₁, z₂, y,
+        hs₀_pos, hs₁_pos, hs₂_pos, hsB_pos, hy₀_pos, hz₁_pos, hz₂_pos, hy_pos,
+        hPs, hPv, hb_p5, hn_sB⟩
+    · obtain ⟨s₀, s₁, s₂, y₀, z₁, z₂, sA, sB, x, y,
+          hs₀_pos, hs₁_pos, hs₂_pos, hy₀_pos, hz₁_pos, hz₂_pos, hsA_pos, hsB_pos, hx_pos, hy_pos,
+          _, _, _, _, _, hPs, hPv, _, _, hs12_dvd, _, _, _,
+          ⟨h15r, _⟩, ⟨_, hpα⟩, _, _, _, _⟩ :=
+        alpha_mod_six_eq_five_third_factor_abc_bounds (K 3) hEff n hodd hperf P hα5 hk3
+      exact ⟨s₀, s₁, s₂, y₀, z₁, z₂, sA, sB, x, y,
+        hs₀_pos, hs₁_pos, hs₂_pos, hy₀_pos, hz₁_pos, hz₂_pos, hsA_pos, hsB_pos, hx_pos, hy_pos,
+        hPs, hPv, hs12_dvd, h15r, hpα⟩
+
+/-- **[Bloc 3 — Théorème 12 (Réduction vers `OddPerfectTarget` par scission 3-facteurs,
+anti-`IMP-12` strict)]** : sous `EffectiveABCConjectureStmt K` et l'**unique** borne finie
+`GoalNoOddPerfectBelowStmt B`, scinde le Verrou B résiduel en trois sous-verrous disjoints :
+1. `¬ (3 ∣ (P.α + 1) / 2)` (`5 ≤ P.α`) ;
+2. `P.α = 5` avec les témoins exacts `(s₀, s₁, s₂, sB, y₀, z₁, z₂, y)` (`S < sB`) ;
+3. `17 ≤ P.α` avec `3 ∣ (P.α + 1) / 2` et les témoins `(s₀, s₁, s₂, y₀, z₁, z₂, sA, sB, x, y)`
+   (`s₁ * s₂ ∣ 3 * P.s`, `S < sB`, `S < sA`). -/
+theorem no_odd_perfect_of_effective_abc_and_lock_b_three_factor_split (K : ℝ → ℝ)
+    (hABC : EffectiveABCConjectureStmt K) (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
+    (R S B₁ B_p B₂ B : ℕ)
+    (hB₁_pos : 1 ≤ B₁)
+    (hB₁ : K (1 / 6) ^ 6 * (max R 1 : ℝ) ^ 7 < (B₁ : ℝ))
+    (hBp : K (1 / 6) ^ 60 * (max R 1 : ℝ) ^ 35 < (B_p : ℝ))
+    (hB₂_pos : 1 ≤ B₂)
+    (hB₂ : K (1 / 6) ^ 6 * ((B_p * max R 1 : ℕ) : ℝ) ^ 7 < (B₂ : ℝ))
+    (hB_A : K (2 / 11) ^ 12 ≤ (B : ℝ))
+    (hB_s : K (((3 * b - 5 * a : ℕ) : ℝ) / (3 * ((5 * a + 9 * b : ℕ) : ℝ))) ^ (45 * b) ≤ (B : ℝ))
+    (hB_sB : ((2187 : ℝ) ^ 6 * K (1 / 6) ^ 72 * ((max S 1 : ℕ) : ℝ) ^ 42) ^ 3 ≤ (B : ℝ))
+    (hB_sA : (K (1 / 8) ^ 80 * ((max S 1 : ℕ) : ℝ) ^ 45) ^ 3 ≤ (B : ℝ))
+    (hB_C : max (10 * (B₁ ^ B₁) ^ 12) (B_p * (B₂ ^ B₂) ^ 2) < B)
+    (hBelow : GoalNoOddPerfectBelowStmt B)
+    (hResB_not3 : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
+      5 ≤ P.α → ¬ (3 ∣ (P.α + 1) / 2) → P.m < P.p ^ P.α →
+      (P.p ^ P.α) ^ a < P.s ^ b → R < radical P.index →
+      (∀ sB y : ℕ, 0 < sB → 0 < y → P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 → S < sB) →
+      (9 ≤ P.α → ∀ sA x : ℕ, 0 < sA → 0 < x → σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 →
+        S < sA) → False)
+    (hResB_alpha5 : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
+      P.α = 5 → P.m < P.p ^ 5 → (P.p ^ 5) ^ a < P.s ^ b → R < radical P.index →
+      (∃ s₀ s₁ s₂ sB y₀ z₁ z₂ y : ℕ,
+        0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < sB ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧ 0 < y ∧
+        Squarefree s₀ ∧ Squarefree s₁ ∧ Squarefree s₂ ∧ Squarefree sB ∧
+        (P.p + 1) / 2 = s₀ * y₀ ^ 2 ∧
+        P.p ^ 2 - P.p + 1 = s₁ * z₁ ^ 2 ∧
+        P.p ^ 2 + P.p + 1 = s₂ * z₂ ^ 2 ∧
+        P.p ^ 3 + 1 = 2 * sB * y ^ 2 ∧
+        sB * y ^ 2 = s₀ * s₁ * (y₀ * z₁) ^ 2 ∧
+        P.s = s₂ * sB ∧ P.v = z₂ * y ∧ S < sB) → False)
+    (hResB_alpha_ge17 : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
+      17 ≤ P.α → 3 ∣ (P.α + 1) / 2 → P.m < P.p ^ P.α →
+      (P.p ^ P.α) ^ a < P.s ^ b → R < radical P.index →
+      (∃ s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y : ℕ,
+        0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧
+        0 < sA ∧ 0 < sB ∧ 0 < x ∧ 0 < y ∧
+        Squarefree s₀ ∧ Squarefree s₁ ∧ Squarefree s₂ ∧ Squarefree sA ∧ Squarefree sB ∧
+        (P.p ^ ((P.α + 1) / 2 / 3) + 1) / 2 = s₀ * y₀ ^ 2 ∧
+        (P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 - P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₁ * z₁ ^ 2 ∧
+        (P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 + P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₂ * z₂ ^ 2 ∧
+        σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧
+        P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧
+        P.s = sA * sB ∧ P.v = x * y ∧ s₁ * s₂ ∣ 3 * P.s ∧ S < sB ∧ S < sA) → False)
+    (hResC : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
+      P.p ^ P.α < P.m → R < radical P.index → (P.α = 1 → 2 ≤ omega P.index) → False) :
+    OddPerfectTarget := by
+  refine no_odd_perfect_of_effective_abc_and_tight_residual_locks K hABC a b hb_pos hab
+    R S B₁ B_p B₂ B hB₁_pos hB₁ hBp hB₂_pos hB₂ hB_A hB_s hB_sB hB_sA hB_C hBelow ?_ hResC
+  intro n hodd hperf P hα5 hm_lt hsb hrad hsB hsA
+  by_cases hk3 : 3 ∣ (P.α + 1) / 2
+  · have hα_odd_r : Odd ((P.α + 1) / 2 / 3) := by
+      have h3r : 3 * ((P.α + 1) / 2 / 3) = (P.α + 1) / 2 := Nat.mul_div_cancel' hk3
+      have := P.hα4
+      rw [Nat.odd_iff]
+      omega
+    have hr1 : 1 ≤ (P.α + 1) / 2 / 3 := by
+      have := Nat.odd_iff.mp hα_odd_r
+      omega
+    by_cases hr_eq1 : (P.α + 1) / 2 / 3 = 1
+    · have hα_eq5 : P.α = 5 := by
+        have h3r : 3 * ((P.α + 1) / 2 / 3) = (P.α + 1) / 2 := Nat.mul_div_cancel' hk3
+        have := P.hα4
+        omega
+      obtain ⟨s₀, s₁, s₂, sB, y₀, z₁, z₂, y,
+          hs₀_pos, hs₁_pos, hs₂_pos, hsB_pos, hy₀_pos, hz₁_pos, hz₂_pos, hy_pos,
+          hs₀_sf, hs₁_sf, hs₂_sf, hsB_sf, _, hF0_fac, hF1_fac, hF2_fac, hB_fac, hsBy2,
+          hPs, hPv, _⟩ := alpha_five_exact_three_factorization n P hα_eq5
+      have hk_eq3 : (P.α + 1) / 2 = 3 := by omega
+      have hS_sB : S < sB := hsB sB y hsB_pos hy_pos (by rwa [hk_eq3])
+      refine hResB_alpha5 n hodd hperf P hα_eq5 (hα_eq5 ▸ hm_lt) (hα_eq5 ▸ hsb) hrad
+        ⟨s₀, s₁, s₂, sB, y₀, z₁, z₂, y,
+          hs₀_pos, hs₁_pos, hs₂_pos, hsB_pos, hy₀_pos, hz₁_pos, hz₂_pos, hy_pos,
+          hs₀_sf, hs₁_sf, hs₂_sf, hsB_sf, hF0_fac, hF1_fac, hF2_fac, hB_fac, hsBy2,
+          hPs, hPv, hS_sB⟩
+    · have hα_ge17 : 17 ≤ P.α := by
+        have hr_ge3 : 3 ≤ (P.α + 1) / 2 / 3 := by
+          have := Nat.odd_iff.mp hα_odd_r
+          omega
+        have h3r : 3 * ((P.α + 1) / 2 / 3) = (P.α + 1) / 2 := Nat.mul_div_cancel' hk3
+        have := P.hα4
+        omega
+      obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _,
+          s₀, s₁, s₂, y₀, z₁, z₂, sA, sB, x, y,
+          hs₀_pos, hs₁_pos, hs₂_pos, hy₀_pos, hz₁_pos, hz₂_pos, hsA_pos, hsB_pos, hx_pos, hy_pos,
+          hs₀_sf, hs₁_sf, hs₂_sf, hsA_sf, hsB_sf, _, _,
+          hF0_fac, hF1_fac, hF2_fac, hA_fac, hB_fac, hs_eq, hv_eq, hs12_dvd, _⟩ :=
+        alpha_mod_six_eq_five_three_factorization n P hα5 hk3
+      have hS_sB : S < sB := hsB sB y hsB_pos hy_pos hB_fac
+      have hS_sA : S < sA := hsA (by omega : 9 ≤ P.α) sA x hsA_pos hx_pos hA_fac
+      exact hResB_alpha_ge17 n hodd hperf P hα_ge17 hk3 hm_lt hsb hrad
+        ⟨s₀, s₁, s₂, y₀, z₁, z₂, sA, sB, x, y,
+          hs₀_pos, hs₁_pos, hs₂_pos, hy₀_pos, hz₁_pos, hz₂_pos, hsA_pos, hsB_pos, hx_pos, hy_pos,
+          hs₀_sf, hs₁_sf, hs₂_sf, hsA_sf, hsB_sf,
+          hF0_fac, hF1_fac, hF2_fac, hA_fac, hB_fac, hs_eq, hv_eq, hs12_dvd, hS_sB, hS_sA⟩
+  · exact hResB_not3 n hodd hperf P hα5 hk3 hm_lt hsb hrad hsB hsA
+
+/-- **[Bloc 3 — Théorème 13 (Filtre anti-*spoof* et cas frontières `p = 3, 5, 313`, 100 %
+symbolique `IMP-04`)]** : vérifie symboliquement `descartesSpoof` (`198585576189 % 36 = 9`,
+`¬ Nat.Prime 22021`, `91 ∣ 22021 + 1`, `22021 % 3 = 1`, `22021 % 7 = 6 ≠ 1`), l'optimalité de
+`5 ≤ p` et `13 ≤ p` lorsque `3 ∣ k` (`p = 3` avec `σ 1 (3 ^ 4) = 11 ^ 2` ; `p = 5` avec
+`31` premier et `gcd(3, 21) = 3`), ainsi que le cas frontière `p = 313` (`313 ^ 2 + 313 + 1 = 3 * 181 ^ 2`,
+`sA = 3` avec `ω(3) = 1`, `¬ (21 ≤ 3)`, `157` premier et `39 ≤ 157 * (313 ^ 2 - 313 + 1)`). -/
+theorem descartesSpoof_and_p_eq_three_five_313_lock_b_filter :
+    ((spoofValue descartesSpoof).natAbs = 198585576189 ∧
+      ¬ Nat.Prime 22021 ∧ 91 ∣ 22021 + 1 ∧ 22021 % 3 = 1 ∧ 22021 % 7 = 6 ∧ 22021 % 7 ≠ 1 ∧
+      198585576189 % 36 = 9) ∧
+    (σ 1 (3 ^ 4) = 11 ^ 2 ∧ 3 ^ 2 - 3 + 1 = 7 ∧ 7 < 13) ∧
+    (Nat.Prime (5 ^ 2 + 5 + 1) ∧ omega (5 ^ 2 + 5 + 1) = 1 ∧
+      Nat.gcd ((5 + 1) / 2) (5 ^ 2 - 5 + 1) = 3 ∧
+      Nat.gcd ((5 + 1) / 2) (5 ^ 2 - 5 + 1) ≠ 1 ∧
+      σ 1 (5 ^ 5) = 2 * 217 * 3 ^ 2 ∧ 217 ≠ 1953) ∧
+    (Nat.Prime 313 ∧ 313 % 4 = 1 ∧ 313 % 3 = 1 ∧
+      313 ^ 2 + 313 + 1 = 3 * 181 ^ 2 ∧ omega 3 = 1 ∧ ¬ (21 ≤ 3) ∧
+      Nat.Prime 157 ∧ 39 ≤ 157 * (313 ^ 2 - 313 + 1)) := by
+  have hspoof_val : (spoofValue descartesSpoof).natAbs = 198585576189 := by
+    unfold descartesSpoof spoofValue
+    norm_num
+  have hnp22021 : ¬ Nat.Prime 22021 := by
+    intro hp
+    have hdvd : 19 ∣ 22021 := ⟨1159, by decide⟩
+    rcases hp.eq_one_or_self_of_dvd 19 hdvd with h | h <;> omega
+  have hσ34 : σ 1 (3 ^ 4) = 11 ^ 2 := sq_sigma_three_pow_even_iff.mpr (Or.inr ⟨rfl, rfl⟩)
+  have h31_prime : Nat.Prime (5 ^ 2 + 5 + 1) := by norm_num
+  have hω31 : omega (5 ^ 2 + 5 + 1) = 1 := by
+    unfold omega
+    rw [h31_prime.primeFactors, Finset.card_singleton]
+  have hσ55 : σ 1 (5 ^ 5) = 2 * 217 * 3 ^ 2 := by
+    rw [sigma_one_prime_pow (by norm_num : Nat.Prime 5)]
+    norm_num
+  have h313_prime : Nat.Prime 313 := by norm_num
+  have h157_prime : Nat.Prime 157 := by norm_num
+  have hω3 : omega 3 = 1 := by
+    unfold omega
+    rw [Nat.prime_three.primeFactors, Finset.card_singleton]
+  exact ⟨⟨hspoof_val, hnp22021, ⟨242, by norm_num⟩, by decide, by decide, by decide, by norm_num⟩,
+    ⟨hσ34, by decide, by decide⟩,
+    ⟨h31_prime, hω31, by decide, by decide, hσ55, by decide⟩,
+    ⟨h313_prime, by decide, by decide, by norm_num, hω3, by decide, h157_prime, by norm_num⟩⟩
+
 end Strategy.Proofs
