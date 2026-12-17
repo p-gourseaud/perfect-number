@@ -7,3 +7,5 @@ public import Strategy.Proofs.CyclotomicAndGraph
 public import Strategy.Proofs.RadicalAndSpoof
 public import Strategy.Proofs.MultiComponentABC
 public import Strategy.Proofs.NagellLjunggren
+public import Strategy.Proofs.LucaPomeranceUpper
+public import Strategy.Proofs.SteuerwaldExtended
