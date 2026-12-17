@@ -671,3 +671,14 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `proofs_or_notes/scripts/sprint_06_trackB_t5_audit.py`
   - `proofs_or_notes/scripts/sprint_06_trackC_t6_probe.py`
 - **Rapports de sprint** : `reports/sprint_06_progress.md` et `reports/sprint_06_blockers.md` (journal : `logs/lean_run_20261217_1953.log`).
+
+### Cycle 33 (Sprint 07) — 2026-12-17T20:52:32+01:00 — Checkpoint automatique hôte (code=0, durée=899s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs.lean` (29 lignes, 0 théorèmes/instances ; derniers : (aucun théorème nommé))
+  - `strategy/Strategy/Proofs/LockCStrataTight.lean` (2922 lignes, 36 théorèmes/instances ; derniers : `le_pow_self_of_prime_pow_lt_lct`, `omega_two_cofactor_one_ge_three_explicit_bound_lct`, `omega_two_cofactor_one_ge_three_and_one_prime_finite_of_abc`, `no_odd_perfect_of_effective_abc_and_tight_lock_c_strata`, `descartesSpoof_lock_c_strata_tight_filter`)
+  - `strategy/Strategy/Proofs/LockBTightBounds.lean` (354 lignes, 25 théorèmes/instances ; derniers : `coprime_mod24_eq9_eq19_mul_ge2451_lbt`, `coprime_mod4_eq3_not_three_dvd_ge231_lbt`, `coprime_mod4_eq3_not_three_dvd_mul_ge7161_lbt`, `exists_effective_abc_of_abc_lbt`, `radical_le_of_primeFactors_dvd_lbt`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_07_trackB_t5_verify.py`
+  - `proofs_or_notes/scripts/sprint_07_trackC_t6_verify.py`
+- **Rapports de sprint** : `reports/sprint_07_progress.md` et `reports/sprint_07_blockers.md` (journal : `logs/lean_run_20261217_1953.log`).

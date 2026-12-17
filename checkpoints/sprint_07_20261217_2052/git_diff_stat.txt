@@ -1,0 +1,5 @@
+ PROGRESS.md                                    |  11 +
+ state/backlog.md                               |  16 +-
+ strategy/Strategy/Proofs.lean                  |   1 +
+ strategy/Strategy/Proofs/LockCStrataTight.lean | 639 +++++++++++++++++++++++++
+ 4 files changed, 659 insertions(+), 8 deletions(-)

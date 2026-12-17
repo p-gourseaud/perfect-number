@@ -26,3 +26,4 @@ public import Strategy.Proofs.OmegaSixAndLowerBound
 public import Strategy.Proofs.AssemblyStatusV2
 public import Strategy.Proofs.OmegaSixBase
 public import Strategy.Proofs.LockCStrataTight
+public import Strategy.Proofs.LockBTightBounds
