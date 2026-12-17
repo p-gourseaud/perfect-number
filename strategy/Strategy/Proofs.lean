@@ -19,3 +19,4 @@ public import Strategy.Proofs.SmallEulerPowerBounds
 public import Strategy.Proofs.AssemblyStatus
 public import Strategy.Proofs.ResidualLocksTight
 public import Strategy.Proofs.ZelinskyAndRoberts
+public import Strategy.Proofs.LockBFactorization
