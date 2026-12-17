@@ -39,7 +39,7 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 
 | Cycle cible | Jalon | Cible Lean | Statut | Notes / Axiomes |
 | :---: | :--- | :--- | :--- | :--- |
-| **Cycle 17** | **R7 — Zelinsky (2019) $P_k(n)$, ponts Iannucci/Goto–Ohno & Roberts (2008)** | `strategy/Strategy/Proofs/ZelinskyAndRoberts.lean` | **⏳ À faire** | 100 % `ℕ` : $P_2^5 < n$, $P_1^2 P_2^2 < n$, $P_3^6 < n$, $P_k^{2k-1} < n$, ponts Iannucci/Goto–Ohno, Roberts (2008), `bigOmega n`, anti-*spoof* |
+| **Cycle 17** | **R7 — Zelinsky (2019) $P_k(n)$, ponts Iannucci/Goto–Ohno & Roberts (2008)** | `strategy/Strategy/Proofs/ZelinskyAndRoberts.lean` | **✅ Prouvé & audité** | **Complet (Blocs 0–3, 3 025 l., 14 thms publics, 100 % `ℕ`, `[propext, Classical.choice, Quot.sound]`, 7 589 jobs)** : Zelinsky (`P₂^5 < n`, `P₁^2 P₂^2 < n`, `P₃^6 < n`, `P_k^(2k-1) < n`), ponts `IannucciThird`/`IannucciSecond`/`GotoOhno` (`n > 10^24`, `P.m ≥ 11551155`, `α = 1 → P.index ≥ 64365959`), Roberts (`n % 12 = 1 ∨ n % 324 = 81 ∨ n % 468 = 117`, `P.p % 48 = 1 ∨ P.p % 144 = 17`), `bigOmega` (`2*ω+1 ≤ Ω`, `11/15/17/19/31/33/55/57 ≤ Ω`) & anti-*spoof* (`descartesSpoof`) |
 | **Cycle 18** | **R8 — Verrou B (`5 ≤ α`) : 3-factorisation cyclotomique (`α = 5` & `5 ≤ α`)** | `strategy/Strategy/Proofs/LockBFactorization.lean` | **⏳ À faire** | $\sigma(p^5)/2 = \frac{p+1}{2}(p^2-p+1)(p^2+p+1)$, $3 \le s_1, s_2$, $21 \le s_A$, $7 \le s$ ($21 \le s$ si $p \equiv 1 \pmod 3$), couplage *abc*, anti-*spoof* |
 | **Cycle 19** | **R9 — Verrou C (`α = 1 ∧ p < m`) : Strate `ω(d) = 2` & régime `g = 1`** | `strategy/Strategy/Proofs/LockCAlphaOneStrata.lean` | **⏳ À faire** | Structure `ω(d) = 2` ($q_0 \in \{q_1, q_2\}$), régime `g = 1 ∧ p < m` ($d = \sigma(m_0^2)$), finitude & bornes *abc*, anti-*spoof* |
 | **Cycle 20** | **R10 — Axe 3 : Extensions Kanold / Brauer / Hagis–McDaniel & `bigOmega`** | `strategy/Strategy/Proofs/EvenExponentsObstructions.lean` | **⏳ À faire** | 100 % `ℕ` (strict anti-`IMP-07`) : familles uniformes/congrues (`e_q = 3, 5, 6` ou `{1,2}` avec `3 ∤ n`), Brauer petits $q_0 \equiv 1 \pmod 3$, `bigOmega` |
@@ -396,6 +396,34 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 ### Cycle 16 — `2026-12-17T12:00+01:00` → `12:28+01:00` — **Clôture Run #2 (conception DAG R7, 0 fichier modifié)**
 - **Statut** : `math-strategist` a conçu le DAG initial pour Zelinsky (2019), Roberts (2008), la 3-factorisation du Verrou B et la strate $\omega(d) = 2$ du Verrou C ; `lean-prover` a atteint le timeout de fin de budget Run #2 (`1 684 s`) avant toute édition → clôture propre à 0 fichier modifié, `lake build` intact (`7 587 jobs`), puis merge fast-forward dans `main`.
 - **Prochaine action exacte (Cycle 17 — démarrage Run #3)** : attaquer **R7 (`strategy/Strategy/Proofs/ZelinskyAndRoberts.lean`)** selon [PROOF_PLAN.md](PROOF_PLAN.md).
+
+### Cycle 17 — `2026-12-17T11:57Z` → `12:29Z` — **R7 (`ZelinskyAndRoberts.lean` — Zelinsky 2019 $P_k(n)$, ponts Iannucci/Goto–Ohno, Roberts 2008 & `bigOmega n`) terminé, exporté & audité (`PASS`)**
+- **Objectif** : concevoir via `math-strategist` (et relecture indépendante), formaliser via `lean-prover` et auditer via `proof-auditor` (+ challenger empirique) le jalon **R7** dans `strategy/Strategy/Proofs/ZelinskyAndRoberts.lean` (+ export `public import Strategy.Proofs.ZelinskyAndRoberts` dans `strategy/Strategy/Proofs.lean`, 100 % sur `ℕ`, zéro `ℝ`, zéro `sorry`, zéro avertissement).
+- **Théorèmes prouvés, exportés & compilés (14 théorèmes publics, 3 025 lignes, 0 `sorry`, 0 avertissement)** :
+  - **Bloc 1 — Zelinsky (2019) sur `nthLargestPrimeFactor` (5 théorèmes publics, 100 % inconditionnels sur `ℕ`, constante stricte `1`)** :
+    - **`nthLargestPrimeFactor_spec`** (caractérisation complète pour `k = 0`, `omega n < k`, `1 ≤ k ≤ omega n` et décroissance stricte) ;
+    - **`zelinsky_second_prime_pow_five_lt`** (`(nthLargestPrimeFactor n 2) ^ 5 < n`, tous cas `P₂ = P.p` / `P₂ ≠ P.p`, `α = 1` / `5 ≤ α`, `e_q = 1` / `2 ≤ e_q`) ;
+    - **`zelinsky_first_two_primes_sq_mul_lt`** (`(nthLargestPrimeFactor n 1) ^ 2 * (nthLargestPrimeFactor n 2) ^ 2 < n`, couvrant `P₁ = P.p ∧ m < p` via `dris_narrow_band_characterization`, `P₁ = P.p ∧ p < m`, `P₂ = P.p`, et `P₁, P₂ ≠ P.p`) ;
+    - **`zelinsky_third_prime_pow_six_lt`** (`(nthLargestPrimeFactor n 3) ^ 6 < n`, tous cas `P₃ = P.p` / `P₂ = P.p` / `P₁ = P.p` / hors `{P₁, P₂, P₃}`) ;
+    - **`zelinsky_kth_prime_pow_two_mul_sub_one_lt`** (`1 ≤ k → (nthLargestPrimeFactor n k) ^ (2 * k - 1) < n`, incluant `k = 1` et `omega n < k`).
+  - **Bloc 2 — Ponts explicites Iannucci / Goto–Ohno (4 théorèmes publics, hypothèses explicites)** :
+    - **`iannucci_third_prime_lower_bounds`** (`IannucciThirdPrimeStmt` ⇒ `101 ≤ P₃(n) ∧ 101 ^ 6 < n ∧ 1092315 ≤ P.m ∧ (P.α = 1 → 1261297 ≤ P.index ∧ 1261297 * P.p < 2 * P.m ^ 2)`) ;
+    - **`iannucci_second_prime_lower_bounds`** (`IannucciSecondPrimeStmt` ⇒ `10001 ≤ P₂(n) ∧ 10001 ^ 5 < n ∧ 11551155 ≤ P.m ∧ (P.α = 1 → 13338123 ≤ P.index ∧ 13338123 * P.p < 2 * P.m ^ 2)`) ;
+    - **`goto_ohno_largest_prime_lower_bounds`** (`GotoOhnoLargestPrimeStmt` ⇒ `10 ^ 8 + 1 ≤ P₁(n) ∧ (10 ^ 8 + 1) ^ 3 < 3 * n ∧ 333333333333333334 ≤ n ∧ 1055723 ≤ P.m ∧ (P.α = 1 → 64365959 ≤ P.index ∧ 64365959 * P.p < 2 * P.m ^ 2)`) ;
+    - **`goto_ohno_and_iannucci_combined_lower_bounds`** (`GotoOhnoLargestPrimeStmt` + `IannucciSecondPrimeStmt` ⇒ `(10 ^ 8 + 1) ^ 2 * (10 ^ 4 + 1) ^ 2 < n ∧ 10 ^ 24 < n`).
+  - **Bloc 3 — Roberts (2008), `bigOmega n` & filtre anti-*spoof* (5 théorèmes publics, 100 % `ℕ`)** :
+    - **`roberts_touchard_congruence_refinement`** (`n % 12 = 1 ∨ n % 324 = 81 ∨ n % 468 = 117`, branches `¬ (3 ∣ n)` mod `12`/`24` et `3 ∣ n` mod `36`/`324`/`468`/`6084`) ;
+    - **`euler_s_index_mod_congruences`** (`n % 8 = P.p % 8`, `P.index % 4 = P.s % 4`, `P.s % 4 = 1 ↔ (P.p % 8 = 1 ↔ P.α % 8 = 1)`, et `P.α = 1 → P.s = 1 → P.p % 48 = 1 ∨ P.p % 144 = 17`) ;
+    - **`odd_perfect_bigOmega_identity`** (`bigOmega n = P.α + 2 * omega n - 2 + 2 * bigOmega (P.m / radical P.m)` et minorations `1` / `2` hors forme de Brauer) ;
+    - **`odd_perfect_bigOmega_lower_bounds`** (`2 * omega n + 1 ≤ bigOmega n`, `11 ≤ bigOmega n`, `5 ≤ P.α → 2 * omega n + 5 ≤ bigOmega n ∧ 15 ≤ bigOmega n`, `¬ (3 ∣ n) → 2 * omega n + 3 ≤ bigOmega n ∧ 19 ≤ bigOmega n`, `¬ (3 ∣ n) → ¬ (5 ∣ n) → 33 ≤ bigOmega n`, `¬ (3, 5, 7 ∣ n) → 57 ≤ bigOmega n`, et `(∀ q ∣ P.m, e_q % 3 = 1) → 2 * omega n + 5 ≤ bigOmega n ∧ 15 ≤ bigOmega n`) ;
+    - **`descartesSpoof_zelinsky_and_roberts_filter`** (factorisation symbolique `IMP-04` de `198585576189 = 3^2 * 7^2 * 11^2 * 13^2 * 19^2 * 61`, confirmant le passage de `% 468 = 117`, `% 6084 = 1521` et des bornes formelles de Zelinsky, mais la mise en échec par `¬ Nat.Prime 22021`, `3 * N < 22021 ^ 3`, `Ω̃ = 9 < 11` et `bigOmega N = 11 < 2 * 6 + 1`).
+- **Audits indépendants (`proof-auditor` + Gate 1 + Challenger) — APPROUVÉS (`PASS`)** :
+  - `lake build` (projet complet) : **OK** (`Build completed successfully (7589 jobs)`, 0 avertissement hors les 2 `sorry` ouverts de `OddPerfect.lean` et `EvenPerfect.lean`).
+  - `lake env lean -DwarningAsError=true` : **OK (code 0)** sur `ZelinskyAndRoberts.lean`, `Strategy/Proofs.lean` et `Strategy.lean`.
+  - `grep` primitives interdites : **0 occurrence** en code hors les 2 conjectures ouvertes ; zéro `ℝ`, zéro `instance` (`IMP-06`), zéro réduction tautologique (`IMP-12`), cloisonnement Lake (`Assumptions` n'importe jamais `Strategy`) et intégrité des fichiers protégés vérifiés.
+  - `#print axioms` sur **tous les 14 théorèmes publics** + test aval multi-modules (`Assumptions`, `Assumptions.Proofs`, `Strategy`, `Strategy.Proofs`, `PerfectNumber`, `-DwarningAsError=true`) : exclusivement `[propext, Classical.choice, Quot.sound]`, zéro collision.
+- **Prochaine action exacte (Cycle 18 — jalon R8)** :
+  - Attaquer **R8 (`strategy/Strategy/Proofs/LockBFactorization.lean` + export `Strategy/Proofs.lean`)** : Verrou B résiduel (`5 ≤ α`), 3-factorisation exacte pour `α = 5` (`σ(p^5)/2 = ((p+1)/2)(p^2-p+1)(p^2+p+1) = s_B s_1 s_2 y^2 z_1^2 z_2^2`, `3 ≤ s_1, s_2`, `21 ≤ s_A`, `7 ≤ s`, `p % 3 = 1 → 21 ≤ s ∧ 2 ≤ ω(s)`), généralisation `α ≡ 5 [MOD 6]`, structure fine pour `5 ≤ α`, couplage *abc* sous `EffectiveABC` / `BakerExplicitABC` / `NTermABC` et filtre anti-*spoof*.
 
 ---
 
