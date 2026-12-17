@@ -8,3 +8,4 @@ public import Assumptions.Proofs.AcquaahKonyagin
 public import Assumptions.Proofs.Nielsen
 public import Assumptions.Proofs.Dickson
 public import Assumptions.Proofs.Silverman
+public import Assumptions.Proofs.HornfeckWirsing
