@@ -715,3 +715,11 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `grep` primitives interdites & tactiques interactives : `0` occurrence en code hors les `2` conjectures ouvertes ; cloisonnement Lake (`Assumptions` n'importe jamais `Strategy`) et intégrité des fichiers protégés vérifiés.
   - `#print axioms` sur tous les `8` théorèmes publics de `OmegaSixRegimes` : `[propext, Classical.choice, Quot.sound]` ; `inferInstance` aval multi-modules et dépliage `rfl` des `6` `@[expose] def` principaux validés sans collision.
 - **Prochaine action exacte (Sprint 10)** : **CONTINUER** `strategy/Strategy/Proofs/OmegaSixRegimes.lean` (sans modifier les `1 157` lignes déjà compilées) pour formaliser **Slice 2 (Régime 2 : `P.p = 5 ∧ P.α = 1`)** puis **Slice 3 (Régime 3 : `P.p ∈ {q₃, q₄} ∧ P.α = 1` + `five_primes_forces_euler_eq_q5_k6r`)**, puis basculer sur **T1b (`OmegaSixComplete.lean`, `kuhnel_omega_ge_six`)**.
+
+### Cycle 36 (Sprint 10) — 2026-12-18T00:04:39+01:00 — Checkpoint automatique hôte (code=0, durée=1202s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs/OmegaSixRegimes.lean` (3105 lignes, 121 théorèmes/instances ; derniers : `checkRegime3V5Ge6_ge17_b4_k6r`, `regime3_v5_two_contra_k6r`, `regime3_v5_ge6_contra_k6r`, `regime3_euler_q3_q4_alpha_one_contra_k6r`, `five_primes_forces_euler_eq_q5_k6r`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_10_trackB_t8_verify.py`
+- **Rapports de sprint** : `reports/sprint_10_progress.md` et `reports/sprint_10_blockers.md` (journal : `logs/lean_run_20261217_2300.log`).
