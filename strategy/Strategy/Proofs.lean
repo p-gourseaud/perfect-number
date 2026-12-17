@@ -24,3 +24,4 @@ public import Strategy.Proofs.LockCAlphaOneStrata
 public import Strategy.Proofs.EvenExponentsObstructions
 public import Strategy.Proofs.OmegaSixAndLowerBound
 public import Strategy.Proofs.AssemblyStatusV2
+public import Strategy.Proofs.OmegaSixBase

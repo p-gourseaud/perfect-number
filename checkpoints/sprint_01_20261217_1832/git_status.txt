@@ -1,0 +1,11 @@
+ M PROGRESS.md
+ M state/backlog.md
+ M strategy/Strategy/Proofs.lean
+?? checkpoints/sprint_01_20261217_1832/
+?? proofs_or_notes/scripts/kuhnel_190_verify.py
+?? proofs_or_notes/scripts/sprint_01_trackB_lowerbound_probe.py
+?? proofs_or_notes/scripts/sprint_01_trackB_verify_10e17_dag.py
+?? proofs_or_notes/scripts/sprint_01_trackC_probe1.py
+?? reports/sprint_01_blockers.md
+?? reports/sprint_01_progress.md
+?? strategy/Strategy/Proofs/OmegaSixBase.lean
