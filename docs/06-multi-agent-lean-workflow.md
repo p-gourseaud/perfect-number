@@ -112,12 +112,12 @@ Pour lancer une recherche autonome multi-agents sur plusieurs heures sans interv
    - [PROGRESS.md](../PROGRESS.md) : journal des cycles et registre d'impasses/pièges afin de ne jamais rejouer une piste déjà réfutée et de permettre une reprise propre après interruption.
 2. **Garde-fous de permissions (`Allow` / `Deny`) et bac à sable** :
    - [.agents/autonomous-settings.json](../.agents/autonomous-settings.json) passé en session uniquement via `--settings` (sans modifier `~/.gemini/antigravity-cli/settings.json`), combiné à `--mode auto --sandbox` (jamais `--dangerously-skip-permissions` hors conteneur jetable).
-   - Remarque technique : sous `--sandbox`, `.git/index.lock` est en lecture seule ; le script hôte [scripts/run_autonomous_teamwork.sh](../scripts/run_autonomous_teamwork.sh) exécute donc le contrôle déterministe (`lake build` + intégrité) et le `git commit` sur une branche dédiée `exp/teamwork-oddperfect-<horodatage>` à l'issue de chaque cycle de 20 minutes.
+   - Remarque technique : sous `--sandbox`, `.git/index.lock` est en lecture seule ; le script hôte [scripts/run_autonomous_teamwork.sh](../scripts/run_autonomous_teamwork.sh) exécute donc le contrôle déterministe (`lake build` + compilation ciblée des `.lean` nouveaux/modifiés + intégrité) et le `git commit` sur une branche dédiée `exp/teamwork-oddperfect-<horodatage>` à l'issue de chaque cycle de 35 minutes (avec mise à jour automatique de `PROGRESS.md` en cas de timeout et backoff 5 min en cas de quota/erreur rapide).
 3. **Lancement détaché dans `tmux` avec logs horodatés** :
    - Vérifier le quota amont (`agy usage`), puis lancer dans `tmux` :
      ```bash
-     tmux new -s oddperfect-7h './scripts/run_autonomous_teamwork.sh --hours 7 --cycle-minutes 20 --orchestrator teamwork'
+     tmux new -s oddperfect-7h './scripts/run_autonomous_teamwork.sh --hours 7 --cycle-minutes 35 --orchestrator planner'
      ```
-   - Utiliser `--orchestrator planner` pour piloter directement `--agent proof-planner` sans passer par `/teamwork [skip-interview]`.
+   - Utiliser `--orchestrator teamwork` pour `/teamwork [skip-interview]`, et `--resume` pour reprendre sur une branche dédiée existante après une pause ou un redémarrage.
 4. **Revue post-run obligatoire** :
    - Inspecter `git log --oneline main..exp/teamwork-oddperfect-...`, relire [PROGRESS.md](../PROGRESS.md), puis exécuter `lake build`, `grep` et `#print axioms` avant toute fusion dans `main`.

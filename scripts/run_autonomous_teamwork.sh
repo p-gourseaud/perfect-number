@@ -4,11 +4,14 @@ set -euo pipefail
 # ==============================================================================
 # Session autonome Lean 4 (7h max, arrêt anticipé si OddPerfect est complété)
 # ==============================================================================
-# Enchaîne des cycles bornés (20 min par défaut) avec :
+# Enchaîne des cycles bornés (35 min par défaut) avec :
 #   - agy --mode auto --sandbox --settings .agents/autonomous-settings.json
 #   - branche Git dédiée (ne modifie jamais main directement)
-#   - validation déterministe hôte (lake build + audit primitives + signature)
+#   - validation déterministe hôte : lake build + compilation des .lean non
+#     encore importés + audit primitives interdites + signature no_odd_perfect
 #   - commit automatique sur chaque cycle vert (contourne .git/index.lock RO)
+#   - mise à jour automatique de PROGRESS.md si le cycle est coupé par timeout
+#   - backoff automatique (5 min) en cas d'erreur rapide / quota temporaire
 #   - rollback automatique des .lean cassés tout en préservant PROGRESS.md
 #   - arrêt anticipé dès que PerfectNumber.no_odd_perfect est prouvé sans sorry
 #
@@ -17,18 +20,25 @@ set -euo pipefail
 #
 # Options :
 #   --hours <N>              Durée maximale en heures (défaut : 7)
-#   --cycle-minutes <M>      Durée cible d'un cycle en minutes (défaut : 20)
+#   --cycle-minutes <M>      Durée cible d'un cycle en minutes (défaut : 35)
 #   --orchestrator <mode>    teamwork (défaut, /teamwork [skip-interview])
 #                            ou planner (--agent proof-planner)
 #   --branch <nom>           Nom de la branche dédiée (défaut : horodaté)
+#   --resume                 Reprendre sur la branche dédiée courante (interdit sur main)
+#   --model <nom>            Forcer explicitement un modèle agy (optionnel)
+#   --effort <niveau>        Forcer explicitement l'effort agy (optionnel)
 #   -h, --help               Afficher cette aide
 # ==============================================================================
 
 HOURS=7
-CYCLE_MINUTES=20
+CYCLE_MINUTES=35
 ORCHESTRATOR="teamwork"
 BRANCH_NAME=""
+RESUME=0
+MODEL_OVERRIDE=""
+EFFORT_OVERRIDE=""
 SETTINGS_FILE=".agents/autonomous-settings.json"
+BACKOFF_SECONDS=300
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -48,8 +58,20 @@ while [[ $# -gt 0 ]]; do
       BRANCH_NAME="$2"
       shift 2
       ;;
+    --resume)
+      RESUME=1
+      shift
+      ;;
+    --model)
+      MODEL_OVERRIDE="$2"
+      shift 2
+      ;;
+    --effort)
+      EFFORT_OVERRIDE="$2"
+      shift 2
+      ;;
     -h|--help)
-      sed -n '3,26p' "$0"
+      sed -n '3,31p' "$0"
       exit 0
       ;;
     *)
@@ -89,12 +111,23 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 1
 fi
 
+CURRENT_BRANCH="$(git branch --show-current)"
 RUN_STAMP="$(date +%Y%m%d_%H%M)"
 mkdir -p logs
 LOG_FILE="logs/lean_run_${RUN_STAMP}.log"
 
-if [[ -z "$BRANCH_NAME" ]]; then
-  BRANCH_NAME="exp/teamwork-oddperfect-${RUN_STAMP}"
+if [[ "$RESUME" -eq 1 ]]; then
+  if [[ -z "$BRANCH_NAME" ]]; then
+    BRANCH_NAME="$CURRENT_BRANCH"
+  fi
+  if [[ "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == "master" || -z "$BRANCH_NAME" ]]; then
+    echo "Erreur : --resume interdit directement sur '$BRANCH_NAME'. Bascule sur une branche dédiée ou passe --branch <nom>." >&2
+    exit 1
+  fi
+else
+  if [[ -z "$BRANCH_NAME" ]]; then
+    BRANCH_NAME="exp/teamwork-oddperfect-${RUN_STAMP}"
+  fi
 fi
 
 # Redirige stdout/stderr vers le log horodaté + le terminal (tmux)
@@ -104,9 +137,12 @@ echo "========================================================================"
 echo "[$(date -Is)] Démarrage session autonome Lean 4 (OddPerfect)"
 echo "  Dépôt        : $REPO_ROOT"
 echo "  Orchestrateur: $ORCHESTRATOR"
+echo "  Mode reprise : $RESUME"
 echo "  Durée max    : ${HOURS}h | Cycle cible : ${CYCLE_MINUTES}min"
 echo "  Branche      : $BRANCH_NAME"
 echo "  Paramètres   : $SETTINGS_FILE"
+[[ -n "$MODEL_OVERRIDE" ]] && echo "  Modèle forcé : $MODEL_OVERRIDE"
+[[ -n "$EFFORT_OVERRIDE" ]] && echo "  Effort forcé : $EFFORT_OVERRIDE"
 echo "  Journal      : $LOG_FILE"
 echo "========================================================================"
 
@@ -116,11 +152,51 @@ agy usage || echo "[WARN] Impossible de lire agy usage (poursuite de la session)
 echo ""
 
 # Créer ou basculer sur la branche dédiée (jamais directement sur main)
-if git show-ref --verify --quiet "refs/heads/${BRANCH_NAME}"; then
-  git checkout "$BRANCH_NAME"
-else
-  git checkout -b "$BRANCH_NAME"
+if [[ "$CURRENT_BRANCH" != "$BRANCH_NAME" ]]; then
+  if git show-ref --verify --quiet "refs/heads/${BRANCH_NAME}"; then
+    git checkout "$BRANCH_NAME"
+  else
+    git checkout -b "$BRANCH_NAME"
+  fi
 fi
+
+# Compile explicitement tout fichier .lean ajouté ou modifié (même s'il n'est pas
+# encore ré-exporté dans Proofs.lean et donc ignoré par `lake build` par défaut)
+check_changed_lean_files() {
+  local failed=0
+  local files
+  files="$(python3 - <<'PY'
+import subprocess
+out = subprocess.check_output(["git", "status", "--porcelain", "-uall"], text=True)
+seen = set()
+for line in out.splitlines():
+    if len(line) < 4:
+        continue
+    status = line[:2]
+    if "D" in status:
+        continue
+    path = line[3:]
+    if " -> " in path:
+        path = path.split(" -> ", 1)[1]
+    path = path.strip('"')
+    if path.endswith(".lean") and path not in seen:
+        seen.add(path)
+        print(path)
+PY
+)"
+  if [[ -z "$files" ]]; then
+    return 0
+  fi
+  while IFS= read -r f; do
+    [[ -z "$f" || ! -f "$f" ]] && continue
+    echo "[$(date -Is)] Vérification ciblée du fichier Lean modifié/nouveau : $f"
+    if ! lake env lean "$f"; then
+      echo "FAIL: erreur de compilation dans $f" >&2
+      failed=1
+    fi
+  done <<< "$files"
+  return "$failed"
+}
 
 # Vérifie l'intégrité des fichiers .lean (zéro sorry/axiom/admit/unsafe/native_decide
 # hors les deux conjectures ouvertes, et signature de no_odd_perfect préservée)
@@ -184,7 +260,6 @@ check_odd_perfect_complete() {
   if python3 - <<'PY'
 import pathlib, re, sys
 txt = pathlib.Path("PerfectNumber/OddPerfect.lean").read_text()
-# Retire commentaires simples et blocs
 out, i, n, d = [], 0, len(txt), 0
 while i < n:
     if d == 0 and txt[i:i+2] == "--":
@@ -216,16 +291,72 @@ EOF
   return 1
 }
 
+# Si le cycle a produit du code Lean valide mais a été coupé avant d'éditer PROGRESS.md,
+# consigne automatiquement un résumé factuel pour que le cycle suivant reprenne sans doublon.
+append_auto_progress_if_missing() {
+  local cycle_num="$1"
+  local agy_exit="$2"
+  local elapsed="$3"
+  if git diff --quiet -- PROGRESS.md; then
+    python3 - "$cycle_num" "$agy_exit" "$elapsed" "$LOG_FILE" <<'PY'
+import pathlib, re, subprocess, sys
+from datetime import datetime
+
+cycle_num, agy_exit, elapsed, log_file = sys.argv[1:5]
+status_out = subprocess.check_output(["git", "status", "--porcelain", "-uall"], text=True)
+changed_lean = []
+for line in status_out.splitlines():
+    if len(line) < 4:
+        continue
+    p = line[3:].split(" -> ")[-1].strip('"')
+    if p.endswith(".lean") and pathlib.Path(p).is_file():
+        changed_lean.append(p)
+
+if not changed_lean:
+    sys.exit(0)
+
+lines = [
+    "",
+    f"### Cycle {cycle_num} — {datetime.now().astimezone().isoformat(timespec='seconds')} — Checkpoint automatique hôte (code agy={agy_exit}, durée={elapsed}s)",
+    "- **Statut** : compilé et validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), mais interrompu avant mise à jour manuelle de `PROGRESS.md`.",
+    "- **Fichiers Lean ajoutés/modifiés** :",
+]
+thm_re = re.compile(r"^(?:private\s+)?(?:theorem|lemma|instance)\s+([^\s:({]+)")
+for f in changed_lean:
+    content = pathlib.Path(f).read_text().splitlines()
+    decls = [m.group(1) for ln in content if (m := thm_re.match(ln))]
+    tail = ", ".join(f"`{d}`" for d in decls[-5:]) if decls else "(aucun théorème nommé)"
+    lines.append(f"  - `{f}` ({len(content)} lignes, {len(decls)} théorèmes/instances ; derniers : {tail})")
+lines.append(f"- **Prochaine action** : inspecter les fichiers ci-dessus et poursuivre exactement là où le Cycle {cycle_num} s'est arrêté (journal : `{log_file}`).")
+
+with open("PROGRESS.md", "a", encoding="utf-8") as fh:
+    fh.write("\n".join(lines) + "\n")
+PY
+  fi
+}
+
+# Reprend la numérotation des cycles à partir du dernier "### Cycle N" présent dans PROGRESS.md
+CYCLE="$(python3 - <<'PY'
+import pathlib, re
+txt = pathlib.Path("PROGRESS.md").read_text()
+nums = [int(m.group(1)) for m in re.finditer(r"^### Cycle (\d+)\b", txt, re.M)]
+print(max(nums) if nums else 0)
+PY
+)"
+
 TOTAL_SEC=$((HOURS * 3600))
 CYCLE_SEC=$((CYCLE_MINUTES * 60))
 START_EPOCH="$(date +%s)"
 DEADLINE=$((START_EPOCH + TOTAL_SEC))
-CYCLE=0
+
+EXTRA_AGY_ARGS=()
+[[ -n "$MODEL_OVERRIDE" ]] && EXTRA_AGY_ARGS+=(--model "$MODEL_OVERRIDE")
+[[ -n "$EFFORT_OVERRIDE" ]] && EXTRA_AGY_ARGS+=(--effort "$EFFORT_OVERRIDE")
 
 while true; do
   NOW="$(date +%s)"
   REMAINING=$((DEADLINE - NOW))
-  if (( REMAINING < 120 )); then
+  if (( REMAINING < 180 )); then
     echo "[$(date -Is)] Temps imparti (${HOURS}h) atteint (reste ${REMAINING}s). Fin de la session."
     break
   fi
@@ -239,8 +370,8 @@ while true; do
 
   CYCLE=$((CYCLE + 1))
   SOFT_TIMEOUT="$CYCLE_SEC"
-  if (( REMAINING - 120 < SOFT_TIMEOUT )); then
-    SOFT_TIMEOUT=$((REMAINING - 120))
+  if (( REMAINING - 180 < SOFT_TIMEOUT )); then
+    SOFT_TIMEOUT=$((REMAINING - 180))
   fi
   HARD_TIMEOUT=$((SOFT_TIMEOUT + 180))
 
@@ -251,10 +382,12 @@ while true; do
 
   CYCLE_PROMPT="Cycle ${CYCLE} d'une session autonome Lean 4 (budget ~${CYCLE_MINUTES} min).
 1. Lis PROOF_PLAN.md, PROGRESS.md et AGENTS.md. Ne rejoue aucune impasse de PROGRESS.md.
-2. Reprends exactement au prochain jalon non complété (P1 -> P7) en orchestrant math-strategist (esquisse atomique + cas limites + anti-spoof), lean-prover (formalisation pas à pas + lake build ciblé) et proof-auditor (lake build + #print axioms + fidélité sémantique).
-3. Respecte strictement : système module Lean v4.37.0, zéro sorry/admit/axiom/unsafe/native_decide, zéro avertissement, Assumptions n'importe jamais Strategy, aucune signature existante affaiblie.
-4. Avant la fin du cycle, vérifie que 'lake build' passe intégralement et mets à jour PROGRESS.md (jalon travaillé, lemmes prouvés et leurs axiomes, impasses rencontrées, prochaine action exacte). Ne tente pas de git push (le script hôte commite automatiquement après vérification)."
+2. Vérifie d'abord les fichiers déjà présents pour le jalon en cours (par ex. SylvesterOmega.lean s'il est partiellement terminé) afin de CONTINUER le travail existant au lieu de repartir de zéro.
+3. Orchestre math-strategist (esquisse atomique + cas limites + anti-spoof), lean-prover (formalisation pas à pas + lake build ciblé) et proof-auditor (lake build + #print axioms + fidélité sémantique).
+4. Respecte strictement : système module Lean v4.37.0, zéro sorry/admit/axiom/unsafe/native_decide, zéro avertissement, Assumptions n'importe jamais Strategy, aucune signature existante affaiblie.
+5. Mets à jour PROGRESS.md dès qu'un bloc significatif compile (sans attendre la toute fin du budget) et assure-toi qu'à la fin du cycle tous les fichiers .lean compilent proprement (lake build + fichier cible). Ne tente pas de git push (le script hôte valide et commite automatiquement)."
 
+  CYCLE_START="$(date +%s)"
   set +e
   if [[ "$ORCHESTRATOR" == "teamwork" ]]; then
     timeout --signal=TERM --kill-after=60 "${HARD_TIMEOUT}s" \
@@ -262,26 +395,37 @@ while true; do
         --print-timeout "${SOFT_TIMEOUT}s" \
         --mode auto \
         --sandbox \
-        --settings "$SETTINGS_FILE"
+        --settings "$SETTINGS_FILE" \
+        "${EXTRA_AGY_ARGS[@]}"
   else
     timeout --signal=TERM --kill-after=60 "${HARD_TIMEOUT}s" \
       agy --agent proof-planner -p "${CYCLE_PROMPT}" \
         --print-timeout "${SOFT_TIMEOUT}s" \
         --mode auto \
         --sandbox \
-        --settings "$SETTINGS_FILE"
+        --settings "$SETTINGS_FILE" \
+        "${EXTRA_AGY_ARGS[@]}"
   fi
   AGY_EXIT=$?
   set -e
+  CYCLE_END="$(date +%s)"
+  CYCLE_ELAPSED=$((CYCLE_END - CYCLE_START))
 
-  echo "[$(date -Is)] Fin de l'exécution agy du cycle ${CYCLE} (code=${AGY_EXIT})."
+  echo "[$(date -Is)] Fin de l'exécution agy du cycle ${CYCLE} (code=${AGY_EXIT}, durée=${CYCLE_ELAPSED}s)."
 
   # Contrôle déterministe hôte après le cycle
-  echo "[$(date -Is)] Contrôle post-cycle : lake build + intégrité Lean..."
-  if lake build && check_lean_integrity; then
+  echo "[$(date -Is)] Contrôle post-cycle : lake build + fichiers Lean modifiés + intégrité..."
+  HAS_CHANGES=0
+  if [[ -n "$(git status --porcelain)" ]]; then
+    HAS_CHANGES=1
+  fi
+
+  if lake build && check_changed_lean_files && check_lean_integrity; then
     echo "[$(date -Is)] Cycle ${CYCLE} VALIDÉ par le compilateur Lean."
-    if [[ -n "$(git status --porcelain)" ]]; then
-      git add -A -- ':!logs'
+    if [[ "$HAS_CHANGES" -eq 1 ]]; then
+      append_auto_progress_if_missing "$CYCLE" "$AGY_EXIT" "$CYCLE_ELAPSED"
+      git add -A
+      git reset -q -- logs .lake 2>/dev/null || true
       if ! git diff --cached --quiet; then
         git commit -m "chore(teamwork): checkpoint cycle ${CYCLE} validated by lake build"
       fi
@@ -289,15 +433,15 @@ while true; do
       echo "[$(date -Is)] Aucune modification de fichier sur ce cycle."
     fi
   else
-    echo "[$(date -Is)] [WARN] Cycle ${CYCLE} NON VALIDE (échec lake build ou intégrité)."
+    echo "[$(date -Is)] [WARN] Cycle ${CYCLE} NON VALIDE (échec lake build, fichier Lean isolé ou intégrité)."
     echo "[$(date -Is)] Restauration des fichiers Lean au dernier commit vert (PROGRESS.md préservé)."
+    git reset -q -- '*.lean' 2>/dev/null || true
     git checkout -- '*.lean' 2>/dev/null || true
-    # Supprimer les fichiers .lean non suivis cassés sans toucher à PROGRESS.md ni logs/
     git clean -fd -- '*.lean' 2>/dev/null || true
     {
       echo ""
       echo "### Cycle ${CYCLE} — $(date -Is) — ÉCHEC DE VALIDATION HÔTE (rollback automatique)"
-      echo "- Le contrôle hôte \`lake build\` / intégrité Lean a échoué en fin de cycle (code agy=${AGY_EXIT})."
+      echo "- Le contrôle hôte \`lake build\` / \`lake env lean\` / intégrité a échoué en fin de cycle (code agy=${AGY_EXIT}, durée=${CYCLE_ELAPSED}s)."
       echo "- Les fichiers \`.lean\` modifiés sur ce cycle ont été restaurés au dernier commit vert ; consulter \`${LOG_FILE}\` pour le diagnostic exact avant de reprendre."
     } >> PROGRESS.md
     git add PROGRESS.md
@@ -313,11 +457,28 @@ while true; do
     echo "========================================================================"
     break
   fi
+
+  # Backoff automatique en cas d'erreur agy ou de sortie très rapide sans progrès (ex. quota 5h atteint)
+  if (( AGY_EXIT != 0 )) || (( CYCLE_ELAPSED < 45 && HAS_CHANGES == 0 )); then
+    NOW="$(date +%s)"
+    REMAINING=$((DEADLINE - NOW))
+    SLEEP_TIME="$BACKOFF_SECONDS"
+    if (( REMAINING - 180 < SLEEP_TIME )); then
+      SLEEP_TIME=$((REMAINING - 180))
+    fi
+    if (( SLEEP_TIME > 0 )); then
+      echo "[$(date -Is)] [BACKOFF] Sortie rapide ou erreur (code=${AGY_EXIT}, durée=${CYCLE_ELAPSED}s, changements=${HAS_CHANGES})."
+      echo "--- Vérification quota (agy usage) ---"
+      agy usage || true
+      echo "[$(date -Is)] Pause de ${SLEEP_TIME}s avant le prochain cycle..."
+      sleep "$SLEEP_TIME"
+    fi
+  fi
 done
 
 echo ""
 echo "========================================================================"
-echo "[$(date -Is)] Session autonome terminée après ${CYCLE} cycle(s)."
+echo "[$(date -Is)] Session autonome terminée après le cycle ${CYCLE}."
 echo "Revue post-run recommandée :"
 echo "  git log --oneline main..${BRANCH_NAME}"
 echo "  cat PROGRESS.md"
