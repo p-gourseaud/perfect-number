@@ -1,0 +1,4 @@
+ PROGRESS.md                                |   11 +
+ state/backlog.md                           |    6 +-
+ strategy/Strategy/Proofs/OmegaSixBase.lean | 1290 ++++++++++++++++++++++++++++
+ 3 files changed, 1304 insertions(+), 3 deletions(-)

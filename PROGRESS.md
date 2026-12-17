@@ -624,3 +624,14 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - **Bloc A.4 (`@[expose] def` dirigés par `fuel : ℕ`)** : `powModK6` (`powModK6_eq`), `isPrimeK6` (`isPrimeK6_sound`), `smoothListK6` (`smoothListK6_sound`), `smoothUpToK6` (`smoothUpToK6_sound`).
 - **Audit indépendant (`proof-auditor` & `GATE_RESULT.md`)** : en cours de clôture finale dans ce sprint (détails dans `reports/sprint_01_progress.md`).
 - **Prochaine action exacte (Sprint 02)** : **CONTINUER** `strategy/Strategy/Proofs/OmegaSixBase.lean` (sans modifier les `1 168` lignes de Bloc A) pour ajouter **Bloc B** (classification des `220` paires et fermeture Régimes 1–3), puis enchaîner sur **T1b (`OmegaSixComplete.lean`)**.
+
+### Cycle 28 (Sprint 02) — 2026-12-17T18:49:47+01:00 — Checkpoint automatique hôte (code=0, durée=902s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs/OmegaSixBase.lean` (2458 lignes, 86 théorèmes/instances ; derniers : `classifyRange_41`, `classifyRange_13`, `classifyRange_11_1`, `classifyRange_11_2`, `five_primes_classification_k6`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/__pycache__/kuhnel_190_verify.cpython-310.pyc`
+  - `proofs_or_notes/scripts/__pycache__/sprint_02_trackB_t2_audit.cpython-310.pyc`
+  - `proofs_or_notes/scripts/sprint_02_trackB_t2_audit.py`
+  - `proofs_or_notes/track_b/sprint_02_trackB_dag.md`
+- **Rapports de sprint** : `reports/sprint_02_progress.md` et `reports/sprint_02_blockers.md` (journal : `logs/lean_run_20261217_1816.log`).
