@@ -1,0 +1,8 @@
+ M PROGRESS.md
+ M state/backlog.md
+ M strategy/Strategy/Proofs.lean
+?? checkpoints/sprint_11_20261218_0025/
+?? proofs_or_notes/scripts/sprint_11_trackB_t8_probes.py
+?? reports/sprint_11_blockers.md
+?? reports/sprint_11_progress.md
+?? strategy/Strategy/Proofs/OmegaSixComplete.lean
