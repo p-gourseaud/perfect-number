@@ -24,13 +24,14 @@ Le **théorème d'Euclide–Euler** caractérise complètement les nombres parfa
 
 ```text
 .
+├── HANDOVER.md                  # Guide de passation rapide (acquis, 6 verrous résiduels, pistes de reprise)
 ├── AGENTS.md                    # Règles et routage pour les agents IA
 ├── .agents/agents/              # 5 agents essaim (proof-planner, math-strategist, computational-prober, lean-prover, proof-auditor)
 ├── .agents/skills/              # Skills Lean 4 dédiés (proof-workflow, mathlib-search, etc.)
 ├── docs/                        # Guides de bonnes pratiques Lean 4 / Mathlib (01 à 06)
 ├── litterature/                 # Revue de littérature scientifique (20 fiches chronologiques, dont IA + Lean 2026)
 ├── assumptions/                 # Traductions & preuves Lean 4 de la littérature (9 théorèmes majeurs déjà déchargés)
-├── strategy/                    # Plan d'attaque Lean 4 pour OddPerfect : 5 axes, 35 modules de preuves & réductions (0 sorry)
+├── strategy/                    # Plan d'attaque Lean 4 pour OddPerfect : 5 axes, 36 modules de preuves & réductions (0 sorry)
 ├── state/ / reports/            # Backlog de l'essaim (`state/backlog.md`) et rapports progrès/blocages par sprint
 ├── proofs_or_notes/             # Scripts Python/SymPy (`computational-prober`) et DAGs exploratoires parallèles
 ├── checkpoints/                 # Snapshots horodatés automatiques en fin de sprint
@@ -56,7 +57,7 @@ Les guides de développement Lean 4 / Mathlib sont disponibles dans [`docs/`](do
 - [`docs/05-verification-and-debugging.md`](docs/05-verification-and-debugging.md) — Audit (`#print axioms`), fidélité sémantique, débogage et Git
 - [`docs/06-multi-agent-lean-workflow.md`](docs/06-multi-agent-lean-workflow.md) — Orchestration multi-agents `agy` et exécution autonome longue durée
 
-La revue de littérature scientifique (état de l'art, chaîne des preuves, références DOI et feuille de route Lean 4) est disponible dans [`litterature/README.md`](litterature/README.md), et le plan d'attaque complet de `OddPerfect` dans [`strategy/README.md`](strategy/README.md).
+La revue de littérature scientifique (état de l'art, chaîne des preuves, références DOI et feuille de route Lean 4) est disponible dans [`litterature/README.md`](litterature/README.md), le plan d'attaque complet de `OddPerfect` dans [`strategy/README.md`](strategy/README.md), et le guide de prise en main / passation collègue dans [`HANDOVER.md`](HANDOVER.md).
 
 ## Installation et compilation
 
