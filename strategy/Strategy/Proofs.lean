@@ -34,3 +34,4 @@ public import Strategy.Proofs.OmegaSixLowerBoundTight
 public import Strategy.Proofs.AssemblyStatusV3
 public import Strategy.Proofs.LockCOmegaTwoDeep
 public import Strategy.Proofs.LockCOmegaGeThreeDeep
+public import Strategy.Proofs.LockCOmegaTwoComplete
