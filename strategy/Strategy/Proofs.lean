@@ -45,3 +45,4 @@ public import Strategy.Proofs.LockBAlphaFiveAndPadicTight
 public import Strategy.Proofs.LockCOmegaGeThreeTight
 public import Strategy.Proofs.LockCJointRadicalTight
 public import Strategy.Proofs.AssemblyStatusV5
+public import Strategy.Proofs.EvenExponentsTight

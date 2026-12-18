@@ -861,3 +861,13 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - **Lot 4 (`AssemblyStatusV5.lean`, `1 247` l. + `Strategy/Proofs.lean`)** : 6 prédicats `@[expose]` resserrés + `7` théorèmes publics (Volet A `EffectiveABC`/`NTermABC`/`Baker` 0 `Poly = 0`, Volet B `+ JointRadicalBound` hors `Poly = 0`, Volet C `CapturedV5` & anti-*spoof*).
 - **Audit final (`PASS`)** : `lake build` OK (**`7 803` jobs**, 0 avertissement hors les 2 conjectures ouvertes), `grep` primitives interdites & `^instance\b` propres, `#print axioms` = `[propext, Classical.choice, Quot.sound]` sur **32/32** nouveaux théorèmes publics.
 
+
+### Cycle 45 (Sprint 19) — 2026-12-18T16:00:43+01:00 — Checkpoint automatique hôte (code=0, durée=1083s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs.lean` (48 lignes, 0 théorèmes/instances ; derniers : (aucun théorème nommé))
+  - `strategy/Strategy/Proofs/EvenExponentsTight.lean` (2429 lignes, 52 théorèmes/instances ; derniers : `thirteen_ge11_contra_eet`, `thirteen_dvd_of_all_m_factorization_mod_thirteen_eq_six`, `five_dvd_of_all_m_factorization_mod_five_eq_two_aux_eet`, `five_dvd_of_all_m_factorization_mod_five_eq_two`, `descartesSpoof_even_exponents_tight_filter`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_19_trackB_falsify.py`
+  - `proofs_or_notes/scripts/sprint_19_trackC_probe.py`
+- **Rapports de sprint** : `reports/sprint_19_progress.md` et `reports/sprint_19_blockers.md` (journal : `logs/lean_run_20261218_1539.log`).
