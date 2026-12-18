@@ -36,3 +36,8 @@ public import Strategy.Proofs.LockCOmegaTwoDeep
 public import Strategy.Proofs.LockCOmegaGeThreeDeep
 public import Strategy.Proofs.LockCOmegaTwoComplete
 public import Strategy.Proofs.AssemblyStatusV4
+public import Strategy.Proofs.LogBounds
+public import Strategy.Proofs.LockCJointRadical
+public import Strategy.Proofs.PadicLogarithms
+public import Strategy.Proofs.CyclotomicValuations
+public import Strategy.Proofs.EisensteinDescent

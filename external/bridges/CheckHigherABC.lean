@@ -1,5 +1,7 @@
 import OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbc
 import OAI.NumberTheory.Vojta.Unbounded.Four.MinimalException
+import OAI.NumberTheory.Vojta.Unbounded.LinearForms.Bounds
+import OAI.NumberTheory.Vojta.Unbounded.LinearForms.JointRadical
 import OAI.NumberTheory.Vojta.Unbounded.Four.FunctionField.DivisorTheory
 import OAI.NumberTheory.Vojta.Unbounded.Four.LowGenus.Classification
 import OAI.NumberTheory.Vojta.Unbounded.Four.LowGenus.VectorField
@@ -1365,12 +1367,406 @@ theorem bridge_fourTermABC : PerfectNumber_FourTermABCStmt fourTermK := by
 
 end FourTermBridge
 
+/-! ## Bloc 4 : Pont complet `LinearForms.jointRadicalBound` → `JointRadicalBoundStmt` -/
+
+section JointRadicalBridge
+
+open OAI.NumberTheory.Transcendence.Arith
+open OAI.NumberTheory.Vojta.Unbounded.LinearForms
+open NumberField IsDedekindDomain
+
+/-- Copie textuelle exacte de `Assumptions.JointRadicalBoundStmt`
+(`assumptions/Assumptions/ExternalConjectures.lean`). -/
+abbrev PerfectNumber_JointRadicalBoundStmt : Prop :=
+  ∀ (k : ℕ) (η : ℝ), 0 < η →
+    ∃ (P : MvPolynomial (Fin k) ℚ) (C : ℝ), P ≠ 0 ∧ 0 < C ∧
+      ∀ (a b c : Fin k → ℕ),
+        (∀ i, 0 < a i) → (∀ i, 0 < b i) → (∀ i, a i + b i = c i) →
+        (∀ i, Nat.Coprime (a i) (b i)) →
+        MvPolynomial.aeval (fun i ↦ (a i : ℚ) / (c i : ℚ)) P ≠ 0 →
+        (∏ i : Fin k, (c i : ℝ)) ^ (1 - η) ≤
+          C * (perfectNumberRadical (∏ i : Fin k, a i * b i * c i) : ℝ)
+
+/-- L'anneau des entiers de `ℚ` est isomorphe à `ℤ`. -/
+private def ringOfIntegersRatEquivInt : ℤ ≃+* 𝓞 ℚ := by
+  refine RingEquiv.ofBijective (Int.castRingHom (𝓞 ℚ)) ⟨Int.cast_injective, ?_⟩
+  intro z
+  obtain ⟨n, hn⟩ := IsIntegrallyClosed.isIntegral_iff.mp z.2
+  exact ⟨n, Subtype.ext hn⟩
+
+/-- Pour `0 < c` et `a` premier avec `c`, `log c ≤ height (a / c)` dans `ℚ`. -/
+private lemma log_le_height_rat_coprime {a c : ℕ} (hc : 0 < c)
+    (hcop : Nat.Coprime a c) : Real.log (c : ℝ) ≤ height ((a : ℚ) / (c : ℚ)) := by
+  let v : Option Unit → ℚ := fun i => Option.elim i 1 (fun _ => (a : ℚ) / (c : ℚ))
+  let w : Option Unit → ℤ := fun i => Option.elim i (c : ℤ) (fun _ => (a : ℤ))
+  have hcQ : (c : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hc.ne'
+  have hsmul : (c : ℚ) • v = fun i => (w i : ℚ) := by
+    ext (_ | _)
+    · change (c : ℚ) * 1 = (c : ℚ); ring
+    · change (c : ℚ) * ((a : ℚ) / (c : ℚ)) = (a : ℚ)
+      exact mul_div_cancel₀ _ hcQ
+  have hh_eq : height ((a : ℚ) / (c : ℚ)) = projectiveHeight (fun i => (w i : ℚ)) := by
+    change projectiveHeight v = projectiveHeight (fun i => (w i : ℚ))
+    rw [← tupleHeight_eq, ← tupleHeight_eq, ← hsmul, tupleHeight_smul v hcQ]
+  rw [hh_eq, projectiveHeight_eq (Set.finite_range _), Module.finrank_self, Nat.cast_one, div_one]
+  have hne : (fun i => (w i : ℚ)) ≠ 0 := by
+    intro h0
+    have := congrFun h0 none
+    exact hcQ (by simpa [w] using this)
+  rw [Height.logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hne]
+  -- Identité de Bézout : `u * c + t * a = 1`.
+  have hbez : (a : ℤ) * Int.gcdA (a : ℤ) (c : ℤ) + (c : ℤ) * Int.gcdB (a : ℤ) (c : ℤ) = 1 := by
+    have h1 := (Int.gcd_eq_gcd_ab (a : ℤ) (c : ℤ)).symm
+    have hg : a.gcd c = 1 := hcop
+    simpa [Int.gcd, hg] using h1
+  have hna : ∀ vp : FinitePlace ℚ, (⨆ i : Option Unit, vp (w i : ℚ)) = 1 := by
+    intro vp
+    have hvp : IsNonarchimedean (vp ·) := FinitePlace.add_le vp
+    have hb : ∀ z : ℤ, vp (z : ℚ) ≤ 1 := fun z =>
+      hvp.apply_intCast_le_one (map_zero_le vp 1) (map_one vp) (map_neg_eq_map vp)
+    refine le_antisymm (ciSup_le fun i => hb (w i)) ?_
+    have hbdd : BddAbove (Set.range fun i : Option Unit => vp (w i : ℚ)) :=
+      (Set.finite_range _).bddAbove
+    have hsum1 : (1 : ℚ) = (a : ℚ) * (Int.gcdA (a : ℤ) (c : ℤ) : ℚ) +
+        (c : ℚ) * (Int.gcdB (a : ℤ) (c : ℤ) : ℚ) := by
+      exact_mod_cast hbez.symm
+    have h1 : (1 : ℝ) = vp ((a : ℚ) * (Int.gcdA (a : ℤ) (c : ℤ) : ℚ) +
+        (c : ℚ) * (Int.gcdB (a : ℤ) (c : ℤ) : ℚ)) := by
+      rw [← hsum1, map_one]
+    rw [h1]
+    refine (hvp _ _).trans (max_le ?_ ?_)
+    · dsimp only
+      rw [map_mul]
+      calc vp (a : ℚ) * vp (Int.gcdA (a : ℤ) (c : ℤ) : ℚ)
+          ≤ vp (a : ℚ) * 1 := mul_le_mul_of_nonneg_left (hb _) (apply_nonneg vp _)
+        _ = vp (w (some ()) : ℚ) := by simp [w]
+        _ ≤ ⨆ i : Option Unit, vp (w i : ℚ) := le_ciSup hbdd (some ())
+    · dsimp only
+      rw [map_mul]
+      calc vp (c : ℚ) * vp (Int.gcdB (a : ℤ) (c : ℤ) : ℚ)
+          ≤ vp (c : ℚ) * 1 := mul_le_mul_of_nonneg_left (hb _) (apply_nonneg vp _)
+        _ = vp (w none : ℚ) := by simp [w]
+        _ ≤ ⨆ i : Option Unit, vp (w i : ℚ) := le_ciSup hbdd none
+  rw [finprod_eq_one_of_forall_eq_one hna, mul_one]
+  simp only [InfinitePlace.map_intCast, Finset.prod_pow_eq_pow_sum,
+    InfinitePlace.sum_mult_eq, Module.finrank_self, pow_one]
+  refine Real.log_le_log (Nat.cast_pos.mpr hc) ?_
+  have hnorm : (c : ℝ) = ‖w none‖ := by
+    simp [w]
+  rw [hnorm]
+  exact le_ciSup (f := fun i : Option Unit => ‖w i‖) (Set.finite_range _).bddAbove none
+
+/-- Borne supérieure du radical logarithmique sur `ℚ` pour toute famille finie d'entiers non nuls
+divisant un même `N > 0`. -/
+private lemma radical_rat_int_le {ι : Type} [Fintype ι] (w : ι → ℤ) (hw : ∀ x, w x ≠ 0)
+    {N : ℕ} (hN0 : N ≠ 0) (hdvd : ∀ x, (w x).natAbs ∣ N) :
+    radical (fun x : ι => (w x : ℚ)) ≤ Real.log (perfectNumberRadical N : ℝ) := by
+  let eZ : ℤ ≃+* 𝓞 ℚ := ringOfIntegersRatEquivInt
+  have hfinrankZ : Module.finrank ℤ (𝓞 ℚ) = 1 := by
+    have hlin : ℤ ≃ₗ[ℤ] 𝓞 ℚ :=
+      { toFun := eZ
+        invFun := eZ.symm
+        left_inv := eZ.left_inv
+        right_inv := eZ.right_inv
+        map_add' := eZ.map_add
+        map_smul' := fun r x => by
+          change eZ (r * x) = r • eZ x
+          rw [map_mul, zsmul_eq_mul]
+          rfl }
+    rw [← hlin.finrank_eq, Module.finrank_self]
+  let S : Set (HeightOneSpectrum (𝓞 ℚ)) :=
+    {v | ¬ ∀ i j : ι, v.valuation ℚ (w i : ℚ) = v.valuation ℚ (w j : ℚ)}
+  have hS_fin : S.Finite := finite_radical_places (fun i => by exact_mod_cast hw i)
+  let T : Finset (HeightOneSpectrum (𝓞 ℚ)) := hS_fin.toFinset
+  have hrad_sum : radical (fun x : ι => (w x : ℚ)) =
+      ∑ v ∈ T, Real.log (Ideal.absNorm v.asIdeal : ℝ) := by
+    unfold radical
+    rw [finsum_eq_sum_of_support_subset _ (s := T) (fun v hv => by
+      rw [Function.mem_support] at hv
+      rw [Finset.mem_coe, Set.Finite.mem_toFinset]
+      intro hall
+      exact hv (ite_eq_left hall))]
+    refine Finset.sum_congr rfl fun v hv => ?_
+    have hv' : ¬ ∀ i j : ι, v.valuation ℚ (w i : ℚ) = v.valuation ℚ (w j : ℚ) :=
+      (Set.Finite.mem_toFinset hS_fin).mp hv
+    rw [ite_eq_right hv', Module.finrank_self, Nat.cast_one, div_one]
+  have hv_prop : ∀ v ∈ T,
+      v.asIdeal = Ideal.span {((Ideal.absNorm v.asIdeal : ℕ) : 𝓞 ℚ)} ∧
+      (Ideal.absNorm v.asIdeal).Prime ∧
+      Ideal.absNorm v.asIdeal ∈ N.primeFactors := by
+    intro v hv
+    have hv' : ¬ ∀ i j : ι, v.valuation ℚ (w i : ℚ) = v.valuation ℚ (w j : ℚ) :=
+      (Set.Finite.mem_toFinset hS_fin).mp hv
+    have hex_mem : ∃ i₁ : ι, (w i₁ : 𝓞 ℚ) ∈ v.asIdeal := by
+      have hle : ∀ i : ι, v.valuation ℚ (w i : ℚ) ≤ 1 := fun i => by
+        have : (w i : ℚ) = algebraMap (𝓞 ℚ) ℚ (w i : 𝓞 ℚ) := by simp
+        rw [this]
+        exact v.valuation_le_one (w i : 𝓞 ℚ)
+      by_contra hno
+      push Not at hno
+      have hall1 : ∀ i : ι, v.valuation ℚ (w i : ℚ) = 1 := fun i => by
+        refine le_antisymm (hle i) (le_of_not_gt fun hlt => ?_)
+        have : (w i : ℚ) = algebraMap (𝓞 ℚ) ℚ (w i : 𝓞 ℚ) := by simp
+        rw [this] at hlt
+        exact hno i ((v.valuation_lt_one_iff_mem (w i : 𝓞 ℚ)).mp hlt)
+      exact hv' (fun i j => (hall1 i).trans (hall1 j).symm)
+    obtain ⟨i₁, hi₁⟩ := hex_mem
+    let I : Ideal ℤ := v.asIdeal.comap eZ.toRingHom
+    have hI_prime : I.IsPrime := v.isPrime.comap eZ.toRingHom
+    have hI_ne : I ≠ ⊥ := by
+      intro hbot
+      have : w i₁ ∈ I := by
+        change eZ (w i₁) ∈ v.asIdeal
+        simpa [eZ, ringOfIntegersRatEquivInt] using hi₁
+      rw [hbot, Ideal.mem_bot] at this
+      exact hw i₁ this
+    let g : ℤ := Submodule.IsPrincipal.generator I
+    have hI_span : I = Ideal.span {g} := (Submodule.IsPrincipal.span_singleton_generator I).symm
+    have hg_ne : g ≠ 0 := by
+      intro hg0
+      apply hI_ne
+      rw [hI_span, hg0, Ideal.span_singleton_zero]
+    have hg_prime : Prime g :=
+      (Ideal.span_singleton_prime hg_ne).mp (hI_span ▸ hI_prime)
+    let p : ℕ := g.natAbs
+    have hp_prime : p.Prime := Int.prime_iff_natAbs_prime.mp hg_prime
+    have hI_p : I = Ideal.span {(p : ℤ)} := by
+      rw [hI_span]
+      rcases Int.natAbs_eq g with hpos | hneg
+      · rw [← hpos]
+      · have : g = -(p : ℤ) := by omega
+        rw [this, Ideal.span_singleton_neg]
+    have hv_span : v.asIdeal = Ideal.span {(p : 𝓞 ℚ)} := by
+      have hmap_I : I.map eZ.toRingHom = v.asIdeal := by
+        ext x
+        constructor
+        · intro hx
+          refine Submodule.span_induction ?_ (Ideal.zero_mem _) (fun _ _ _ _ => Ideal.add_mem _)
+            (fun r _ _ hx => Ideal.mul_mem_left _ r hx) hx
+          rintro _ ⟨y, hy, rfl⟩
+          exact hy
+        · intro hx
+          have hy : eZ.symm x ∈ I := by
+            change eZ (eZ.symm x) ∈ v.asIdeal
+            rwa [eZ.apply_symm_apply]
+          have : x = eZ (eZ.symm x) := (eZ.apply_symm_apply x).symm
+          rw [this]
+          exact Ideal.mem_map_of_mem eZ.toRingHom hy
+      rw [← hmap_I, hI_p, Ideal.map_span, Set.image_singleton]
+      have : eZ.toRingHom (p : ℤ) = (p : 𝓞 ℚ) := by simp [eZ, ringOfIntegersRatEquivInt]
+      rw [this]
+    have habs : Ideal.absNorm v.asIdeal = p := by
+      rw [hv_span, Ideal.absNorm_span_natCast, hfinrankZ, pow_one]
+    have hp_dvd_i1 : p ∣ (w i₁).natAbs := by
+      have hmemI : w i₁ ∈ I := by
+        change eZ (w i₁) ∈ v.asIdeal
+        simpa [eZ, ringOfIntegersRatEquivInt] using hi₁
+      rw [hI_p, Ideal.mem_span_singleton] at hmemI
+      exact Int.natCast_dvd.mp hmemI
+    have hp_dvd_N : p ∣ N := dvd_trans hp_dvd_i1 (hdvd i₁)
+    rw [habs]
+    exact ⟨hv_span, hp_prime, Nat.mem_primeFactors.mpr ⟨hp_prime, hp_dvd_N, hN0⟩⟩
+  let f : HeightOneSpectrum (𝓞 ℚ) → ℕ := fun v => Ideal.absNorm v.asIdeal
+  have hinj : Set.InjOn f ↑T := by
+    intro v₁ hv₁ v₂ hv₂ heq
+    apply HeightOneSpectrum.ext
+    rw [(hv_prop v₁ hv₁).1, (hv_prop v₂ hv₂).1]
+    change Ideal.span {((f v₁ : ℕ) : 𝓞 ℚ)} = Ideal.span {((f v₂ : ℕ) : 𝓞 ℚ)}
+    rw [heq]
+  have hsub : T.image f ⊆ N.primeFactors := by
+    intro p hp
+    rcases Finset.mem_image.mp hp with ⟨v, hv, rfl⟩
+    exact (hv_prop v hv).2.2
+  rw [hrad_sum]
+  calc
+    ∑ v ∈ T, Real.log (f v : ℝ)
+        = ∑ p ∈ T.image f, Real.log (p : ℝ) :=
+          (Finset.sum_image (f := fun p : ℕ => Real.log (p : ℝ)) hinj).symm
+    _ ≤ ∑ p ∈ N.primeFactors, Real.log (p : ℝ) :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub fun p hp _ =>
+        Real.log_nonneg (by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_le)
+    _ = Real.log (∏ p ∈ N.primeFactors, (p : ℝ)) :=
+      (Real.log_prod fun p hp => by
+        exact_mod_cast (Nat.prime_of_mem_primeFactors hp).ne_zero).symm
+    _ = Real.log (perfectNumberRadical N : ℝ) := by
+      unfold perfectNumberRadical
+      rw [Nat.cast_prod]
+
+/-- **Pont complet vers `Assumptions.JointRadicalBoundStmt`** :
+`OAI.NumberTheory.Vojta.Unbounded.LinearForms.jointRadicalBound` spécialisé à `ι = Fin k`,
+`K = ℚ`, `u = 1` implique exactement `PerfectNumber_JointRadicalBoundStmt`. -/
+theorem bridge_jointRadicalBound : PerfectNumber_JointRadicalBoundStmt := by
+  intro k η hη
+  by_cases hη1 : η < 1
+  · obtain ⟨P, hP_ne, hbound⟩ := jointRadicalBound (Fin k) η hη
+    obtain ⟨C, hC⟩ := hbound 1 one_pos
+    refine ⟨P, Real.exp (C * cost 1 ℚ), hP_ne, Real.exp_pos _, ?_⟩
+    intro a b c ha hb hadd hcop hP
+    have hc : ∀ i, 0 < c i := fun i => by have := ha i; have := hb i; have := hadd i; omega
+    have hcop_ac : ∀ i, Nat.Coprime (a i) (c i) := fun i => by
+      rw [← hadd i]
+      exact Nat.coprime_self_add_right.mpr (hcop i)
+    let z : Fin k → ℚ := fun i => (a i : ℚ) / (c i : ℚ)
+    have hz0 : ∀ i, z i ≠ 0 := fun i =>
+      div_ne_zero (Nat.cast_ne_zero.mpr (ha i).ne') (Nat.cast_ne_zero.mpr (hc i).ne')
+    have h1sub : ∀ i, 1 - z i = (b i : ℚ) / (c i : ℚ) := fun i => by
+      dsimp only [z]
+      have hcQ : (c i : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (hc i).ne'
+      have haddQ : (a i : ℚ) + (b i : ℚ) = (c i : ℚ) := by exact_mod_cast hadd i
+      field_simp [hcQ]
+      linarith
+    have hz1 : ∀ i, z i ≠ 1 := fun i h1 => by
+      have h0 : 1 - z i = 0 := by rw [h1, sub_self]
+      rw [h1sub i] at h0
+      exact div_ne_zero (Nat.cast_ne_zero.mpr (hb i).ne') (Nat.cast_ne_zero.mpr (hc i).ne') h0
+    have hmain := hC ℚ z hP hz0 hz1
+    -- Étape 1 : minoration de `∑ height (z i)` par `Real.log (∏ (c i : ℝ))`.
+    have hsum_h : Real.log (∏ i : Fin k, (c i : ℝ)) ≤ ∑ i : Fin k, height (z i) := by
+      rw [Real.log_prod fun i _ => Nat.cast_ne_zero.mpr (hc i).ne']
+      exact Finset.sum_le_sum fun i _ => log_le_height_rat_coprime (hc i) (hcop_ac i)
+    -- Étape 2 : majoration de `Gauge.mean (jointRad z)` par `Real.log (rad (∏ a i * b i * c i))`.
+    let vec : Option (Fin k × Bool) → ℚ
+      | none => 1
+      | some (i, false) => z i
+      | some (i, true) => 1 - z i
+    have hrad_eq_mean : radical vec = Gauge.mean (jointRad z) := by
+      classical
+      rw [radical_eq_mean]
+      congr 1
+      funext v
+      unfold localRad jointRad
+      have hiff : (∀ x y, v.abv (vec x) = v.abv (vec y)) ↔
+          (∀ i, v.abv (z i) = 1 ∧ v.abv (1 - z i) = 1) := by
+        constructor
+        · intro h i
+          have ht := h (some (i, true)) none
+          have hf := h (some (i, false)) none
+          simp only [vec, map_one] at ht hf
+          exact ⟨hf, ht⟩
+        · intro h
+          have hall : ∀ x, v.abv (vec x) = 1 := by
+            rintro (_ | ⟨i, _ | _⟩)
+            · exact map_one _
+            · exact (h i).1
+            · exact (h i).2
+          exact fun x y => (hall x).trans (hall y).symm
+      by_cases h : ∀ i, v.abv (z i) = 1 ∧ v.abv (1 - z i) = 1
+      · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
+      · rw [ite_eq_right (fun h' => h (hiff.mp h')), ite_eq_right h]
+    let D : ℚ := ∏ j : Fin k, (c j : ℚ)
+    have hD_ne : D ≠ 0 := Finset.prod_ne_zero_iff.mpr fun j _ => Nat.cast_ne_zero.mpr (hc j).ne'
+    let w : Option (Fin k × Bool) → ℤ
+      | none => ∏ j : Fin k, (c j : ℤ)
+      | some (i, false) => (a i : ℤ) * ∏ j ∈ Finset.univ.erase i, (c j : ℤ)
+      | some (i, true) => (b i : ℤ) * ∏ j ∈ Finset.univ.erase i, (c j : ℤ)
+    have hsmul : D • vec = fun x => (w x : ℚ) := by
+      funext x
+      rcases x with _ | ⟨i, _ | _⟩
+      · change D * 1 = ((∏ j : Fin k, (c j : ℤ) : ℤ) : ℚ)
+        simp [D]
+      · change D * ((a i : ℚ) / (c i : ℚ)) =
+            (((a i : ℤ) * ∏ j ∈ Finset.univ.erase i, (c j : ℤ) : ℤ) : ℚ)
+        have hD_split : D = (c i : ℚ) * ∏ j ∈ Finset.univ.erase i, (c j : ℚ) :=
+          (Finset.mul_prod_erase Finset.univ (fun j => (c j : ℚ)) (Finset.mem_univ i)).symm
+        rw [hD_split, mul_comm (c i : ℚ), mul_assoc,
+          mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr (hc i).ne')]
+        push_cast
+        ring
+      · change D * (1 - z i) =
+            (((b i : ℤ) * ∏ j ∈ Finset.univ.erase i, (c j : ℤ) : ℤ) : ℚ)
+        rw [h1sub i]
+        have hD_split : D = (c i : ℚ) * ∏ j ∈ Finset.univ.erase i, (c j : ℚ) :=
+          (Finset.mul_prod_erase Finset.univ (fun j => (c j : ℚ)) (Finset.mem_univ i)).symm
+        rw [hD_split, mul_comm (c i : ℚ), mul_assoc,
+          mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr (hc i).ne')]
+        push_cast
+        ring
+    have hw_ne : ∀ x, w x ≠ 0 := by
+      rintro (_ | ⟨i, _ | _⟩)
+      · exact Finset.prod_ne_zero_iff.mpr fun j _ => Int.ofNat_ne_zero.mpr (hc j).ne'
+      · exact mul_ne_zero (Int.ofNat_ne_zero.mpr (ha i).ne')
+          (Finset.prod_ne_zero_iff.mpr fun j _ => Int.ofNat_ne_zero.mpr (hc j).ne')
+      · exact mul_ne_zero (Int.ofNat_ne_zero.mpr (hb i).ne')
+          (Finset.prod_ne_zero_iff.mpr fun j _ => Int.ofNat_ne_zero.mpr (hc j).ne')
+    set N : ℕ := ∏ j : Fin k, a j * b j * c j
+    have hN0 : N ≠ 0 := Finset.prod_ne_zero_iff.mpr fun j _ =>
+      mul_ne_zero (mul_ne_zero (ha j).ne' (hb j).ne') (hc j).ne'
+    have hw_dvd : ∀ x, (w x).natAbs ∣ N := by
+      rintro (_ | ⟨i, _ | _⟩)
+      · have hnat : (w none).natAbs = ∏ j : Fin k, c j := by
+          change (∏ j : Fin k, (c j : ℤ)).natAbs = ∏ j : Fin k, c j
+          rw [← Nat.cast_prod, Int.natAbs_natCast]
+        rw [hnat]
+        exact Finset.prod_dvd_prod_of_dvd _ _ fun j _ => dvd_mul_left (c j) (a j * b j)
+      · have hnat : (w (some (i, false))).natAbs = a i * ∏ j ∈ Finset.univ.erase i, c j := by
+          change ((a i : ℤ) * ∏ j ∈ Finset.univ.erase i, (c j : ℤ)).natAbs = _
+          rw [← Nat.cast_prod, ← Nat.cast_mul, Int.natAbs_natCast]
+        rw [hnat]
+        have hN_split : N = (a i * b i * c i) * ∏ j ∈ Finset.univ.erase i, a j * b j * c j :=
+          (Finset.mul_prod_erase Finset.univ (fun j => a j * b j * c j) (Finset.mem_univ i)).symm
+        rw [hN_split]
+        exact mul_dvd_mul (dvd_mul_of_dvd_left (dvd_mul_right (a i) (b i)) (c i))
+          (Finset.prod_dvd_prod_of_dvd _ _ fun j _ => dvd_mul_left (c j) (a j * b j))
+      · have hnat : (w (some (i, true))).natAbs = b i * ∏ j ∈ Finset.univ.erase i, c j := by
+          change ((b i : ℤ) * ∏ j ∈ Finset.univ.erase i, (c j : ℤ)).natAbs = _
+          rw [← Nat.cast_prod, ← Nat.cast_mul, Int.natAbs_natCast]
+        rw [hnat]
+        have hN_split : N = (a i * b i * c i) * ∏ j ∈ Finset.univ.erase i, a j * b j * c j :=
+          (Finset.mul_prod_erase Finset.univ (fun j => a j * b j * c j) (Finset.mem_univ i)).symm
+        rw [hN_split]
+        exact mul_dvd_mul (dvd_mul_of_dvd_left (dvd_mul_left (b i) (a i)) (c i))
+          (Finset.prod_dvd_prod_of_dvd _ _ fun j _ => dvd_mul_left (c j) (a j * b j))
+    have hmean_le : Gauge.mean (jointRad z) ≤ Real.log (perfectNumberRadical N : ℝ) := by
+      rw [← hrad_eq_mean, ← radical_smul vec hD_ne, hsmul]
+      exact radical_rat_int_le w hw_ne hN0 hw_dvd
+    -- Étape 3 : exponentiation.
+    have hlog_ineq :
+        (1 - η) * Real.log (∏ i : Fin k, (c i : ℝ)) ≤
+          Real.log (perfectNumberRadical N : ℝ) + C * cost 1 ℚ := by
+      calc
+        (1 - η) * Real.log (∏ i : Fin k, (c i : ℝ))
+            ≤ (1 - η) * ∑ i : Fin k, height (z i) :=
+              mul_le_mul_of_nonneg_left hsum_h (by linarith)
+        _ ≤ Gauge.mean (jointRad z) + C * cost 1 ℚ := hmain
+        _ ≤ Real.log (perfectNumberRadical N : ℝ) + C * cost 1 ℚ := by linarith
+    have hexp := Real.exp_le_exp.mpr hlog_ineq
+    have hprod_pos : (0 : ℝ) < ∏ i : Fin k, (c i : ℝ) :=
+      Finset.prod_pos fun i _ => Nat.cast_pos.mpr (hc i)
+    have hR_pos : (0 : ℝ) < (perfectNumberRadical N : ℝ) := by
+      unfold perfectNumberRadical
+      exact_mod_cast Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos
+    rw [Real.exp_add, Real.exp_log hR_pos, mul_comm (1 - η), ← Real.rpow_def_of_pos hprod_pos,
+      mul_comm (perfectNumberRadical N : ℝ)] at hexp
+    exact hexp
+  · -- Cas trivial `1 ≤ η` (`1 - η ≤ 0`) : `(∏ c_i)^(1 - η) ≤ 1 ≤ rad(...)`.
+    refine ⟨1, 1, one_ne_zero, one_pos, fun a b c ha hb hadd _ _ => ?_⟩
+    have hc : ∀ i, 1 ≤ c i := fun i => by have := ha i; have := hb i; have := hadd i; omega
+    have hprod_ge1 : (1 : ℝ) ≤ ∏ i : Fin k, (c i : ℝ) := by
+      have hpos : 0 < ∏ i : Fin k, c i :=
+        Finset.prod_pos (f := c) fun i _ => Nat.lt_of_lt_of_le Nat.zero_lt_one (hc i)
+      have hcast : ((1 : ℕ) : ℝ) ≤ ((∏ i : Fin k, c i : ℕ) : ℝ) := Nat.cast_le.mpr hpos
+      simpa only [Nat.cast_one, Nat.cast_prod] using hcast
+    have hR_ge1 : (1 : ℝ) ≤ (perfectNumberRadical (∏ i : Fin k, a i * b i * c i) : ℝ) := by
+      unfold perfectNumberRadical
+      exact_mod_cast Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos
+    have hpow_le1 : (∏ i : Fin k, (c i : ℝ)) ^ (1 - η) ≤ 1 := by
+      calc
+        (∏ i : Fin k, (c i : ℝ)) ^ (1 - η)
+            ≤ (∏ i : Fin k, (c i : ℝ)) ^ (0 : ℝ) :=
+              Real.rpow_le_rpow_of_exponent_le hprod_ge1 (by linarith)
+        _ = 1 := Real.rpow_zero _
+    linarith
+
+end JointRadicalBridge
+
 end
 
 -- Vérification de pureté axiomatique dans le noyau Lean `v4.34.1`.
 #print axioms OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc
 #print axioms OAI.NumberTheory.Vojta.Unbounded.minimal_four_term_exception
+#print axioms OAI.NumberTheory.Vojta.Unbounded.LinearForms.jointRadicalBound
 #print axioms bridge_fourTermABC
+#print axioms bridge_jointRadicalBound
 
 end ExternalBridge.HigherABC
 

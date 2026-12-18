@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
@@ -113,6 +114,27 @@ abbrev FourTermABCConjectureStmt (K4 : ℝ → ℝ) : Prop :=
 
 class AssumeFourTermABC (K4 : ℝ → ℝ) : Prop where
   out : FourTermABCConjectureStmt K4
+
+/-- **Borne de radical joint (`JointRadicalBound` sur `ℚ`, `openai/math` Family 383)** :
+pour tout `k : ℕ` et tout `η > 0`, il existe un polynôme non nul `P ∈ ℚ[X₀,…,X_{k-1}]` et une
+constante `C > 0` tels que pour tout `k`-uplet de triplets primitifs positifs `a i + b i = c i`
+(`Nat.Coprime (a i) (b i)`) hors de l'hypersurface `P(a₀/c₀,…,a_{k-1}/c_{k-1}) = 0`, on ait
+`(∏ i, (c i : ℝ)) ^ (1 - η) ≤ C * rad(∏ i, a i * b i * c i)` (chaque facteur premier partagé
+entre les `k` équations n'est compté qu'une seule fois).
+Spécialisation rationnelle exacte de `OAI.NumberTheory.Vojta.Unbounded.LinearForms.jointRadicalBound`
+(vérifiée dans `external/bridges/CheckHigherABC.lean`). -/
+abbrev JointRadicalBoundStmt : Prop :=
+  ∀ (k : ℕ) (η : ℝ), 0 < η →
+    ∃ (P : MvPolynomial (Fin k) ℚ) (C : ℝ), P ≠ 0 ∧ 0 < C ∧
+      ∀ (a b c : Fin k → ℕ),
+        (∀ i, 0 < a i) → (∀ i, 0 < b i) → (∀ i, a i + b i = c i) →
+        (∀ i, Nat.Coprime (a i) (b i)) →
+        MvPolynomial.aeval (fun i ↦ (a i : ℚ) / (c i : ℚ)) P ≠ 0 →
+        (∏ i : Fin k, (c i : ℝ)) ^ (1 - η) ≤
+          C * (radical (∏ i : Fin k, a i * b i * c i) : ℝ)
+
+class AssumeJointRadicalBound : Prop where
+  out : JointRadicalBoundStmt
 
 /-- `NTermABCConjectureStmt K` spécialisée à `k = 4` donne `FourTermABCConjectureStmt (K 4)`. -/
 theorem fourTermABC_of_nTermABC (K : ℕ → ℝ → ℝ) (hNT : NTermABCConjectureStmt K) :

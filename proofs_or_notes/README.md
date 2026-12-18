@@ -24,6 +24,7 @@ Ces DAGs et scripts ont abouti à des modules compilés, exportés et audités d
 | **T8** | [sprint_12_trackB_dag.md](track_b/sprint_12_trackB_dag.md) | `sprint_10_trackB_t8_verify.py`, `sprint_11_trackB_t8_probes.py`, `sprint_12_trackB_t8_verify.py` | `LockCOmegaTwoDeep.lean` |
 | **T9** | [sprint_15_trackB_dag.md](track_b/sprint_15_trackB_dag.md) | `sprint_13_trackB_t9_{probe,verify}.py`, `sprint_15_trackB_t9_{falsify,lean_probes}.py` | `LockCOmegaGeThreeDeep.lean` |
 | **T10** | [sprint_17_trackB_dag.md](track_b/sprint_17_trackB_dag.md) | `sprint_16_trackB_t10_*.py`, `sprint_17_trackB_t10_*.py` | `LockCOmegaTwoComplete.lean` (**100 % `ω(d) = 2` sous *abc***) |
+| **P1–P2** | [2026_Analyse-techniques-RH-abc-pour-OddPerfect.md](../litterature/2026_Analyse-techniques-RH-abc-pour-OddPerfect.md) | `verify_joint_radical_lock_c.py` | `LogBounds.lean`, `LockCJointRadical.lean`, `PadicLogarithms.lean`, `CyclotomicValuations.lean`, `EisensteinDescent.lean` |
 
 ### 2. Piste exploratoire prête à reprendre (`🔬 [VÉRIFIÉ NUMÉRIQUEMENT]`, non formalisée)
 | Piste | Note de reprise (`track_b/`) | Script exact (`scripts/`) | Cible future |

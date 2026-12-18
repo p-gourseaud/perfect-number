@@ -57,3 +57,28 @@ Pour l'orchestration multi-agents (`proof-planner`, `math-strategist`, `lean-pro
 - Ne jamais déclencher d'évaluation dans le noyau sur de grands entiers (`10 ^ 1500`, `σ 1 198585576189`, `decide` sur de grands `Nat.Coprime`, exposants littéraux $> 256$ dans `pow_mul`).
 - Sur les buts contenant un type dépendant comme `P : OddPerfectParams n`, cibler la réécriture avec `conv_lhs => rw [P.hn_eq]` ou `conv_rhs => rw [P.hn_eq]`.
 - Fermer rapidement les sous-buts triviaux (`by positivity`, `by omega`, `by decide`) pour éviter d'invoquer des tactiques coûteuses.
+
+---
+
+## 4. Tactiques avancées & performance en Lean `v4.37.0`
+
+Ces techniques sont issues de l'audit des dépôts de référence (`external/riemann-hypothesis` et Mathlib `v4.37.0`) et sont immédiatement disponibles dans ce projet :
+
+### 4.1 Calcul d'ordres de grandeur logarithmiques (`Strategy.Proofs.LogBounds`)
+- Pour enchaîner des majorations/minorations multiplicatives (`p^α`, `m^2`, `radical`, produits `rpow`, racines carrées) sans manipuler manuellement des chaînes `Real.log_mul`/`Real.exp_le_exp`, utiliser `Strategy.Proofs.LogBounds` (`open scoped Strategy.Proofs.LogBounds`) :
+  - `HasLogUpper F l` (`|F| ≤ Real.exp l`) et `HasLogLower F l` (`Real.exp l ≤ F`) se propagent automatiquement par synthèse d'instances **scopées** (`scoped instance`, respect strict de `IMP-06`).
+  - Conclure avec `lt_of_hasLogBound`, `le_of_hasLogBound`, `nat_lt_of_hasLogBound`, `nat_le_of_hasLogBound` combinés aux macros `log_scale_arith` (ou `log_scale_split` en présence de `max`/`min` imbriqués).
+- **Piège `grind` sur `ℝ` en Lean `v4.37.0`** : le noyau peut rejeter des preuves produites par `grind` sur `ℝ` contenant de grands numéraux (`1000`, `10^6`, etc.) ; préférer `log_scale_arith` / `log_scale_split` (`simp only` + `split_ifs` + `linarith`) ou extraire les inégalités avec de petits entiers.
+
+### 4.2 Extensions Mathlib `v4.37.0` utiles en théorie des nombres
+Déjà présentes dans le checkout local `.lake/packages/mathlib/Mathlib/` (pas besoin de ré-implémenter) :
+- **Arithmétique d'intervalles dyadiques certifiés** : `Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.{Exp,Log,Sqrt}` (vérifie des bornes numériques sur `Real.exp`, `Real.log`, `√·` sans `native_decide`).
+- **Extensions `norm_num` arithmétiques** : `Mathlib.Tactic.NormNum.{LegendreSymbol,IsSquare,ModEq,NatLog,Prime,IsCoprime}`.
+- **Cribles et estimations analytiques** : `Mathlib.NumberTheory.SelbergSieve` et `Mathlib.NumberTheory.Chebyshev`.
+- **Nombres $p$-adiques et radicaux** : `Mathlib.NumberTheory.Padics.Complex` et `Mathlib.RingTheory.Radical.NatInt`.
+
+### 4.3 Hygiène `simp` et accélération de la recherche d'instances
+Inspiré de `external/riemann-hypothesis/src/Lib/Speed.lean` (pour des modules très lourds) :
+- **Suppression persistante d'un lemme `simp`** : en Lean 4, `attribute [-simp] foo` ne se propage pas aux modules qui importent le fichier courant ; l'idiome `attribute [simp ←, simp] foo` (avec `set_option warning.simp.varHead false in`) retire durablement les deux sens dans les importeurs.
+- **Éviter les recherches d'instances `IsEmpty` coûteuses dans `simp`** : un synonyme opaque `def IsVoid : Sort* → Prop := IsEmpty` accompagné d'un lemme `@[simp 1001] lemma isEmpty_iff_isVoid` court-circuite les tentatives infructueuses de synthèse `[IsEmpty α]` (à réserver à un module spécialisé, jamais comme instance globale).
+- **Priorités d'instances** : toujours utiliser `scoped instance` ou `(priority := low)` pour toute instance auxiliaire dans `strategy/` afin de ne jamais perturber la synthèse Mathlib globale (`IMP-06`).
