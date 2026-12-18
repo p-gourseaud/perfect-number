@@ -884,3 +884,11 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   4. **`Strategy.Proofs.descartesSpoof_radical_regime_tight_v2_filter`** (`N ^ 5 < F ^ 8 ∧ 2 ^ 8 * N ^ 5 < F ^ 8` et `radical N = 3480477 ∧ (radical N) ^ 8 < N ^ 5`).
 - **Vérification Lean** : `lake build Strategy.Proofs.RadicalRegimeTightV2 Strategy.Proofs` OK (`7 785` jobs, `exit 0`), `lake env lean -DwarningAsError=true` OK sur `RadicalRegimeTightV2.lean` et `Strategy/Proofs.lean`, `grep` primitives interdites propre, `#print axioms` = `[propext, Classical.choice, Quot.sound]` sur 4/4 théorèmes publics (`lake build` complet et audit final remis aux Gates 1 & 2).
 - **Rapports de sprint** : `reports/sprint_20_progress.md` et `reports/sprint_20_blockers.md`.
+
+### Cycle 47 (Sprint 21) — 2026-12-18T16:42:20+01:00 — Checkpoint automatique hôte (code=0, durée=1083s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_21_trackB_verify.py`
+  - `proofs_or_notes/scripts/sprint_21_trackC_deep.py`
+  - `proofs_or_notes/scripts/sprint_21_trackC_explore.py`
+- **Rapports de sprint** : `reports/sprint_21_progress.md` et `reports/sprint_21_blockers.md` (journal : `logs/lean_run_20261218_1539.log`).

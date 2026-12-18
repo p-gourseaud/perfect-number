@@ -1,0 +1,8 @@
+ M PROGRESS.md
+?? PREREQUISITES.md
+?? checkpoints/sprint_21_20261218_1642/
+?? proofs_or_notes/scripts/sprint_21_trackB_verify.py
+?? proofs_or_notes/scripts/sprint_21_trackC_deep.py
+?? proofs_or_notes/scripts/sprint_21_trackC_explore.py
+?? reports/sprint_21_blockers.md
+?? reports/sprint_21_progress.md
