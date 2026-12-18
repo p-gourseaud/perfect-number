@@ -1,0 +1,8 @@
+ M PROGRESS.md
+ M state/backlog.md
+ M strategy/Strategy/Proofs/LockCEoOneDeep.lean
+?? checkpoints/sprint_33_20261218_2333/
+?? proofs_or_notes/scripts/sprint_33_trackB_t18_glue_probe.py
+?? proofs_or_notes/scripts/sprint_33_trackB_t18_upgrade_probes.py
+?? reports/sprint_33_blockers.md
+?? reports/sprint_33_progress.md

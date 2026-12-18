@@ -1,0 +1,4 @@
+ PROGRESS.md                                  |   16 +-
+ state/backlog.md                             |    3 +-
+ strategy/Strategy/Proofs/LockCEoOneDeep.lean | 1271 ++++++++++++++++++++++++++
+ 3 files changed, 1288 insertions(+), 2 deletions(-)
