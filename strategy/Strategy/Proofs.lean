@@ -31,3 +31,4 @@ public import Strategy.Proofs.LockCStrataTight
 public import Strategy.Proofs.LockBTightBounds
 public import Strategy.Proofs.RadicalRegimeTight
 public import Strategy.Proofs.OmegaSixLowerBoundTight
+public import Strategy.Proofs.AssemblyStatusV3
