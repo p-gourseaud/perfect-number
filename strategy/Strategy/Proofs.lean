@@ -49,3 +49,6 @@ public import Strategy.Proofs.EvenExponentsTight
 public import Strategy.Proofs.RadicalRegimeTightV2
 public import Strategy.Proofs.LockCJointRadicalV2
 public import Strategy.Proofs.LockCEoThreeFourTight
+public import Strategy.Proofs.LockBAlphaFiveJointRadical
+public import Strategy.Proofs.LockCEoGeThreeComplete
+public import Strategy.Proofs.AssemblyStatusV6
