@@ -1,0 +1,8 @@
+ M PROGRESS.md
+ M state/backlog.md
+ M strategy/Strategy/Proofs/LockCOmegaTwoDeep.lean
+?? checkpoints/sprint_15_20261218_0158/
+?? proofs_or_notes/scripts/sprint_15_trackB_t9_falsify.py
+?? proofs_or_notes/track_b/sprint_15_trackB_dag.md
+?? reports/sprint_15_blockers.md
+?? reports/sprint_15_progress.md
