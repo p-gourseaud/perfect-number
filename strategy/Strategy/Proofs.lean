@@ -56,3 +56,4 @@ public import Strategy.Proofs.KanoldUniformExponents
 public import Strategy.Proofs.LockCEoTwoComplete
 public import Strategy.Proofs.RadicalRegimeTightV3
 public import Strategy.Proofs.AssemblyStatusV7
+public import Strategy.Proofs.LockCEoOneDeep

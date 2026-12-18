@@ -1,0 +1,13 @@
+ M PROGRESS.md
+ M state/backlog.md
+ M strategy/Strategy/Proofs.lean
+?? checkpoints/sprint_30_20261218_2211/
+?? proofs_or_notes/scripts/sprint_30_trackB_radical_v4_lean_probes_12.py
+?? proofs_or_notes/scripts/sprint_30_trackB_radical_v4_lean_probes_34.py
+?? proofs_or_notes/scripts/sprint_30_trackB_radical_v4_verify.py
+?? proofs_or_notes/scripts/sprint_30_trackB_t18_boost.py
+?? proofs_or_notes/scripts/sprint_30_trackB_t18_constants.py
+?? proofs_or_notes/scripts/sprint_30_trackB_t18_explore.py
+?? reports/sprint_30_blockers.md
+?? reports/sprint_30_progress.md
+?? strategy/Strategy/Proofs/LockCEoOneDeep.lean
