@@ -27,7 +27,8 @@ export PYTHONDONTWRITEBYTECODE=1
 #   --preset <nom>           Profil pré-calibré :
 #                              * turbo-2h    : 2h, sprints 18 min, 2 pistes parallèles, xhigh/high
 #                              * marathon-4h : 4h, sprints 35 min, 1 piste, xhigh/high
-#   --hours <N>              Durée maximale en heures (défaut : 2 en turbo-2h, 4 sinon)
+#   --hours <N>              Durée maximale en heures entières (défaut : 2 en turbo-2h, 4 sinon)
+#   --minutes <M>            Durée maximale exacte en minutes (prioritaire sur --hours, ex. 90 pour 1h30)
 #   --cycle-minutes <M>      Durée cible d'un sprint en minutes (défaut : 18 en turbo-2h, 35 sinon)
 #   --min-cycle-seconds <S>  Temps restant minimal pour lancer un sprint (défaut : 780 / 900)
 #   --parallel-tracks <1-3>  Nombre de pistes parallèles (1=Track A seule, 2=A+B, 3=A+B+C)
@@ -43,6 +44,7 @@ export PYTHONDONTWRITEBYTECODE=1
 # ==============================================================================
 
 HOURS=4
+MINUTES=""
 CYCLE_MINUTES=35
 MIN_CYCLE_SECONDS=900
 PARALLEL_TRACKS=1
@@ -96,6 +98,10 @@ while [[ $# -gt 0 ]]; do
       HOURS="$2"
       shift 2
       ;;
+    --minutes)
+      MINUTES="$2"
+      shift 2
+      ;;
     --cycle-minutes)
       CYCLE_MINUTES="$2"
       shift 2
@@ -141,7 +147,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      sed -n '4,42p' "$0"
+      sed -n '4,44p' "$0"
       exit 0
       ;;
     *)
@@ -164,6 +170,22 @@ fi
 if [[ "$PARALLEL_TRACKS" != "1" && "$PARALLEL_TRACKS" != "2" && "$PARALLEL_TRACKS" != "3" ]]; then
   echo "Erreur : --parallel-tracks doit valoir 1, 2 ou 3." >&2
   exit 2
+fi
+
+if [[ -n "$MINUTES" ]]; then
+  if ! [[ "$MINUTES" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Erreur : --minutes doit être un entier strictement positif (reçu : '$MINUTES')." >&2
+    exit 2
+  fi
+  TOTAL_SEC=$((MINUTES * 60))
+  DURATION_LABEL="${MINUTES}min"
+else
+  if ! [[ "$HOURS" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Erreur : --hours doit être un entier strictement positif (utilise --minutes pour ex. 90 min ; reçu : '$HOURS')." >&2
+    exit 2
+  fi
+  TOTAL_SEC=$((HOURS * 3600))
+  DURATION_LABEL="${HOURS}h"
 fi
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
@@ -230,7 +252,7 @@ echo "  Dépôt          : $REPO_ROOT"
 echo "  Preset         : ${PRESET:-custom}"
 echo "  Orchestrateur  : Track A=$ORCHESTRATOR | Track B/C=$SCOUT_ORCHESTRATOR | Pistes : $PARALLEL_TRACKS"
 echo "  Mode reprise   : $RESUME"
-echo "  Durée max      : ${HOURS}h | Sprint cible : ${CYCLE_MINUTES}min | Seuil min : ${MIN_CYCLE_SECONDS}s"
+echo "  Durée max      : ${DURATION_LABEL} | Sprint cible : ${CYCLE_MINUTES}min | Seuil min : ${MIN_CYCLE_SECONDS}s"
 echo "  Branche        : $BRANCH_NAME"
 echo "  Effort pistes  : ${EFFORT_OVERRIDE:-default} | Effort rapports : ${REPORT_EFFORT}"
 [[ -n "$MODEL_OVERRIDE" ]] && echo "  Modèle forcé   : $MODEL_OVERRIDE"
@@ -550,7 +572,6 @@ print(max(nums) if nums else 0)
 PY
 )"
 
-TOTAL_SEC=$((HOURS * 3600))
 CYCLE_SEC=$((CYCLE_MINUTES * 60))
 START_EPOCH="$(date +%s)"
 DEADLINE=$((START_EPOCH + TOTAL_SEC))
@@ -559,7 +580,7 @@ while true; do
   NOW="$(date +%s)"
   REMAINING=$((DEADLINE - NOW))
   if (( REMAINING < MIN_CYCLE_SECONDS )); then
-    echo "[$(date -Is)] Temps imparti (${HOURS}h) atteint ou insuffisant pour un sprint utile (reste ${REMAINING}s < ${MIN_CYCLE_SECONDS}s). Fin de la session."
+    echo "[$(date -Is)] Temps imparti (${DURATION_LABEL}) atteint ou insuffisant pour un sprint utile (reste ${REMAINING}s < ${MIN_CYCLE_SECONDS}s). Fin de la session."
     break
   fi
 
