@@ -572,6 +572,29 @@ print(max(nums) if nums else 0)
 PY
 )"
 
+# Contrôle quota Gemini amont : 0 = OK/inconnu, 10 = 5h à 0 % (pause), 20 = hebdo à 0 % (arrêt)
+check_gemini_quota_status() {
+  local raw
+  if ! raw="$(agy usage 2>&1)"; then
+    return 0
+  fi
+  python3 - "$raw" <<'PY'
+import re, sys
+txt = sys.argv[1]
+w = re.search(r"Gemini Models\s+Weekly Limit Remaining\s+(\d+)%", txt)
+f = re.search(r"Gemini Models\s+Five Hour Limit Remaining\s+(\d+)%", txt)
+if w and int(w.group(1)) == 0:
+    print("QUOTA_WEEKLY_EXHAUSTED")
+    sys.exit(20)
+if f and int(f.group(1)) == 0:
+    print("QUOTA_5H_EXHAUSTED")
+    sys.exit(10)
+if w and f:
+    print(f"QUOTA_OK (weekly={w.group(1)}%, 5h={f.group(1)}%)")
+sys.exit(0)
+PY
+}
+
 CYCLE_SEC=$((CYCLE_MINUTES * 60))
 START_EPOCH="$(date +%s)"
 DEADLINE=$((START_EPOCH + TOTAL_SEC))
@@ -589,6 +612,29 @@ while true; do
     echo "[$(date -Is)] SUCCÈS COMPLET : PerfectNumber.no_odd_perfect prouvé sans sorry !"
     echo "========================================================================"
     break
+  fi
+
+  set +e
+  QUOTA_MSG="$(check_gemini_quota_status)"
+  QUOTA_RC=$?
+  set -e
+  if (( QUOTA_RC == 20 )); then
+    echo "[$(date -Is)] [QUOTA] Quota hebdomadaire Gemini épuisé (0 %). Arrêt propre de la session."
+    break
+  elif (( QUOTA_RC == 10 )); then
+    PAUSE_SEC=600
+    if (( REMAINING - MIN_CYCLE_SECONDS < PAUSE_SEC )); then
+      PAUSE_SEC=$((REMAINING - MIN_CYCLE_SECONDS))
+    fi
+    if (( PAUSE_SEC <= 0 )); then
+      echo "[$(date -Is)] [QUOTA] Quota 5h Gemini à 0 % et temps restant insuffisant (${REMAINING}s). Fin propre."
+      break
+    fi
+    echo "[$(date -Is)] [QUOTA] Quota 5h Gemini à 0 % — pause propre de ${PAUSE_SEC}s sans incrémenter SPRINT_NUM ni créer de commit vide..."
+    sleep "$PAUSE_SEC"
+    continue
+  elif [[ -n "$QUOTA_MSG" ]]; then
+    echo "[$(date -Is)] [QUOTA] ${QUOTA_MSG}"
   fi
 
   CYCLE=$((CYCLE + 1))
@@ -617,7 +663,7 @@ while true; do
   TRACK_A_PROMPT="Sprint ${SPRINT_PAD} (Cycle ${CYCLE}) — VOIE PRINCIPALE (Track A — Formalisation Lean 4 & Audit, budget ~${CYCLE_MINUTES} min).
 1. Lis PROOF_PLAN.md, state/backlog.md, PROGRESS.md, AGENTS.md et les fiches récentes dans proofs_or_notes/track_b/. Ne rejoue aucune impasse (IMP-01 à IMP-14+).
 2. Prends la piste PRIORITAIRE P1/active de Track A dans state/backlog.md (vérifie d'abord tout fichier .lean partiel ou DAG pré-validé dans proofs_or_notes/track_b/ pour CONTINUER au lieu de repartir de zéro).
-3. Orchestre math-strategist (si DAG manquant), computational-prober (Python/SymPy dans proofs_or_notes/scripts/ pour falsifier avant Lean), lean-prover (incréments atomiques de 250-600 lignes compilés via lake env lean / lake build <Module>) et proof-auditor (6 contrôles : lake build, -DwarningAsError=true, #print axioms, anti-IMP-12, fidélité sémantique, rapports).
+3. Orchestre math-strategist (si DAG manquant), computational-prober (Python/SymPy dans proofs_or_notes/scripts/ pour falsifier avant Lean), lean-prover (RÈGLE ATOMIQUE STRICTE : écrire et compiler via 'lake env lean -DwarningAsError=true <fichier>.lean' par tranches de 250-350 lignes avant d'ajouter la tranche suivante — ne jamais écrire >600 lignes sans compilation intermédiaire !) et proof-auditor (6 contrôles : lake build, -DwarningAsError=true, #print axioms, anti-IMP-12, fidélité sémantique, rapports).
 4. Invariants stricts : système module Lean v4.37.0, zéro sorry/admit/axiom/unsafe/native_decide, zéro avertissement, Assumptions n'importe jamais Strategy, instances nommées explicitement (IMP-06), zéro réduction tautologique (IMP-12), règle d'or anti-hallucination ([PROUVÉ LEAN] vs [VÉRIFIÉ NUMÉRIQUEMENT] vs [CONJECTURE / NON PROUVÉ] vs [RÉFUTÉ]).
 5. Marge d'audit obligatoire (IMP-11) : garde au moins ${AUDIT_MARGIN} min avant la fin du sprint pour proof-auditor et pour écrire/mettre à jour :
    - reports/sprint_${SPRINT_PAD}_progress.md (format reports/TEMPLATE_progress.md),
@@ -636,7 +682,7 @@ RÈGLE D'ISOLATION ABSOLUE (ZÉRO CONFLIT AVEC TRACK A) :
 
 MISSION :
 1. Lis state/backlog.md, PROGRESS.md (IMP-01 à IMP-14+) et PROOF_PLAN.md. Choisis la première piste 'todo' marquée Track B (distincte de la piste P1 de Track A).
-2. Orchestre EN PARALLÈLE math-strategist (esquisse rigoureuse, DAG atomique en blocs de 250-600 lignes Lean, cas limites, filtre anti-spoof) et computational-prober (scripts Python/SymPy/NumPy dans proofs_or_notes/scripts/ pour chercher activement des contre-exemples, tester des inégalités exactes en Rational/Fraction et benchmarker les sondes Lean --stdin).
+2. EXÉCUTION SYNCHRONE OBLIGATOIRE (anti-abandon Sprint 25) : exécute directement les scripts Python/SymPy/NumPy (dans proofs_or_notes/scripts/) et les sondes lecture seule 'lake env lean --stdin' dans ton tour principal (ou via run_workflow synchrone). NE TERMINE JAMAIS ton tour en attente passive de sous-agents asynchrones sans avoir d'abord écrit le DAG complet proofs_or_notes/track_b/sprint_${SPRINT_PAD}_trackB_dag.md sur disque ! Si tu délègues à math-strategist / computational-prober, attends explicitement ou rédige toi-même les scripts et le DAG avant de rendre la main.
 3. Règle anti-hallucination : étiquette chaque énoncé [ESQUISSE COMPLÈTE], [VÉRIFIÉ NUMÉRIQUEMENT], [CONJECTURE / NON PROUVÉ] ou [RÉFUTÉ + CONTRE-EXEMPLE].
 4. Livre dans proofs_or_notes/track_b/sprint_${SPRINT_PAD}_trackB_dag.md :
    - soit un DAG complet prêt-à-formaliser par Track A au sprint suivant (avec signatures Lean exactes et batterie de tests passés),
