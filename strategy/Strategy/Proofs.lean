@@ -47,3 +47,5 @@ public import Strategy.Proofs.LockCJointRadicalTight
 public import Strategy.Proofs.AssemblyStatusV5
 public import Strategy.Proofs.EvenExponentsTight
 public import Strategy.Proofs.RadicalRegimeTightV2
+public import Strategy.Proofs.LockCJointRadicalV2
+public import Strategy.Proofs.LockCEoThreeFourTight
