@@ -2,6 +2,8 @@
 /lean/lakefile.lean
 /lean/ComparatorChallenges/ExtendedRiemannHypothesis.lean
 /lean/ComparatorChallenges/ExtendedRiemannHypothesis.json
+/lean/ComparatorChallenges/HeckeArtin.lean
+/lean/ComparatorChallenges/HeckeArtin.json
 /lean/OAI/Analysis/AffineBernstein/SphereIsometry.lean
 /lean/OAI/LinearAlgebra/SpectralBooks/AffinePatch.lean
 /lean/OAI/LinearAlgebra/SpectralBooks/AngularWidth.lean

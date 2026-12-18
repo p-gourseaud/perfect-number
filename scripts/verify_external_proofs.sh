@@ -13,9 +13,12 @@ set -euo pipefail
 #
 # Options :
 #   --rh               Vérifier RH & GRH (`external/riemann-hypothesis`, Lean v4.37.0)
-#   --abc              Vérifier abc & Effective abc (`external/openai-math`, Lean v4.34.1)
-#   --erh              Vérifier aussi ERH (`external/openai-math`, Lean v4.34.1, 1 081 modules)
+#   --abc              Vérifier abc & Effective abc (`external/openai-math`, 585 modules)
+#   --four-term        Vérifier MinimalFourTermException + pont k=4 (`openai-math`, 850 modules)
+#   --higher-abc       Vérifier SharpHigherABC (`openai-math`, 883 modules)
+#   --erh              Vérifier ERH + GRH + Hecke/Artin (`openai-math`, 1 081 modules)
 #   --all              Vérifier --rh et --abc (défaut si aucune cible indiquée)
+#   --all-extended     Vérifier --rh, --abc, --four-term, --higher-abc et --erh
 #   --from-source      Pour --rh : recompiler `Main` sans cache grh-lean (vérification
 #                      indépendante complète des 827 fichiers ; ~plusieurs heures)
 #   --batch-size <N>   Nombre max de modules OAI compilés en parallèle par vague
@@ -26,6 +29,8 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DO_RH=0
 DO_ABC=0
+DO_FOUR_TERM=0
+DO_HIGHER_ABC=0
 DO_ERH=0
 FROM_SOURCE=0
 BATCH_SIZE=4
@@ -34,15 +39,18 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --rh) DO_RH=1; shift ;;
     --abc) DO_ABC=1; shift ;;
+    --four-term) DO_FOUR_TERM=1; shift ;;
+    --higher-abc) DO_HIGHER_ABC=1; shift ;;
     --erh) DO_ERH=1; shift ;;
     --all) DO_RH=1; DO_ABC=1; shift ;;
+    --all-extended) DO_RH=1; DO_ABC=1; DO_FOUR_TERM=1; DO_HIGHER_ABC=1; DO_ERH=1; shift ;;
     --from-source) FROM_SOURCE=1; shift ;;
     --batch-size)
       BATCH_SIZE="${2:?--batch-size requiert un entier}"
       shift 2
       ;;
     -h|--help)
-      sed -n '4,26p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '4,27p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -52,7 +60,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ "$DO_RH" -eq 0 && "$DO_ABC" -eq 0 && "$DO_ERH" -eq 0 ]]; then
+if [[ "$DO_RH" -eq 0 && "$DO_ABC" -eq 0 && "$DO_FOUR_TERM" -eq 0 && "$DO_HIGHER_ABC" -eq 0 && "$DO_ERH" -eq 0 ]]; then
   DO_RH=1
   DO_ABC=1
 fi
@@ -61,15 +69,23 @@ check_axioms_clean() {
   local output="$1"
   local label="$2"
   echo "$output"
-  if ! echo "$output" | grep -q "depends on axioms:"; then
-    echo "[ERREUR] Aucune ligne '#print axioms' détectée pour $label" >&2
-    return 1
-  fi
-  if echo "$output" | grep "depends on axioms:" | grep -qvE '^.*depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$'; then
-    echo "[ERREUR] Axiome non standard détecté pour $label !" >&2
-    return 1
-  fi
-  echo "[OK] Axiomes vérifiés pour $label : exclusivement ⊆ [propext, Classical.choice, Quot.sound]"
+  python3 -c '
+import re, sys
+label = sys.argv[1]
+text = sys.stdin.read()
+allowed = {"propext", "Classical.choice", "Quot.sound"}
+matches = re.findall(r"'\''([^'\'']+)'\'' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
+if not matches:
+    print(f"[ERREUR] Aucune ligne #print axioms détectée pour {label}", file=sys.stderr)
+    sys.exit(1)
+for decl, raw in matches:
+    axioms = [a.strip() for a in raw.split(",") if a.strip()]
+    bad = [a for a in axioms if a not in allowed]
+    if bad:
+        print(f"[ERREUR] Axiome(s) non standard sur {decl} ({label}) : {bad}", file=sys.stderr)
+        sys.exit(1)
+print(f"[OK] {len(matches)} déclaration(s) vérifiées pour {label} : axiomes ⊆ [propext, Classical.choice, Quot.sound]")
+' "$label" <<<"$output"
 }
 
 run_rh_cache_script() {
@@ -154,6 +170,12 @@ init_openai_math_sparse() {
   if [[ "$DO_ABC" -eq 1 ]]; then
     cat "$REPO_ROOT/external/verify-abc/abc_sparse_paths.txt" >> "$paths_file"
   fi
+  if [[ "$DO_FOUR_TERM" -eq 1 ]]; then
+    cat "$REPO_ROOT/external/verify-abc/four_term_sparse_paths.txt" >> "$paths_file"
+  fi
+  if [[ "$DO_HIGHER_ABC" -eq 1 ]]; then
+    cat "$REPO_ROOT/external/verify-abc/higher_abc_sparse_paths.txt" >> "$paths_file"
+  fi
   if [[ "$DO_ERH" -eq 1 ]]; then
     cat "$REPO_ROOT/external/verify-abc/erh_sparse_paths.txt" >> "$paths_file"
   fi
@@ -182,8 +204,17 @@ verify_oai_targets() {
   if [[ "$DO_ABC" -eq 1 ]]; then
     targets+=("OAI.NumberTheory.ABC.Main" "OAI.NumberTheory.ABC.Effective.Main")
   fi
+  if [[ "$DO_FOUR_TERM" -eq 1 ]]; then
+    targets+=("OAI.NumberTheory.Vojta.Unbounded.Four.MinimalException")
+  fi
+  if [[ "$DO_HIGHER_ABC" -eq 1 ]]; then
+    targets+=("OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbc")
+  fi
   if [[ "$DO_ERH" -eq 1 ]]; then
-    targets+=("OAI.NumberTheory.ExtendedRiemannHypothesis.FormalConjectures")
+    targets+=(
+      "OAI.NumberTheory.ExtendedRiemannHypothesis.Main"
+      "OAI.NumberTheory.ExtendedRiemannHypothesis.FormalConjectures"
+    )
   fi
 
   echo "[openai/math] Compilation topologique RAM-safe (batch_size=$BATCH_SIZE) de : ${targets[*]}"
@@ -200,17 +231,36 @@ verify_oai_targets() {
     check_axioms_clean "$abc_out" "abc & Effective abc (CheckABC.lean)"
   fi
 
-  if [[ "$DO_ERH" -eq 1 ]]; then
-    echo "[openai/math] Vérification #print axioms sur ERH..."
-    local erh_out
-    erh_out="$(cd "$verify_dir" && lake env lean --stdin <<'EOF' 2>&1
-import OAI.NumberTheory.ExtendedRiemannHypothesis.FormalConjectures
-#print axioms OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis
-#print axioms OAI.NumberTheory.GRH.generalized_riemann_hypothesis
-#print axioms OAI.NumberTheory.ERH.extended_riemann_hypothesis
+  if [[ "$DO_FOUR_TERM" -eq 1 && "$DO_HIGHER_ABC" -eq 1 ]]; then
+    echo "[openai/math] Vérification du pont external/bridges/CheckHigherABC.lean et #print axioms..."
+    local higher_out
+    higher_out="$(cd "$verify_dir" && lake env lean "$REPO_ROOT/external/bridges/CheckHigherABC.lean" 2>&1)"
+    check_axioms_clean "$higher_out" "SharpHigherABC & MinimalFourTermException / k=4 (CheckHigherABC.lean)"
+  elif [[ "$DO_FOUR_TERM" -eq 1 ]]; then
+    echo "[openai/math] Vérification #print axioms sur MinimalFourTermException..."
+    local four_out
+    four_out="$(cd "$verify_dir" && lake env lean --stdin <<'EOF' 2>&1
+import OAI.NumberTheory.Vojta.Unbounded.Four.MinimalException
+#print axioms OAI.NumberTheory.Vojta.Unbounded.minimal_four_term_exception
 EOF
 )"
-    check_axioms_clean "$erh_out" "ERH (FormalConjectures.lean)"
+    check_axioms_clean "$four_out" "MinimalFourTermException"
+  elif [[ "$DO_HIGHER_ABC" -eq 1 ]]; then
+    echo "[openai/math] Vérification #print axioms sur SharpHigherAbc..."
+    local sharp_out
+    sharp_out="$(cd "$verify_dir" && lake env lean --stdin <<'EOF' 2>&1
+import OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbc
+#print axioms OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc
+EOF
+)"
+    check_axioms_clean "$sharp_out" "SharpHigherAbc"
+  fi
+
+  if [[ "$DO_ERH" -eq 1 ]]; then
+    echo "[openai/math] Vérification du pont external/bridges/CheckERH.lean et #print axioms..."
+    local erh_out
+    erh_out="$(cd "$verify_dir" && lake env lean "$REPO_ROOT/external/bridges/CheckERH.lean" 2>&1)"
+    check_axioms_clean "$erh_out" "ERH, GRH & Hecke/Artin (CheckERH.lean)"
   fi
 }
 
@@ -218,7 +268,7 @@ if [[ "$DO_RH" -eq 1 ]]; then
   verify_rh
 fi
 
-if [[ "$DO_ABC" -eq 1 || "$DO_ERH" -eq 1 ]]; then
+if [[ "$DO_ABC" -eq 1 || "$DO_FOUR_TERM" -eq 1 || "$DO_HIGHER_ABC" -eq 1 || "$DO_ERH" -eq 1 ]]; then
   verify_oai_targets
 fi
 

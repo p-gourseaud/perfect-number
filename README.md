@@ -37,7 +37,7 @@ Le **théorème d'Euclide–Euler** caractérise complètement les nombres parfa
 ├── proofs_or_notes/             # Scripts Python/SymPy (`computational-prober`) et DAGs exploratoires parallèles
 ├── checkpoints/                 # Snapshots horodatés automatiques en fin de sprint
 ├── PROOF_PLAN.md / PROGRESS.md  # Cahier des charges & journal d'avancement des sessions autonomes
-├── external/                    # Submodules Git isolés (RH/GRH, openai/math abc) + ponts de signatures & audit
+├── external/                    # Submodules Git isolés (RH/GRH, openai/math abc/HigherABC/ERH) + ponts de signatures & audit
 ├── scripts/                     # Orchestration essaim (`run_autonomous_teamwork.sh`) & vérif. externe (`verify_external_proofs.sh`)
 ├── lean-toolchain               # Version de Lean 4 (v4.37.0)
 ├── lakefile.toml                # Configuration Lake et dépendance Mathlib (v4.37.0)
@@ -59,7 +59,7 @@ Les guides de développement Lean 4 / Mathlib sont disponibles dans [`docs/`](do
 - [`docs/05-verification-and-debugging.md`](docs/05-verification-and-debugging.md) — Audit (`#print axioms`), fidélité sémantique, débogage et Git
 - [`docs/06-multi-agent-lean-workflow.md`](docs/06-multi-agent-lean-workflow.md) — Orchestration multi-agents `agy` et exécution autonome longue durée
 
-La revue de littérature scientifique (état de l'art, chaîne des preuves, références DOI et feuille de route Lean 4) est disponible dans [`litterature/README.md`](litterature/README.md), le plan d'attaque complet de `OddPerfect` dans [`strategy/README.md`](strategy/README.md), la synthèse scientifique dans [`ETAT_DES_LIEUX.md`](ETAT_DES_LIEUX.md), le guide de passation dans [`HANDOVER.md`](HANDOVER.md), et l'audit des preuves externes Lean 4 (RH/GRH & *abc*) dans [`external/AUDIT_EXTERNAL_PROOFS.md`](external/AUDIT_EXTERNAL_PROOFS.md).
+La revue de littérature scientifique (état de l'art, chaîne des preuves, références DOI et feuille de route Lean 4) est disponible dans [`litterature/README.md`](litterature/README.md), le plan d'attaque complet de `OddPerfect` dans [`strategy/README.md`](strategy/README.md), la synthèse scientifique dans [`ETAT_DES_LIEUX.md`](ETAT_DES_LIEUX.md), le guide de passation dans [`HANDOVER.md`](HANDOVER.md), et l'audit des preuves externes Lean 4 (RH/GRH, ERH, *abc* & `NTermABC` `k = 4`) dans [`external/AUDIT_EXTERNAL_PROOFS.md`](external/AUDIT_EXTERNAL_PROOFS.md).
 
 ## Installation et compilation
 
@@ -74,11 +74,14 @@ lake exe cache get
 lake build
 ```
 
-### Vérifier séparément les preuves externes (RH/GRH & *abc*)
+### Vérifier séparément les preuves externes (RH/GRH, ERH, *abc* & `NTermABC` `k = 4`)
 
 Les preuves externes (`leanprover-community/riemann-hypothesis` et `openai/math`) sont épinglées en **git submodules isolés** sous [`external/`](external/AUDIT_EXTERNAL_PROOFS.md) afin de préserver la rapidité du `lake build` racine (`v4.37.0`). Pour vérifier localement leurs compilations, ponts de signatures et `#print axioms` :
 
 ```bash
-./scripts/verify_external_proofs.sh --rh    # RH & GRH (Lean v4.37.0, cache Mathlib/TauCeti/grh)
-./scripts/verify_external_proofs.sh --abc   # abc & Effective abc (Lean v4.34.1, sparse-checkout 585 modules)
+./scripts/verify_external_proofs.sh --rh                            # RH & GRH (Lean v4.37.0, cache Mathlib/TauCeti/grh)
+./scripts/verify_external_proofs.sh --abc                           # abc & Effective abc (Lean v4.34.1, 585 modules)
+./scripts/verify_external_proofs.sh --four-term --higher-abc        # MinimalFourTermException + SharpHigherABC + pont k=4 (1 075 modules)
+./scripts/verify_external_proofs.sh --erh                           # ERH + GRH + Hecke/Artin (Lean v4.34.1, 1 081 modules)
+./scripts/verify_external_proofs.sh --all-extended --batch-size 6   # Vérification complète de toutes les cibles
 ```
