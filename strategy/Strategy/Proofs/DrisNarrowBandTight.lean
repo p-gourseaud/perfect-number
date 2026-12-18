@@ -1765,22 +1765,26 @@ theorem effective_abc_of_nterm_abc (K : ℕ → ℝ → ℝ)
   rw [Int.natAbs_neg, Int.natAbs_natCast, hprod, hexp] at hbound
   exact hbound
 
-/-- **[Bloc 2 — T3 (Bornes `NTermABC` à `k = 3` et `k = 4` dans la bande étroite de Dris)]** :
-Sous `NTermABCConjectureStmt K`, tout nombre parfait impair de la bande étroite satisfait les bornes
-à `k = 3` (`K 3 (2 / 11)`) et l'identité quadratique à `4` termes (`K 4 (1 / 22)`). -/
-theorem dris_narrow_band_nterm_abc_bounds (K : ℕ → ℝ → ℝ)
-    (hNT : NTermABCConjectureStmt K)
+/-- **[Bloc 2 — T3a (Bornes `EffectiveABC` + `FourTermABC` à `k = 3` et `k = 4` dans la bande
+étroite de Dris)]** :
+Sous `EffectiveABCConjectureStmt K3` et `FourTermABCConjectureStmt K4` (tous deux intégralement
+pontés depuis `openai/math` dans `external/bridges/CheckABC.lean` et
+`external/bridges/CheckHigherABC.lean`), tout nombre parfait impair de la bande étroite satisfait
+les bornes à `k = 3` (`K3 (2 / 11)`) et l'identité quadratique à `4` termes (`K4 (1 / 22)`). -/
+theorem dris_narrow_band_four_term_abc_bounds (K3 K4 : ℝ → ℝ)
+    (hABC3 : EffectiveABCConjectureStmt K3)
+    (hABC4 : FourTermABCConjectureStmt K4)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hm_lt : P.m < P.p) :
     ∃ q ∈ P.m.primeFactors,
       P.u = q ^ P.m.factorization q ∧ 8 ≤ P.m.factorization q ∧
-      (q : ℝ) ^ (2 * P.m.factorization q) < K 3 (2 / 11) ^ 4 ∧
-      (n : ℝ) < K 3 (2 / 11) ^ 12 ∧
-      (28561 : ℝ) < K 3 (2 / 11) ∧
-      (q : ℝ) ^ (2 * P.m.factorization q) < K 4 (1 / 22) ^ 32 ∧
-      (n : ℝ) < K 4 (1 / 22) ^ 96 := by
+      (q : ℝ) ^ (2 * P.m.factorization q) < K3 (2 / 11) ^ 4 ∧
+      (n : ℝ) < K3 (2 / 11) ^ 12 ∧
+      (28561 : ℝ) < K3 (2 / 11) ∧
+      (q : ℝ) ^ (2 * P.m.factorization q) < K4 (1 / 22) ^ 32 ∧
+      (n : ℝ) < K4 (1 / 22) ^ 96 := by
   obtain ⟨q, hq_mem, hu_eq, he8, _, hq3, hn3, hK28561, _, _, _, _⟩ :=
-    dris_narrow_band_effective_abc_tight (K 3) (effective_abc_of_nterm_abc K hNT)
+    dris_narrow_band_effective_abc_tight K3 hABC3
       n hodd hperf P hα1 hm_lt
   obtain ⟨hs1, hvu, _⟩ := dris_narrow_band_characterization n hodd hperf P hα1 hm_lt
   obtain ⟨_, _, _, _, _, _, _, _, _, _, q', hq'_mem, hq'7, _, _, _, hu'_eq, _, hp'_eq, h2v2',
@@ -1798,7 +1802,7 @@ theorem dris_narrow_band_nterm_abc_bounds (K : ℕ → ℝ → ℝ)
   have hn_lt_r : (n : ℝ) < ((q : ℝ) ^ (2 * e)) ^ 3 := by
     have hcast : (n : ℝ) < (((q ^ (2 * e)) ^ 3 : ℕ) : ℝ) := by exact_mod_cast hn_lt_nat
     simpa only [Nat.cast_pow] using hcast
-  obtain ⟨hK4_pos, hNT4⟩ := hNT 4 (by decide) (1 / 22) (by norm_num)
+  obtain ⟨hK4_pos, hNT4⟩ := hABC4 (1 / 22) (by norm_num)
   set a : ℕ := q - 2
   set b : ℕ := q ^ (2 * e + 1)
   set c : ℕ := 2 * (q - 1) * P.v ^ 2
@@ -1885,8 +1889,8 @@ theorem dris_narrow_band_nterm_abc_bounds (K : ℕ → ℝ → ℝ)
     rw [← pow_mul]
     congr 1
     ring
-  have habc4_q : (q : ℝ) ^ (4 * e + 2) < K 4 (1 / 22) * ((q : ℝ) ^ (e + 3)) ^ (67 / 22 : ℝ) := by
-    have h67 : 2 * ((4 : ℕ) : ℝ) - 5 + (1 / 22 : ℝ) = 67 / 22 := by norm_num
+  have habc4_q : (q : ℝ) ^ (4 * e + 2) < K4 (1 / 22) * ((q : ℝ) ^ (e + 3)) ^ (67 / 22 : ℝ) := by
+    have h67 : (3 : ℝ) + (1 / 22 : ℝ) = 67 / 22 := by norm_num
     rw [Int.natAbs_natCast, ht3_eq, h67] at hbound4
     have hrad_r : (radical (L.map Int.natAbs).prod : ℝ) ≤ (q : ℝ) ^ (e + 3) := by
       have hcast : ((radical (L.map Int.natAbs).prod : ℕ) : ℝ) ≤ ((q ^ (e + 3) : ℕ) : ℝ) := by
@@ -1912,9 +1916,9 @@ theorem dris_narrow_band_nterm_abc_bounds (K : ℕ → ℝ → ℝ)
       ← Real.rpow_natCast (q : ℝ) (e + 3), ← Real.rpow_mul hq_pos_r.le,
       ← Real.rpow_add hq_pos_r, ← Real.rpow_natCast (q : ℝ) (4 * e + 2)]
     exact Real.rpow_le_rpow_of_exponent_le hq_ge1_r hexp4_le
-  have hq32_lt : ((q : ℝ) ^ (2 * e)) ^ (1 / 32 : ℝ) < K 4 (1 / 22) :=
+  have hq32_lt : ((q : ℝ) ^ (2 * e)) ^ (1 / 32 : ℝ) < K4 (1 / 22) :=
     lt_of_mul_lt_mul_right (lt_of_le_of_lt hsplit4 habc4_q) (by positivity)
-  have hq4 : (q : ℝ) ^ (2 * e) < K 4 (1 / 22) ^ 32 := by
+  have hq4 : (q : ℝ) ^ (2 * e) < K4 (1 / 22) ^ 32 := by
     have hraise := pow_lt_pow_left₀ hq32_lt (by positivity) (by decide : 32 ≠ 0)
     have hLHS : (((q : ℝ) ^ (2 * e)) ^ (1 / 32 : ℝ)) ^ (32 : ℕ) = (q : ℝ) ^ (2 * e) := by
       rw [← Real.rpow_natCast (((q : ℝ) ^ (2 * e)) ^ (1 / 32 : ℝ)) 32,
@@ -1922,12 +1926,30 @@ theorem dris_narrow_band_nterm_abc_bounds (K : ℕ → ℝ → ℝ)
       have h1 : (1 / 32 : ℝ) * (32 : ℕ) = 1 := by norm_num
       rw [h1, Real.rpow_one]
     rwa [hLHS] at hraise
-  have hn4 : (n : ℝ) < K 4 (1 / 22) ^ 96 := by
+  have hn4 : (n : ℝ) < K4 (1 / 22) ^ 96 := by
     have hcube := pow_lt_pow_left₀ hq4 (by positivity) (by decide : 3 ≠ 0)
-    have h96 : (K 4 (1 / 22) ^ 32) ^ 3 = K 4 (1 / 22) ^ 96 := by rw [← pow_mul]
+    have h96 : (K4 (1 / 22) ^ 32) ^ 3 = K4 (1 / 22) ^ 96 := by rw [← pow_mul]
     rw [h96] at hcube
     exact lt_trans hn_lt_r hcube
   exact ⟨q, hq_mem, hu_eq, he8, hq3, hn3, hK28561, hq4, hn4⟩
+
+/-- **[Bloc 2 — T3 (Bornes `NTermABC` à `k = 3` et `k = 4` dans la bande étroite de Dris)]** :
+Sous `NTermABCConjectureStmt K`, tout nombre parfait impair de la bande étroite satisfait les bornes
+à `k = 3` (`K 3 (2 / 11)`) et l'identité quadratique à `4` termes (`K 4 (1 / 22)`). -/
+theorem dris_narrow_band_nterm_abc_bounds (K : ℕ → ℝ → ℝ)
+    (hNT : NTermABCConjectureStmt K)
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
+    (hα1 : P.α = 1) (hm_lt : P.m < P.p) :
+    ∃ q ∈ P.m.primeFactors,
+      P.u = q ^ P.m.factorization q ∧ 8 ≤ P.m.factorization q ∧
+      (q : ℝ) ^ (2 * P.m.factorization q) < K 3 (2 / 11) ^ 4 ∧
+      (n : ℝ) < K 3 (2 / 11) ^ 12 ∧
+      (28561 : ℝ) < K 3 (2 / 11) ∧
+      (q : ℝ) ^ (2 * P.m.factorization q) < K 4 (1 / 22) ^ 32 ∧
+      (n : ℝ) < K 4 (1 / 22) ^ 96 :=
+  dris_narrow_band_four_term_abc_bounds (K 3) (K 4)
+    (effective_abc_of_nterm_abc K hNT) (fourTermABC_of_nTermABC K hNT)
+    n hodd hperf P hα1 hm_lt
 
 /-- Nombre de facteurs premiers distincts intervenant dans l'exposant de `ε⁻¹` de la borne *abc*
 explicite de Baker sur le triplet dédié `(q - 2) + q ^ (2 * e + 1) = 2 * (q - 1) * v ^ 2`. -/
@@ -2542,6 +2564,29 @@ theorem no_odd_perfect_alpha_one_of_effective_abc_and_below
     dris_narrow_band_effective_abc_tight K hABC n hodd hperf P hα1 hm_lt
   exact Nat.cast_lt.mp (lt_of_lt_of_le hn_lt hB)
 
+/-- **[Bloc 3 — T2a (Fermeture de `α = 1` via `EffectiveABC` + `FourTermABC` et borne `B`)]** :
+Dès que `K3 (2 / 11) ^ 12 ≤ B` ou `K4 (1 / 22) ^ 96 ≤ B`, la combinaison de
+`EffectiveABCConjectureStmt K3`, `FourTermABCConjectureStmt K4`, `GoalNoOddPerfectBelowStmt B` et
+`GoalNoOddPerfectSmallEulerPowerStmt` ferme `GoalNoOddPerfectAlphaOneStmt` (n'utilise que les cas
+`k ∈ {3, 4}` intégralement pontés dans `external/bridges/{CheckABC,CheckHigherABC}.lean`). -/
+theorem no_odd_perfect_alpha_one_of_four_term_abc_and_below
+    (K3 K4 : ℝ → ℝ)
+    (hABC3 : EffectiveABCConjectureStmt K3)
+    (hABC4 : FourTermABCConjectureStmt K4)
+    (B : ℕ) (hB : K3 (2 / 11) ^ 12 ≤ (B : ℝ) ∨ K4 (1 / 22) ^ 96 ≤ (B : ℝ))
+    (hBelow : GoalNoOddPerfectBelowStmt B)
+    (hSmall : GoalNoOddPerfectSmallEulerPowerStmt) :
+    GoalNoOddPerfectAlphaOneStmt := by
+  refine no_odd_perfect_alpha_one_of_narrow_band_bound B acquaah_konyagin_upper_bound
+    alpha_one_dris_window ?_ hBelow hSmall
+  intro n hodd hperf P hα1 _ hu_lt
+  have hm_lt : P.m < P.p := (dris_narrow_band_iff_u_lt_two_v n hodd hperf P hα1).mpr hu_lt
+  obtain ⟨_, _, _, _, _, hn3, _, _, hn4⟩ :=
+    dris_narrow_band_four_term_abc_bounds K3 K4 hABC3 hABC4 n hodd hperf P hα1 hm_lt
+  rcases hB with hB3 | hB4
+  · exact Nat.cast_lt.mp (lt_of_lt_of_le hn3 hB3)
+  · exact Nat.cast_lt.mp (lt_of_lt_of_le hn4 hB4)
+
 /-- **[Bloc 3 — T2 (Fermeture de `α = 1` via `NTermABC` et borne inférieure `B`)]** :
 Dès que `K 3 (2 / 11) ^ 12 ≤ B` ou `K 4 (1 / 22) ^ 96 ≤ B`, la combinaison de
 `NTermABCConjectureStmt K`, `GoalNoOddPerfectBelowStmt B` et
@@ -2551,16 +2596,9 @@ theorem no_odd_perfect_alpha_one_of_nterm_abc_and_below
     (B : ℕ) (hB : K 3 (2 / 11) ^ 12 ≤ (B : ℝ) ∨ K 4 (1 / 22) ^ 96 ≤ (B : ℝ))
     (hBelow : GoalNoOddPerfectBelowStmt B)
     (hSmall : GoalNoOddPerfectSmallEulerPowerStmt) :
-    GoalNoOddPerfectAlphaOneStmt := by
-  refine no_odd_perfect_alpha_one_of_narrow_band_bound B acquaah_konyagin_upper_bound
-    alpha_one_dris_window ?_ hBelow hSmall
-  intro n hodd hperf P hα1 _ hu_lt
-  have hm_lt : P.m < P.p := (dris_narrow_band_iff_u_lt_two_v n hodd hperf P hα1).mpr hu_lt
-  obtain ⟨_, _, _, _, _, hn3, _, _, hn4⟩ :=
-    dris_narrow_band_nterm_abc_bounds K hNT n hodd hperf P hα1 hm_lt
-  rcases hB with hB3 | hB4
-  · exact Nat.cast_lt.mp (lt_of_lt_of_le hn3 hB3)
-  · exact Nat.cast_lt.mp (lt_of_lt_of_le hn4 hB4)
+    GoalNoOddPerfectAlphaOneStmt :=
+  no_odd_perfect_alpha_one_of_four_term_abc_and_below (K 3) (K 4)
+    (effective_abc_of_nterm_abc K hNT) (fourTermABC_of_nTermABC K hNT) B hB hBelow hSmall
 
 /-- **[Bloc 3 — T3 (Fermeture de `α = 1` via Baker explicite et borne inférieure `B`)]** :
 Dès que `(10 : ℝ) ^ 252 * (max C 1) ^ 54 ≤ B`, la combinaison de l'hypothèse explicite de Baker,

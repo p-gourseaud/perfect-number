@@ -95,6 +95,35 @@ abbrev NTermABCConjectureStmt (K : ℕ → ℝ → ℝ) : Prop :=
 class AssumeNTermABC (K : ℕ → ℝ → ℝ) : Prop where
   out : NTermABCConjectureStmt K
 
+/-- **Conjecture *abc* à `4` termes (`FourTermABC`, spécialisation exacte `k = 4`, exposant `3 + ε`)** :
+pour tout `ε > 0`, il existe `K4 ε > 0` tel que pour toute liste `L : List ℤ` de longueur `4`
+sans élément nul, globalement première entre eux, de somme nulle et sans sous-liste stricte non
+vide de somme nulle, chaque terme vérifie `|x| < K4 ε * rad(∏ |y|) ^ (3 + ε)`.
+Correspond **définitionnellement** à `ExternalBridge.HigherABC.PerfectNumber_FourTermABCStmt`,
+prouvé depuis `openai/math` (`MinimalFourTermException` + théorème de Brownawell–Masser) dans
+`external/bridges/CheckHigherABC.lean`. -/
+abbrev FourTermABCConjectureStmt (K4 : ℝ → ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → 0 < K4 ε ∧
+    ∀ L : List ℤ, L.length = 4 → (∀ x ∈ L, x ≠ 0) →
+      L.foldr (fun x g ↦ Nat.gcd x.natAbs g) 0 = 1 →
+      L.sum = 0 →
+      (∀ S : List ℤ, S.Sublist L → S ≠ [] → S.length < L.length → S.sum ≠ 0) →
+      ∀ x ∈ L, (x.natAbs : ℝ) <
+        K4 ε * (radical (L.map Int.natAbs).prod : ℝ) ^ (3 + ε)
+
+class AssumeFourTermABC (K4 : ℝ → ℝ) : Prop where
+  out : FourTermABCConjectureStmt K4
+
+/-- `NTermABCConjectureStmt K` spécialisée à `k = 4` donne `FourTermABCConjectureStmt (K 4)`. -/
+theorem fourTermABC_of_nTermABC (K : ℕ → ℝ → ℝ) (hNT : NTermABCConjectureStmt K) :
+    FourTermABCConjectureStmt (K 4) := by
+  intro ε hε
+  obtain ⟨hK_pos, h4⟩ := hNT 4 (by omega) ε hε
+  refine ⟨hK_pos, fun L hlen hne hgcd hsum hsub x hx ↦ ?_⟩
+  have hbound := h4 L hlen hne hgcd hsum hsub x hx
+  have hexp : 2 * ((4 : ℕ) : ℝ) - 5 + ε = 3 + ε := by norm_num
+  rwa [hexp] at hbound
+
 /-- **Borne effective de Linnik–Bach–Lagarias–Odlyzko sous ERH / GRH** :
 il existe `C > 0` tel que pour tout module `q ≥ 2` et tout `a` premier avec `q`, le plus petit
 nombre premier `p ≡ a [MOD q]` vérifie `p ≤ C * (φ(q) * log q) ^ 2`.
