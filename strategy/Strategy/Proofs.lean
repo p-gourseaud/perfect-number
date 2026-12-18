@@ -53,3 +53,4 @@ public import Strategy.Proofs.LockBAlphaFiveJointRadical
 public import Strategy.Proofs.LockCEoGeThreeComplete
 public import Strategy.Proofs.AssemblyStatusV6
 public import Strategy.Proofs.KanoldUniformExponents
+public import Strategy.Proofs.LockCEoTwoComplete
