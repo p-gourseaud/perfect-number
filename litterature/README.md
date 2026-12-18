@@ -28,13 +28,14 @@ Cette revue de littérature recense les résultats scientifiques majeurs établi
 | [2015_Nielsen_Borne-inferieure-omega-10.md](2015_Nielsen_Borne-inferieure-omega-10.md) | 2015 | Nielsen | Nombre minimal de facteurs premiers distincts $\omega(N) \ge 10$ | Impair | Calculatoire |
 | [2022_Andersen-Nielsen_Factorisations-spoof-impaires.md](2022_Andersen-Nielsen_Factorisations-spoof-impaires.md) | 2022 | Andersen, Nielsen et al. | 21 factorisations *spoof* impaires ($k < 7$) et barrière d'obstruction | Impair | Obstruction |
 
-### B. Avancées récentes IA + Lean 4 (octobre–décembre 2026, 3 fiches)
+### B. Avancées récentes IA + Lean 4 & analyse transversale (octobre–décembre 2026, 4 fiches)
 
-| Fiche | Date | Auteur(s) / Labo | Résultat principal | Statut de validation (au 16 déc. 2026) |
+| Fiche | Date | Auteur(s) / Labo | Résultat principal | Statut de validation (au 18 déc. 2026) |
 | :--- | :--- | :--- | :--- | :--- |
 | [2026_DeepMind_AlphaProof-Nexus-Erdos-Lean4.md](2026_DeepMind_AlphaProof-Nexus-Erdos-Lean4.md) | Oct. 2026 | Google DeepMind | 9 problèmes ouverts d'Erdős résolus et vérifiés en Lean 4 (*Science*) | **Validé** (comité de lecture + Lean 4) |
-| [2026_Alpoge-Anthropic_Hypothese-Riemann-GRH-Lean4.md](2026_Alpoge-Anthropic_Hypothese-Riemann-GRH-Lean4.md) | Nov. 2026 | Levent Alpöge (Anthropic / Claude) | Preuve Lean 4 (~17M lignes) de RH et GRH pour les fonctions $L$ de Dirichlet | **Confirmé Lean FRO & Mathlib** (0 `sorry`) ; lecture humaine en cours |
-| [2026_OpenAI_Conjecture-abc-ERH-Lean4.md](2026_OpenAI_Conjecture-abc-ERH-Lean4.md) | 12 déc. 2026 | OpenAI (`openai/math`) | 12 preprints + >4,5M lignes Lean 4 : **conjecture *abc* effective & `SharpHigherABC`** (Family 383), **ERH** (Family 384), Schanuel | **Vérifié multi-noyaux** (A. Sutherland, MIT & M. Rubinstein, 5 checkers, 0 `sorry`) ; ⚠️ **audit sémantique humain (*specification gap*) en cours** |
+| [2026_Alpoge-Anthropic_Hypothese-Riemann-GRH-Lean4.md](2026_Alpoge-Anthropic_Hypothese-Riemann-GRH-Lean4.md) | Nov. 2026 | Levent Alpöge (Anthropic / Claude) | Preuve Lean 4 (édition condensée `490k` l. `v4.37.0`) de RH et GRH pour les fonctions $L$ de Dirichlet | **Confirmé Lean FRO & Mathlib** (0 `sorry`, pont vérifié `CheckRH_GRH.lean`) ; lecture humaine en cours |
+| [2026_OpenAI_Conjecture-abc-ERH-Lean4.md](2026_OpenAI_Conjecture-abc-ERH-Lean4.md) | 12 déc. 2026 | OpenAI (`openai/math`) | 12 preprints + >4,5M lignes Lean 4 (`v4.34.1`) : **conjecture *abc* effective, `MinimalFourTermException`, `SharpHigherABC`** (Family 383), **ERH** (Family 384), Schanuel | **Compilé 100 % sources en local** (`CheckABC`, `CheckHigherABC` `k=4`, `CheckERH`, 0 `sorry`) ; ⚠️ **audit sémantique humain (*specification gap*) en cours** |
+| [2026_Analyse-techniques-RH-abc-pour-OddPerfect.md](2026_Analyse-techniques-RH-abc-pour-OddPerfect.md) | 18 déc. 2026 | Projet `perfect-number` (audit interne) | **Analyse transversale du code Lean de RH & *abc*** : théorèmes intermédiaires (`JointRadicalBound`, `PadicLogarithms`, `GaussValuation`, `ImaginaryQuadraticField`, `AlgHeight`), tactiques (`HasLogBound`/`scale_arith`, `Speed.lean`) et fausses pistes face aux 6 verrous d'`OddPerfect` | **Vérifié directement dans les sources** (`406bf42` & `d8a83e9`) |
 
 ---
 
