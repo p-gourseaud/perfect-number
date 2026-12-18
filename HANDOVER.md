@@ -42,6 +42,7 @@ Les **seuls 2 `sorry` du dépôt** sont les deux conjectures ouvertes cibles :
 | `assumptions/` (`Assumptions`) | **19 énoncés** issus de `litterature/` encodés en `Prop`/`class` (zéro `axiom` global) ; **9/19 prouvés & déchargés par `instance`** dans `Assumptions/Proofs/` | **9/9 théorèmes théoriques classiques prouvés** : Euler, Touchard, Sylvester (`105 ∤ n`), Sylvester (`5 ≤ ω`), Acquaah–Konyagin (`P₁³ < 3n`), Nielsen (`n < 2^(4^ω)`), Dickson, Silverman (*abc*), Hornfeck–Wirsing |
 | `strategy/` (`Strategy`) | Plan d'attaque en 5 axes + `Reductions.lean` + **36 modules de preuves** dans `Strategy/Proofs/` | **0 `sorry`**, **0 `axiom` custom**, point d'entrée maître : **[AssemblyStatusV4.lean](strategy/Strategy/Proofs/AssemblyStatusV4.lean)** |
 | `litterature/` | **20 fiches bibliographiques** vérifiées (17 classiques + 3 IA/Lean 2026) avec références DOI | Synchronisé |
+| `external/` | **2 git submodules isolés** (`riemann-hypothesis` `v4.37.0` + `openai-math` `v4.34.1`), ponts de signatures (`CheckRH_GRH.lean`, `CheckABC.lean`), harnais `verify-abc/` et audit [AUDIT_EXTERNAL_PROOFS.md](external/AUDIT_EXTERNAL_PROOFS.md) | Isolé du build racine (`./scripts/verify_external_proofs.sh`) |
 | `proofs_or_notes/` | DAGs mathématiques et scripts Python/SymPy en arithmétique exacte (hors Lake) | Indexé par statut dans [proofs_or_notes/README.md](proofs_or_notes/README.md) |
 | `reports/` & `state/` | Rapports sprint par sprint (`sprint_01..18`) et file de priorités [state/backlog.md](state/backlog.md) | Complet |
 | `docs/` & `.agents/` | Guides Lean `v4.37.0` (`01` à `06`), règles `AGENTS.md`, 5 agents et 4 skills Lean | Prêt à l'emploi |
@@ -85,6 +86,7 @@ Le théorème maître **`Strategy.Proofs.no_odd_perfect_of_effective_abc_and_loc
    - Élimination universelle de `1 < g_unram` en divisant par `G = gcd(q₀^(2e₀+1), g(q₀ - 1) - 1)`.
 2. **Piste T5 réduite (`EvenExponentsTight.lean`, Axe 3)** — archivée dans [t5_even_exponents_handoff_notes.md](proofs_or_notes/track_b/t5_even_exponents_handoff_notes.md) : Hagis–McDaniel cubique complet (`q₀ ≡ 1 [MOD 3]`) et Kanold `e_q = 5 / 6`.
 3. **Relèvement `ω(n) ≥ 7` / borne $> 10^{17}$** ou **pont vers `EvenPerfect.lean`** (infinité des premiers de Mersenne, volet indépendant).
+4. **Vérification des preuves externes (RH/GRH & *abc*)** : voir [external/AUDIT_EXTERNAL_PROOFS.md](external/AUDIT_EXTERNAL_PROOFS.md) et `./scripts/verify_external_proofs.sh --rh` / `--abc` (submodules isolés, ponts de signatures vérifiés + `#print axioms`).
 
 ---
 

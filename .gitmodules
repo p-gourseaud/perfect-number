@@ -1,0 +1,9 @@
+[submodule "external/riemann-hypothesis"]
+	path = external/riemann-hypothesis
+	url = https://github.com/leanprover-community/riemann-hypothesis.git
+	shallow = true
+[submodule "external/openai-math"]
+	path = external/openai-math
+	url = https://github.com/openai/math.git
+	shallow = true
+	update = none
