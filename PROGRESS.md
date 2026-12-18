@@ -764,3 +764,10 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `grep` primitives interdites & cloisonnement Lake : `0` occurrence en code hors les 2 conjectures ouvertes ; `Assumptions` n'importe jamais `Strategy`.
   - `#print axioms` sur tous les `12` théorèmes publics : exclusivement `[propext, Classical.choice, Quot.sound]` ; `inferInstance` aval multi-modules sans collision validé (`GoalNoOddPerfectBelow (10 ^ 17)`, `19538715893697`, `GoalDrisTwoThirdsBound`, `AssumeSylvesterOmegaGeFive`), anti-`IMP-12` et `IMP-13` vérifiés.
 - **Prochaine action exacte (Sprint 14, Track A)** : attaquer **`T8` (`strategy/Strategy/Proofs/LockCOmegaTwoDeep.lean`)** en 2 passes atomiques (`~770` l. + `~630` l., anti-`IMP-11`) à partir de `proofs_or_notes/track_b/sprint_12_trackB_dag.md`.
+
+### Cycle 40 (Sprint 14) — 2026-12-18T01:35:31+01:00 — Checkpoint automatique hôte (code=0, durée=1202s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs.lean` (35 lignes, 0 théorèmes/instances ; derniers : (aucun théorème nommé))
+  - `strategy/Strategy/Proofs/LockCOmegaTwoDeep.lean` (1512 lignes, 25 théorèmes/instances ; derniers : `factorization_sigma_prime_pow_eq_of_mod_one`, `alpha_one_omega_two_generator_collapse`, `alpha_one_omega_two_kill_s3_s4`, `alpha_one_omega_two_survivor_s1_structure`, `alpha_one_omega_two_survivor_s2_structure`)
+- **Rapports de sprint** : `reports/sprint_14_progress.md` et `reports/sprint_14_blockers.md` (journal : `logs/lean_run_20261217_2300.log`).

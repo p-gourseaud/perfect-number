@@ -1,0 +1,7 @@
+ M PROGRESS.md
+ M state/backlog.md
+ M strategy/Strategy/Proofs.lean
+?? checkpoints/sprint_14_20261218_0135/
+?? reports/sprint_14_blockers.md
+?? reports/sprint_14_progress.md
+?? strategy/Strategy/Proofs/LockCOmegaTwoDeep.lean
