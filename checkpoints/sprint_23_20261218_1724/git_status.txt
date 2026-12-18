@@ -1,0 +1,8 @@
+ M PROGRESS.md
+ M strategy/Strategy/Proofs/LockCEoThreeFourTight.lean
+?? checkpoints/sprint_23_20261218_1724/
+?? proofs_or_notes/scripts/sprint_23_trackA_a3_verify.py
+?? proofs_or_notes/scripts/sprint_23_trackB_probe1.py
+?? proofs_or_notes/scripts/sprint_23_trackC_axe3_axe4_verify.py
+?? reports/sprint_23_blockers.md
+?? reports/sprint_23_progress.md

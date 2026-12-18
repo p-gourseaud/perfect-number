@@ -1669,4 +1669,990 @@ theorem alpha_one_omega_three_e0_four_case_b_abc_bounds
     exact lt_pow_of_pow_lt_pow_mul_e34 hM96_1 (by decide) hrad_94 (by decide)
   exact ⟨hB0, hB1, hB2, hB3, hNL⟩
 
+/-! ### Bloc 3 (`A3`) — Bonus `q₀ = Φ₃(q₁)` & compression raffinée `e₀ = 3` (tout `g ≥ 1`) -/
+
+/-- Helper privé pour `A3.0` (`q₀ = Φ₃(q₁)` et `e_min ≤ e₂`, `3 ≤ e_min`, tout `e₀, g`) :
+de `q₁ + 1 ≤ q₂` et `q₀ = q₁² + q₁ + 1 < (q₁ + 1)² ≤ q₂²`, on obtient `q₁ * q₀ < q₂³` et
+`radical P.index = q₁ * q₂ * q₀ < q₂⁴` (sans facteur `2`), puis par `abc_sigma_pow_pair_e34`
+à `N`, `radical P.index < M_N ^ E` dès que `4 * N ≤ E * ((2 * e_min + 1) * N - 5 * (N + 1))`. -/
+private theorem phi3_q1_e2_ge_three_core_e34
+    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
+    {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
+    (hα1 : P.α = 1) {q₁ q₂ q₀ : ℕ} (hq₁₂ : q₁ < q₂) (hq₂₀ : q₂ < q₀)
+    (hpf_d : P.index.primeFactors = {q₁, q₂, q₀})
+    (hq₀ : q₀ ∈ P.m.primeFactors) (hp_dvd : P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)))
+    (hq₀_phi3 : q₀ = q₁ ^ 2 + q₁ + 1)
+    {e_min N E : ℕ} (he2_min : e_min ≤ P.m.factorization q₂) (he_min3 : 3 ≤ e_min)
+    (hN2 : 2 ≤ N)
+    (hnet_pos : 0 < (2 * e_min + 1) * N - 5 * (N + 1))
+    (hE_ineq : 4 * N ≤ E * ((2 * e_min + 1) * N - 5 * (N + 1))) :
+    (radical P.index : ℝ) < (max (K (1 / (N : ℝ))) 1) ^ E := by
+  have hd_pos : 0 < P.index := index_pos_e34 P
+  have hd_odd := index_odd_e34 hodd P
+  have hq₁_d : q₁ ∈ P.index.primeFactors := by rw [hpf_d]; simp only [Finset.mem_insert, true_or]
+  have hq₂_d : q₂ ∈ P.index.primeFactors := by
+    rw [hpf_d]; simp only [Finset.mem_insert, Finset.mem_singleton, true_or, or_true]
+  have hq₀_d : q₀ ∈ P.index.primeFactors := q0_mem_index_pf_e34 hodd P hα1 hq₀ hp_dvd
+  have hq₁_p : q₁.Prime := Nat.prime_of_mem_primeFactors hq₁_d
+  have hq₂_p : q₂.Prime := Nat.prime_of_mem_primeFactors hq₂_d
+  have hq₀_p : q₀.Prime := Nat.prime_of_mem_primeFactors hq₀
+  have hq₁_o : Odd q₁ := odd_of_dvd_odd_e34 hd_odd (Nat.dvd_of_mem_primeFactors hq₁_d)
+  have hq₂_o : Odd q₂ := odd_of_dvd_odd_e34 hd_odd (Nat.dvd_of_mem_primeFactors hq₂_d)
+  have hq₁_ge3 : 3 ≤ q₁ := by have := hq₁_p.two_le; have := Nat.odd_iff.mp hq₁_o; omega
+  have hq₂_ge3 : 3 ≤ q₂ := by have := hq₂_p.two_le; have := Nat.odd_iff.mp hq₂_o; omega
+  obtain ⟨hq₂_m, _⟩ := prime_dvd_m_of_dvd_index_e34 P hq₂_d
+  set e₂ : ℕ := P.m.factorization q₂
+  have hσ₂_dvd_d : σ 1 (q₂ ^ (2 * e₂)) ∣ P.index :=
+    sigma_prime_pow_dvd_index_of_ne_e34 hodd hperf P hα1 hq₀ hp_dvd hq₂_m (by omega)
+  have hsupp₂ : ∀ r ∈ (σ 1 (q₂ ^ (2 * e₂))).primeFactors, r ∣ q₁ * q₀ := by
+    intro r hr
+    have hr_p := Nat.prime_of_mem_primeFactors hr
+    have hr_σ := Nat.dvd_of_mem_primeFactors hr
+    have hr_d : r ∈ P.index.primeFactors :=
+      Nat.mem_primeFactors.mpr ⟨hr_p, dvd_trans hr_σ hσ₂_dvd_d, hd_pos.ne'⟩
+    rw [hpf_d, Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton] at hr_d
+    rcases hr_d with rfl | rfl | rfl
+    · exact dvd_mul_right _ _
+    · exfalso
+      exact hr_p.not_dvd_one
+        (by rw [← (coprime_prime_sigma_one_prime_pow hq₂_p (2 * e₂)).gcd_eq_one]
+            exact Nat.dvd_gcd dvd_rfl hr_σ)
+    · exact dvd_mul_left _ _
+  have hq1q0_lt : q₁ * q₀ < q₂ ^ 3 := by
+    have hq0_lt_q22 : q₀ < q₂ ^ 2 := by
+      have h1 : q₁ ^ 2 + q₁ + 1 < (q₁ + 1) ^ 2 := by
+        have := hq₁_ge3; nlinarith
+      have h2 : (q₁ + 1) ^ 2 ≤ q₂ ^ 2 := Nat.pow_le_pow_left (by omega : q₁ + 1 ≤ q₂) 2
+      rw [hq₀_phi3]; exact lt_of_lt_of_le h1 h2
+    calc
+      q₁ * q₀ < q₂ * q₀ := Nat.mul_lt_mul_of_pos_right hq₁₂ hq₀_p.pos
+      _ < q₂ * q₂ ^ 2 := Nat.mul_lt_mul_of_pos_left hq0_lt_q22 hq₂_p.pos
+      _ = q₂ ^ 3 := by ring
+  have hrad_eq : radical P.index = q₁ * q₂ * q₀ := by
+    unfold radical
+    rw [hpf_d,
+      Finset.prod_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
+      Finset.prod_insert (by simp only [Finset.mem_singleton]; omega),
+      Finset.prod_singleton, mul_assoc]
+  have hrad_lt_q24 : radical P.index < q₂ ^ 4 := by
+    rw [hrad_eq]
+    calc
+      q₁ * q₂ * q₀ = q₂ * (q₁ * q₀) := by ring
+      _ < q₂ * q₂ ^ 3 := Nat.mul_lt_mul_of_pos_left hq1q0_lt hq₂_p.pos
+      _ = q₂ ^ 4 := by ring
+  have hN_pos : 0 < N := by omega
+  have hε_pos : (0 : ℝ) < 1 / (N : ℝ) := one_div_pos.mpr (Nat.cast_pos.mpr hN_pos)
+  set M : ℝ := max (K (1 / (N : ℝ))) 1
+  have hM1 : (1 : ℝ) ≤ M := le_max_right _ _
+  have hK_pos : 0 < K (1 / (N : ℝ)) := (hABC (1 / (N : ℝ)) hε_pos).1
+  have hKM : K (1 / (N : ℝ)) ≤ M := le_max_left _ _
+  have habc := abc_sigma_pow_pair_e34 K hABC N hq₂_p hq₂_ge3 hq₁_p hq₀_p
+    (by omega : 1 ≤ e₂) hN2 hsupp₂
+  have hpow_le : (q₂ : ℝ) ^ ((2 * e_min + 1) * N - 2 * (N + 1)) ≤
+      (q₂ : ℝ) ^ ((2 * e₂ + 1) * N - 2 * (N + 1)) := by
+    refine pow_le_pow_right₀ (by exact_mod_cast hq₂_p.one_le) ?_
+    have hmul : (2 * e_min + 1) * N ≤ (2 * e₂ + 1) * N :=
+      Nat.mul_le_mul_right N (by omega)
+    omega
+  have hq2_M : (q₂ : ℝ) ^ ((2 * e_min + 1) * N - 2 * (N + 1)) <
+      M ^ N * (q₂ : ℝ) ^ (3 * (N + 1)) := by
+    have h1 := lt_of_le_of_lt hpow_le habc
+    have hK_M : K (1 / (N : ℝ)) ^ N ≤ M ^ N := pow_le_pow_left₀ hK_pos.le hKM N
+    have hq10_r : (q₁ : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (N + 1) < (q₂ : ℝ) ^ (3 * (N + 1)) := by
+      have hnat : (q₁ * q₀) ^ (N + 1) < (q₂ ^ 3) ^ (N + 1) :=
+        Nat.pow_lt_pow_left hq1q0_lt (by omega)
+      have hr : ((q₁ * q₀ : ℕ) : ℝ) ^ (N + 1) < ((q₂ ^ 3 : ℕ) : ℝ) ^ (N + 1) := by
+        exact_mod_cast hnat
+      simpa only [Nat.cast_mul, Nat.cast_pow, mul_pow, ← pow_mul] using hr
+    have hR : K (1 / (N : ℝ)) ^ N * (q₁ : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (N + 1) <
+        M ^ N * (q₂ : ℝ) ^ (3 * (N + 1)) := by
+      calc
+        K (1 / (N : ℝ)) ^ N * (q₁ : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (N + 1)
+            = K (1 / (N : ℝ)) ^ N * ((q₁ : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (N + 1)) := by ring
+        _ ≤ M ^ N * ((q₁ : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (N + 1)) :=
+            mul_le_mul_of_nonneg_right hK_M (by positivity)
+        _ < M ^ N * (q₂ : ℝ) ^ (3 * (N + 1)) :=
+            mul_lt_mul_of_pos_left hq10_r (by positivity)
+    exact lt_trans h1 hR
+  set A_net : ℕ := (2 * e_min + 1) * N - 5 * (N + 1)
+  have hq2_net : (q₂ : ℝ) ^ A_net < M ^ N := by
+    have hL : (q₂ : ℝ) ^ ((2 * e_min + 1) * N - 2 * (N + 1)) =
+        (q₂ : ℝ) ^ A_net * (q₂ : ℝ) ^ (3 * (N + 1)) := by
+      rw [← pow_add]
+      refine congrArg ((q₂ : ℝ) ^ ·) ?_
+      have h7N : 7 * N ≤ (2 * e_min + 1) * N := Nat.mul_le_mul_right N (by omega)
+      dsimp only [A_net]
+      omega
+    rw [hL] at hq2_M
+    exact lt_of_mul_lt_mul_right hq2_M (by positivity)
+  have hrad_pow : (radical P.index : ℝ) ^ A_net < M ^ (4 * N) := by
+    have hrad_r : (radical P.index : ℝ) < (q₂ : ℝ) ^ 4 := by exact_mod_cast hrad_lt_q24
+    have h1 := pow_lt_pow_left₀ hrad_r (Nat.cast_nonneg _) hnet_pos.ne'
+    have h2 := pow_lt_pow_left₀ hq2_net (by positivity) (by decide : 4 ≠ 0)
+    rw [← pow_mul, mul_comm 4 A_net] at h1
+    rw [← pow_mul, ← pow_mul, mul_comm N 4] at h2
+    exact lt_trans h1 h2
+  exact lt_pow_of_pow_lt_pow_mul_e34 hM1 hnet_pos hrad_pow hE_ineq
+
+/-- **[Bloc 3 — Thm 1 (`A3.0` — `q₀ = Φ₃(q₁)` avec `3 ≤ e₂`, valable pour TOUT `e₀, g`)]** :
+Sans facteur `2` (`q₁ + 1 ≤ q₂ ⇒ q₁ * q₀ < q₂³ ⇒ rad(d) < q₂⁴`) :
+- pour `3 ≤ e₂` à `N = 24` : `(radical P.index : ℝ) < M₀ ^ 5` ;
+- pour `4 ≤ e₂` à `N = 96` : `(radical P.index : ℝ) < M₉₆ ^ 2`. -/
+theorem alpha_one_omega_three_q0_eq_phi3_q1_e2_ge_three_abc
+    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
+    (hα1 : P.α = 1) (q₁ q₂ q₀ : ℕ) (hq₁₂ : q₁ < q₂) (hq₂₀ : q₂ < q₀)
+    (hpf_d : P.index.primeFactors = {q₁, q₂, q₀})
+    (hq₀ : q₀ ∈ P.m.primeFactors) (hp_dvd : P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)))
+    (hq₀_phi3 : q₀ = q₁ ^ 2 + q₁ + 1)
+    (he2_ge3 : 3 ≤ P.m.factorization q₂) :
+    let M₀ : ℝ := max (K (1 / 24)) 1
+    let M₉₆ : ℝ := max (K (1 / 96)) 1
+    (radical P.index : ℝ) < M₀ ^ 5 ∧
+    (4 ≤ P.m.factorization q₂ → (radical P.index : ℝ) < M₉₆ ^ 2) := by
+  intro M₀ M₉₆
+  refine ⟨?_, fun he2_ge4 ↦ ?_⟩
+  · simpa only [Nat.cast_ofNat] using
+      phi3_q1_e2_ge_three_core_e34 K hABC hodd hperf P hα1 hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd
+        hq₀_phi3 he2_ge3 (le_refl 3) (by decide : 2 ≤ 24) (by decide) (by decide)
+  · simpa only [Nat.cast_ofNat] using
+      phi3_q1_e2_ge_three_core_e34 K hABC hodd hperf P hα1 hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd
+        hq₀_phi3 he2_ge4 (by decide : 3 ≤ 4) (by decide : 2 ≤ 96) (by decide) (by decide)
+
+/-- Helper privé `e0_three_elim_g_pow_e34` : élève `alpha_one_universal_two_eq_abc_elim_g`
+(à `e₀ = 3`, `R' = q₁ * q₂`, `ε = 1 / N`) à la puissance `N ≥ 21`, éliminant tout `Real.rpow` :
+`(q₀ : ℝ) ^ (N - 20) < M_N ^ (3 * N) * ((q₁ * q₂ : ℕ) : ℝ) ^ (3 * (N + 1))`. -/
+private theorem e0_three_elim_g_pow_e34
+    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
+    {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
+    (hα1 : P.α = 1) {q₁ q₂ q₀ : ℕ} (hq₁₂ : q₁ < q₂) (hq₂₀ : q₂ < q₀)
+    (hpf_d : P.index.primeFactors = {q₁, q₂, q₀})
+    (hq₀ : q₀ ∈ P.m.primeFactors) (hp_dvd : P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)))
+    (he3 : P.m.factorization q₀ = 3)
+    (N : ℕ) (hN21 : 21 ≤ N) :
+    let M : ℝ := max (K (1 / (N : ℝ))) 1
+    (q₀ : ℝ) ^ (N - 20) < M ^ (3 * N) * ((q₁ * q₂ : ℕ) : ℝ) ^ (3 * (N + 1)) := by
+  intro M
+  have hN_pos : 0 < N := by omega
+  have hN_rpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN_pos
+  have hε_pos : (0 : ℝ) < 1 / (N : ℝ) := one_div_pos.mpr hN_rpos
+  have hK_pos : 0 < K (1 / (N : ℝ)) := (hABC (1 / (N : ℝ)) hε_pos).1
+  have hq₀_p : q₀.Prime := Nat.prime_of_mem_primeFactors hq₀
+  have hq₀_rpos : (0 : ℝ) < (q₀ : ℝ) := Nat.cast_pos.mpr hq₀_p.pos
+  have hrad_eq : radical P.index = q₁ * q₂ * q₀ := by
+    unfold radical
+    rw [hpf_d,
+      Finset.prod_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
+      Finset.prod_insert (by simp only [Finset.mem_singleton]; omega),
+      Finset.prod_singleton, mul_assoc]
+  have hR'_eq : radical P.index / q₀ = q₁ * q₂ := by
+    rw [hrad_eq, Nat.mul_div_cancel _ hq₀_p.pos]
+  have hu := alpha_one_universal_two_eq_abc_elim_g K hABC n hodd hperf P hα1 q₀ hq₀ hp_dvd
+    (1 / (N : ℝ)) hε_pos
+  dsimp only at hu
+  rw [hR'_eq, he3] at hu
+  have hKM : K (1 / (N : ℝ)) ≤ M := le_max_left _ _
+  have huM : (q₀ : ℝ) ^ 14 <
+      M ^ 3 * ((q₁ * q₂ : ℕ) : ℝ) ^ (3 + 3 * (1 / (N : ℝ))) *
+        (q₀ : ℝ) ^ ((13 : ℝ) + (20 : ℝ) * (1 / (N : ℝ))) := by
+    have hu1 : (q₀ : ℝ) ^ 14 <
+        K (1 / (N : ℝ)) ^ 3 * ((q₁ * q₂ : ℕ) : ℝ) ^ (3 + 3 * (1 / (N : ℝ))) *
+          (q₀ : ℝ) ^ ((13 : ℝ) + (20 : ℝ) * (1 / (N : ℝ))) := by
+      simpa only [show 4 * 3 + 2 = 14 by decide, show 2 * 3 + 7 = 13 by decide,
+        show 4 * 3 + 8 = 20 by decide, Nat.cast_ofNat] using hu
+    exact lt_of_lt_of_le hu1 (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hK_pos.le hKM 3) (by positivity))
+      (by positivity))
+  have hpowN := pow_lt_pow_left₀ huM (by positivity) hN_pos.ne'
+  have hL : ((q₀ : ℝ) ^ 14) ^ N = (q₀ : ℝ) ^ (N - 20) * (q₀ : ℝ) ^ (13 * N + 20) := by
+    rw [← pow_mul, ← pow_add]
+    exact congrArg ((q₀ : ℝ) ^ ·) (by omega)
+  have hq12_rpow : (((q₁ * q₂ : ℕ) : ℝ) ^ (3 + 3 * (1 / (N : ℝ)))) ^ N =
+      ((q₁ * q₂ : ℕ) : ℝ) ^ (3 * (N + 1)) := by
+    rw [← Real.rpow_natCast (((q₁ * q₂ : ℕ) : ℝ) ^ _) N, ← Real.rpow_mul (Nat.cast_nonneg _)]
+    have hexp : (3 + 3 * (1 / (N : ℝ))) * (N : ℝ) = ((3 * (N + 1) : ℕ) : ℝ) := by
+      push_cast; field_simp [hN_rpos.ne']
+    rw [hexp, Real.rpow_natCast]
+  have hq0_rpow : ((q₀ : ℝ) ^ ((13 : ℝ) + (20 : ℝ) * (1 / (N : ℝ)))) ^ N =
+      (q₀ : ℝ) ^ (13 * N + 20) := by
+    rw [← Real.rpow_natCast ((q₀ : ℝ) ^ _) N, ← Real.rpow_mul hq₀_rpos.le]
+    have hexp : ((13 : ℝ) + (20 : ℝ) * (1 / (N : ℝ))) * (N : ℝ) = ((13 * N + 20 : ℕ) : ℝ) := by
+      push_cast; field_simp [hN_rpos.ne']
+    rw [hexp, Real.rpow_natCast]
+  have hR : (M ^ 3 * ((q₁ * q₂ : ℕ) : ℝ) ^ (3 + 3 * (1 / (N : ℝ))) *
+        (q₀ : ℝ) ^ ((13 : ℝ) + (20 : ℝ) * (1 / (N : ℝ)))) ^ N =
+      (M ^ (3 * N) * ((q₁ * q₂ : ℕ) : ℝ) ^ (3 * (N + 1))) * (q₀ : ℝ) ^ (13 * N + 20) := by
+    rw [mul_pow, mul_pow, ← pow_mul, hq12_rpow, hq0_rpow]
+  rw [hL, hR] at hpowN
+  exact lt_of_mul_lt_mul_right hpowN (by positivity)
+
+/-- Helper privé générique de fermeture `e₀ = 3` : combine
+`(q₀ : ℝ) ^ (N - 20) < M ^ (3 * N) * (q₁ * q₂) ^ (3 * (N + 1))` avec
+`((q₁ * q₂ : ℕ) : ℝ) ^ D < M ^ Pm * (q₀ : ℝ) ^ Pq` pour obtenir `(radical P.index : ℝ) < M ^ E`. -/
+private theorem e0_three_from_q12_pow_e34
+    {q₁₂ q₀ rad M : ℝ} (hq₀_pos : 0 < q₀) (hq12_nn : 0 ≤ q₁₂) (hM1 : 1 ≤ M)
+    (hrad_eq : rad = q₁₂ * q₀)
+    {N D Pm Pq E : ℕ} (hN21 : 21 ≤ N) (hD_pos : 0 < D)
+    (hq0_bd : q₀ ^ (N - 20) < M ^ (3 * N) * q₁₂ ^ (3 * (N + 1)))
+    (hq12_bd : q₁₂ ^ D < M ^ Pm * q₀ ^ Pq)
+    (hDelta_pos : 0 < (N - 20) * D - 3 * (N + 1) * Pq)
+    (hE_ineq : Pm * ((N - 20) * D - 3 * (N + 1) * Pq) +
+        (D + Pq) * (3 * N * D + 3 * (N + 1) * Pm) ≤
+      E * (D * ((N - 20) * D - 3 * (N + 1) * Pq))) :
+    rad < M ^ E := by
+  have hM_pos : 0 < M := lt_of_lt_of_le zero_lt_one hM1
+  have hrad_nn : 0 ≤ rad := hrad_eq ▸ mul_nonneg hq12_nn hq₀_pos.le
+  set Delta : ℕ := (N - 20) * D - 3 * (N + 1) * Pq
+  set Q_M : ℕ := 3 * N * D + 3 * (N + 1) * Pm
+  have hq0_Delta : q₀ ^ Delta < M ^ Q_M := by
+    have h1 := pow_lt_pow_left₀ hq0_bd (by positivity) hD_pos.ne'
+    rw [← pow_mul, mul_pow, ← pow_mul q₁₂ (3 * (N + 1)) D, ← pow_mul M (3 * N) D] at h1
+    have h2 := pow_lt_pow_left₀ hq12_bd (pow_nonneg hq12_nn D) (by omega : 3 * (N + 1) ≠ 0)
+    rw [mul_pow, ← pow_mul q₁₂ D (3 * (N + 1)), ← pow_mul M Pm (3 * (N + 1)),
+      ← pow_mul q₀ Pq (3 * (N + 1)), mul_comm D (3 * (N + 1))] at h2
+    have hcomb := lt_trans h1 (mul_lt_mul_of_pos_left h2 (by positivity))
+    have hL : q₀ ^ ((N - 20) * D) = q₀ ^ Delta * q₀ ^ (Pq * (3 * (N + 1))) := by
+      rw [← pow_add]
+      refine congrArg (q₀ ^ ·) ?_
+      have hlt : 3 * (N + 1) * Pq < (N - 20) * D := Nat.lt_of_sub_pos hDelta_pos
+      dsimp only [Delta]
+      rw [mul_comm Pq (3 * (N + 1)), Nat.sub_add_cancel hlt.le]
+    have hM_c : M ^ (3 * N * D) * M ^ (Pm * (3 * (N + 1))) = M ^ Q_M := by
+      rw [← pow_add]; exact congrArg (M ^ ·) (by dsimp only [Q_M]; ring)
+    have hR : M ^ (3 * N * D) * (M ^ (Pm * (3 * (N + 1))) * q₀ ^ (Pq * (3 * (N + 1)))) =
+        M ^ Q_M * q₀ ^ (Pq * (3 * (N + 1))) := by
+      rw [← mul_assoc, hM_c]
+    rw [hL, hR] at hcomb
+    exact lt_of_mul_lt_mul_right hcomb (by positivity)
+  have hrad_D : rad ^ D < M ^ Pm * q₀ ^ (D + Pq) := by
+    rw [hrad_eq, mul_pow]
+    have h1 := mul_lt_mul_of_pos_right hq12_bd (pow_pos hq₀_pos D)
+    have hR : M ^ Pm * q₀ ^ Pq * q₀ ^ D = M ^ Pm * q₀ ^ (D + Pq) := by
+      rw [mul_assoc, ← pow_add, add_comm Pq D]
+    rwa [hR] at h1
+  have hrad_fin : rad ^ (D * Delta) < M ^ (Pm * Delta + (D + Pq) * Q_M) := by
+    have h1 := pow_lt_pow_left₀ hrad_D (pow_nonneg hrad_nn D) hDelta_pos.ne'
+    rw [← pow_mul] at h1
+    have hR1 : (M ^ Pm * q₀ ^ (D + Pq)) ^ Delta = M ^ (Pm * Delta) * (q₀ ^ Delta) ^ (D + Pq) := by
+      rw [mul_pow, ← pow_mul, ← pow_mul, ← pow_mul, mul_comm (D + Pq) Delta]
+    rw [hR1] at h1
+    have h2 := pow_lt_pow_left₀ hq0_Delta (pow_nonneg hq₀_pos.le Delta) (by omega : D + Pq ≠ 0)
+    have hcomb := lt_trans h1 (mul_lt_mul_of_pos_left h2 (by positivity))
+    rw [← pow_mul M Q_M (D + Pq)] at hcomb
+    have hM_c : M ^ (Pm * Delta) * M ^ (Q_M * (D + Pq)) = M ^ (Pm * Delta + (D + Pq) * Q_M) := by
+      rw [← pow_add]; exact congrArg (M ^ ·) (by ring)
+    rwa [hM_c] at hcomb
+  exact lt_pow_of_pow_lt_pow_mul_e34 hM1 (Nat.mul_pos hD_pos hDelta_pos) hrad_fin hE_ineq
+
+/-- Helper privé `sigma_2x2_q12_pow_e34` : résolution symétrique `2 × 2` pour `(e1_min ≤ e₁, e2_min ≤ e₂)` :
+`((q₁ * q₂ : ℕ) : ℝ) ^ (A₁ * A₂ - B * B) < M ^ (N * (A₁ + A₂ + 2 * B)) * (q₀ : ℝ) ^ (B * (A₁ + A₂ + 2 * B))`. -/
+private theorem sigma_2x2_q12_pow_e34
+    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
+    {q₁ q₂ q₀ e₁ e₂ : ℕ} (hq₁ : q₁.Prime) (hq₁3 : 3 ≤ q₁) (hq₂ : q₂.Prime) (hq₂3 : 3 ≤ q₂)
+    (hq₀ : q₀.Prime)
+    (hsupp₁ : ∀ r ∈ (σ 1 (q₁ ^ (2 * e₁))).primeFactors, r ∣ q₂ * q₀)
+    (hsupp₂ : ∀ r ∈ (σ 1 (q₂ ^ (2 * e₂))).primeFactors, r ∣ q₁ * q₀)
+    {e1_min e2_min N : ℕ} (he1 : e1_min ≤ e₁) (he2 : e2_min ≤ e₂)
+    (he1_1 : 1 ≤ e1_min) (he2_1 : 1 ≤ e2_min) (hN2 : 2 ≤ N)
+    (hB_A1 : N + 1 < (2 * e1_min + 1) * N - 2 * (N + 1))
+    (hB_A2 : N + 1 < (2 * e2_min + 1) * N - 2 * (N + 1)) :
+    let A₁ := (2 * e1_min + 1) * N - 2 * (N + 1)
+    let A₂ := (2 * e2_min + 1) * N - 2 * (N + 1)
+    let B := N + 1
+    let M := max (K (1 / (N : ℝ))) 1
+    ((q₁ * q₂ : ℕ) : ℝ) ^ (A₁ * A₂ - B * B) <
+      M ^ (N * (A₁ + A₂ + 2 * B)) * (q₀ : ℝ) ^ (B * (A₁ + A₂ + 2 * B)) := by
+  intro A₁ A₂ B M
+  have hN_pos : 0 < N := by omega
+  have hε_pos : (0 : ℝ) < 1 / (N : ℝ) := one_div_pos.mpr (Nat.cast_pos.mpr hN_pos)
+  have hK_pos : 0 < K (1 / (N : ℝ)) := (hABC (1 / (N : ℝ)) hε_pos).1
+  have hKM : K (1 / (N : ℝ)) ≤ M := le_max_left _ _
+  have hM_pos : 0 < M := lt_of_lt_of_le hK_pos hKM
+  have hq₁_pos : (0 : ℝ) < (q₁ : ℝ) := Nat.cast_pos.mpr hq₁.pos
+  have hq₂_pos : (0 : ℝ) < (q₂ : ℝ) := Nat.cast_pos.mpr hq₂.pos
+  have hq₀_pos : (0 : ℝ) < (q₀ : ℝ) := Nat.cast_pos.mpr hq₀.pos
+  have hq₁_abc := abc_sigma_pow_pair_e34 K hABC N hq₁ hq₁3 hq₂ hq₀ (by omega : 1 ≤ e₁) hN2 hsupp₁
+  have hq₂_abc := abc_sigma_pow_pair_e34 K hABC N hq₂ hq₂3 hq₁ hq₀ (by omega : 1 ≤ e₂) hN2 hsupp₂
+  have hA1_le : A₁ ≤ (2 * e₁ + 1) * N - 2 * (N + 1) := by
+    have hmul : (2 * e1_min + 1) * N ≤ (2 * e₁ + 1) * N := Nat.mul_le_mul_right N (by omega)
+    dsimp only [A₁]; omega
+  have hA2_le : A₂ ≤ (2 * e₂ + 1) * N - 2 * (N + 1) := by
+    have hmul : (2 * e2_min + 1) * N ≤ (2 * e₂ + 1) * N := Nat.mul_le_mul_right N (by omega)
+    dsimp only [A₂]; omega
+  have hq1_lt : (q₁ : ℝ) ^ A₁ < M ^ N * (q₂ : ℝ) ^ B * (q₀ : ℝ) ^ B := by
+    have h1 : (q₁ : ℝ) ^ A₁ ≤ (q₁ : ℝ) ^ ((2 * e₁ + 1) * N - 2 * (N + 1)) :=
+      pow_le_pow_right₀ (by exact_mod_cast hq₁.one_le) hA1_le
+    have h2 := lt_of_le_of_lt h1 hq₁_abc
+    have hKM_N : K (1 / (N : ℝ)) ^ N ≤ M ^ N := pow_le_pow_left₀ hK_pos.le hKM N
+    exact lt_of_lt_of_le h2 (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right hKM_N (by positivity)) (by positivity))
+  have hq2_lt : (q₂ : ℝ) ^ A₂ < M ^ N * (q₁ : ℝ) ^ B * (q₀ : ℝ) ^ B := by
+    have h1 : (q₂ : ℝ) ^ A₂ ≤ (q₂ : ℝ) ^ ((2 * e₂ + 1) * N - 2 * (N + 1)) :=
+      pow_le_pow_right₀ (by exact_mod_cast hq₂.one_le) hA2_le
+    have h2 := lt_of_le_of_lt h1 hq₂_abc
+    have hKM_N : K (1 / (N : ℝ)) ^ N ≤ M ^ N := pow_le_pow_left₀ hK_pos.le hKM N
+    exact lt_of_lt_of_le h2 (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right hKM_N (by positivity)) (by positivity))
+  set D : ℕ := A₁ * A₂ - B * B
+  have hBB_le : B * B ≤ A₁ * A₂ := Nat.le_of_lt (Nat.mul_lt_mul'' hB_A1 hB_A2)
+  have hA1_pos : 0 < A₁ := by omega
+  have hA2_pos : 0 < A₂ := by omega
+  have hB_pos : 0 < B := by omega
+  have hq1_elim : (q₁ : ℝ) ^ D < M ^ (N * (A₂ + B)) * (q₀ : ℝ) ^ (B * (A₂ + B)) := by
+    have hp1 := pow_lt_pow_left₀ hq1_lt (by positivity) hA2_pos.ne'
+    rw [← pow_mul, mul_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul] at hp1
+    have hp2 := pow_lt_pow_left₀ hq2_lt (by positivity) hB_pos.ne'
+    rw [← pow_mul, mul_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul, mul_comm A₂ B] at hp2
+    have hcomb := lt_trans hp1 (mul_lt_mul_of_pos_right
+      (mul_lt_mul_of_pos_left hp2 (by positivity)) (by positivity))
+    have hL : (q₁ : ℝ) ^ (A₁ * A₂) = (q₁ : ℝ) ^ D * (q₁ : ℝ) ^ (B * B) := by
+      rw [← pow_add]; exact congrArg ((q₁ : ℝ) ^ ·) (by dsimp only [D]; omega)
+    have hR : M ^ (N * A₂) * (M ^ (N * B) * (q₁ : ℝ) ^ (B * B) * (q₀ : ℝ) ^ (B * B)) *
+        (q₀ : ℝ) ^ (B * A₂) =
+        (M ^ (N * (A₂ + B)) * (q₀ : ℝ) ^ (B * (A₂ + B))) * (q₁ : ℝ) ^ (B * B) := by
+      have hM_c : M ^ (N * A₂) * M ^ (N * B) = M ^ (N * (A₂ + B)) := by
+        rw [← pow_add]; exact congrArg (M ^ ·) (by ring)
+      have hq_c : (q₀ : ℝ) ^ (B * B) * (q₀ : ℝ) ^ (B * A₂) = (q₀ : ℝ) ^ (B * (A₂ + B)) := by
+        rw [← pow_add]; exact congrArg ((q₀ : ℝ) ^ ·) (by ring)
+      calc
+        M ^ (N * A₂) * (M ^ (N * B) * (q₁ : ℝ) ^ (B * B) * (q₀ : ℝ) ^ (B * B)) *
+            (q₀ : ℝ) ^ (B * A₂)
+            = (M ^ (N * A₂) * M ^ (N * B)) * ((q₀ : ℝ) ^ (B * B) * (q₀ : ℝ) ^ (B * A₂)) *
+                (q₁ : ℝ) ^ (B * B) := by ring
+        _ = (M ^ (N * (A₂ + B)) * (q₀ : ℝ) ^ (B * (A₂ + B))) * (q₁ : ℝ) ^ (B * B) := by
+            rw [hM_c, hq_c]
+    rw [hL, hR] at hcomb
+    exact lt_of_mul_lt_mul_right hcomb (by positivity)
+  have hq2_elim : (q₂ : ℝ) ^ D < M ^ (N * (A₁ + B)) * (q₀ : ℝ) ^ (B * (A₁ + B)) := by
+    have hp2 := pow_lt_pow_left₀ hq2_lt (by positivity) hA1_pos.ne'
+    rw [← pow_mul, mul_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul] at hp2
+    have hp1 := pow_lt_pow_left₀ hq1_lt (by positivity) hB_pos.ne'
+    rw [← pow_mul, mul_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul, mul_comm A₁ B] at hp1
+    have hcomb := lt_trans hp2 (mul_lt_mul_of_pos_right
+      (mul_lt_mul_of_pos_left hp1 (by positivity)) (by positivity))
+    have hL : (q₂ : ℝ) ^ (A₂ * A₁) = (q₂ : ℝ) ^ D * (q₂ : ℝ) ^ (B * B) := by
+      rw [← pow_add]; exact congrArg ((q₂ : ℝ) ^ ·) (by dsimp only [D]; rw [mul_comm A₂ A₁]; omega)
+    have hR : M ^ (N * A₁) * (M ^ (N * B) * (q₂ : ℝ) ^ (B * B) * (q₀ : ℝ) ^ (B * B)) *
+        (q₀ : ℝ) ^ (B * A₁) =
+        (M ^ (N * (A₁ + B)) * (q₀ : ℝ) ^ (B * (A₁ + B))) * (q₂ : ℝ) ^ (B * B) := by
+      have hM_c : M ^ (N * A₁) * M ^ (N * B) = M ^ (N * (A₁ + B)) := by
+        rw [← pow_add]; exact congrArg (M ^ ·) (by ring)
+      have hq_c : (q₀ : ℝ) ^ (B * B) * (q₀ : ℝ) ^ (B * A₁) = (q₀ : ℝ) ^ (B * (A₁ + B)) := by
+        rw [← pow_add]; exact congrArg ((q₀ : ℝ) ^ ·) (by ring)
+      calc
+        M ^ (N * A₁) * (M ^ (N * B) * (q₂ : ℝ) ^ (B * B) * (q₀ : ℝ) ^ (B * B)) *
+            (q₀ : ℝ) ^ (B * A₁)
+            = (M ^ (N * A₁) * M ^ (N * B)) * ((q₀ : ℝ) ^ (B * B) * (q₀ : ℝ) ^ (B * A₁)) *
+                (q₂ : ℝ) ^ (B * B) := by ring
+        _ = (M ^ (N * (A₁ + B)) * (q₀ : ℝ) ^ (B * (A₁ + B))) * (q₂ : ℝ) ^ (B * B) := by
+            rw [hM_c, hq_c]
+    rw [hL, hR] at hcomb
+    exact lt_of_mul_lt_mul_right hcomb (by positivity)
+  rw [Nat.cast_mul, mul_pow]
+  have hmul := mul_lt_mul'' hq1_elim hq2_elim (by positivity) (by positivity)
+  have hM_c : M ^ (N * (A₂ + B)) * M ^ (N * (A₁ + B)) = M ^ (N * (A₁ + A₂ + 2 * B)) := by
+    rw [← pow_add]; exact congrArg (M ^ ·) (by ring)
+  have hq_c : (q₀ : ℝ) ^ (B * (A₂ + B)) * (q₀ : ℝ) ^ (B * (A₁ + B)) =
+      (q₀ : ℝ) ^ (B * (A₁ + A₂ + 2 * B)) := by
+    rw [← pow_add]; exact congrArg ((q₀ : ℝ) ^ ·) (by ring)
+  have hR_eq : M ^ (N * (A₂ + B)) * (q₀ : ℝ) ^ (B * (A₂ + B)) *
+      (M ^ (N * (A₁ + B)) * (q₀ : ℝ) ^ (B * (A₁ + B))) =
+      M ^ (N * (A₁ + A₂ + 2 * B)) * (q₀ : ℝ) ^ (B * (A₁ + A₂ + 2 * B)) := by
+    calc
+      M ^ (N * (A₂ + B)) * (q₀ : ℝ) ^ (B * (A₂ + B)) *
+          (M ^ (N * (A₁ + B)) * (q₀ : ℝ) ^ (B * (A₁ + B)))
+          = (M ^ (N * (A₂ + B)) * M ^ (N * (A₁ + B))) *
+              ((q₀ : ℝ) ^ (B * (A₂ + B)) * (q₀ : ℝ) ^ (B * (A₁ + B))) := by ring
+      _ = M ^ (N * (A₁ + A₂ + 2 * B)) * (q₀ : ℝ) ^ (B * (A₁ + A₂ + 2 * B)) := by rw [hM_c, hq_c]
+  rwa [hR_eq] at hmul
+
+/-- Helper privé `nl_q1_q2_lt_M96_pow9_e34` : factorisation Nagell–Ljunggren `1 + (q₂ - 1) q₁^a = q₂^3`
+(`3 ≤ a`) pour `e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2))`, donnant `((q₁ * q₂ : ℕ) : ℝ) < M₉₆ ^ 9`. -/
+private theorem nl_q1_q2_lt_M96_pow9_e34
+    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
+    {q₁ q₂ q₀ : ℕ} (hq₁_p : q₁.Prime) (hq₂_p : q₂.Prime) (hq₂_ge3 : 3 ≤ q₂)
+    (hq₀_p : q₀.Prime) (hq₁₂ : q₁ < q₂)
+    (hsupp₂ : ∀ r ∈ (σ 1 (q₂ ^ 2)).primeFactors, r ∣ q₁ * q₀)
+    (hndvd_q0 : ¬ (q₀ ∣ σ 1 (q₂ ^ 2))) :
+    ((q₁ * q₂ : ℕ) : ℝ) < (max (K (1 / 96)) 1) ^ 9 := by
+  set M₉₆ : ℝ := max (K (1 / 96)) 1
+  have hM96_1 : (1 : ℝ) ≤ M₉₆ := le_max_right _ _
+  have hK96_pos : 0 < K (1 / 96) := (hABC (1 / 96) (by norm_num)).1
+  set S₂ := σ 1 (q₂ ^ 2)
+  have hS₂_pos : 0 < S₂ := sigma_prime_pow_pos_e34 hq₂_p 2
+  set a := S₂.factorization q₁
+  have hS₂_sub : S₂.primeFactors ⊆ {q₁} := by
+    intro r hr
+    have hr_p := Nat.prime_of_mem_primeFactors hr
+    rcases hr_p.dvd_mul.mp (hsupp₂ r hr) with h1 | h0
+    · rw [(Nat.prime_dvd_prime_iff_eq hr_p hq₁_p).mp h1]; simp
+    · exfalso
+      have hr_eq : r = q₀ := (Nat.prime_dvd_prime_iff_eq hr_p hq₀_p).mp h0
+      exact hndvd_q0 (hr_eq ▸ Nat.dvd_of_mem_primeFactors hr)
+  have hS₂_eq : σ 1 (q₂ ^ 2) = q₁ ^ a := by
+    have hprod := (Nat.prod_factorization_pow_eq_self hS₂_pos.ne').symm
+    change S₂ = ∏ r ∈ S₂.factorization.support, r ^ S₂.factorization r at hprod
+    rw [Nat.support_factorization] at hprod
+    have hprod_big : ∏ r ∈ S₂.primeFactors, r ^ S₂.factorization r =
+        ∏ r ∈ ({q₁} : Finset ℕ), r ^ S₂.factorization r := by
+      refine Finset.prod_subset hS₂_sub fun r _ hr_nmem ↦ ?_
+      have h0 : S₂.factorization r = 0 :=
+        Finsupp.notMem_support_iff.mp (by rwa [Nat.support_factorization])
+      rw [h0, pow_zero]
+    have h1 : S₂ = q₁ ^ a := by rw [hprod, hprod_big, Finset.prod_singleton]
+    exact h1
+  have ha3 : 3 ≤ a := by
+    by_contra hlt
+    have hle : q₁ ^ a ≤ q₁ ^ 2 := Nat.pow_le_pow_right hq₁_p.one_le (by omega)
+    rw [← hS₂_eq, (t5_cubic_eisenstein_descent hq₂_p).1] at hle
+    nlinarith
+  have heq_nl : 1 + (q₂ - 1) * q₁ ^ a = q₂ ^ 3 := by
+    rw [← hS₂_eq]; exact one_add_pred_mul_sigma_one_prime_pow hq₂_p 2
+  set B : ℕ := (q₂ - 1) * q₁ * q₂
+  have hB_pos : 0 < B := Nat.mul_pos (Nat.mul_pos (by omega) hq₁_p.pos) hq₂_p.pos
+  have hrad_nl : radical (1 * ((q₂ - 1) * q₁ ^ a) * q₂ ^ 3) ≤ B := by
+    refine radical_le_of_primeFactors_dvd hB_pos fun r hr ↦ ?_
+    have hr_p := Nat.prime_of_mem_primeFactors hr
+    have hr_dvd : r ∣ ((q₂ - 1) * q₁ ^ a) * q₂ ^ 3 := by
+      simpa only [one_mul] using Nat.dvd_of_mem_primeFactors hr
+    rcases hr_p.dvd_mul.mp hr_dvd with hrb | hrq
+    · rcases hr_p.dvd_mul.mp hrb with hr1 | hrq1
+      · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hr1 q₁) q₂
+      · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (hr_p.dvd_of_dvd_pow hrq1) (q₂ - 1)) q₂
+    · exact dvd_mul_of_dvd_right (hr_p.dvd_of_dvd_pow hrq) _
+  have hB3_lt : B ^ 3 < q₂ ^ 8 := by
+    have hq1_3 : q₁ ^ 3 ≤ q₁ ^ a := Nat.pow_le_pow_right hq₁_p.pos ha3
+    have hmul1 : (q₂ - 1) * q₁ ^ a < q₂ ^ 3 := by omega
+    have hmul2 : (q₂ - 1) ^ 2 < q₂ ^ 2 := Nat.pow_lt_pow_left (by omega : q₂ - 1 < q₂) (by decide)
+    calc
+      B ^ 3 = (q₂ - 1) ^ 2 * ((q₂ - 1) * q₁ ^ 3) * q₂ ^ 3 := by dsimp only [B]; ring
+      _ ≤ (q₂ - 1) ^ 2 * ((q₂ - 1) * q₁ ^ a) * q₂ ^ 3 :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hq1_3))
+      _ < q₂ ^ 2 * q₂ ^ 3 * q₂ ^ 3 :=
+        Nat.mul_lt_mul_of_pos_right (Nat.mul_lt_mul_of_lt_of_lt hmul2 hmul1) (pow_pos hq₂_p.pos 3)
+      _ = q₂ ^ 8 := by ring
+  have habc := abc_nat_pow_of_effective_abc K hABC 96 Nat.zero_lt_one
+    (Nat.mul_pos (by omega) (pow_pos hq₁_p.pos a)) heq_nl (Nat.coprime_one_left _) hrad_nl
+    (by decide : 0 < 96)
+  have hB_pow : (B : ℝ) ^ (96 + 1) < (q₂ : ℝ) ^ (8 * 97 / 3 + 1) := by
+    have hB3_r : ((B ^ 3 : ℕ) : ℝ) < (q₂ : ℝ) ^ 8 := by exact_mod_cast hB3_lt
+    have h1 : (B : ℝ) ^ (3 * 97) < (q₂ : ℝ) ^ (8 * 97) := by
+      have h' := pow_lt_pow_left₀ hB3_r (Nat.cast_nonneg _) (by decide : 97 ≠ 0)
+      rw [Nat.cast_pow, ← pow_mul, ← pow_mul] at h'; exact h'
+    have h2 : (B : ℝ) ^ (3 * 97) < ((q₂ : ℝ) ^ (8 * 97 / 3 + 1)) ^ 3 := by
+      have hle : (q₂ : ℝ) ^ (8 * 97) ≤ (q₂ : ℝ) ^ ((8 * 97 / 3 + 1) * 3) :=
+        pow_le_pow_right₀ (by exact_mod_cast hq₂_p.one_le) (by decide)
+      rw [← pow_mul]; exact lt_of_lt_of_le h1 hle
+    rw [show (B : ℝ) ^ (3 * 97) = ((B : ℝ) ^ 97) ^ 3 by ring] at h2
+    exact lt_of_pow_lt_pow_left₀ 3 (by positivity) h2
+  have hq2_96 : (q₂ : ℝ) ^ 288 < M₉₆ ^ 96 * (q₂ : ℝ) ^ 259 := by
+    have h1 : ((q₂ ^ 3 : ℕ) : ℝ) ^ 96 < M₉₆ ^ 96 * (B : ℝ) ^ 97 :=
+      lt_of_lt_of_le habc (mul_le_mul_of_nonneg_right
+        (pow_le_pow_left₀ hK96_pos.le (le_max_left _ _) 96) (by positivity))
+    have h2 := lt_trans h1 (mul_lt_mul_of_pos_left hB_pow (by positivity))
+    simpa only [Nat.cast_pow, ← pow_mul, show 3 * 96 = 288 by decide,
+      show 8 * 97 / 3 + 1 = 259 by decide] using h2
+  have hq2_29 : (q₂ : ℝ) ^ 29 < M₉₆ ^ 96 := by
+    have hL : (q₂ : ℝ) ^ 288 = (q₂ : ℝ) ^ 29 * (q₂ : ℝ) ^ 259 := by ring
+    rw [hL] at hq2_96
+    exact lt_of_mul_lt_mul_right hq2_96 (by positivity)
+  have hq12_sq : ((q₁ * q₂ : ℕ) : ℝ) < (q₂ : ℝ) ^ 2 := by
+    have h1 : q₁ * q₂ < q₂ ^ 2 := by rw [sq]; exact Nat.mul_lt_mul_of_pos_right hq₁₂ hq₂_p.pos
+    exact_mod_cast h1
+  have hq12_29 : ((q₁ * q₂ : ℕ) : ℝ) ^ 29 < M₉₆ ^ (2 * 96) := by
+    have h1 := pow_lt_pow_left₀ hq12_sq (Nat.cast_nonneg _) (by decide : 29 ≠ 0)
+    have h2 := pow_lt_pow_left₀ hq2_29 (by positivity) (by decide : 2 ≠ 0)
+    rw [← pow_mul, mul_comm 2 29, pow_mul] at h1
+    rw [← pow_mul M₉₆ 96 2, show 96 * 2 = 2 * 96 by decide] at h2
+    exact lt_trans h1 h2
+  exact lt_pow_of_pow_lt_pow_mul_e34 hM96_1 (by decide) hq12_29 (by decide)
+
+/-- **[Bloc 3 — Thm 2 (`A3.1–A3.4` — compression raffinée `e₀ = 3` pour TOUT `g ≥ 1`)]** :
+Sous `EffectiveABCConjectureStmt K`, dans `ω(d) = 3, q₀ = q_max, e₀ = 3` (sans `g ∣ 7`) :
+- `5 ≤ e₂`: `(radical P.index : ℝ) < M₉₆ ^ 492 ∧ (radical P.index : ℝ) < M₄₈₀ ^ 56` ;
+- `e₂ = 4 ∧ (e₁ = 1 ∨ 5 ≤ e₁)`: `(radical P.index : ℝ) < M₄₈₀ ^ 141` ;
+- `e₂ = 3 ∧ 7 ≤ e₁`: `(radical P.index : ℝ) < M₄₈₀ ^ 745` ;
+- `e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2))`: `(radical P.index : ℝ) < M₉₆ ^ 48`. -/
+theorem alpha_one_omega_three_e0_three_any_g_refined_compression_abc
+    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
+    (hα1 : P.α = 1) (q₁ q₂ q₀ : ℕ) (hq₁₂ : q₁ < q₂) (hq₂₀ : q₂ < q₀)
+    (hpf_d : P.index.primeFactors = {q₁, q₂, q₀})
+    (hq₀ : q₀ ∈ P.m.primeFactors) (hp_dvd : P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)))
+    (he3 : P.m.factorization q₀ = 3) :
+    let e₁ := P.m.factorization q₁
+    let e₂ := P.m.factorization q₂
+    let M₉₆ : ℝ := max (K (1 / 96)) 1
+    let M₄₈₀ : ℝ := max (K (1 / 480)) 1
+    (5 ≤ e₂ → (radical P.index : ℝ) < M₉₆ ^ 492 ∧ (radical P.index : ℝ) < M₄₈₀ ^ 56) ∧
+    (e₂ = 4 ∧ (e₁ = 1 ∨ 5 ≤ e₁) → (radical P.index : ℝ) < M₄₈₀ ^ 141) ∧
+    (e₂ = 3 ∧ 7 ≤ e₁ → (radical P.index : ℝ) < M₄₈₀ ^ 745) ∧
+    (e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2)) → (radical P.index : ℝ) < M₉₆ ^ 48) := by
+  intro e₁ e₂ M₉₆ M₄₈₀
+  have hd_pos : 0 < P.index := index_pos_e34 P
+  have hd_odd := index_odd_e34 hodd P
+  have hq₁_d : q₁ ∈ P.index.primeFactors := by rw [hpf_d]; simp only [Finset.mem_insert, true_or]
+  have hq₂_d : q₂ ∈ P.index.primeFactors := by
+    rw [hpf_d]; simp only [Finset.mem_insert, Finset.mem_singleton, true_or, or_true]
+  have hq₀_d : q₀ ∈ P.index.primeFactors := q0_mem_index_pf_e34 hodd P hα1 hq₀ hp_dvd
+  have hq₁_p : q₁.Prime := Nat.prime_of_mem_primeFactors hq₁_d
+  have hq₂_p : q₂.Prime := Nat.prime_of_mem_primeFactors hq₂_d
+  have hq₀_p : q₀.Prime := Nat.prime_of_mem_primeFactors hq₀
+  have hq₁_o : Odd q₁ := odd_of_dvd_odd_e34 hd_odd (Nat.dvd_of_mem_primeFactors hq₁_d)
+  have hq₂_o : Odd q₂ := odd_of_dvd_odd_e34 hd_odd (Nat.dvd_of_mem_primeFactors hq₂_d)
+  have hq₁_ge3 : 3 ≤ q₁ := by have := hq₁_p.two_le; have := Nat.odd_iff.mp hq₁_o; omega
+  have hq₂_ge3 : 3 ≤ q₂ := by have := hq₂_p.two_le; have := Nat.odd_iff.mp hq₂_o; omega
+  obtain ⟨hq₁_m, he₁_pos⟩ := prime_dvd_m_of_dvd_index_e34 P hq₁_d
+  obtain ⟨hq₂_m, he₂_pos⟩ := prime_dvd_m_of_dvd_index_e34 P hq₂_d
+  have hσ₁_dvd_d : σ 1 (q₁ ^ (2 * e₁)) ∣ P.index :=
+    sigma_prime_pow_dvd_index_of_ne_e34 hodd hperf P hα1 hq₀ hp_dvd hq₁_m (by omega)
+  have hσ₂_dvd_d : σ 1 (q₂ ^ (2 * e₂)) ∣ P.index :=
+    sigma_prime_pow_dvd_index_of_ne_e34 hodd hperf P hα1 hq₀ hp_dvd hq₂_m (by omega)
+  have hsupp₁ : ∀ r ∈ (σ 1 (q₁ ^ (2 * e₁))).primeFactors, r ∣ q₂ * q₀ := by
+    intro r hr
+    have hr_p := Nat.prime_of_mem_primeFactors hr
+    have hr_σ := Nat.dvd_of_mem_primeFactors hr
+    have hr_d : r ∈ P.index.primeFactors :=
+      Nat.mem_primeFactors.mpr ⟨hr_p, dvd_trans hr_σ hσ₁_dvd_d, hd_pos.ne'⟩
+    rw [hpf_d, Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton] at hr_d
+    rcases hr_d with rfl | rfl | rfl
+    · exfalso
+      exact hr_p.not_dvd_one
+        (by rw [← (coprime_prime_sigma_one_prime_pow hq₁_p (2 * e₁)).gcd_eq_one]
+            exact Nat.dvd_gcd dvd_rfl hr_σ)
+    · exact dvd_mul_right _ _
+    · exact dvd_mul_left _ _
+  have hsupp₂ : ∀ r ∈ (σ 1 (q₂ ^ (2 * e₂))).primeFactors, r ∣ q₁ * q₀ := by
+    intro r hr
+    have hr_p := Nat.prime_of_mem_primeFactors hr
+    have hr_σ := Nat.dvd_of_mem_primeFactors hr
+    have hr_d : r ∈ P.index.primeFactors :=
+      Nat.mem_primeFactors.mpr ⟨hr_p, dvd_trans hr_σ hσ₂_dvd_d, hd_pos.ne'⟩
+    rw [hpf_d, Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton] at hr_d
+    rcases hr_d with rfl | rfl | rfl
+    · exact dvd_mul_right _ _
+    · exfalso
+      exact hr_p.not_dvd_one
+        (by rw [← (coprime_prime_sigma_one_prime_pow hq₂_p (2 * e₂)).gcd_eq_one]
+            exact Nat.dvd_gcd dvd_rfl hr_σ)
+    · exact dvd_mul_left _ _
+  have hrad_eq : radical P.index = q₁ * q₂ * q₀ := by
+    unfold radical
+    rw [hpf_d,
+      Finset.prod_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
+      Finset.prod_insert (by simp only [Finset.mem_singleton]; omega),
+      Finset.prod_singleton, mul_assoc]
+  have hrad_r_eq : (radical P.index : ℝ) = ((q₁ * q₂ : ℕ) : ℝ) * (q₀ : ℝ) := by
+    rw [hrad_eq, Nat.cast_mul]
+  have hq₀_rpos : (0 : ℝ) < (q₀ : ℝ) := Nat.cast_pos.mpr hq₀_p.pos
+  have hM96_1 : (1 : ℝ) ≤ M₉₆ := le_max_right _ _
+  have hM480_1 : (1 : ℝ) ≤ M₄₈₀ := le_max_right _ _
+  have hK96_pos : 0 < K (1 / 96) := (hABC (1 / 96) (by norm_num)).1
+  have hK480_pos : 0 < K (1 / 480) := (hABC (1 / 480) (by norm_num)).1
+  have hq0_96 : (q₀ : ℝ) ^ (96 - 20) < M₉₆ ^ (3 * 96) * ((q₁ * q₂ : ℕ) : ℝ) ^ (3 * (96 + 1)) := by
+    simpa only [Nat.cast_ofNat] using e0_three_elim_g_pow_e34 K hABC hodd hperf P hα1 hq₁₂ hq₂₀
+      hpf_d hq₀ hp_dvd he3 96 (by decide)
+  have hq0_480 : (q₀ : ℝ) ^ (480 - 20) < M₄₈₀ ^ (3 * 480) * ((q₁ * q₂ : ℕ) : ℝ) ^ (3 * (480 + 1)) := by
+    simpa only [Nat.cast_ofNat] using e0_three_elim_g_pow_e34 K hABC hodd hperf P hα1 hq₁₂ hq₂₀
+      hpf_d hq₀ hp_dvd he3 480 (by decide)
+  have hA3_1 : 5 ≤ e₂ → (radical P.index : ℝ) < M₉₆ ^ 492 ∧ (radical P.index : ℝ) < M₄₈₀ ^ 56 := by
+    intro he2_5
+    have hcore : ∀ (N E : ℕ) (M : ℝ), 21 ≤ N → M = max (K (1 / (N : ℝ))) 1 →
+        (q₀ : ℝ) ^ (N - 20) < M ^ (3 * N) * ((q₁ * q₂ : ℕ) : ℝ) ^ (3 * (N + 1)) →
+        0 < (N - 20) * (8 * N - 3) - 3 * (N + 1) * (2 * (N + 1)) →
+        (2 * N) * ((N - 20) * (8 * N - 3) - 3 * (N + 1) * (2 * (N + 1))) +
+            ((8 * N - 3) + 2 * (N + 1)) * (3 * N * (8 * N - 3) + 3 * (N + 1) * (2 * N)) ≤
+          E * ((8 * N - 3) * ((N - 20) * (8 * N - 3) - 3 * (N + 1) * (2 * (N + 1)))) →
+        (radical P.index : ℝ) < M ^ E := by
+      intro N E M hN21 hM_eq hq0_bd hDelta_pos hE_ineq
+      have hN_pos : 0 < N := by omega
+      have hε_pos : (0 : ℝ) < 1 / (N : ℝ) := one_div_pos.mpr (Nat.cast_pos.mpr hN_pos)
+      have hK_pos : 0 < K (1 / (N : ℝ)) := (hABC (1 / (N : ℝ)) hε_pos).1
+      have hM1 : (1 : ℝ) ≤ M := hM_eq ▸ le_max_right _ _
+      have hKM : K (1 / (N : ℝ)) ≤ M := hM_eq ▸ le_max_left _ _
+      have hq2_abc := abc_sigma_pow_pair_e34 K hABC N hq₂_p hq₂_ge3 hq₁_p hq₀_p
+        (by omega : 1 ≤ e₂) (by omega : 2 ≤ N) hsupp₂
+      have hq2_pow_le : (q₂ : ℝ) ^ (11 * N - 2 * (N + 1)) ≤
+          (q₂ : ℝ) ^ ((2 * e₂ + 1) * N - 2 * (N + 1)) := by
+        refine pow_le_pow_right₀ (by exact_mod_cast hq₂_p.one_le) ?_
+        have hmul : 11 * N ≤ (2 * e₂ + 1) * N := Nat.mul_le_mul_right N (by omega)
+        omega
+      have hq2_M : (q₂ : ℝ) ^ (11 * N - 2 * (N + 1)) < M ^ N * (q₂ : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (N + 1) := by
+        have h1 := lt_of_le_of_lt hq2_pow_le hq2_abc
+        have hK_M : K (1 / (N : ℝ)) ^ N ≤ M ^ N := pow_le_pow_left₀ hK_pos.le hKM N
+        have hq1_lt : (q₁ : ℝ) ^ (N + 1) < (q₂ : ℝ) ^ (N + 1) := by
+          have : q₁ ^ (N + 1) < q₂ ^ (N + 1) := Nat.pow_lt_pow_left hq₁₂ (by omega)
+          exact_mod_cast this
+        calc
+          (q₂ : ℝ) ^ (11 * N - 2 * (N + 1))
+              < K (1 / (N : ℝ)) ^ N * (q₁ : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (N + 1) := h1
+          _ ≤ M ^ N * (q₁ : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (N + 1) :=
+              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK_M (by positivity)) (by positivity)
+          _ < M ^ N * (q₂ : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (N + 1) :=
+              mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hq1_lt (by positivity)) (by positivity)
+      have hq2_net : (q₂ : ℝ) ^ (8 * N - 3) < M ^ N * (q₀ : ℝ) ^ (N + 1) := by
+        have hL : (q₂ : ℝ) ^ (11 * N - 2 * (N + 1)) = (q₂ : ℝ) ^ (8 * N - 3) * (q₂ : ℝ) ^ (N + 1) := by
+          rw [← pow_add]; exact congrArg ((q₂ : ℝ) ^ ·) (by omega)
+        have hR : M ^ N * (q₂ : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (N + 1) =
+            (M ^ N * (q₀ : ℝ) ^ (N + 1)) * (q₂ : ℝ) ^ (N + 1) := by ring
+        rw [hL, hR] at hq2_M
+        exact lt_of_mul_lt_mul_right hq2_M (by positivity)
+      have hq12_D : ((q₁ * q₂ : ℕ) : ℝ) ^ (8 * N - 3) < M ^ (2 * N) * (q₀ : ℝ) ^ (2 * (N + 1)) := by
+        have hsq : ((q₁ * q₂ : ℕ) : ℝ) < (q₂ : ℝ) ^ 2 := by
+          have : q₁ * q₂ < q₂ ^ 2 := by rw [sq]; exact Nat.mul_lt_mul_of_pos_right hq₁₂ hq₂_p.pos
+          exact_mod_cast this
+        have h1 := pow_lt_pow_left₀ hsq (Nat.cast_nonneg _) (by omega : 8 * N - 3 ≠ 0)
+        have h2 := pow_lt_pow_left₀ hq2_net (by positivity) (by decide : 2 ≠ 0)
+        rw [← pow_mul, mul_comm 2 (8 * N - 3)] at h1
+        rw [mul_pow, ← pow_mul (q₂ : ℝ) (8 * N - 3) 2, ← pow_mul M N 2,
+          ← pow_mul (q₀ : ℝ) (N + 1) 2, mul_comm N 2, mul_comm (N + 1) 2] at h2
+        exact lt_trans h1 h2
+      exact e0_three_from_q12_pow_e34 hq₀_rpos (Nat.cast_nonneg _) hM1 hrad_r_eq
+        hN21 (by omega : 0 < 8 * N - 3) hq0_bd hq12_D hDelta_pos hE_ineq
+    exact ⟨hcore 96 492 M₉₆ (by decide) (by simp only [M₉₆, Nat.cast_ofNat]) hq0_96
+        (by norm_num) (by norm_num),
+      hcore 480 56 M₄₈₀ (by decide) (by simp only [M₄₈₀, Nat.cast_ofNat]) hq0_480
+        (by norm_num) (by norm_num)⟩
+  have hA3_2 : e₂ = 4 ∧ (e₁ = 1 ∨ 5 ≤ e₁) → (radical P.index : ℝ) < M₄₈₀ ^ 141 := by
+    rintro ⟨he2_4, he1_cases⟩
+    rcases he1_cases with he1_1 | he1_5
+    · have hsupp1_e1 : ∀ r : ℕ, r.Prime → r ∣ q₁ ^ 2 + q₁ + 1 → r = q₂ ∨ r = q₀ := by
+        intro r hrp hrd
+        have hσ1 : σ 1 (q₁ ^ (2 * e₁)) = q₁ ^ 2 + q₁ + 1 := by
+          rw [he1_1, mul_one]; exact (t5_cubic_eisenstein_descent hq₁_p).1
+        have hr_mem : r ∈ (σ 1 (q₁ ^ (2 * e₁))).primeFactors :=
+          Nat.mem_primeFactors.mpr ⟨hrp, hσ1.symm ▸ hrd, (sigma_prime_pow_pos_e34 hq₁_p _).ne'⟩
+        rcases hrp.dvd_mul.mp (hsupp₁ r hr_mem) with h2 | h0
+        · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hrp hq₂_p).mp h2)
+        · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hrp hq₀_p).mp h0)
+      rcases (e0_four_case_b_e11_impossible_e34 hq₁_p hq₁_o hq₂_p hq₀_p hq₁₂ hq₂₀ hsupp1_e1).1 with
+        hq2_eq | hq0_eq
+      · have hq1_sq : q₁ ^ 2 < q₂ := by rw [← hq2_eq]; omega
+        have hq2_abc := abc_sigma_pow_pair_e34 K hABC 480 hq₂_p hq₂_ge3 hq₁_p hq₀_p
+          (by omega : 1 ≤ e₂) (by decide : 2 ≤ 480) hsupp₂
+        have hq2_pow : (q₂ : ℝ) ^ 3358 < M₄₈₀ ^ 480 * (q₁ : ℝ) ^ 481 * (q₀ : ℝ) ^ 481 := by
+          have h1 : (q₂ : ℝ) ^ 3358 ≤ (q₂ : ℝ) ^ ((2 * e₂ + 1) * 480 - 2 * (480 + 1)) :=
+            pow_le_pow_right₀ (by exact_mod_cast hq₂_p.one_le) (by rw [he2_4])
+          have hK_M : K (1 / 480) ^ 480 ≤ M₄₈₀ ^ 480 := pow_le_pow_left₀ hK480_pos.le (le_max_left _ _) 480
+          have h2 : K (1 / 480) ^ 480 * (q₁ : ℝ) ^ 481 * (q₀ : ℝ) ^ 481 ≤
+              M₄₈₀ ^ 480 * (q₁ : ℝ) ^ 481 * (q₀ : ℝ) ^ 481 :=
+            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK_M (by positivity)) (by positivity)
+          exact lt_of_le_of_lt h1 (lt_of_lt_of_le (by simpa only [Nat.cast_ofNat] using hq2_abc) h2)
+        have hq2_net : (q₂ : ℝ) ^ 6235 < M₄₈₀ ^ 960 * (q₀ : ℝ) ^ 962 := by
+          have hsq := pow_lt_pow_left₀ hq2_pow (by positivity) (by decide : 2 ≠ 0)
+          have hq1_lt : (q₁ : ℝ) ^ 962 < (q₂ : ℝ) ^ 481 := by
+            have hq1_sq_r : (q₁ : ℝ) ^ 2 < (q₂ : ℝ) := by exact_mod_cast hq1_sq
+            have h1 := pow_lt_pow_left₀ hq1_sq_r (by positivity) (by decide : 481 ≠ 0)
+            rw [← pow_mul] at h1
+            rwa [show 2 * 481 = 962 by decide] at h1
+          have hR : (M₄₈₀ ^ 480 * (q₁ : ℝ) ^ 481 * (q₀ : ℝ) ^ 481) ^ 2 <
+              M₄₈₀ ^ 960 * (q₂ : ℝ) ^ 481 * (q₀ : ℝ) ^ 962 := by
+            rw [show (M₄₈₀ ^ 480 * (q₁ : ℝ) ^ 481 * (q₀ : ℝ) ^ 481) ^ 2 =
+                M₄₈₀ ^ 960 * (q₁ : ℝ) ^ 962 * (q₀ : ℝ) ^ 962 by ring]
+            exact mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hq1_lt (by positivity)) (by positivity)
+          have hlt := lt_trans hsq hR
+          rw [show ((q₂ : ℝ) ^ 3358) ^ 2 = (q₂ : ℝ) ^ 6235 * (q₂ : ℝ) ^ 481 by ring,
+            show M₄₈₀ ^ 960 * (q₂ : ℝ) ^ 481 * (q₀ : ℝ) ^ 962 =
+              (M₄₈₀ ^ 960 * (q₀ : ℝ) ^ 962) * (q₂ : ℝ) ^ 481 by ring] at hlt
+          exact lt_of_mul_lt_mul_right hlt (by positivity)
+        have hq12_D : ((q₁ * q₂ : ℕ) : ℝ) ^ 12470 < M₄₈₀ ^ 2880 * (q₀ : ℝ) ^ 2886 := by
+          have hsq : ((q₁ * q₂ : ℕ) : ℝ) ^ 2 < (q₂ : ℝ) ^ 3 := by
+            have h1 : (q₁ * q₂) ^ 2 < q₂ ^ 3 := by
+              calc
+                (q₁ * q₂) ^ 2 = q₁ ^ 2 * q₂ ^ 2 := by ring
+                _ < q₂ * q₂ ^ 2 := Nat.mul_lt_mul_of_pos_right hq1_sq (pow_pos hq₂_p.pos 2)
+                _ = q₂ ^ 3 := by ring
+            exact_mod_cast h1
+          have h1 := pow_lt_pow_left₀ hsq (by positivity) (by decide : 6235 ≠ 0)
+          have h2 := pow_lt_pow_left₀ hq2_net (by positivity) (by decide : 3 ≠ 0)
+          rw [← pow_mul, show 2 * 6235 = 12470 by decide] at h1
+          rw [← pow_mul, show 3 * 6235 = 6235 * 3 by decide] at h1
+          rw [mul_pow, ← pow_mul, ← pow_mul, ← pow_mul,
+            show 960 * 3 = 2880 by decide, show 962 * 3 = 2886 by decide] at h2
+          exact lt_trans h1 h2
+        exact e0_three_from_q12_pow_e34 hq₀_rpos (Nat.cast_nonneg _) hM480_1 hrad_r_eq
+          (by decide : 21 ≤ 480) (by decide : 0 < 12470) hq0_480 hq12_D (by norm_num) (by norm_num)
+      · have h3 : (radical P.index : ℝ) < M₄₈₀ ^ 3 := by
+          simpa only [Nat.cast_ofNat] using
+            phi3_q1_e2_ge_three_core_e34 K hABC hodd hperf P hα1 hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd
+              hq0_eq.symm (by dsimp only [e₂] at he2_4; rw [he2_4]; decide)
+              (le_refl 3) (by decide : 2 ≤ 480) (by decide) (by decide)
+        exact lt_of_lt_of_le h3 (pow_le_pow_right₀ hM480_1 (by decide : 3 ≤ 141))
+    · have h2x2 := sigma_2x2_q12_pow_e34 K hABC hq₁_p hq₁_ge3 hq₂_p hq₂_ge3 hq₀_p hsupp₁ hsupp₂
+        he1_5 (by rw [he2_4]) (by decide : 1 ≤ 5) (by decide : 1 ≤ 4) (by decide : 2 ≤ 480)
+        (by decide) (by decide)
+      dsimp only at h2x2
+      norm_num only at h2x2
+      exact e0_three_from_q12_pow_e34 hq₀_rpos (Nat.cast_nonneg _) hM480_1 hrad_r_eq
+        (by decide : 21 ≤ 480) (by norm_num) hq0_480 h2x2 (by norm_num) (by norm_num)
+  have hA3_3 : e₂ = 3 ∧ 7 ≤ e₁ → (radical P.index : ℝ) < M₄₈₀ ^ 745 := by
+    rintro ⟨he2_3, he1_7⟩
+    have h2x2 := sigma_2x2_q12_pow_e34 K hABC hq₁_p hq₁_ge3 hq₂_p hq₂_ge3 hq₀_p hsupp₁ hsupp₂
+      he1_7 (by rw [he2_3]) (by decide : 1 ≤ 7) (by decide : 1 ≤ 3) (by decide : 2 ≤ 480)
+      (by decide) (by decide)
+    dsimp only at h2x2
+    norm_num only at h2x2
+    exact e0_three_from_q12_pow_e34 hq₀_rpos (Nat.cast_nonneg _) hM480_1 hrad_r_eq
+      (by decide : 21 ≤ 480) (by norm_num) hq0_480 h2x2 (by norm_num) (by norm_num)
+  have hA3_4 : e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2)) → (radical P.index : ℝ) < M₉₆ ^ 48 := by
+    rintro ⟨he2_1, hndvd_q0⟩
+    have hsupp₂_sq : ∀ r ∈ (σ 1 (q₂ ^ 2)).primeFactors, r ∣ q₁ * q₀ := by
+      simpa only [he2_1, mul_one] using hsupp₂
+    have hq12_lt := nl_q1_q2_lt_M96_pow9_e34 K hABC hq₁_p hq₂_p hq₂_ge3 hq₀_p hq₁₂
+      hsupp₂_sq hndvd_q0
+    have hq12_pow1 : ((q₁ * q₂ : ℕ) : ℝ) ^ 1 < M₉₆ ^ 9 * (q₀ : ℝ) ^ 0 := by
+      simpa only [pow_one, pow_zero, mul_one] using hq12_lt
+    exact e0_three_from_q12_pow_e34 hq₀_rpos (Nat.cast_nonneg _) hM96_1 hrad_r_eq
+      (by decide : 21 ≤ 96) (by decide : 0 < 1) hq0_96 hq12_pow1 (by decide) (by decide)
+  exact ⟨hA3_1, hA3_2, hA3_3, hA3_4⟩
+
+/-! ### Bloc 4 — Prédicat `IsLockCOmegaThreeCapturedV3`, Enveloppe, Finitude 4-variantes & Anti-*spoof* -/
+
+private theorem exists_effective_abc_of_abc_e34 (hABC : ABCConjectureStmt) :
+    ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by
+  classical
+  refine ⟨fun ε ↦ if h : 0 < ε then (hABC ε h).choose else 1, fun ε hε ↦ ?_⟩
+  simp only [dite_eq_left, hε]
+  exact (hABC ε hε).choose_spec
+
+/-- **[Bloc 4 — Prédicat élargi `T13b` (`IsLockCOmegaThreeCapturedV3`)]** :
+Étend strictement `IsLockCOmegaThreeCapturedV2` (`T12`) sur `P.α = 1 ∧ omega P.index = 3` en
+incorporant toutes les strates Volet A (zéro `Poly = 0`) prouvées dans les Blocs 1–3 :
+- `e₀ = 3, g_unram = 1` (`g ∣ 2 * e₀ + 1`) ;
+- `e₀ = 4` Cas A (`P.p ∣ Φ₃(q₀)`) et Cas B (`c₁ = 0 ∨ c₂ = 0 ∨ e₁ = 1 ∨ (3 ≤ e₁, 2 ≤ e₂) ∨ (2 ≤ e₁, 3 ≤ e₂) ∨ (e₂ = 1, ¬(q₀ ∣ σ(q₂²)))`) ;
+- `q₀ = Φ₃(q₁) ∧ 3 ≤ e₂` (tout `e₀, g`) ;
+- `e₀ = 3` (tout `g ≥ 1`) : `5 ≤ e₂`, `e₂ = 4 ∧ (e₁ = 1 ∨ 5 ≤ e₁)`, `e₂ = 3 ∧ 7 ≤ e₁`, `e₂ = 1 ∧ ¬(q₀ ∣ σ(q₂²))`. -/
+@[expose] def IsLockCOmegaThreeCapturedV3 {n : ℕ} (P : OddPerfectParams n) (q₀ : ℕ) : Prop :=
+  IsLockCOmegaThreeCapturedV2 P q₀ ∨
+  (P.α = 1 ∧ omega P.index = 3 ∧
+    q₀ ∈ P.m.primeFactors ∧ P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) ∧
+    ∃ q₁ q₂ : ℕ, P.index.primeFactors = {q₁, q₂, q₀} ∧ q₁ < q₂ ∧ q₂ < q₀ ∧
+      let e₀ := P.m.factorization q₀
+      let e₁ := P.m.factorization q₁
+      let e₂ := P.m.factorization q₂
+      ((e₀ = 3 ∧ eulerGeneratorCofactor P q₀ ∣ 2 * e₀ + 1) ∨
+       (e₀ = 4 ∧
+         (P.p ∣ q₀ ^ 2 + q₀ + 1 ∨
+           (¬ (P.p ∣ q₀ ^ 2 + q₀ + 1) ∧
+             ((q₀ ^ 2 + q₀ + 1).factorization q₁ = 0 ∨
+              (q₀ ^ 2 + q₀ + 1).factorization q₂ = 0 ∨
+              e₁ = 1 ∨
+              (3 ≤ e₁ ∧ 2 ≤ e₂) ∨
+              (2 ≤ e₁ ∧ 3 ≤ e₂) ∨
+              (e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2))))))) ∨
+       (q₀ = q₁ ^ 2 + q₁ + 1 ∧ 3 ≤ e₂) ∨
+       (e₀ = 3 ∧
+         (5 ≤ e₂ ∨
+          (e₂ = 4 ∧ (e₁ = 1 ∨ 5 ≤ e₁)) ∨
+          (e₂ = 3 ∧ 7 ≤ e₁) ∨
+          (e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2)))))))
+
+/-- **[Bloc 4 — Thm 1 : Enveloppe explicite unifiée `rad(d)` sur `IsLockCOmegaThreeCapturedV3`]** :
+Pour tous `M₀, M₉₆, M₄₈₀` vérifiant `K (1 / 24) < M₀`, `max (K (1 / 96)) 1 ≤ M₉₆` et
+`max (K (1 / 480)) 1 ≤ M₄₈₀`, tout nombre parfait impair satisfaisant `IsLockCOmegaThreeCapturedV3 P q₀`
+vérifie `radical P.index < max (max (9 ^ 21 * M₀ ^ 17) (M₉₆ ^ 169)) (M₄₈₀ ^ 745)`. -/
+theorem lock_c_omega_three_captured_v3_explicit_rad_bound
+    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
+    (M₀ M₉₆ M₄₈₀ : ℕ) (hM₀ : K (1 / 24) < (M₀ : ℝ))
+    (hM₉₆ : max (K (1 / 96)) 1 ≤ (M₉₆ : ℝ))
+    (hM₄₈₀ : max (K (1 / 480)) 1 ≤ (M₄₈₀ : ℝ))
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
+    (q₀ : ℕ) (hcap : IsLockCOmegaThreeCapturedV3 P q₀) :
+    radical P.index < max (max (9 ^ 21 * M₀ ^ 17) (M₉₆ ^ 169)) (M₄₈₀ ^ 745) := by
+  have hK24_pos := (hABC (1 / 24) (by norm_num)).1
+  have hM₀_ge1 : 1 ≤ M₀ := Nat.cast_pos.mp (lt_trans hK24_pos hM₀)
+  have hM0_r1 : (1 : ℝ) ≤ (M₀ : ℝ) := by exact_mod_cast hM₀_ge1
+  have hM0_max : max (K (1 / 24)) 1 ≤ (M₀ : ℝ) := max_le hM₀.le hM0_r1
+  have hM96_ge1 : (1 : ℝ) ≤ (M₉₆ : ℝ) := le_trans (le_max_right _ _) hM₉₆
+  have hM480_ge1 : (1 : ℝ) ≤ (M₄₈₀ : ℝ) := le_trans (le_max_right _ _) hM₄₈₀
+  have hof_M0 : ∀ E : ℕ, E ≤ 17 → (radical P.index : ℝ) < (max (K (1 / 24)) 1) ^ E →
+      radical P.index < max (max (9 ^ 21 * M₀ ^ 17) (M₉₆ ^ 169)) (M₄₈₀ ^ 745) := by
+    intro E hE17 hrad
+    have h1 : (radical P.index : ℝ) < (M₀ : ℝ) ^ 17 := by
+      calc
+        (radical P.index : ℝ) < (max (K (1 / 24)) 1) ^ E := hrad
+        _ ≤ (M₀ : ℝ) ^ E := pow_le_pow_left₀ (by positivity) hM0_max E
+        _ ≤ (M₀ : ℝ) ^ 17 := pow_le_pow_right₀ hM0_r1 hE17
+    have hnat : radical P.index < M₀ ^ 17 :=
+      (Nat.cast_lt (α := ℝ)).mp (by rw [Nat.cast_pow]; exact h1)
+    have hle : M₀ ^ 17 ≤ 9 ^ 21 * M₀ ^ 17 :=
+      Nat.le_mul_of_pos_left _ (by norm_num)
+    exact lt_of_lt_of_le (lt_of_lt_of_le hnat hle) (le_trans (le_max_left _ _) (le_max_left _ _))
+  have hof_M96 : ∀ E : ℕ, E ≤ 169 → (radical P.index : ℝ) < (max (K (1 / 96)) 1) ^ E →
+      radical P.index < max (max (9 ^ 21 * M₀ ^ 17) (M₉₆ ^ 169)) (M₄₈₀ ^ 745) := by
+    intro E hE169 hrad
+    have h1 : (radical P.index : ℝ) < (M₉₆ : ℝ) ^ 169 := by
+      calc
+        (radical P.index : ℝ) < (max (K (1 / 96)) 1) ^ E := hrad
+        _ ≤ (M₉₆ : ℝ) ^ E := pow_le_pow_left₀ (by positivity) hM₉₆ E
+        _ ≤ (M₉₆ : ℝ) ^ 169 := pow_le_pow_right₀ hM96_ge1 hE169
+    have hnat : radical P.index < M₉₆ ^ 169 :=
+      (Nat.cast_lt (α := ℝ)).mp (by rw [Nat.cast_pow]; exact h1)
+    exact lt_of_lt_of_le hnat (le_trans (le_max_right _ _) (le_max_left _ _))
+  have hof_M480 : ∀ E : ℕ, E ≤ 745 → (radical P.index : ℝ) < (max (K (1 / 480)) 1) ^ E →
+      radical P.index < max (max (9 ^ 21 * M₀ ^ 17) (M₉₆ ^ 169)) (M₄₈₀ ^ 745) := by
+    intro E hE745 hrad
+    have h1 : (radical P.index : ℝ) < (M₄₈₀ : ℝ) ^ 745 := by
+      calc
+        (radical P.index : ℝ) < (max (K (1 / 480)) 1) ^ E := hrad
+        _ ≤ (M₄₈₀ : ℝ) ^ E := pow_le_pow_left₀ (by positivity) hM₄₈₀ E
+        _ ≤ (M₄₈₀ : ℝ) ^ 745 := pow_le_pow_right₀ hM480_ge1 hE745
+    have hnat : radical P.index < M₄₈₀ ^ 745 :=
+      (Nat.cast_lt (α := ℝ)).mp (by rw [Nat.cast_pow]; exact h1)
+    exact lt_of_lt_of_le hnat (le_max_right _ _)
+  rcases hcap with hV2 | ⟨hα1, hω3, hq₀, hp_dvd, q₁, q₂, hpf_d, hq₁₂, hq₂₀, hcases⟩
+  · exact lt_of_lt_of_le (lock_c_omega_three_captured_v2_explicit_rad_bound K hABC
+      M₀ M₉₆ hM₀ hM₉₆ n hodd hperf P q₀ hV2) (le_max_left _ _)
+  · rcases hcases with ⟨he3, hg_dvd⟩ | ⟨he4, hcas⟩ | ⟨hq0_phi3, he2_3⟩ | ⟨he3, ha3⟩
+    · exact hof_M96 36 (by decide) (alpha_one_omega_three_e0_three_g_unram_one_complete_abc
+        K hABC n hodd hperf P hα1 q₁ q₂ q₀ hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd he3 hg_dvd)
+    · rcases hcas with hp_phi3 | ⟨hnp_phi3, hb_cases⟩
+      · have hq0_max : ∀ q ∈ P.index.primeFactors, q ≤ q₀ := by
+          intro q hq
+          rw [hpf_d, Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton] at hq
+          rcases hq with rfl | rfl | rfl <;> omega
+        exact hof_M0 2 (by decide) ((alpha_one_e0_four_case_a_parametric_abc K hABC
+          n 3 hodd hperf P hα1 hω3 q₀ hq₀ he4 hp_phi3 hq0_max).2.2.2.2 rfl)
+      · have hjoint := alpha_one_omega_three_e0_four_case_b_joint_dvd n hodd hperf P hα1
+          q₁ q₂ q₀ hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd he4 hnp_phi3
+        dsimp only at hjoint
+        have hb := alpha_one_omega_three_e0_four_case_b_abc_bounds K hABC n hodd hperf P hα1
+          q₁ q₂ q₀ hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd he4 hnp_phi3
+        dsimp only at hb
+        rcases hb_cases with hc1_0 | hc2_0 | he1_1 | h32 | h23 | hnl
+        · exact hof_M0 14 (by decide) (hb.1 (Or.inl hc1_0))
+        · exact hof_M0 14 (by decide) (hb.1 (Or.inr hc2_0))
+        · have he2_ge1 : 1 ≤ P.m.factorization q₂ := hjoint.2.2.2.1
+          rcases (by omega : P.m.factorization q₂ = 1 ∨ 2 ≤ P.m.factorization q₂) with he2_1 | he2_2
+          · exact False.elim (hb.2.1 ⟨he1_1, he2_1⟩)
+          · exact hof_M0 14 (by decide) (hb.2.2.1 ⟨he1_1, he2_2⟩).1
+        · exact hof_M96 22 (by decide) (hb.2.2.2.1 (Or.inl h32)).2
+        · exact hof_M96 22 (by decide) (hb.2.2.2.1 (Or.inr h23)).2
+        · exact hof_M96 21 (by decide) (hb.2.2.2.2 hnl)
+    · exact hof_M0 5 (by decide) (alpha_one_omega_three_q0_eq_phi3_q1_e2_ge_three_abc K hABC
+        n hodd hperf P hα1 q₁ q₂ q₀ hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd hq0_phi3 he2_3).1
+    · have ha3_bd := alpha_one_omega_three_e0_three_any_g_refined_compression_abc K hABC
+        n hodd hperf P hα1 q₁ q₂ q₀ hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd he3
+      dsimp only at ha3_bd
+      rcases ha3 with he2_5 | he2_4 | he2_3 | hnl
+      · exact hof_M480 56 (by decide) (ha3_bd.1 he2_5).2
+      · exact hof_M480 141 (by decide) (ha3_bd.2.1 he2_4)
+      · exact hof_M480 745 (by decide) (ha3_bd.2.2.1 he2_3)
+      · exact hof_M96 48 (by decide) (ha3_bd.2.2.2 hnl)
+
+/-- **[Bloc 4 — Thm 2 : Finitude 4-variantes *abc* de toutes les strates `T13b`]** :
+L'union de `IsLockCOmegaThreeCapturedV3` et des familles paramétriques `T12.1` (`k + 1 ≤ 2 e_max`),
+`T12.3` (`3 k + 3 ≤ 2 e₀`, tout `g ≥ 1`), et `e₀ = 4` Cas A (`k ≤ 5, q₀ = q_max, P.p ∣ Φ₃(q₀)`)
+pour `ω(d) ≤ K_d` est finie sous `EffectiveABC`, `ABC`, `NTermABC` et `BakerExplicitABC`. -/
+theorem lock_c_e0_three_four_captured_v3_finite_of_abc (K_d : ℕ) :
+    let CapturedV3 : Set ℕ :=
+      {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
+        (∃ q₀ : ℕ, IsLockCOmegaThreeCapturedV3 P q₀) ∨
+        (P.α = 1 ∧ 2 ≤ omega P.index ∧ omega P.index ≤ K_d ∧
+          ∃ q₀ ∈ P.m.primeFactors, P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) ∧
+            ((∃ q_max ∈ P.index.primeFactors,
+                (∀ q ∈ P.index.primeFactors, q ≤ q_max) ∧
+                q_max ≠ q₀ ∧ omega P.index + 1 ≤ 2 * P.m.factorization q_max) ∨
+             ((∀ q ∈ P.index.primeFactors, q ≤ q₀) ∧
+                3 * omega P.index + 3 ≤ 2 * P.m.factorization q₀) ∨
+             (omega P.index ≤ 5 ∧ P.m.factorization q₀ = 4 ∧
+                (∀ q ∈ P.index.primeFactors, q ≤ q₀) ∧ P.p ∣ q₀ ^ 2 + q₀ + 1)))}
+    (∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K → CapturedV3.Finite) ∧
+    (ABCConjectureStmt → CapturedV3.Finite) ∧
+    (∀ (K : ℕ → ℝ → ℝ), NTermABCConjectureStmt K → CapturedV3.Finite) ∧
+    (BakerExplicitABCStmt → CapturedV3.Finite) := by
+  intro CapturedV3
+  have heff : ∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K → CapturedV3.Finite := by
+    intro K hABC
+    obtain ⟨M₀, hM₀⟩ := exists_nat_gt (K (1 / 24))
+    obtain ⟨M₉₆, hM₉₆⟩ := exists_nat_gt (max (K (1 / 96)) 1)
+    obtain ⟨M₄₈₀, hM₄₈₀⟩ := exists_nat_gt (max (K (1 / 480)) 1)
+    let fR : ℕ → ℕ := fun k ↦
+      max (Nat.ceil (K (1 / ((2 * k + 4 : ℕ) : ℝ)) ^ (k * (2 * k + 4))) + 1)
+          (Nat.ceil (K (1 / ((9 * k + 12 : ℕ) : ℝ)) ^ (3 * k * (9 * k + 12))) + 1)
+    set R_param : ℕ := (Finset.Icc 2 K_d).sup fR
+    set R_caseA : ℕ := Nat.ceil (K (1 / 24) ^ 24) + 1
+    set R_all : ℕ := max (max (max (9 ^ 21 * M₀ ^ 17) (M₉₆ ^ 169)) (M₄₈₀ ^ 745)) (max R_param R_caseA)
+    obtain ⟨B₁₀, hB₁₀⟩ := exists_nat_gt (K (1 / 6) ^ 6 * (max R_all 1 : ℝ) ^ 7)
+    set B₁ : ℕ := max B₁₀ 1
+    obtain ⟨B_p₀, hB_p₀⟩ := exists_nat_gt (K (1 / 6) ^ 60 * (max R_all 1 : ℝ) ^ 35)
+    set B_p : ℕ := max B_p₀ 1
+    obtain ⟨B₂₀, hB₂₀⟩ := exists_nat_gt (K (1 / 6) ^ 6 * ((B_p * max R_all 1 : ℕ) : ℝ) ^ 7)
+    set B₂ : ℕ := max B₂₀ 1
+    set B_fin : ℕ := max (10 * (B₁ ^ B₁) ^ 12) (B_p * (B₂ ^ B₂) ^ 2) + 1
+    refine (Set.finite_lt_nat B_fin).subset ?_
+    rintro n ⟨hodd, hperf, P, hcap⟩
+    have hrad_le : radical P.index ≤ R_all := by
+      rcases hcap with ⟨q₀, hV3⟩ | ⟨hα1, hω2, hωK, q₀, hq₀, hp_dvd, hbranch⟩
+      · exact le_trans (le_of_lt (lock_c_omega_three_captured_v3_explicit_rad_bound
+          K hABC M₀ M₉₆ M₄₈₀ hM₀ hM₉₆.le hM₄₈₀.le n hodd hperf P q₀ hV3)) (le_max_left _ _)
+      · set k : ℕ := omega P.index
+        have hk_mem : k ∈ Finset.Icc 2 K_d := Finset.mem_Icc.mpr ⟨hω2, hωK⟩
+        have hfR_le : fR k ≤ R_param := Finset.le_sup hk_mem
+        rcases hbranch with ⟨q_max, hqm_d, hqm_max, hqm_ne, he_m⟩ | ⟨hq₀_max, he_g⟩ |
+            ⟨hk5, he4, hq₀_max, hp_phi3⟩
+        · have h := (alpha_one_non_max_prime_large_exp_effective_abc K hABC
+            n k hodd hperf P hα1 hω2 rfl q₀ hq₀ hp_dvd q_max hqm_d hqm_max hqm_ne he_m).1.2
+          have hrad1 : (radical P.index : ℝ) ≤ (radical P.index : ℝ) ^ (k + 3) := by
+            simpa only [pow_one] using pow_le_pow_right₀
+              (Nat.one_le_cast.mpr (radical_pos_e34 P.index)) (by omega : 1 ≤ k + 3)
+          have hlt := lt_of_le_of_lt hrad1 h
+          have hle_ceil : radical P.index ≤ Nat.ceil (K (1 / ((2 * k + 4 : ℕ) : ℝ)) ^ (k * (2 * k + 4))) :=
+            Nat.cast_le.mp (le_trans hlt.le (Nat.le_ceil _))
+          have hle_fR : radical P.index ≤ fR k :=
+            le_trans (le_trans hle_ceil (Nat.le_succ _)) (le_max_left _ _)
+          exact le_trans (le_trans hle_fR hfR_le) (le_trans (le_max_left _ _) (le_max_right _ _))
+        · have h := (alpha_one_parametric_k_any_g_abc K hABC
+            n k hodd hperf P hα1 hω2 rfl q₀ hq₀ hp_dvd hq₀_max he_g).2
+          have hle_ceil : radical P.index ≤ Nat.ceil (K (1 / ((9 * k + 12 : ℕ) : ℝ)) ^ (3 * k * (9 * k + 12))) :=
+            Nat.cast_le.mp (le_trans h.le (Nat.le_ceil _))
+          have hle_fR : radical P.index ≤ fR k :=
+            le_trans (le_trans hle_ceil (Nat.le_succ _)) (le_max_right _ _)
+          exact le_trans (le_trans hle_fR hfR_le) (le_trans (le_max_left _ _) (le_max_right _ _))
+        · have hq0_lt := (alpha_one_e0_four_case_a_parametric_abc K hABC
+            n k hodd hperf P hα1 rfl q₀ hq₀ he4 hp_phi3 hq₀_max).2.2.2.1 hk5
+          have hq₀_p : q₀.Prime := Nat.prime_of_mem_primeFactors hq₀
+          have hrad_le_qk : radical P.index ≤ q₀ ^ k := by
+            unfold radical
+            calc
+              ∏ q ∈ P.index.primeFactors, q ≤ ∏ _q ∈ P.index.primeFactors, q₀ :=
+                Finset.prod_le_prod fun q hq ↦ hq₀_max q hq
+              _ = q₀ ^ P.index.primeFactors.card := Finset.prod_const q₀
+              _ = q₀ ^ k := rfl
+          have hrad_le_q16 : radical P.index ≤ q₀ ^ (216 - 25 * (k + 3)) :=
+            le_trans hrad_le_qk (Nat.pow_le_pow_right hq₀_p.one_le (by omega))
+          have hrad_lt : (radical P.index : ℝ) < K (1 / 24) ^ 24 :=
+            lt_of_le_of_lt (by exact_mod_cast hrad_le_q16) hq0_lt
+          have hle_ceil : radical P.index ≤ Nat.ceil (K (1 / 24) ^ 24) :=
+            Nat.cast_le.mp (le_trans hrad_lt.le (Nat.le_ceil _))
+          exact le_trans (le_trans hle_ceil (Nat.le_succ _))
+            (le_trans (le_max_right _ _) (le_max_right _ _))
+    have hle := bounded_radical_index_pointwise_explicit_abc_bound K hABC R_all B₁ B_p B₂
+      (le_max_right _ _)
+      (lt_of_lt_of_le hB₁₀ (by exact_mod_cast le_max_left B₁₀ 1))
+      (lt_of_lt_of_le hB_p₀ (by exact_mod_cast le_max_left B_p₀ 1))
+      (le_max_right _ _)
+      (lt_of_lt_of_le hB₂₀ (by exact_mod_cast le_max_left B₂₀ 1))
+      n hodd hperf P hrad_le
+    exact lt_of_le_of_lt hle (Nat.lt_succ_self _)
+  refine ⟨heff, fun hABC ↦ ?_, fun K hNT ↦ heff (K 3) (effective_abc_of_nterm_abc K hNT),
+    fun hBaker ↦ ?_⟩
+  · obtain ⟨K, hEff⟩ := exists_effective_abc_of_abc_e34 hABC
+    exact heff K hEff
+  · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
+    exact heff K hEff
+
+/-- **[Bloc 4 — Thm 3 : Filtre anti-*spoof* & témoins `T13b` (`100 % ℕ`)]** :
+Certifie symboliquement le témoin `1 + 2 * 3 ^ 7 = 5 ^ 4 * 7` (`7 < K (1 / 5)`, `10 < K (1 / 8)`)
+et `descartesSpoof` (`198585576189 = 22021 * 3003 ^ 2`, `22021` composé avec fuites `19, 61` hors `819`). -/
+theorem descartesSpoof_and_e0_three_four_filter :
+    (1 + 2 * 3 ^ 7 = 5 ^ 4 * 7 ∧ 7 ^ 5 * 210 ^ 6 ≤ 4375 ^ 5 ∧ 10 ^ 8 * 210 ^ 9 ≤ 4375 ^ 8) ∧
+    (198585576189 = 22021 * 3003 ^ 2 ∧ ¬ Nat.Prime 22021 ∧
+      19 ∣ 22021 ∧ 61 ∣ 13 ^ 2 + 13 + 1 ∧ ¬ (19 ∣ 819) ∧ ¬ (61 ∣ 819)) := by
+  refine ⟨⟨by decide, by norm_num, by norm_num⟩,
+    ⟨by norm_num, ?_, ⟨19 * 61, by norm_num⟩, ⟨3, by norm_num⟩, by decide, by decide⟩⟩
+  intro hprime
+  have h19 : 19 ∣ 22021 := ⟨19 * 61, by norm_num⟩
+  rcases hprime.eq_one_or_self_of_dvd 19 h19 with h | h <;> omega
+
 end Strategy.Proofs

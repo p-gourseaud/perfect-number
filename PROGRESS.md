@@ -910,3 +910,13 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 - **Vérification Lean (Gate 1 `PASS`)** : `lake build` complet OK (`7 811` jobs, `exit 0`), `lake env lean -DwarningAsError=true` OK sur les 5 fichiers, `grep` primitives interdites propre, `#print axioms` = `[propext, Classical.choice, Quot.sound]` sur **26/26** théorèmes publics (`18 + 8`), `inferInstance` `PASS`.
 - **Prochaine action exacte (Sprint 23, Track A)** : achever **Passe 2** de `LockCEoThreeFourTight.lean` (Blocs 3–4 : `A3` `M₄₈₀`, `q₀ = Φ₃(q₁)`, `IsLockCOmegaThreeCapturedV3`, finitude 4-variantes, `descartesSpoof_and_e0_three_four_filter`), puis consolider **`T14b` (`AssemblyStatusV6.lean`)**.
 - **Rapports de sprint** : `reports/sprint_22_progress.md` et `reports/sprint_22_blockers.md`.
+
+### Cycle 49 (Sprint 23) — 2026-12-18T17:24:40+01:00 — Checkpoint automatique hôte (code=0, durée=1082s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs/LockCEoThreeFourTight.lean` (2658 lignes, 35 théorèmes/instances ; derniers : `alpha_one_omega_three_e0_three_any_g_refined_compression_abc`, `exists_effective_abc_of_abc_e34`, `lock_c_omega_three_captured_v3_explicit_rad_bound`, `lock_c_e0_three_four_captured_v3_finite_of_abc`, `descartesSpoof_and_e0_three_four_filter`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_23_trackA_a3_verify.py`
+  - `proofs_or_notes/scripts/sprint_23_trackB_probe1.py`
+  - `proofs_or_notes/scripts/sprint_23_trackC_axe3_axe4_verify.py`
+- **Rapports de sprint** : `reports/sprint_23_progress.md` et `reports/sprint_23_blockers.md` (journal : `logs/lean_run_20261218_1703.log`).
