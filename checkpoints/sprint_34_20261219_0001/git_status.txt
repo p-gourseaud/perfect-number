@@ -1,0 +1,15 @@
+ M PROGRESS.md
+ M state/backlog.md
+?? checkpoints/sprint_34_20261219_0001/
+?? proofs_or_notes/scripts/sprint_34_trackB_lean_probe_5.py
+?? proofs_or_notes/scripts/sprint_34_trackB_lean_probes_12.py
+?? proofs_or_notes/scripts/sprint_34_trackB_lean_probes_34.py
+?? proofs_or_notes/scripts/sprint_34_trackB_lockb_deep_verify.py
+?? proofs_or_notes/scripts/sprint_34_trackB_lockb_edgecases.py
+?? proofs_or_notes/scripts/sprint_34_trackB_reciprocity.py
+?? proofs_or_notes/scripts/sprint_34_trackB_scout.py
+?? proofs_or_notes/scripts/sprint_34_trackB_t19a_feasibility.py
+?? proofs_or_notes/track_b/sprint_34_trackB_dag.md
+?? reports/sprint_34_blockers.md
+?? reports/sprint_34_progress.md
+?? strategy/Strategy/Proofs/RadicalRegimeTightV4.lean

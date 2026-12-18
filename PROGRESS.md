@@ -1040,3 +1040,19 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 - **Audits indépendants (Gate 1 `GATE_RESULT.md` + Gate 2 `proof-auditor` + `computational-prober`) — APPROUVÉS (`PASS`)** : `lake build` OK (**`7 827` jobs**, `exit 0`, seuls les 2 `sorry` préexistants sur `OddPerfect.lean:16-17` et `EvenPerfect.lean:70-71`), `-DwarningAsError=true` `exit 0`, `grep` primitives interdites propre, `0 instance`, **`20/20` `#print axioms` purs** (`[propext, Classical.choice, Quot.sound]`, couvrant `1..20`), `4/4` `inferInstance` `PASS`. (`T17` marqué **`proved`**, `sprints_bloques = 0` dans `state/backlog.md`.)
 - **Prochaine action exacte (Sprint 34, Track A)** : formaliser **`T18` (`strategy/Strategy/Proofs/RadicalRegimeTightV4.lean`)** (`rad^50 < n^31` sur `H2a`, `327 * K^4`, `2^21 * rad^8 < n^5`, `33 550 336 < n`), puis consolider **`AssemblyStatusV8.lean`** (`T17` + `T18`).
 - **Rapports de sprint** : `reports/sprint_33_progress.md` et `reports/sprint_33_blockers.md`.
+
+### Cycle 60 (Sprint 34) — 2026-12-19T00:01:13+01:00 — Checkpoint automatique hôte (code=0, durée=1502s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs/RadicalRegimeTightV4.lean` (5044 lignes, 81 théorèmes/instances ; derniers : `h2b_f3_2pow21_v4`, `h1_and_alpha5_2pow21_v4`, `h2b_f_ge_four_2pow21_v4`, `odd_perfect_branch_H2b_pow_eight_tight_v4`, `odd_perfect_radical_pow_eight_tight_v4`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_34_trackB_lean_probe_5.py`
+  - `proofs_or_notes/scripts/sprint_34_trackB_lean_probes_12.py`
+  - `proofs_or_notes/scripts/sprint_34_trackB_lean_probes_34.py`
+  - `proofs_or_notes/scripts/sprint_34_trackB_lockb_deep_verify.py`
+  - `proofs_or_notes/scripts/sprint_34_trackB_lockb_edgecases.py`
+  - `proofs_or_notes/scripts/sprint_34_trackB_reciprocity.py`
+  - `proofs_or_notes/scripts/sprint_34_trackB_scout.py`
+  - `proofs_or_notes/scripts/sprint_34_trackB_t19a_feasibility.py`
+  - `proofs_or_notes/track_b/sprint_34_trackB_dag.md`
+- **Rapports de sprint** : `reports/sprint_34_progress.md` et `reports/sprint_34_blockers.md` (journal : `logs/lean_run_20261218_2009.log`).
