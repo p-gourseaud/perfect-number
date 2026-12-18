@@ -920,3 +920,10 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `proofs_or_notes/scripts/sprint_23_trackB_probe1.py`
   - `proofs_or_notes/scripts/sprint_23_trackC_axe3_axe4_verify.py`
 - **Rapports de sprint** : `reports/sprint_23_progress.md` et `reports/sprint_23_blockers.md` (journal : `logs/lean_run_20261218_1703.log`).
+
+### Cycle 50 (Sprint 24) — 2026-12-18T17:45:25+01:00 — Checkpoint automatique hôte (code=0, durée=1082s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_24_t14a_lean_probes.py`
+  - `proofs_or_notes/scripts/sprint_24_trackB_verify.py`
+- **Rapports de sprint** : `reports/sprint_24_progress.md` et `reports/sprint_24_blockers.md` (journal : `logs/lean_run_20261218_1703.log`).
