@@ -785,3 +785,14 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `grep` primitives interdites & cloisonnement Lake : `0` occurrence en code hors les 2 conjectures ouvertes ; `Assumptions` n'importe jamais `Strategy`.
   - `#print axioms` sur tous les `11` théorèmes publics : exclusivement `[propext, Classical.choice, Quot.sound]` ; dépliage `rfl` aval de `IsLockCOmegaTwoSurvivorS1S2` et `inferInstance` multi-modules sans collision validés ; anti-`IMP-01`, `IMP-04`, `IMP-06`, `IMP-12` vérifiés.
 - **Prochaine action exacte (Sprint 16, Track A)** : selon livraison Track B de **T9 (`sprint_15_trackB_dag.md`)**, attaquer **T9 (`LockCOmegaGeThreeDeep.lean`)** ou consolider/réouvrir une piste ciblée (`state/backlog.md`).
+
+### Cycle 42 (Sprint 16) — 2026-12-18T02:21:01+01:00 — Checkpoint automatique hôte (code=0, durée=1203s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs.lean` (36 lignes, 0 théorèmes/instances ; derniers : (aucun théorème nommé))
+  - `strategy/Strategy/Proofs/LockCOmegaGeThreeDeep.lean` (2276 lignes, 26 théorèmes/instances ; derniers : `alpha_one_universal_m0_and_omega_ge_three_radical_bounds`, `sigma_prime_pow_mul_split_lc3`, `cofactor_lte_ram_unram_split_lc3`, `cofactor_prime_rigidity_lc3`, `alpha_one_cofactor_lte_decomposition_and_small_rigidity`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_15_trackB_t9_lean_probes.py`
+  - `proofs_or_notes/scripts/sprint_16_trackB_t10_falsify.py`
+  - `proofs_or_notes/scripts/sprint_16_trackB_t10_lean_probes.py`
+- **Rapports de sprint** : `reports/sprint_16_progress.md` et `reports/sprint_16_blockers.md` (journal : `logs/lean_run_20261217_2300.log`).

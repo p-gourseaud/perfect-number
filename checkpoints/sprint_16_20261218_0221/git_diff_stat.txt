@@ -1,0 +1,3 @@
+ PROGRESS.md                   | 11 +++++++++++
+ strategy/Strategy/Proofs.lean |  1 +
+ 2 files changed, 12 insertions(+)

@@ -1,0 +1,9 @@
+ M PROGRESS.md
+ M strategy/Strategy/Proofs.lean
+?? checkpoints/sprint_16_20261218_0221/
+?? proofs_or_notes/scripts/sprint_15_trackB_t9_lean_probes.py
+?? proofs_or_notes/scripts/sprint_16_trackB_t10_falsify.py
+?? proofs_or_notes/scripts/sprint_16_trackB_t10_lean_probes.py
+?? reports/sprint_16_blockers.md
+?? reports/sprint_16_progress.md
+?? strategy/Strategy/Proofs/LockCOmegaGeThreeDeep.lean
