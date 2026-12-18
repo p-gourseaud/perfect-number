@@ -1,9 +1,0 @@
- M PROGRESS.md
- M state/backlog.md
- M strategy/Strategy/Proofs.lean
-?? checkpoints/sprint_19_20261218_1600/
-?? proofs_or_notes/scripts/sprint_19_trackB_falsify.py
-?? proofs_or_notes/scripts/sprint_19_trackC_probe.py
-?? reports/sprint_19_blockers.md
-?? reports/sprint_19_progress.md
-?? strategy/Strategy/Proofs/EvenExponentsTight.lean

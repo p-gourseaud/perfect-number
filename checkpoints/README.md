@@ -9,4 +9,4 @@
 
 suivi d'un commit Git automatique (`checkpoint: sprint XX (cycle NN) validated by lake build`).
 
-> **Note de passation (tag `swarm`)** : pour garder un arbre de travail léger (`~256 Ko` au lieu de `3,9 Mo`), seul le dernier snapshot consolidé (`sprint_18_20261218_0257/`) est conservé dans l'arbre courant ; les 17 snapshots intermédiaires (`sprint_01` à `sprint_17`) demeurent intégralement accessibles dans l'historique Git.
+> **Note de passation (`AssemblyStatusV6`)** : pour garder un arbre de travail léger, seul le dernier snapshot consolidé (`sprint_25_20261218_1758/`) est conservé dans l'arbre courant ; les 24 snapshots intermédiaires (`sprint_01` à `sprint_24`) demeurent intégralement accessibles dans l'historique Git.

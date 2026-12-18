@@ -1,7 +1,0 @@
- M PROGRESS.md
- M state/backlog.md
-?? checkpoints/sprint_24_20261218_1745/
-?? proofs_or_notes/scripts/sprint_24_t14a_lean_probes.py
-?? proofs_or_notes/scripts/sprint_24_trackB_verify.py
-?? reports/sprint_24_blockers.md
-?? reports/sprint_24_progress.md

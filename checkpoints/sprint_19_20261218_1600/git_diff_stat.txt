@@ -1,4 +1,0 @@
- PROGRESS.md                   | 10 ++++++++++
- state/backlog.md              |  8 ++++----
- strategy/Strategy/Proofs.lean |  1 +
- 3 files changed, 15 insertions(+), 4 deletions(-)
