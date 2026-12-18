@@ -927,3 +927,7 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `proofs_or_notes/scripts/sprint_24_t14a_lean_probes.py`
   - `proofs_or_notes/scripts/sprint_24_trackB_verify.py`
 - **Rapports de sprint** : `reports/sprint_24_progress.md` et `reports/sprint_24_blockers.md` (journal : `logs/lean_run_20261218_1703.log`).
+
+### Cycle 51 (Sprint 25) — 2026-12-18T17:56:23+01:00 — ÉCHEC DE VALIDATION HÔTE (rollback .lean automatique)
+- Le contrôle hôte `lake build` / `lake env lean` / intégrité a échoué (durée=645s, A=0, B=0, C=0).
+- Les fichiers `.lean` modifiés ont été restaurés au dernier commit vert ; les notes/scripts `proofs_or_notes/` et les rapports ont été préservés (journal : `logs/lean_run_20261218_1703.log`).

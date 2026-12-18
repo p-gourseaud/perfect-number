@@ -1,0 +1,6 @@
+ M PROGRESS.md
+ M state/backlog.md
+?? =
+?? checkpoints/sprint_25_20261218_1758/
+?? reports/sprint_25_blockers.md
+?? reports/sprint_25_progress.md
