@@ -65,6 +65,8 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 | **T12** | **Verrou C `3 ≤ ω(d)` hors T9 (`LockCOmegaGeThreeTight`)** | `LockCOmegaGeThreeTight.lean` | **✅ Prouvé & audité** | `1 865` l., `10` thms publics + `IsLockCOmegaThreeCapturedV2`, `0 instance`, `EffectiveABC` seul (0 `Poly = 0`) |
 | **P1–P2** | **Outillage RH / *abc* (`LogBounds`, `JRB`, `Padic.log`, $\mathbb{Z}[\omega]$)** | `LogBounds`, `LockCJointRadical`, `PadicLogarithms`, `CyclotomicValuations`, `EisensteinDescent` | **✅ Prouvé & audité** | `5` modules (`0 sorry`, `0 instance` globale), LTE `Padic.log` dual (`a^k ± 1`), descente $\mathbb{Z}[\omega]$, `JointRadicalBound` |
 | **V5** | **Percées Verrous B/C (`Lots 1–4`) & Synthèse maîtresse v5** | `LockBAlphaFiveAndPadicTight`, `LockCJointRadicalTight`, `AssemblyStatusV5` | **✅ Prouvé & audité** | **45 modules**, **`7 803` jobs**, `86 618` l. Lean, Volets A (`0 Poly = 0`) & B (`+ JRB` 3A–3C), **32/32 `#print axioms` purs** |
+| **T13a** | **Axe 3 — Hagis–McDaniel cubique complet & congruences Kanold** | `EvenExponentsTight.lean` | **✅ Passe 1 prouvée & auditée** | `2 429` l. (`100 % ℕ/ℤ/ZMod`), `5` thms publics, `0 sorry`, `0 instance`, **`no_odd_perfect_hagis_mcdaniel_cubic`** + `11∣n`, `13∣n`, `5∣n` |
+| **T13c** | **Axe 4 — Percée inconditionnelle `rad(n)^8 < n^5` (`5/8`) & `496 < n`** | `RadicalRegimeTightV2.lean` | **✅ Prouvé & compilé (`[PROUVÉ LEAN]`)** | **`1 536` l. (`100 % ℕ`, `0 ℝ`)**, `4` thms publics, `0 sorry`, `0 instance`, **`odd_perfect_radical_pow_eight_lt_pow_five`** (`5/8` sans `N_MIN` en C1), **`perfect_radical_pow_eight_lt_all_perfect`**, filtre `descartesSpoof` |
 
 ---
 
@@ -871,3 +873,14 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `proofs_or_notes/scripts/sprint_19_trackB_falsify.py`
   - `proofs_or_notes/scripts/sprint_19_trackC_probe.py`
 - **Rapports de sprint** : `reports/sprint_19_progress.md` et `reports/sprint_19_blockers.md` (journal : `logs/lean_run_20261218_1539.log`).
+
+### Cycle 46 (Sprint 20, Track A) — `2026-12-18T16:16:48+01:00` — **T13c Axe 4 (`RadicalRegimeTightV2.lean`, `1 536` l.) — Percée inconditionnelle `(radical n) ^ 8 < n ^ 5` (`5/8`) & tous parfaits `496 < n` compilée & vérifiée**
+- **Objectif** : formaliser et exporter le cœur de **T13c (Axe 4)** dans `strategy/Strategy/Proofs/RadicalRegimeTightV2.lean` (Milestone 1 : Blocs 0–3, `100 % ℕ`, `0 ℝ`, `0 sorry`, `0 instance` [`IMP-06`]) sans altérer `RadicalRegimeTight.lean`, et préserver la marge d'audit `IMP-11`.
+- **Vérification computationnelle préalable (`computational-prober`)** : `proofs_or_notes/scripts/sprint_20_trackA_t13c_probe.py` (`300` l., `exit 0`, arithmétique exacte `int`/`Fraction`/`SymPy`) validant `11250`, `284765625`, `569531250`, `854296875`, chaînes `ChainPred` `k = 1..8`, base cycle `j = 1` (`r = 313, q = 181, c = 3`), `σ 1 63 = 104`, seuil `496 < n` et `descartesSpoof` ; rejet explicite du faux `T4` (`2 * P.m < 5 * P.p`, saturé en Branche H2).
+- **Théorèmes prouvés, exportés & compilés (`strategy/Strategy/Proofs/RadicalRegimeTightV2.lean`, `1 536` l., exporté à `strategy/Strategy/Proofs.lean:49`, `0 sorry`, `0 instance`, `0` avertissement)** :
+  1. **`Strategy.Proofs.odd_perfect_radical_five_eighths_of_case_C1`** (`11250 * (radical n) ^ 8 < n ^ 5`, descente constructive `ChainPred` sur `P.m.primeFactors.card - (prev.length + 1)`, zéro `N_MIN`) ;
+  2. **`Strategy.Proofs.odd_perfect_radical_pow_eight_lt_pow_five`** (`(radical n) ^ 8 < n ^ 5` inconditionnel sur tous les parfaits impairs, battant `39/62` de `RadicalRegimeTight.lean`) ;
+  3. **`Strategy.Proofs.perfect_radical_pow_eight_lt_all_perfect`** (`< 2 ^ 8 * n ^ 5`, `≤ 216 * n ^ 5`, Mersenne `7 ≤ k` sans constante, et `496 < n → (radical n) ^ 8 < n ^ 5` via `even_perfect_decomp_rrt2`) ;
+  4. **`Strategy.Proofs.descartesSpoof_radical_regime_tight_v2_filter`** (`N ^ 5 < F ^ 8 ∧ 2 ^ 8 * N ^ 5 < F ^ 8` et `radical N = 3480477 ∧ (radical N) ^ 8 < N ^ 5`).
+- **Vérification Lean** : `lake build Strategy.Proofs.RadicalRegimeTightV2 Strategy.Proofs` OK (`7 785` jobs, `exit 0`), `lake env lean -DwarningAsError=true` OK sur `RadicalRegimeTightV2.lean` et `Strategy/Proofs.lean`, `grep` primitives interdites propre, `#print axioms` = `[propext, Classical.choice, Quot.sound]` sur 4/4 théorèmes publics (`lake build` complet et audit final remis aux Gates 1 & 2).
+- **Rapports de sprint** : `reports/sprint_20_progress.md` et `reports/sprint_20_blockers.md`.
