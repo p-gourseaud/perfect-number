@@ -1,0 +1,3 @@
+ PROGRESS.md                                  |   12 +
+ strategy/Strategy/Proofs/LockCEoOneDeep.lean | 2270 ++++++++++++++++++++++++++
+ 2 files changed, 2282 insertions(+)

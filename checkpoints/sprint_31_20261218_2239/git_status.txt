@@ -1,0 +1,10 @@
+ M PROGRESS.md
+ M strategy/Strategy/Proofs/LockCEoOneDeep.lean
+?? checkpoints/sprint_31_20261218_2239/
+?? proofs_or_notes/scripts/sprint_31_trackB_c2_lp.py
+?? proofs_or_notes/scripts/sprint_31_trackB_explore.py
+?? proofs_or_notes/scripts/sprint_31_trackB_lean_probes_12.py
+?? proofs_or_notes/scripts/sprint_31_trackB_lean_probes_34.py
+?? proofs_or_notes/scripts/sprint_31_trackB_radical_v4_verify.py
+?? reports/sprint_31_blockers.md
+?? reports/sprint_31_progress.md

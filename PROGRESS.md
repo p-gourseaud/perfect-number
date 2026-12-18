@@ -1010,3 +1010,15 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - **Bloc 2 (`T17-A1`, `2` thms publics)** : **`lock_c_any_k_e0_one_g1_complete_of_joint_radical`** (ferme `100 %` de `e₀ = 1, g = 1` pour tout `k ≥ 1` sous `JointRadicalBoundStmt` seul via `g1_casA_rad_e1`, `g1_casB_rad_e1`, `e0_one_g1_casB_bounds_e1`, `Nielsen` `q₀ = 3`), **`lock_c_bounded_omega_d_e0_one_g1_uniform_bound`** (enveloppe uniforme `k ≤ K_d` déchargeant la branche `eulerGeneratorCofactor = 1` de `ResLockCOmegaGe3G1V7`).
 - **Audits indépendants (Gate 1 `GATE_RESULT.md` + Gate 2 `proof-auditor` + `teamwork_challenger`) — APPROUVÉS (`PASS`)** : `lake build` OK (**`7 827` jobs**, `exit 0`, seuls les 2 `sorry` préexistants sur `OddPerfect.lean:16-17` et `EvenPerfect.lean:70-71`), `-DwarningAsError=true` `exit 0` sur `LockCEoOneDeep.lean`, `Strategy/Proofs.lean` et `PerfectNumber.lean`, `grep` primitives interdites propre, `0 instance`, **`9/9` `#print axioms` purs** (`[propext, Classical.choice, Quot.sound]`), `4/4` `inferInstance` `PASS` et validation `teamwork_challenger` de la branche `g = 1` sur `ResLockCOmegaGe3G1V7` (`K_d = 0, 1, 3`). (`T17` marqué `in-progress`, `sprints_bloques = 0` dans `state/backlog.md` ; Passe 2 Blocs 3–5 planifiée au Sprint 31.)
 - **Rapports de sprint** : `reports/sprint_30_progress.md` et `reports/sprint_30_blockers.md`.
+
+### Cycle 57 (Sprint 31) — 2026-12-18T22:39:45+01:00 — Checkpoint automatique hôte (code=0, durée=1503s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs/LockCEoOneDeep.lean` (3660 lignes, 64 théorèmes/instances ; derniers : `casB_G_B1`, `casB_G_B2`, `casB_G_B3a`, `casB_G_B3b`, `casB_G_B4c`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_31_trackB_c2_lp.py`
+  - `proofs_or_notes/scripts/sprint_31_trackB_explore.py`
+  - `proofs_or_notes/scripts/sprint_31_trackB_lean_probes_12.py`
+  - `proofs_or_notes/scripts/sprint_31_trackB_lean_probes_34.py`
+  - `proofs_or_notes/scripts/sprint_31_trackB_radical_v4_verify.py`
+- **Rapports de sprint** : `reports/sprint_31_progress.md` et `reports/sprint_31_blockers.md` (journal : `logs/lean_run_20261218_2009.log`).
