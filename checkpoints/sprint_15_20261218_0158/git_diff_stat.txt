@@ -1,4 +1,0 @@
- PROGRESS.md                                     |  14 +
- state/backlog.md                                |   6 +-
- strategy/Strategy/Proofs/LockCOmegaTwoDeep.lean | 711 +++++++++++++++++++++++-
- 3 files changed, 725 insertions(+), 6 deletions(-)

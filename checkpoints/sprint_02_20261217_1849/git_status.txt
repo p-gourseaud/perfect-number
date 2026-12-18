@@ -1,9 +1,0 @@
- M PROGRESS.md
- M state/backlog.md
- M strategy/Strategy/Proofs/OmegaSixBase.lean
-?? checkpoints/sprint_02_20261217_1849/
-?? proofs_or_notes/scripts/__pycache__/
-?? proofs_or_notes/scripts/sprint_02_trackB_t2_audit.py
-?? proofs_or_notes/track_b/sprint_02_trackB_dag.md
-?? reports/sprint_02_blockers.md
-?? reports/sprint_02_progress.md

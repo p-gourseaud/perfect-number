@@ -1,8 +1,0 @@
- M PROGRESS.md
- M state/backlog.md
- M strategy/Strategy/Proofs/LockCStrataTight.lean
-?? checkpoints/sprint_06_20261217_2034/
-?? proofs_or_notes/scripts/sprint_06_trackB_t5_audit.py
-?? proofs_or_notes/scripts/sprint_06_trackC_t6_probe.py
-?? reports/sprint_06_blockers.md
-?? reports/sprint_06_progress.md

@@ -1,9 +1,0 @@
- M PROGRESS.md
- M state/backlog.md
-?? checkpoints/sprint_03_20261217_1907/
-?? proofs_or_notes/scripts/sprint_03_trackB_t3_probe.py
-?? proofs_or_notes/scripts/sprint_03_trackB_t3_verify.py
-?? proofs_or_notes/scripts/sprint_03_trackC_t4_probe.py
-?? proofs_or_notes/track_b/sprint_03_trackB_dag.md
-?? reports/sprint_03_blockers.md
-?? reports/sprint_03_progress.md

@@ -1,7 +1,0 @@
- M PROGRESS.md
- M state/backlog.md
- M strategy/Strategy/Proofs/OmegaSixRegimes.lean
-?? checkpoints/sprint_10_20261218_0004/
-?? proofs_or_notes/scripts/sprint_10_trackB_t8_verify.py
-?? reports/sprint_10_blockers.md
-?? reports/sprint_10_progress.md
