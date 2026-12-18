@@ -1,0 +1,4 @@
+ PROGRESS.md                                        |   15 +
+ state/backlog.md                                   |    7 +-
+ .../Strategy/Proofs/LockCOmegaGeThreeDeep.lean     | 1901 +++++++++++++++++++-
+ 3 files changed, 1916 insertions(+), 7 deletions(-)
