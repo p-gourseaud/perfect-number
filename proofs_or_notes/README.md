@@ -25,13 +25,9 @@ Ces DAGs et scripts ont abouti à des modules compilés, exportés et audités d
 | **T9** | [sprint_15_trackB_dag.md](track_b/sprint_15_trackB_dag.md) | `sprint_13_trackB_t9_{probe,verify}.py`, `sprint_15_trackB_t9_{falsify,lean_probes}.py` | `LockCOmegaGeThreeDeep.lean` |
 | **T10** | [sprint_17_trackB_dag.md](track_b/sprint_17_trackB_dag.md) | `sprint_16_trackB_t10_*.py`, `sprint_17_trackB_t10_*.py` | `LockCOmegaTwoComplete.lean` (**100 % `ω(d) = 2` sous *abc***) |
 | **P1–P2** | [2026_Analyse-techniques-RH-abc-pour-OddPerfect.md](../litterature/2026_Analyse-techniques-RH-abc-pour-OddPerfect.md) | `verify_joint_radical_lock_c.py` | `LogBounds.lean`, `LockCJointRadical.lean`, `PadicLogarithms.lean`, `CyclotomicValuations.lean`, `EisensteinDescent.lean` |
+| **T12 + V5** | [t12_lock_c_omega_ge3_tight_notes.md](track_b/t12_lock_c_omega_ge3_tight_notes.md) | `sprint_18_trackB_t11_falsify.py`, `verify_assembly_v5_advances.py` (`0.29 s`, `exit 0`) | `CyclotomicValuations.lean` (LTE dual), `LockBAlphaFiveAndPadicTight.lean`, `LockCOmegaGeThreeTight.lean` (**T12 clos**), `LockCJointRadicalTight.lean` (**3A–3C**), `AssemblyStatusV5.lean` |
 
-### 2. Piste exploratoire prête à reprendre (`🔬 [VÉRIFIÉ NUMÉRIQUEMENT]`, non formalisée)
-| Piste | Note de reprise (`track_b/`) | Script exact (`scripts/`) | Cible future |
-| :---: | :--- | :--- | :--- |
-| **T12** | [t12_lock_c_omega_ge3_tight_notes.md](track_b/t12_lock_c_omega_ge3_tight_notes.md) | `sprint_18_trackB_t11_falsify.py` (`0.44 s`, `exit 0`) | `LockCOmegaGeThreeTight.lean` (`q₀ < q_max`, `ω(d) = 3, e₀ = 3, g = 1` à `ε ≤ 1/28`, `1 < g_unram`) |
-
-### 3. Piste archivée / en pause (`📦 blocked`, anti-`IMP-07`)
+### 2. Piste archivée / en pause (`📦 blocked`, anti-`IMP-07`)
 | Piste | Note d'archivage (`track_b/`) | Scripts associés (`scripts/`) | Statut |
 | :---: | :--- | :--- | :--- |
 | **T5** | [t5_even_exponents_handoff_notes.md](track_b/t5_even_exponents_handoff_notes.md) | `sprint_05_trackC_t5_*.py`, `sprint_06_trackB_t5_audit.py`, `sprint_07_trackB_t5_verify.py` | `blocked` (`15 ≤ Ω` déjà absorbé dans `AssemblyStatusV3/V4` ; reste éventuellement Hagis–McDaniel cubique complet / Kanold `e_q = 5, 6`) |

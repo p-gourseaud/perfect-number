@@ -41,3 +41,7 @@ public import Strategy.Proofs.LockCJointRadical
 public import Strategy.Proofs.PadicLogarithms
 public import Strategy.Proofs.CyclotomicValuations
 public import Strategy.Proofs.EisensteinDescent
+public import Strategy.Proofs.LockBAlphaFiveAndPadicTight
+public import Strategy.Proofs.LockCOmegaGeThreeTight
+public import Strategy.Proofs.LockCJointRadicalTight
+public import Strategy.Proofs.AssemblyStatusV5

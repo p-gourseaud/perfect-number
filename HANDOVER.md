@@ -17,11 +17,12 @@ lake build
 grep -rnE '\b(sorry|axiom|admit|unsafe|native_decide)\b' \
   PerfectNumber.lean PerfectNumber/ assumptions/ strategy/
 
-# 3. Inspecter les axiomes du point d'entrée maître v4
+# 3. Inspecter les axiomes du point d'entrée maître v5 (Volets A & B)
 lake env lean --stdin <<'EOF'
 import Strategy
 #print axioms Strategy.Proofs.odd_perfect_unconditional_master_summary_v4
-#print axioms Strategy.Proofs.no_odd_perfect_of_effective_abc_and_locks_v4
+#print axioms Strategy.Proofs.no_odd_perfect_of_effective_abc_and_locks_v5
+#print axioms Strategy.Proofs.odd_perfect_bounded_of_effective_abc_and_joint_radical_and_locks_v5
 #print axioms Strategy.Proofs.kuhnel_omega_ge_six
 #print axioms Strategy.Proofs.no_odd_perfect_below_10_pow_17
 #print axioms Strategy.Proofs.odd_perfect_radical_pow_sixty_two_lt_pow_thirty_nine
@@ -40,7 +41,7 @@ Les **seuls 2 `sorry` du dépôt** sont les deux conjectures ouvertes cibles :
 | :--- | :--- | :--- |
 | `PerfectNumber/` | Socle `Nat.Perfect`, **Euclide–Euler** (`Basic.lean`), cibles `OddPerfect` & `EvenPerfect` (équivalence Mersenne prouvée) | Complet (2 `sorry` cibles) |
 | `assumptions/` (`Assumptions`) | **20 énoncés** issus de `litterature/` encodés en `Prop`/`class` (zéro `axiom` global) ; **9/20 prouvés & déchargés par `instance`** dans `Assumptions/Proofs/` | **9/9 théorèmes théoriques classiques prouvés** : Euler, Touchard, Sylvester (`105 ∤ n`), Sylvester (`5 ≤ ω`), Acquaah–Konyagin (`P₁³ < 3n`), Nielsen (`n < 2^(4^ω)`), Dickson, Silverman (*abc*), Hornfeck–Wirsing |
-| `strategy/` (`Strategy`) | Plan d'attaque en 5 axes + `Reductions.lean` + **41 modules de preuves** dans `Strategy/Proofs/` (incl. `LogBounds`, `LockCJointRadical`, `PadicLogarithms`, `CyclotomicValuations`, `EisensteinDescent`) | **0 `sorry`**, **0 `axiom` custom**, `7 795` jobs Lake, point d'entrée maître : **[AssemblyStatusV4.lean](strategy/Strategy/Proofs/AssemblyStatusV4.lean)** |
+| `strategy/` (`Strategy`) | Plan d'attaque en 5 axes + `Reductions.lean` + **45 modules de preuves** dans `Strategy/Proofs/` (incl. `P1–P2` + **Lots 1–4** : `LockBAlphaFiveAndPadicTight`, `LockCOmegaGeThreeTight`, `LockCJointRadicalTight`, `AssemblyStatusV5`) | **0 `sorry`**, **0 `axiom` custom**, `7 803` jobs Lake, point d'entrée maître : **[AssemblyStatusV5.lean](strategy/Strategy/Proofs/AssemblyStatusV5.lean)** |
 | `litterature/` | **20 fiches bibliographiques** vérifiées (17 classiques + 3 IA/Lean 2026) avec références DOI | Synchronisé |
 | `external/` | **2 git submodules isolés** (`riemann-hypothesis` `v4.37.0` + `openai-math` `v4.34.1`), **4 ponts vérifiés** (`CheckRH_GRH`, `CheckABC`, `CheckHigherABC` dont pont complet `NTermABC` `k = 4`, `CheckERH`), harnais `verify-abc/` et audit [AUDIT_EXTERNAL_PROOFS.md](external/AUDIT_EXTERNAL_PROOFS.md) | Isolé du build racine (`./scripts/verify_external_proofs.sh`) |
 | `proofs_or_notes/` | DAGs mathématiques et scripts Python/SymPy en arithmétique exacte (hors Lake) | Indexé par statut dans [proofs_or_notes/README.md](proofs_or_notes/README.md) |
@@ -60,35 +61,32 @@ Les **seuls 2 `sorry` du dépôt** sont les deux conjectures ouvertes cibles :
 2. **Fermeture à 100 % du Verrou A (`m < p`)** sous borne finie / `OchemRao` / seuil $K(2/11)$ ([DrisNarrowBandTight.lean](strategy/Strategy/Proofs/DrisNarrowBandTight.lean)).
 3. **Fermeture à 100 % de toute la strate $\alpha = 1 \land \omega(d) = 2$** (sans aucune condition sur $g$, $s$, $e_0$ ni $q_0$, via Goormaghtigh + Nagell–Ljunggren + $\varepsilon = 1/239$, [LockCOmegaTwoComplete.lean](strategy/Strategy/Proofs/LockCOmegaTwoComplete.lean)).
 4. **Finitude globale unifiée v4** (`global_captured_odd_perfect_finite_v4_of_abc`, [AssemblyStatusV4.lean](strategy/Strategy/Proofs/AssemblyStatusV4.lean)) : finitude effective dès que $\operatorname{rad}(d) \le R$, $d$ est $S$-friable, $m < p$, $\alpha = 1 \land \omega(d) = 2$, $s_B / s_A / s_0 / s_1 / s_2 \le S$, $s^b \le (p^\alpha)^a$ ($5a < 3b$), `IsLockCOmegaThreeCaptured`, ou $\omega(d) = k$ avec $k + 4 \le 2 e_0$.
-5. **Percées issues des techniques RH / *abc* (`P1–P2`, Lean `v4.37.0`)** :
-   - **`LockCJointRadical.lean`** (sous `JointRadicalBoundStmt`) : fermeture paramétrique du Verrou C sur `d` (`100 %` indépendante de $\omega(v)$ et $\omega(m)$) dès $q_{i_0}^{1+\delta} \le B$ et $e_{i_0} \le E_0$, brisant le mur mono-équation `k = 3, e_0 ≤ 3, e₁ = e₂ = 1` (`q₀ = q_min` ou `e_j ≥ 2`, hors hypersurface `P = 0`), plus borne polynomiale universelle en $C$ pour le système complet à $K + 1$ équations ($\forall \alpha \equiv 1 \pmod 4$, $\forall e_i \ge 1$) ;
-   - **`PadicLogarithms.lean` + `CyclotomicValuations.lean`** : portage autonome `Padic.log` / `PadicComplex.log` / `expRadius` (`v4.37.0`), preuve LTE exacte via `Padic.norm_log` et critère exact $\ell \mid P.s \iff \operatorname{Odd}(v_\ell(P.\alpha + 1))$ pour tout premier impair $\ell \mid (P.p - 1)$ sur le Verrou B ;
-   - **`EisensteinDescent.lean`** : division euclidienne dans $\mathbb{Z}[\omega]$, théorème de Fermat–Euler pour tout $r \equiv 1 \pmod 3$, descente normique $u^2 + uv + v^2$ et $4M = A^2 + 3B^2$ sur $s_1, s_2, s_1 s_2$ dans `hResB_alpha5` / `hResB_alpha_ge17` et sur le socle cubique `T5` ;
-   - **`LogBounds.lean`** : micro-bibliothèque `HasLogBound` (`scoped instance` uniquement, `IMP-06`) + macros `log_scale_arith` / `log_scale_split`.
+5. **Percées `P1–P2` & `AssemblyStatusV5` (`Lots 1–4`, Lean `v4.37.0`)** :
+   - **`LockBAlphaFiveAndPadicTight.lean` + `CyclotomicValuations.lean`** (*Lot 1*, `EffectiveABC` seul) : brise le mur de genre 1 (Sprint 05) à `α = 5` en fermant `s₁·s₂ ≤ S` (`p³⁸`) et `s₀·s₂ ≤ S` (`p¹³`) à `ε = 1/24` (même `B_S` / `X_S`) → `S³ < 81·s²`, `p ≡ 1 [3] ⇒ 3 ∣ s ∧ sB = s₀ s₁ ∧ S³ < s²`, plus extension **`Padic.log` LTE duale** sur `a^k + 1` (`ℓ ∣ p ± 1` sur `sA, sB, x, y`) et descente d'Eisenstein (`u² + uv + v²`) ;
+   - **`LockCOmegaGeThreeTight.lean`** (*Lot 2 — **T12 clos***, `EffectiveABC` seul, **0 `Poly = 0`**) : ferme 100 % de `ω(d) = 3, q₀ = q_max, e₀ = 3, g = 1` (éliminant les 5 clauses résiduelles), 100 % de `ω(d) = 3, q₀ = q_max, 5 ≤ e₀` pour **tout `g ≥ 1`** (y compris `1 < g_unram`, via le lemme maître `G = gcd(q₀^(2e₀+1), g(q₀-1)-1)`), 100 % de `ω(d) = 3, q₀ < q_max, 2 ≤ e_max`, et les familles paramétriques `k + 1 ≤ 2 e_max` et `3k + 3 ≤ 2 e₀` ;
+   - **`LockCJointRadicalTight.lean`** (*Lot 3*, `JointRadicalBoundStmt` + `T12.3`) : **(3A)** ferme 100 % de `5 ≤ α ∧ ω(d) ≤ K_d` sous `JointRadicalBoundStmt` SEUL (`η = 1/12`, indépendant de `ω(v)`) ; **(3B)** couple `T12.3 + JRB` (`ε = η = 1/48`) pour fermer 100 % de `ω(d) = k ∧ 5 ≤ e₀` (tout `k, q₀, g`), plus `e₀ = 4` (`e_j ≥ 2`) et `e₀ = 3` (`e_j ≥ 3`) ; **(3C)** ferme **100 % de `α = 1 ∧ ω(d) = 3 ∧ q₀ < q_max`** hors **un seul `Poly ≠ 0`** ;
+   - **`AssemblyStatusV5.lean`** (*Lot 4*) : **Volet A** (`EffectiveABC` / `NTermABC` / `BakerExplicitABC`, 0 `Poly = 0`), **Volet B** (`+ JointRadicalBound`, hors `Poly = 0`) et finitude globale **`CapturedV5`**.
 
 ---
 
-## 3. Les 6 verrous résiduels exacts (`AssemblyStatusV4.lean`)
+## 3. Les 6 verrous résiduels exacts (`AssemblyStatusV5.lean`)
 
-Le théorème maître **`Strategy.Proofs.no_odd_perfect_of_effective_abc_and_locks_v4`** (strictement anti-`IMP-12`, avec une **unique** vérification finie `GoalNoOddPerfectBelowStmt B`) réduit `OddPerfectTarget` à exactement **6 verrous résiduels disjoints** (3 dans le Verrou B, 3 dans le Verrou C) :
-
-1. **Verrou B ($\alpha \ge 5$, grand facteur d'Euler $m < p^\alpha$, $\operatorname{rad}(d) > R$, $(p^\alpha)^a < s^b$)** :
-   - `hResB_not3` : $9 \le \alpha$, $3 \nmid k$, $s_A > S$, $s_B > S$ ;
-   - `hResB_alpha5` : $\alpha = 5$, $p \ge 13$, $3 \mid n$, 3-factorisation $(s_0, s_1, s_2, s_B)$ avec $s_B > S$ ;
-   - `hResB_alpha_ge17` : $17 \le \alpha$, $3 \mid k$, tous les 5 facteurs $s_0, s_1, s_2, s_A, s_B > S$.
-2. **Verrou C ($p^\alpha < m$, petit facteur d'Euler, $\operatorname{rad}(d) > R$, $\omega(d) = 2$ déjà 100 % fermé !)** :
-   - `hResC_alpha_ge5_tight` : $5 \le \alpha$, $p^\alpha < m$, $1\,575\,289 \le d$, et soit $\omega(d) > K_d$, soit $(p^\alpha)^a < s^b$ et facteurs $> S$ ;
-   - `hResC_omega_ge3_g1_tight` : $\alpha = 1$, $3 \le \omega(d)$, $g = 1$, $345 \le \operatorname{rad}(d)$, $3\,315 \le m_0$, $10\,989\,227 \le d$, `¬ IsLockCOmegaThreeCaptured P q₀`, et ($\omega(d) \le K_d \land 3 \le e_0 \Rightarrow M < s$) ;
-   - `hResC_omega_ge3_g_gt1_tight` : $\alpha = 1$, $3 \le \omega(d)$, $1 < g$, $345 \le \operatorname{rad}(d)$, $3\,315 \le m_0$, $32\,967\,681 \le d$, rigidité $g \in \{3, 5\}$, `¬ IsLockCOmegaThreeCaptured P q₀`, et ($\omega(d) \le K_d \land 3 \le e_0 \Rightarrow M < g \cdot s$).
+1. **Volet A (`no_odd_perfect_of_effective_abc_and_locks_v5`, `EffectiveABC` seul, 0 `Poly = 0`, strictement anti-`IMP-12`)** :
+   - **Verrou B (`m < p^α`)** : `ResLockBNot3V5` (+ `Padic.log` dual), `ResLockBAlpha5V5` (+ `S < s₁·s₂`, `S < s₀·s₂`, `S³ < 81·s²`, `p ≡ 1 [3] ⇒ 3 ∣ s ∧ S³ < s²`, Eisenstein, `Padic.log` dual), `ResLockBAlphaGe17V5` (+ Eisenstein, `Padic.log` dual) ;
+   - **Verrou C (`p^α < m`, `ω(d) = 2` déjà 100 % fermé)** : `ResLockCAlphaGe5V5` (+ coupes `S < s₁·s₂`, `S < s₀·s₂` à `α = 5` via Nielsen), `ResLockCOmegaGe3G1V5` & `ResLockCOmegaGe3GGt1V5` (remplaçant `¬ IsLockCOmegaThreeCaptured` par **`¬ IsLockCOmegaThreeCapturedV2`**).
+2. **Volet B (`odd_perfect_bounded_of_effective_abc_and_joint_radical_and_locks_v5`, `+ JointRadicalBound`, hors `Poly = 0`)** :
+   - **`hResC_alpha_ge5_J`** s'effondre en **uniquement `K_d < omega P.index`** ;
+   - Les 3 sous-verrous Verrou B gagnent **`K_d < omega P.index`** ;
+   - Les 2 sous-verrous Verrou C gagnent **`ω(d) = 3 → ∀ q ∈ d.pf, q ≤ q₀`** et **`ω(d) ≤ K_d → e₀ ≤ 4`**.
 
 ---
 
 ## 4. Pistes prêtes à reprendre pour les collègues
 
-1. **Piste T12 (`LockCOmegaGeThreeTight.lean`, Verrou C `3 ≤ ω(d)`)** — **prête à formaliser** : script exact déjà vérifié en `0.44 s` ([sprint_18_trackB_t11_falsify.py](proofs_or_notes/scripts/sprint_18_trackB_t11_falsify.py)) et note complète [t12_lock_c_omega_ge3_tight_notes.md](proofs_or_notes/track_b/t12_lock_c_omega_ge3_tight_notes.md) :
-   - Suppression de `q₀ = max(d.pf)` dès `k + 1 ≤ 2 e_max` (`k = 3, e_max ≥ 2 → rad(d) < M₀⁴`) ;
-   - Fermeture du dernier cas `ω(d) = 3, g = 1, e₀ = 3` via coupe `ε ≤ 1/28` ;
-   - Élimination universelle de `1 < g_unram` en divisant par `G = gcd(q₀^(2e₀+1), g(q₀ - 1) - 1)`.
+1. **Front de recherche ouvert sur les 6 verrous v5** :
+   - Mur `ω(d) = 3, q₀ = q_max, e₀ ∈ {1, 2}` (familles de Pell `(3, 181, 313)`, même sous `JointRadicalBound`) ;
+   - Régime `ω(d) → ∞` (Verrou B & `hResC_alpha_ge5_J`) et élimination de l'hypersurface exceptionnelle `Poly = 0` dans `JointRadicalBound` ;
+   - Cas résiduels `ω(d) ≥ 4, e₀ ≤ 4`.
 2. **Piste T5 réduite (`EvenExponentsTight.lean`, Axe 3)** — archivée dans [t5_even_exponents_handoff_notes.md](proofs_or_notes/track_b/t5_even_exponents_handoff_notes.md) : Hagis–McDaniel cubique complet (`q₀ ≡ 1 [MOD 3]`) et Kanold `e_q = 5 / 6`.
 3. **Relèvement `ω(n) ≥ 7` / borne $> 10^{17}$** ou **pont vers `EvenPerfect.lean`** (infinité des premiers de Mersenne, volet indépendant).
 4. **Vérification des preuves externes (RH/GRH, ERH, *abc* & `NTermABC` `k = 4`)** : voir [external/AUDIT_EXTERNAL_PROOFS.md](external/AUDIT_EXTERNAL_PROOFS.md) et `./scripts/verify_external_proofs.sh --rh` / `--abc` / `--four-term --higher-abc` / `--erh` (submodules isolés, 4 ponts de signatures vérifiés + `#print axioms`).
