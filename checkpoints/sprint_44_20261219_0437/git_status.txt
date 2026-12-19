@@ -1,0 +1,10 @@
+ M PROGRESS.md
+ M state/backlog.md
+?? checkpoints/sprint_44_20261219_0437/
+?? proofs_or_notes/scripts/sprint_44_trackB_scout_mod12.py
+?? proofs_or_notes/scripts/sprint_44_trackB_t26_partb_v10_probe.py
+?? proofs_or_notes/scripts/sprint_44_trackB_t26_verify.py
+?? proofs_or_notes/scripts/sprint_44_trackB_verify_all.py
+?? reports/sprint_44_blockers.md
+?? reports/sprint_44_progress.md
+?? strategy/Strategy/Proofs/LockCEoOneOmegaThreeVoletAComplete.lean

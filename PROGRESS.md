@@ -1153,3 +1153,14 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 - **Audits indépendants (Gate 1 `GATE_RESULT.md` + Gate 2 `proof-auditor` Contrôles #1–#6 & `teamwork_challenger`) — APPROUVÉS (`PASS`)** : `lake build` OK (**`7 851` jobs**, `exit 0`, seuls les `2` `sorry` préexistants sur `OddPerfect.lean:16` et `EvenPerfect.lean:70`), `-DwarningAsError=true` `exit 0` sur `4/4` fichiers (`AssemblyStatusV10.lean`, `Strategy/Proofs.lean`, `Strategy.lean`, `PerfectNumber.lean`), `grep` primitives interdites & `^instance` (`IMP-06`) & `Strategy` dans `assumptions/` (`IMP-01`) propres, **`8/8` `#print axioms` purs** (`[propext, Classical.choice, Quot.sound]`), `6/6` `rfl` `PASS`, `3/3` `inferInstance` `PASS`. (`V10` marqué **`proved`**, `T24a`/`T24b` ajoutés en `todo` dans `state/backlog.md`.)
 - **Prochaine action exacte (Sprint 44, Track A)** : promouvoir un DAG P1 validé par Track B (ex. clôture `ω(d) = 3, e₀ = 1` scission `1 + 1` en Volet A si DAG Track B prêt) ou reprendre la scission **`T24a`** (`OmegaIndexLeTwoCore.lean` ≤ `1 500` l. depuis `t24_partial_slices_0_6_snapshot.txt`).
 - **Rapports de sprint** : `reports/sprint_43_progress.md` et `reports/sprint_43_blockers.md`.
+
+### Cycle 70 (Sprint 44) — 2026-12-19T04:37:01+01:00 — Checkpoint automatique hôte (code=0, durée=1502s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs/LockCEoOneOmegaThreeVoletAComplete.lean` (2313 lignes, 29 théorèmes/instances ; derniers : `cyclotomic_phi5_phi7_phi9_pure_nat_obstructions`, `phi3_odd_prime_pow_ge_three_n480_e1o3`, `alpha_one_omega_three_case_I_n480_abc`, `alpha_one_omega_three_split_on_index_n480_abc`, `alpha_one_omega_three_split_pure_v_ge_two_n480_abc`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_44_trackB_scout_mod12.py`
+  - `proofs_or_notes/scripts/sprint_44_trackB_t26_partb_v10_probe.py`
+  - `proofs_or_notes/scripts/sprint_44_trackB_t26_verify.py`
+  - `proofs_or_notes/scripts/sprint_44_trackB_verify_all.py`
+- **Rapports de sprint** : `reports/sprint_44_progress.md` et `reports/sprint_44_blockers.md` (journal : `logs/lean_run_20261218_2009.log`).
