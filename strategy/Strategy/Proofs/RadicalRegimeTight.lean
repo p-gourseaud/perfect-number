@@ -5419,6 +5419,108 @@ theorem descartesSpoof_radical_regime_tight_v4_filter :
     exact lt_trans (lt_trans h1 h2) h3
   exact ⟨⟨h104_F, h209_F, h50_F⟩, ⟨hradN, h16384_N_viol, h146_N_viol, h262_N_viol⟩, h50_N_pass⟩
 
+/-! ### Block 6 — Direct named classical corollaries: Luca–Pomerance (2010) & Klurman (2016) -/
+
+/-- **Klurman's theorem (2016), odd case**: every odd perfect number satisfies
+`rad(n) ^ 14 < n ^ 9` (immediate corollary of `odd_perfect_radical_pow_eight_tight_v4`). -/
+theorem klurman_odd_perfect_radical_bound (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
+    (radical n) ^ 14 < n ^ 9 := by
+  have h8 : (radical n) ^ 8 < n ^ 5 :=
+    lt_of_le_of_lt (Nat.le_mul_of_pos_left _ (by decide : 0 < 2621440))
+      (odd_perfect_radical_pow_eight_tight_v4 n hodd hperf).1
+  have h56 : ((radical n) ^ 14) ^ 4 < (n ^ 9) ^ 4 := by
+    calc ((radical n) ^ 14) ^ 4 = ((radical n) ^ 8) ^ 7 := by ring
+      _ < (n ^ 5) ^ 7 := Nat.pow_lt_pow_left h8 (by decide : 7 ≠ 0)
+      _ = n ^ 35 := by rw [← pow_mul]
+      _ ≤ n ^ 36 := Nat.pow_le_pow_right hperf.2 (by decide)
+      _ = (n ^ 9) ^ 4 := by ring
+  exact lt_of_pow_lt_pow_left₀ 4 (Nat.zero_le _) h56
+
+/-- **Klurman's theorem (2016), all perfect numbers**: every perfect number (even or odd)
+satisfies `rad(n) ^ 14 < 2 ^ 14 * n ^ 9`. -/
+theorem klurman_perfect_radical_bound (n : ℕ) (hperf : Nat.Perfect n) :
+    (radical n) ^ 14 < 2 ^ 14 * n ^ 9 := by
+  rcases Nat.even_or_odd n with hev | hodd
+  · by_cases h12 : 12 ≤ n
+    · have h2 := even_perfect_radical_sq_lt_eight_mul n hev hperf
+      have h128 : 2 ^ 7 ≤ n ^ 2 := by
+        calc 2 ^ 7 = 128 := by norm_num
+          _ ≤ 12 ^ 2 := by norm_num
+          _ ≤ n ^ 2 := Nat.pow_le_pow_left h12 2
+      calc (radical n) ^ 14 = ((radical n) ^ 2) ^ 7 := by ring
+        _ < (8 * n) ^ 7 := Nat.pow_lt_pow_left h2 (by decide : 7 ≠ 0)
+        _ = 2 ^ 14 * (2 ^ 7 * n ^ 7) := by ring
+        _ ≤ 2 ^ 14 * (n ^ 2 * n ^ 7) :=
+            Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ h128)
+        _ = 2 ^ 14 * n ^ 9 := by ring
+    · have hpos := hperf.2
+      interval_cases n
+      · exact absurd hev (by decide)
+      · exact absurd ((Nat.perfect_iff_sum_properDivisors (by decide)).mp hperf) (by decide)
+      · exact absurd hev (by decide)
+      · exact absurd ((Nat.perfect_iff_sum_properDivisors (by decide)).mp hperf) (by decide)
+      · exact absurd hev (by decide)
+      · have hle : radical 6 ≤ 6 := Nat.le_of_dvd (by decide) (radical_dvd_self (by decide)).1
+        calc (radical 6) ^ 14 ≤ 6 ^ 14 := Nat.pow_le_pow_left hle 14
+          _ < 2 ^ 14 * 6 ^ 9 := by norm_num
+      · exact absurd hev (by decide)
+      · exact absurd ((Nat.perfect_iff_sum_properDivisors (by decide)).mp hperf) (by decide)
+      · exact absurd hev (by decide)
+      · exact absurd ((Nat.perfect_iff_sum_properDivisors (by decide)).mp hperf) (by decide)
+      · exact absurd hev (by decide)
+  · exact lt_of_lt_of_le (klurman_odd_perfect_radical_bound n hodd hperf)
+      (Nat.le_mul_of_pos_left _ (by positivity))
+
+/-- **Luca–Pomerance theorem (2010), odd case**: every odd perfect number satisfies
+`rad(n) ^ 26 < n ^ 17` (immediate corollary of `odd_perfect_radical_pow_eight_tight_v4`). -/
+theorem luca_pomerance_odd_perfect_radical_bound (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
+    (radical n) ^ 26 < n ^ 17 := by
+  have h8 : (radical n) ^ 8 < n ^ 5 :=
+    lt_of_le_of_lt (Nat.le_mul_of_pos_left _ (by decide : 0 < 2621440))
+      (odd_perfect_radical_pow_eight_tight_v4 n hodd hperf).1
+  have h104 : ((radical n) ^ 26) ^ 4 < (n ^ 17) ^ 4 := by
+    calc ((radical n) ^ 26) ^ 4 = ((radical n) ^ 8) ^ 13 := by ring
+      _ < (n ^ 5) ^ 13 := Nat.pow_lt_pow_left h8 (by decide : 13 ≠ 0)
+      _ = n ^ 65 := by rw [← pow_mul]
+      _ ≤ n ^ 68 := Nat.pow_le_pow_right hperf.2 (by decide)
+      _ = (n ^ 17) ^ 4 := by ring
+  exact lt_of_pow_lt_pow_left₀ 4 (Nat.zero_le _) h104
+
+/-- **Luca–Pomerance theorem (2010), all perfect numbers**: every perfect number (even or odd)
+satisfies `rad(n) ^ 26 < 2 ^ 26 * n ^ 17` (i.e. `rad(n) < 2 * n ^ (17 / 26)`). -/
+theorem luca_pomerance_perfect_radical_bound (n : ℕ) (hperf : Nat.Perfect n) :
+    (radical n) ^ 26 < 2 ^ 26 * n ^ 17 := by
+  rcases Nat.even_or_odd n with hev | hodd
+  · by_cases h12 : 12 ≤ n
+    · have h2 := even_perfect_radical_sq_lt_eight_mul n hev hperf
+      have h8192 : 2 ^ 13 ≤ n ^ 4 := by
+        calc 2 ^ 13 = 8192 := by norm_num
+          _ ≤ 12 ^ 4 := by norm_num
+          _ ≤ n ^ 4 := Nat.pow_le_pow_left h12 4
+      calc (radical n) ^ 26 = ((radical n) ^ 2) ^ 13 := by ring
+        _ < (8 * n) ^ 13 := Nat.pow_lt_pow_left h2 (by decide : 13 ≠ 0)
+        _ = 2 ^ 26 * (2 ^ 13 * n ^ 13) := by ring
+        _ ≤ 2 ^ 26 * (n ^ 4 * n ^ 13) :=
+            Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ h8192)
+        _ = 2 ^ 26 * n ^ 17 := by ring
+    · have hpos := hperf.2
+      interval_cases n
+      · exact absurd hev (by decide)
+      · exact absurd ((Nat.perfect_iff_sum_properDivisors (by decide)).mp hperf) (by decide)
+      · exact absurd hev (by decide)
+      · exact absurd ((Nat.perfect_iff_sum_properDivisors (by decide)).mp hperf) (by decide)
+      · exact absurd hev (by decide)
+      · have hle : radical 6 ≤ 6 := Nat.le_of_dvd (by decide) (radical_dvd_self (by decide)).1
+        calc (radical 6) ^ 26 ≤ 6 ^ 26 := Nat.pow_le_pow_left hle 26
+          _ < 2 ^ 26 * 6 ^ 17 := by norm_num
+      · exact absurd hev (by decide)
+      · exact absurd ((Nat.perfect_iff_sum_properDivisors (by decide)).mp hperf) (by decide)
+      · exact absurd hev (by decide)
+      · exact absurd ((Nat.perfect_iff_sum_properDivisors (by decide)).mp hperf) (by decide)
+      · exact absurd hev (by decide)
+  · exact lt_of_lt_of_le (luca_pomerance_odd_perfect_radical_bound n hodd hperf)
+      (Nat.le_mul_of_pos_left _ (by positivity))
+
 end Strategy.Proofs
 
 end

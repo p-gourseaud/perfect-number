@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.IsPrimePow
 public import Mathlib.Data.Nat.Squarefree
 public import Assumptions.Proofs.Euler
 public import Strategy.CanonicalForm
@@ -223,5 +224,66 @@ theorem euler_power_ne_square_root : GoalEulerPowerNeSquareRootStmt := by
   exact P.hp_prime.not_dvd_one hp_dvd_one
 
 instance : GoalEulerPowerNeSquareRoot := ⟨euler_power_ne_square_root⟩
+
+/-- No perfect number (even or odd) is a prime power. -/
+theorem perfect_not_prime_pow {n : ℕ} (hperf : Nat.Perfect n) : ¬ IsPrimePow n := by
+  rintro ⟨q, k, hq, hk, rfl⟩
+  have hq_nat : q.Prime := Nat.prime_iff.mpr hq
+  have hσ : σ 1 (q ^ k) = 2 * q ^ k := by
+    rw [sigma_one_apply, (Nat.perfect_iff_sum_divisors_eq_two_mul hperf.2).mp hperf]
+  have hgeom := one_add_pred_mul_sigma_one_prime_pow hq_nat k
+  rw [hσ] at hgeom
+  have hq2 : 2 ≤ q := hq_nat.two_le
+  have hqk_pos : 0 < q ^ k := pow_pos hq_nat.pos k
+  have hpow : q ^ (k + 1) = q * q ^ k := pow_succ' q k
+  have hge : q * q ^ k ≤ (q - 1) * (2 * q ^ k) := by
+    have hcoeff : q ≤ 2 * (q - 1) := by omega
+    calc q * q ^ k ≤ (2 * (q - 1)) * q ^ k := Nat.mul_le_mul_right _ hcoeff
+      _ = (q - 1) * (2 * q ^ k) := by ring
+  omega
+
+/-- Elementary abundancy bounds for every odd perfect number `n = p ^ α * m ^ 2`:
+`I(p ^ α) < 5 / 4` (`4 * σ(p ^ α) < 5 * p ^ α`) and `I(m ^ 2) > 8 / 5`
+(`8 * m ^ 2 < 5 * σ(m ^ 2)`). -/
+theorem odd_perfect_abundancy_bounds {n : ℕ} (P : OddPerfectParams n) :
+    4 * σ 1 (P.p ^ P.α) < 5 * P.p ^ P.α ∧ 8 * P.m ^ 2 < 5 * σ 1 (P.m ^ 2) := by
+  have hp5 : 5 ≤ P.p := by
+    have := P.hp4
+    have := P.hp_prime.two_le
+    omega
+  have hp_sub_pos : 0 < P.p - 1 := by omega
+  have hgeom := one_add_pred_mul_sigma_one_prime_pow P.hp_prime P.α
+  have hlt_geom : (P.p - 1) * σ 1 (P.p ^ P.α) < P.p * P.p ^ P.α := by
+    rw [pow_succ'] at hgeom
+    omega
+  have hbound_p : 4 * σ 1 (P.p ^ P.α) < 5 * P.p ^ P.α := by
+    have hmul : (P.p - 1) * (4 * σ 1 (P.p ^ P.α)) < (P.p - 1) * (5 * P.p ^ P.α) := by
+      have h45 : 4 * P.p ≤ 5 * (P.p - 1) := by omega
+      calc (P.p - 1) * (4 * σ 1 (P.p ^ P.α))
+          = 4 * ((P.p - 1) * σ 1 (P.p ^ P.α)) := by ring
+        _ < 4 * (P.p * P.p ^ P.α) := Nat.mul_lt_mul_of_pos_left hlt_geom (by decide)
+        _ = (4 * P.p) * P.p ^ P.α := by ring
+        _ ≤ (5 * (P.p - 1)) * P.p ^ P.α := Nat.mul_le_mul_right _ h45
+        _ = (P.p - 1) * (5 * P.p ^ P.α) := by ring
+    exact lt_of_mul_lt_mul_left hmul (Nat.zero_le _)
+  have hσ_mul : σ 1 (P.p ^ P.α) * σ 1 (P.m ^ 2) = 2 * P.p ^ P.α * P.m ^ 2 := by
+    rw [P.hsigma_p, P.hsigma_m]
+    dsimp only [OddPerfectParams.m]
+    ring
+  have hσm_pos : 0 < σ 1 (P.m ^ 2) := by
+    rw [P.hsigma_m]
+    have hp_pos : 0 < P.p ^ P.α := pow_pos P.hp_prime.pos P.α
+    have hs_pos : 0 < P.s := P.hs_pos
+    have hu_pos : 0 < P.u := P.hu_pos
+    positivity
+  have hbound_m : 8 * P.m ^ 2 < 5 * σ 1 (P.m ^ 2) := by
+    have hmul : P.p ^ P.α * (8 * P.m ^ 2) < P.p ^ P.α * (5 * σ 1 (P.m ^ 2)) := by
+      calc P.p ^ P.α * (8 * P.m ^ 2)
+          = 4 * (2 * P.p ^ P.α * P.m ^ 2) := by ring
+        _ = (4 * σ 1 (P.p ^ P.α)) * σ 1 (P.m ^ 2) := by rw [← hσ_mul]; ring
+        _ < (5 * P.p ^ P.α) * σ 1 (P.m ^ 2) := Nat.mul_lt_mul_of_pos_right hbound_p hσm_pos
+        _ = P.p ^ P.α * (5 * σ 1 (P.m ^ 2)) := by ring
+    exact lt_of_mul_lt_mul_left hmul (Nat.zero_le _)
+  exact ⟨hbound_p, hbound_m⟩
 
 end Strategy.Proofs

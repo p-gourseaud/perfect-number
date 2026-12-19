@@ -30,7 +30,7 @@ This project was developed by **Pierre Gourseaud** (AI Engineer, independent for
 In AI-assisted formalization, it is essential to separate **logical soundness** from **semantic fidelity**:
 
 1. **Logical soundness — 100% machine-checked by the Lean `v4.37.0` kernel**:
-   - Every proved theorem in the **95 core `.lean` files** (`114,389` lines) compiles cleanly under `lake build` with **0 `sorry`** (outside the two explicitly open conjectures `PerfectNumber.no_odd_perfect` and `PerfectNumber.infinite_even_perfect`), **0 `axiom`**, **0 `admit`**, **0 `unsafe`**, and **0 `native_decide`**.
+   - Every proved theorem in the **95 core `.lean` files** (`114,844` lines) compiles cleanly under `lake build` with **0 `sorry`** (outside the two explicitly open conjectures `PerfectNumber.no_odd_perfect` and `PerfectNumber.infinite_even_perfect`), **0 `axiom`**, **0 `admit`**, **0 `unsafe`**, and **0 `native_decide`**.
    - Every exported theorem depends exclusively on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]`.
    - Anyone can reproduce the complete verification in one command via [`scripts/verify_all.sh`](scripts/verify_all.sh).
 

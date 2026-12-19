@@ -40,7 +40,7 @@ grep -rnE '\b(sorry|axiom|admit|unsafe|native_decide)\b' \
   PerfectNumber.lean PerfectNumber/ assumptions/ strategy/
 ```
 
-Outside comments and docstrings, only two `sorry` occurrences may appear (`PerfectNumber/OddPerfect.lean:17` and `PerfectNumber/EvenPerfect.lean:71`).
+Outside comments and docstrings, only two `sorry` occurrences may appear (`PerfectNumber/OddPerfect.lean:17` and `PerfectNumber/EvenPerfect.lean:364`).
 
 ### Axiom Purity (`#print axioms`)
 
