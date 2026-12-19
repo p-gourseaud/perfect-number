@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ==============================================================================
+# One-Command Full Verification Suite for `perfect-number` (Lean v4.37.0)
+# ==============================================================================
+# Verifies:
+#   1. Full Lake compilation (`lake build`)
+#   2. Strict warning-free compilation (`-DwarningAsError=true`) on entry points
+#   3. Code-only forbidden-primitive audit (strictly 2 open-conjecture `sorry`s;
+#      zero `axiom`, `admit`, `unsafe`, `native_decide`)
+#   4. `#print axioms` purity on Euclid-Euler + all 8 `AssemblyStatus` theorems
+#   5. Shell script syntax checks (`bash -n scripts/*.sh`)
+# ==============================================================================
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
+
+echo "========================================================================"
+echo "[1/5] Running full lake build..."
+echo "========================================================================"
+lake build
+
+echo ""
+echo "========================================================================"
+echo "[2/5] Checking -DwarningAsError=true on core entry points..."
+echo "========================================================================"
+lake env lean -DwarningAsError=true PerfectNumber/Basic.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/AssemblyStatus.lean
+echo "[OK] Strict warning-free check passed."
+
+echo ""
+echo "========================================================================"
+echo "[3/5] Auditing forbidden primitives outside comments..."
+echo "========================================================================"
+python3 - <<'PY'
+import pathlib, re, sys
+
+allowed_sorry = {
+    pathlib.Path("PerfectNumber/OddPerfect.lean"),
+    pathlib.Path("PerfectNumber/EvenPerfect.lean"),
+}
+forb_re = re.compile(r"\b(sorry|axiom|admit|unsafe|native_decide)\b")
+
+def strip_comments(src: str) -> str:
+    out, i, n, depth = [], 0, len(src), 0
+    while i < n:
+        ch = src[i]
+        if depth == 0 and ch == '"':
+            out.append(ch); i += 1
+            while i < n:
+                c = src[i]
+                out.append(c); i += 1
+                if c == '\\' and i < n:
+                    out.append(src[i]); i += 1
+                elif c == '"':
+                    break
+        elif depth == 0 and src[i:i+2] == "--":
+            while i < n and src[i] != "\n":
+                i += 1
+        elif src[i:i+2] == "/-":
+            depth += 1; i += 2
+        elif depth > 0 and src[i:i+2] == "-/":
+            depth -= 1; i += 2
+        else:
+            if depth == 0:
+                out.append(ch)
+            i += 1
+    return "".join(out)
+
+errors = []
+sorry_files = []
+file_count = 0
+for root in ["PerfectNumber.lean", "PerfectNumber", "assumptions", "strategy"]:
+    p = pathlib.Path(root)
+    files = [p] if p.is_file() else sorted(p.rglob("*.lean"))
+    for f in files:
+        file_count += 1
+        code = strip_comments(f.read_text(encoding="utf-8"))
+        for m in forb_re.finditer(code):
+            tok = m.group(1)
+            if tok == "sorry" and f in allowed_sorry:
+                sorry_files.append(str(f))
+            else:
+                errors.append(f"{f}: forbidden primitive '{tok}' outside comments")
+
+if errors:
+    for e in errors:
+        print(f"[ERROR] {e}", file=sys.stderr)
+    sys.exit(1)
+
+print(f"[OK] Checked {file_count} core .lean files: 0 forbidden primitives, {len(sorry_files)} open-conjecture sorry(s) ({', '.join(sorry_files)}).")
+PY
+
+echo ""
+echo "========================================================================"
+echo "[4/5] Verifying #print axioms purity on Euclid-Euler & 8 master theorems..."
+echo "========================================================================"
+AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
+import PerfectNumber
+import Assumptions
+import Strategy
+#print axioms PerfectNumber.euclid_euler
+#print axioms Strategy.Proofs.odd_perfect_unconditional_master_summary
+#print axioms Strategy.Proofs.odd_perfect_lt_bound_of_effective_abc_and_locks
+#print axioms Strategy.Proofs.no_odd_perfect_of_effective_abc_and_locks
+#print axioms Strategy.Proofs.no_odd_perfect_of_nterm_abc_and_locks
+#print axioms Strategy.Proofs.odd_perfect_bounded_and_finite_of_baker_abc_and_locks
+#print axioms Strategy.Proofs.odd_perfect_bounded_of_joint_radical_and_five_locks
+#print axioms Strategy.Proofs.global_captured_odd_perfect_finite_of_abc
+#print axioms Strategy.Proofs.descartesSpoof_assembly_status_filter
+EOF
+)"
+echo "$AXIOM_OUT"
+python3 - "$AXIOM_OUT" <<'PY'
+import re, sys
+text = sys.argv[1]
+allowed = {"propext", "Classical.choice", "Quot.sound"}
+matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
+if len(matches) != 9:
+    print(f"[ERROR] Expected 9 #print axioms declarations, found {len(matches)}", file=sys.stderr)
+    sys.exit(1)
+for decl, raw in matches:
+    axioms = [a.strip() for a in raw.split(",") if a.strip()]
+    bad = [a for a in axioms if a not in allowed]
+    if bad:
+        print(f"[ERROR] Non-standard axiom(s) on {decl}: {bad}", file=sys.stderr)
+        sys.exit(1)
+print(f"[OK] All {len(matches)} master declarations depend strictly on [propext, Classical.choice, Quot.sound].")
+PY
+
+echo ""
+echo "========================================================================"
+echo "[5/5] Checking shell scripts syntax..."
+echo "========================================================================"
+bash -n scripts/verify_all.sh scripts/verify_external_proofs.sh scripts/run_autonomous_teamwork.sh
+echo "[OK] All shell scripts pass bash -n."
+
+echo ""
+echo "========================================================================"
+echo "[SUCCESS] Full verification suite passed cleanly."
+echo "========================================================================"

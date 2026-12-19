@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+title: "perfect-number: A Lean 4 Library for Classical, Unconditional, and Conditional Results on Perfect Numbers"
+message: "If you reference this repository or its Lean 4 formalizations, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Gourseaud"
+    given-names: "Pierre"
+version: "1.0.0"
+date-released: "2026-12-19"
+license: Apache-2.0
+repository-code: "https://github.com/Pierre-Gourseaud/perfect-number"
+url: "https://gitlab.com/Pierre-Gourseaud/perfect-number"
+keywords:
+  - lean4
+  - mathlib
+  - perfect-numbers
+  - odd-perfect-numbers
+  - number-theory
+  - abc-conjecture
+  - formalized-mathematics
+  - ai-assisted-theorem-proving
+abstract: >-
+  A machine-checked Lean 4 (v4.37.0) and Mathlib formalization of classical,
+  unconditional, and conditional (under effective abc and JointRadicalBound)
+  results surrounding the odd and even perfect number conjectures (95 core
+  modules, 114,389 lines, 0 sorry outside the two open conjectures, standard
+  axioms only). Developed with substantial AI assistance (Gemini 4 Neon xhigh
+  orchestrated via Antigravity CLI) under deterministic Lean kernel gating and
+  explicit semantic-fidelity and anti-spoof audits; see AI_DISCLOSURE.md.

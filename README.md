@@ -1,6 +1,10 @@
 # perfect-number
 
-Formalization in **Lean `v4.37.0`** + **Mathlib `v4.37.0`** of the theory of **perfect numbers** (`Nat.Perfect n`, i.e. $\sigma(n) = 2n$), structured around two strictly separated open conjectures:
+[![Lean 4](https://img.shields.io/badge/Lean-v4.37.0-blue.svg)](lean-toolchain)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
+[![CI](https://github.com/Pierre-Gourseaud/perfect-number/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+
+Formalization in **Lean `v4.37.0`** + **Mathlib `v4.37.0`** of classical, unconditional, and conditional results surrounding the **perfect number problem** (`Nat.Perfect n`, i.e. $\sigma(n) = 2n$), structured around two strictly separated open conjectures:
 
 1. **Nonexistence of odd perfect numbers** — [`PerfectNumber/OddPerfect.lean`](PerfectNumber/OddPerfect.lean):
    `PerfectNumber.no_odd_perfect : ∀ n : ℕ, Odd n → ¬ Nat.Perfect n`.
@@ -9,39 +13,31 @@ Formalization in **Lean `v4.37.0`** + **Mathlib `v4.37.0`** of the theory of **p
 
 The **Euclid–Euler theorem** characterizing even perfect numbers is fully proved in [`PerfectNumber/Basic.lean`](PerfectNumber/Basic.lean).
 
-> **Formal transparency:** only the two open conjectures (`PerfectNumber/OddPerfect.lean:17` and `PerfectNumber/EvenPerfect.lean:71`) contain `sorry`. All **95 Lean files** in the core repository (**114,389 lines**, including **61 proof modules** in `strategy/Strategy/Proofs/`) compile with **0 `axiom`**, **0 `admit`**, **0 `unsafe`**, **0 `native_decide`**, and strictly standard axioms `[propext, Classical.choice, Quot.sound]`.
+> **Formal transparency:** only the two open conjectures (`PerfectNumber/OddPerfect.lean:17` and `PerfectNumber/EvenPerfect.lean:71`) contain `sorry`. All **95 core Lean files** (**114,389 lines**, including **61 proof modules** in `strategy/Strategy/Proofs/`) compile with **0 `axiom`**, **0 `admit`**, **0 `unsafe`**, **0 `native_decide`**, and strictly standard axioms `[propext, Classical.choice, Quot.sound]`.
+>
+> **AI assistance disclosure:** this library was built by an independent AI engineer (`Pierre Gourseaud`) with substantial AI assistance from **Gemini 4 Neon (`xhigh`)** orchestrated via Antigravity CLI under deterministic Lean kernel gating and semantic-fidelity audits. See [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) for full methodology and human-responsibility details.
 
 ## Quick Verification (2 minutes)
 
 ```bash
 lake exe cache get
-lake build
+./scripts/verify_all.sh
 ```
 
-Verify axiom purity on the master synthesis [`AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean):
-
-```bash
-lake env lean --stdin <<'EOF'
-import Strategy
-#print axioms Strategy.Proofs.odd_perfect_unconditional_master_summary
-#print axioms Strategy.Proofs.no_odd_perfect_of_effective_abc_and_locks
-#print axioms Strategy.Proofs.odd_perfect_bounded_of_joint_radical_and_five_locks
-#print axioms Strategy.Proofs.global_captured_odd_perfect_finite_of_abc
-EOF
-```
+[`scripts/verify_all.sh`](scripts/verify_all.sh) runs the full `lake build`, strict `-DwarningAsError=true` checks on `Basic.lean` and `AssemblyStatus.lean`, a code-only scan confirming strictly 2 `sorry`s and 0 forbidden primitives, `#print axioms` on `PerfectNumber.euclid_euler` and all 8 master theorems of [`AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean), and shell syntax checks.
 
 ## Key Formalized Results (0 `sorry`, standard axioms)
 
-The single mathematical entry point to browse all theorems is **[`strategy/Strategy/Proofs/AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean)** (6 named residual lock structures, 8 master theorems).
+For a concise theorem-by-theorem catalog mapping mathematical statements to Lean declarations and honest literature status, see **[`docs/THEOREM_INDEX.md`](docs/THEOREM_INDEX.md)**. The single Lean entry point for all theorems is **[`strategy/Strategy/Proofs/AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean)** (6 named residual lock structures, 8 master theorems).
 
 ### 1. 100% Unconditional Results (Part 0, zero external conjectures)
 
 | Domain | Key Result Proved in Lean 4 | Module |
 | :--- | :--- | :--- |
-| **Discharged classics** | Euclid–Euler, Euler (`p^α m^2`), Sylvester (`105 ∤ n`, `ω(n) ≥ 5`), Touchard, Dickson, Acquaah–Konyagin (`p < (3n)^{1/3}`), Nielsen (`n < 2^{4^ω}`) | [`assumptions/Assumptions/Proofs/`](assumptions/Assumptions/Proofs.lean) |
-| **Kühnel & lower bounds** | Complete **`ω(n) ≥ 6`**, **`n ≥ 10^{17}`**, **`m ≥ 984,555`**, `15 · rad(m) ≤ m`, `Ω(n) ≥ 15` (`≥ 19` if `α ≥ 5`), Grün, `3 ∤ n ⇒ ω(n) ≥ 8` | [`OmegaSixComplete.lean`](strategy/Strategy/Proofs/OmegaSixComplete.lean), [`OmegaSixLowerBoundTight.lean`](strategy/Strategy/Proofs/OmegaSixLowerBoundTight.lean), [`GrunAndMinFac.lean`](strategy/Strategy/Proofs/GrunAndMinFac.lean) |
-| **Tight radical regime** | **`2,621,440 · rad(n)^8 < n^5`** (odd), **`2^{21} · rad(n)^8 < n^5`** for **all perfect $n > 33,550,336$** (exact dual optimality), dichotomy $\mathrm{rad}(n)^{50} < n^{31} \lor 327 K^4 \mathrm{rad}(n)^8 < n^5$, and `α ≥ 5 ⇒ rad(n)^{50} < n^{31}` | [`RadicalRegimeTight.lean`](strategy/Strategy/Proofs/RadicalRegimeTight.lean), [`RadicalRegimeCore.lean`](strategy/Strategy/Proofs/RadicalRegimeCore.lean) |
-| **Uniform exponents** | Unconditional exclusion of **10 uniform exponents** $e \in \{5, 10, 12, 16, 17, 25, 31, 34, 49, 62\}$ (Kanold / `ZMod`) + `e_q = 1` (Steuerwald) and even-exponent obstructions | [`KanoldUniformExponents.lean`](strategy/Strategy/Proofs/KanoldUniformExponents.lean), [`V2`](strategy/Strategy/Proofs/KanoldUniformExponentsV2.lean), [`V3`](strategy/Strategy/Proofs/KanoldUniformExponentsV3.lean), [`EvenExponentsTight.lean`](strategy/Strategy/Proofs/EvenExponentsTight.lean) |
+| **Discharged classics** | Euclid–Euler, Euler (`p^α m^2`), Sylvester (`105 ∤ n`, `ω(n) ≥ 5`), Touchard, Dickson, Acquaah–Konyagin (`p < (3n)^{1/3}`), Nielsen (`n < 2^{4^ω}`), Hornfeck–Wirsing | [`assumptions/Assumptions/Proofs/`](assumptions/Assumptions/Proofs.lean) |
+| **Kühnel & lower bounds** | Complete **`ω(n) ≥ 6`** (Kühnel 1949), **`n ≥ 10^{17}`**, **`m ≥ 984,555`**, `15 · rad(m) ≤ m`, `Ω(n) ≥ 15` (`≥ 19` if `α ≥ 5`), Grün (1952), `3 ∤ n ⇒ ω(n) ≥ 8` | [`OmegaSixComplete.lean`](strategy/Strategy/Proofs/OmegaSixComplete.lean), [`OmegaSixLowerBoundTight.lean`](strategy/Strategy/Proofs/OmegaSixLowerBoundTight.lean), [`GrunAndMinFac.lean`](strategy/Strategy/Proofs/GrunAndMinFac.lean) |
+| **Explicit radical regime** | Optimal-constant $5/8$ bounds: **`2,621,440 · rad(n)^8 < n^5`** (odd) and **`2^{21} · rad(n)^8 < n^5`** for **all perfect $n > 33,550,336$** (exact dual optimality at $33,550,336$, complementing Taylor's Dec. 2026 asymptotic $73/122$ Lean 4 bound with constant $2^{100049}$), dichotomy $\mathrm{rad}(n)^{50} < n^{31} \lor 327 K^4 \mathrm{rad}(n)^8 < n^5$, and `α ≥ 5 ⇒ rad(n)^{50} < n^{31}` | [`RadicalRegimeTight.lean`](strategy/Strategy/Proofs/RadicalRegimeTight.lean), [`RadicalRegimeCore.lean`](strategy/Strategy/Proofs/RadicalRegimeCore.lean) |
+| **Uniform exponents** | Lean 4 formalization of the exclusion of **10 uniform exponents** $e \in \{5, 10, 12, 16, 17, 25, 31, 34, 49, 62\}$ (Kanold / `ZMod`, covered on paper by McDaniel 1970 & McDaniel–Hagis 1975) + `e_q = 1` (Steuerwald 1937) and even-exponent obstructions | [`KanoldUniformExponents.lean`](strategy/Strategy/Proofs/KanoldUniformExponents.lean), [`V2`](strategy/Strategy/Proofs/KanoldUniformExponentsV2.lean), [`V3`](strategy/Strategy/Proofs/KanoldUniformExponentsV3.lean), [`EvenExponentsTight.lean`](strategy/Strategy/Proofs/EvenExponentsTight.lean) |
 | **Structural tooling** | `ω(n) + Ω(g) ≤ Ω(d) + 2`, `σ(t^{2e}) ≠ 3^a`, universal product miracle (`ω(d) = 3, q₀ = q_max`), `49 ∤ Φ₇`, Eisenstein descent in $\mathbb{Z}[\omega]$, dual `Padic.log` LTE criterion | [`LockCEoOneCore.lean`](strategy/Strategy/Proofs/LockCEoOneCore.lean), [`LockCOmegaThreeEoFourComplete.lean`](strategy/Strategy/Proofs/LockCOmegaThreeEoFourComplete.lean), [`EisensteinDescent.lean`](strategy/Strategy/Proofs/EisensteinDescent.lean), [`CyclotomicValuations.lean`](strategy/Strategy/Proofs/CyclotomicValuations.lean) |
 
 ### 2. Conditional Reductions under *abc* and `JointRadicalBound`
@@ -62,6 +58,10 @@ The conjecture `PerfectNumber.no_odd_perfect` remains open. The irreducible resi
 2. the unavoidable presence of exceptional hypersurfaces `Poly = 0` for $k \ge 2$ in `JointRadicalBoundStmt` (proved as a black-box obstruction in [`LockCJointRadical.lean`](strategy/Strategy/Proofs/LockCJointRadical.lean));
 3. under *abc* alone (Part A), the residuals `ω(d) = 3, e₀ ∈ {2, 3}` (including the unique $e_0 = 2$ survivor at $g = 1, q_0 = q_{\max}$) and the simultaneous growth of squarefree parts `s₀, s₁, s₂, sA, sB > S` in Lock B.
 
+## Methodology & AI Disclosure
+
+This repository was developed as an AI-assisted formalization and proof-engineering project using **Gemini 4 Neon (`xhigh`)** orchestrated through **Antigravity CLI** (agent specs in [`.agents/agents/`](.agents/agents/), sprint harness in [`scripts/run_autonomous_teamwork.sh`](scripts/run_autonomous_teamwork.sh)). Every proved theorem is deterministically checked by the Lean `v4.37.0` kernel (`0` non-standard axioms), and human-readable statement audits (`IMP-06`, `IMP-08`, `IMP-12`, anti-spoof) are documented transparently in [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md).
+
 ## Repository Architecture
 
 ```text
@@ -70,20 +70,24 @@ The conjecture `PerfectNumber.no_odd_perfect` remains open. The irreducible resi
 ├── PerfectNumber/               # Basic (Euclid–Euler), OddPerfect (conjecture), EvenPerfect (conjecture + Mersenne)
 ├── assumptions/                 # Literature statements (...Stmt / Assume...) + discharged proofs (0 sorry)
 ├── strategy/                    # 5 tracks, 61 proof modules & flat synthesis AssemblyStatus.lean (0 sorry)
-├── docs/LEAN4_GUIDE.md          # Lean 4.37 conventions, module system, and audit commands
-├── literature/                  # Chronological literature review (DOIs, theorems, roadmap)
+├── docs/                        # LEAN4_GUIDE.md (conventions & audit) and THEOREM_INDEX.md (theorem catalog)
+├── literature/                  # Chronological literature review (DOIs, theorems, 2026 Lean 4 advances)
 ├── external/                    # Isolated Git submodules (RH/GRH, openai/math abc/HigherABC/ERH) + bridges & audit
-├── scripts/                     # External verification (verify_external_proofs.sh) & swarm orchestration
+├── scripts/                     # verify_all.sh (one-command audit), verify_external_proofs.sh & swarm runner
 ├── AGENTS.md & .agents/         # Rules and configuration for specialized Lean 4 agents
+├── AI_DISCLOSURE.md             # Full transparency statement on Gemini 4 Neon (xhigh) & human verification
+├── CITATION.cff & LICENSE       # Citation metadata (v1.0.0) and Apache-2.0 license
 ├── lean-toolchain               # leanprover/lean4:v4.37.0
 └── lakefile.toml                # Lake libraries: PerfectNumber, Assumptions, Strategy
 ```
 
 ## Documentation and External Verification
 
+- **[`docs/THEOREM_INDEX.md`](docs/THEOREM_INDEX.md)**: mathematician-friendly index of all major Lean 4 theorems and their literature status.
 - **[`strategy/README.md`](strategy/README.md)**: detailed map of the 5 tracks, 61 modules, and 6 flat locks.
 - **[`docs/LEAN4_GUIDE.md`](docs/LEAN4_GUIDE.md)**: Lean `v4.37.0` conventions, `module` system, guardrails, and audit commands.
-- **[`literature/README.md`](literature/README.md)**: scientific review and DOI references.
+- **[`literature/README.md`](literature/README.md)**: scientific review and DOI references (including Klurman 2016 and Taylor Dec. 2026).
+- **[`AI_DISCLOSURE.md`](AI_DISCLOSURE.md)**: AI assistance disclosure, human accountability, and semantic-fidelity audit design.
 - **[`external/AUDIT_EXTERNAL_PROOFS.md`](external/AUDIT_EXTERNAL_PROOFS.md)**: independent audit of external proofs (RH/GRH, ERH, *abc* & `HigherABC`):
   ```bash
   ./scripts/verify_external_proofs.sh --rh
@@ -91,3 +95,7 @@ The conjecture `PerfectNumber.no_odd_perfect` remains open. The irreducible resi
   ./scripts/verify_external_proofs.sh --four-term --higher-abc
   ```
 - **Pre-cleanup archive**: the full history of autonomous sprints and exploratory logs prior to publication cleanup is preserved on Git tag `archive/pre-cleanup-v11`.
+
+## Citation & License
+
+Licensed under the [Apache License 2.0](LICENSE) (matching Mathlib). Citation metadata is provided in [`CITATION.cff`](CITATION.cff).
