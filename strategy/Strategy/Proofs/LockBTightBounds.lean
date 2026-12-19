@@ -4,6 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Set.Finite.Basic
 public import Strategy.Proofs.LockBFactorization
 public import Strategy.Proofs.OmegaSixAndLowerBound
+public import Strategy.Proofs.OmegaSixLowerBoundTight
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.IntervalCases
@@ -1236,10 +1237,10 @@ theorem alpha_ge_five_lock_b_run3_coupling
   have hradm_pos : 0 < radical P.m := radical_pos_lbt P.m
   have hs_le_radm : P.s ≤ radical P.m := Nat.le_of_dvd hradm_pos hs_dvd_radm
   have h15s : 15 * P.s ≤ P.m := by omega
-  have hm57915 : 57915 ≤ P.m := m_ge_57915 n hodd hperf P
+  have hm57915 : 57915 ≤ P.m := le_trans (by decide : 57915 ≤ 984555) (m_ge_984555 n hodd hperf P)
   have hn19 : 19538715893697 ≤ n := by
     by_contra hlt
-    exact no_odd_perfect_below_19538715893697 n (by omega) hodd hperf
+    exact no_odd_perfect_below_10_pow_17 n (by omega) hodd hperf
   have hΩ := (odd_perfect_bigOmega_lower_bounds_tight n hodd hperf P).2.2.2.1 hα5
   have hω_split : omega n = omega P.m + 1 := by
     have hp_not_m : P.p ∉ P.m.primeFactors := by

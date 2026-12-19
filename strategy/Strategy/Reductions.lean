@@ -127,7 +127,7 @@ theorem no_odd_perfect_of_effective_bound (B : ℕ)
 
 /-- **Réduction 8 (Axe 5.2 — Fermeture du Verrou A `α = 1` par borne effective sur la bande étroite de Dris)** :
 Si toute solution dans la bande étroite de Dris (`P.α = 1`, `P.v < P.u < 2 * P.v`) vérifie une
-borne effective `n < B` (comme `dris_narrow_band_effective_abc_bound` sous *abc* effectif),
+borne effective `n < B` (comme `dris_narrow_band_effective_abc_tight` sous *abc* effectif),
 alors `GoalNoOddPerfectBelowStmt B`, `AcquaahKonyaginUpperBoundStmt`, `GoalAlphaOneDrisWindowStmt`
 et `GoalNoOddPerfectSmallEulerPowerStmt` ferment ensemble `GoalNoOddPerfectAlphaOneStmt`. -/
 theorem no_odd_perfect_alpha_one_of_narrow_band_bound (B : ℕ)

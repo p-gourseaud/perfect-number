@@ -2621,17 +2621,6 @@ theorem no_odd_perfect_alpha_one_of_baker_abc_and_below
     dris_narrow_band_baker_abc_bounds C hC hBaker n hodd hperf P hα1 hm_lt
   exact Nat.cast_lt.mp (lt_of_lt_of_le hn_lt hB)
 
-/-- **[Bloc 3 — T4 (Spécialisation inconditionnelle à `B = 48885890625`)]** :
-Décharge `GoalNoOddPerfectBelowStmt 48885890625` via `no_odd_perfect_below_48885890625`
-(`GrunAndMinFac.lean`). -/
-theorem no_odd_perfect_alpha_one_of_effective_abc_below_48885890625
-    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
-    (hB : K (2 / 11) ^ 12 ≤ (48885890625 : ℝ))
-    (hSmall : GoalNoOddPerfectSmallEulerPowerStmt) :
-    GoalNoOddPerfectAlphaOneStmt :=
-  no_odd_perfect_alpha_one_of_effective_abc_and_below K hABC 48885890625
-    (by simpa only [Nat.cast_ofNat] using hB) no_odd_perfect_below_48885890625 hSmall
-
 /-- **[Bloc 3 — T5 (Élimination inconditionnelle de la bande étroite sous seuil `K (2 / 11) ≤ 28561`)]** :
 Sous `EffectiveABCConjectureStmt K` avec `K (2 / 11) ≤ 28561`, la bande étroite de Dris est vide
 (`GoalAlphaOneDrisNarrowBandImpossibleStmt`), sans aucune hypothèse de borne inférieure sur `n`. -/

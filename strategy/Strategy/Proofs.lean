@@ -7,7 +7,6 @@ public import Strategy.Proofs.CyclotomicAndGraph
 public import Strategy.Proofs.RadicalAndSpoof
 public import Strategy.Proofs.MultiComponentABC
 public import Strategy.Proofs.NagellLjunggren
-public import Strategy.Proofs.LucaPomeranceUpper
 public import Strategy.Proofs.SteuerwaldExtended
 public import Strategy.Proofs.DrisNarrowBandABC
 public import Strategy.Proofs.IndexBounds
@@ -27,6 +26,7 @@ public import Strategy.Proofs.OmegaSixRegimes
 public import Strategy.Proofs.OmegaSixComplete
 public import Strategy.Proofs.LockCStrataTight
 public import Strategy.Proofs.LockBTightBounds
+public import Strategy.Proofs.RadicalRegimeCore
 public import Strategy.Proofs.RadicalRegimeTight
 public import Strategy.Proofs.OmegaSixLowerBoundTight
 public import Strategy.Proofs.LockCOmegaTwoDeep
@@ -39,16 +39,12 @@ public import Strategy.Proofs.EisensteinDescent
 public import Strategy.Proofs.LockBAlphaFiveAndPadicTight
 public import Strategy.Proofs.LockCOmegaGeThreeTight
 public import Strategy.Proofs.EvenExponentsTight
-public import Strategy.Proofs.RadicalRegimeTightV2
 public import Strategy.Proofs.LockCEoThreeFourTight
 public import Strategy.Proofs.LockBAlphaFiveJointRadical
 public import Strategy.Proofs.LockCEoGeThreeComplete
 public import Strategy.Proofs.KanoldUniformExponents
 public import Strategy.Proofs.LockCEoTwoComplete
-public import Strategy.Proofs.RadicalRegimeTightV3
 public import Strategy.Proofs.LockCEoOneCore
-public import Strategy.Proofs.RadicalRegimeTightV4
-public import Strategy.Proofs.RadicalRegimeTightV4Close
 public import Strategy.Proofs.LockBGeneralAlphaDeep
 public import Strategy.Proofs.LockCEoOneAllKComplete
 public import Strategy.Proofs.CyclotomicReciprocityAndPurePower
