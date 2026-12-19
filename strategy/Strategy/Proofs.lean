@@ -1,6 +1,6 @@
 module
 
--- Socle canonique, outil cyclotomique, p-adique, Eisenstein et *abc* multi-composantes
+-- Canonical foundation, cyclotomic, p-adic, Eisenstein, and multi-component *abc* tools
 public import Strategy.Proofs.CanonicalForm
 public import Strategy.Proofs.EulerExponent
 public import Strategy.Proofs.CyclotomicAndGraph
@@ -12,7 +12,7 @@ public import Strategy.Proofs.CyclotomicValuations
 public import Strategy.Proofs.EisensteinDescent
 public import Strategy.Proofs.CyclotomicReciprocityAndPurePower
 
--- Axe 5 : Bande étroite de Dris, indice d'abondance et réductions de verrous
+-- Track 5: Dris narrow band, abundancy index, and lock reductions
 public import Strategy.Proofs.DrisAndIndex
 public import Strategy.Proofs.DrisNarrowBandABC
 public import Strategy.Proofs.IndexBounds
@@ -22,7 +22,7 @@ public import Strategy.Proofs.AlphaGeFiveStructure
 public import Strategy.Proofs.SmallEulerPowerBounds
 public import Strategy.Proofs.ResidualLocksTight
 
--- Axe 4 : Minorations (`ω(n) ≥ 6`, `n ≥ 10^17`, `m ≥ 984555`), Grün, Zelinsky–Roberts & régime radical
+-- Track 4: Lower bounds (`ω(n) ≥ 6`, `n ≥ 10^17`, `m ≥ 984555`), Grün, Zelinsky–Roberts & radical regime
 public import Strategy.Proofs.GrunAndMinFac
 public import Strategy.Proofs.ZelinskyAndRoberts
 public import Strategy.Proofs.SteuerwaldExtended
@@ -36,12 +36,12 @@ public import Strategy.Proofs.OmegaSixLowerBoundTight
 public import Strategy.Proofs.RadicalRegimeCore
 public import Strategy.Proofs.RadicalRegimeTight
 
--- Axe 3 : Exposants uniformes de Kanold (`e ∉ {5, 10, 12, 16, 17, 25, 31, 34, 49, 62}`)
+-- Track 3: Kanold uniform exponents (`e ∉ {5, 10, 12, 16, 17, 25, 31, 34, 49, 62}`)
 public import Strategy.Proofs.KanoldUniformExponents
 public import Strategy.Proofs.KanoldUniformExponentsV2
 public import Strategy.Proofs.KanoldUniformExponentsV3
 
--- Axe 1 : Verrou B (`5 ≤ α`, `m < p ^ α`)
+-- Track 1: Lock B (`5 ≤ α`, `m < p ^ α`)
 public import Strategy.Proofs.LockBFactorization
 public import Strategy.Proofs.LockBTightBounds
 public import Strategy.Proofs.LockBAlphaFiveAndPadicTight
@@ -49,7 +49,7 @@ public import Strategy.Proofs.LockBAlphaFiveJointRadical
 public import Strategy.Proofs.LockBGeneralAlphaDeep
 public import Strategy.Proofs.LockBProductMiracleAndVoletA
 
--- Axe 2 : Verrou C (`p ^ α < m`, `ω(d) = 2`, `ω(d) = 3`, `ω(d) ≥ 3`, `JointRadicalBound`)
+-- Track 2: Lock C (`p ^ α < m`, `ω(d) = 2`, `ω(d) = 3`, `ω(d) ≥ 3`, `JointRadicalBound`)
 public import Strategy.Proofs.LockCAlphaOneStrata
 public import Strategy.Proofs.LockCStrataTight
 public import Strategy.Proofs.LockCOmegaTwoDeep
@@ -72,5 +72,5 @@ public import Strategy.Proofs.LockCOmegaThreeEoFourComplete
 public import Strategy.Proofs.LockCOmegaThreeEoThreeAndSector2
 public import Strategy.Proofs.LockCOmegaThreeEoFourAllQ0Complete
 
--- Synthèse maîtresse unifiée (Volets 0, A, B, C & D)
+-- Unified master synthesis (Parts 0, A, B, C & D)
 public import Strategy.Proofs.AssemblyStatus

@@ -6,15 +6,15 @@ public import Assumptions.OddPerfect
 public import Strategy.CanonicalForm
 
 /-!
-# Axe 3 — Factorisation cyclotomique, Bang–Zsigmondy, graphe dirigé `G(N)` et GRH
+# Track 3 — Cyclotomic Factorization, Bang–Zsigmondy, Directed Graph `G(N)` and GRH
 
-Pour toute composante primaire `q ^ e ‖ N`, la somme des diviseurs se factorise en polynômes
-cyclotomiques :
+For every prime-power component `q ^ e ‖ N`, the sum of divisors factors into cyclotomic
+polynomials:
 `σ(q ^ e) = ∏_{d ∣ (e + 1), d > 1} Φ_d(q)`.
 
-Comme `σ(N) = 2 * N`, tout diviseur premier impair `r` de `σ(q ^ e)` doit encore diviser `N`.
-Cela induit un **graphe dirigé fermé** `G(N)` sur `N.primeFactors`, fortement contraint par les
-diviseurs premiers primitifs (Bang–Zsigmondy) et potentiellement par `GRH` + `Ochem–Rao`.
+Since `σ(N) = 2 * N`, every odd prime divisor `r` of `σ(q ^ e)` must also divide `N`.
+This induces a **closed directed graph** `G(N)` on `N.primeFactors`, strongly constrained by
+primitive prime divisors (Bang–Zsigmondy) and potentially by `GRH` + `Ochem–Rao`.
 -/
 
 public section
@@ -24,12 +24,12 @@ namespace Strategy
 open ArithmeticFunction Assumptions Finset Polynomial
 open scoped sigma
 
-/-- Arête du graphe dirigé des facteurs premiers `G(n)` : `q → r` si `q, r ∈ n.primeFactors`
-et `r ∣ σ 1 (q ^ n.factorization q)`. -/
+/-- Edge of the directed prime-factor graph `G(n)`: `q → r` if `q, r ∈ n.primeFactors`
+and `r ∣ σ 1 (q ^ n.factorization q)`. -/
 @[expose] def primeFactorGraphEdge (n q r : ℕ) : Prop :=
   q ∈ n.primeFactors ∧ r ∈ n.primeFactors ∧ r ∣ σ 1 (q ^ n.factorization q)
 
-/-- **[Niveau 1 — Jalon démontrable]** Factorisation cyclotomique de `σ 1 (q ^ e)` dans `ℤ` :
+/-- **[Level 1 — Provable milestone]** Cyclotomic factorization of `σ 1 (q ^ e)` in `ℤ`:
 `σ 1 (q ^ e) = ∏_{d ∣ (e + 1), d > 1} Φ_d(q)`. -/
 abbrev GoalCyclotomicSigmaFactorizationStmt : Prop :=
   ∀ (q e : ℕ), Nat.Prime q →
@@ -39,9 +39,9 @@ abbrev GoalCyclotomicSigmaFactorizationStmt : Prop :=
 class GoalCyclotomicSigmaFactorization : Prop where
   out : GoalCyclotomicSigmaFactorizationStmt
 
-/-- **[Niveau 1 — Jalon démontrable]** Fermeture du graphe dirigé `G(n)` : pour tout nombre
-parfait impair `n`, tout facteur premier impair `r` de `σ 1 (q ^ n.factorization q)` appartient
-encore à `n.primeFactors` (et définit donc une arête `q → r` dans `G(n)`). -/
+/-- **[Level 1 — Provable milestone]** Closure of the directed graph `G(n)`: for every odd
+perfect number `n`, every odd prime factor `r` of `σ 1 (q ^ n.factorization q)` also belongs
+to `n.primeFactors` (and therefore defines an edge `q → r` in `G(n)`). -/
 abbrev GoalGraphClosureStmt : Prop :=
   ∀ (n q r : ℕ), Odd n → Nat.Perfect n → q ∈ n.primeFactors →
     Nat.Prime r → Odd r → r ∣ σ 1 (q ^ n.factorization q) →
@@ -50,9 +50,9 @@ abbrev GoalGraphClosureStmt : Prop :=
 class GoalGraphClosure : Prop where
   out : GoalGraphClosureStmt
 
-/-- **[Niveau 1 — Jalon démontrable]** Propriété de congruence des diviseurs premiers primitifs
-de `Φ_d(q)` (Bang–Zsigmondy) : pour tout premier impair `q` et `d ≥ 3`, il existe un facteur
-premier `r ∣ Φ_d(q)` tel que `r ≡ 1 [MOD d]`. -/
+/-- **[Level 1 — Provable milestone]** Congruence property of primitive prime divisors
+of `Φ_d(q)` (Bang–Zsigmondy): for every odd prime `q` and `d ≥ 3`, there exists a prime
+factor `r ∣ Φ_d(q)` such that `r ≡ 1 [MOD d]`. -/
 abbrev GoalZsigmondyPrimitiveDivisorStmt : Prop :=
   ∀ (q d : ℕ), Nat.Prime q → Odd q → 3 ≤ d →
     ∃ r : ℕ, Nat.Prime r ∧ (r : ℤ) ∣ (Polynomial.cyclotomic d ℤ).eval (q : ℤ) ∧ r % d = 1
@@ -60,10 +60,10 @@ abbrev GoalZsigmondyPrimitiveDivisorStmt : Prop :=
 class GoalZsigmondyPrimitiveDivisor : Prop where
   out : GoalZsigmondyPrimitiveDivisorStmt
 
-/-- **[Niveau 2 — Piste GRH + cyclotomique]**
-Sous `GRH` et les bornes `Ochem–Rao` / `Nielsen (ω ≥ 10)`, tout nombre parfait impair ne peut
-avoir tous ses exposants pairs bornés par une constante fixée sans violer la fermeture du graphe
-`G(n)` (généralisation de la famille de résultats de type Ochem–Zelinsky 2026). -/
+/-- **[Level 2 — GRH + cyclotomic track]**
+Under `GRH` and the `Ochem–Rao` / `Nielsen (ω ≥ 10)` bounds, no odd perfect number can
+have all its even exponents bounded by a fixed constant without violating the closure of the
+graph `G(n)` (generalizing the family of Ochem–Zelinsky 2026 type results). -/
 abbrev GoalGRHBoundedEvenExponentsImpossibleStmt (E : ℕ) : Prop :=
   GeneralizedRiemannHypothesisStmt →
   OchemRaoLowerBoundStmt →

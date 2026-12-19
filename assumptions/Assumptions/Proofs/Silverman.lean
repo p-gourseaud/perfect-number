@@ -14,24 +14,24 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Preuve du théorème de Silverman (1988) : *abc* → infinité de premiers non-Wieferich
+# Proof of Silverman's Theorem (1988): *abc* → infinitely many non-Wieferich primes
 
-Démontre `Assumptions.SilvermanNonWieferichOfABCStmt` sans `sorry` ni `axiom` custom, et décharge
-automatiquement la typeclass `Assumptions.AssumeSilvermanNonWieferichOfABC`.
+Proves `Assumptions.SilvermanNonWieferichOfABCStmt` without `sorry` or custom `axiom`, and
+automatically discharges the typeclass `Assumptions.AssumeSilvermanNonWieferichOfABC`.
 
-Pour toute base `a ≥ 2`, sous la conjecture *abc* :
-1. Tout facteur premier `p` d'exposant `1` dans `a ^ n - 1` est non-Wieferich en base `a`
-   (`nonWieferich_of_factorization_eq_one`) ;
-2. Par *abc* appliqué au triplet `(1, a ^ n - 1, a ^ n)` avec `ε = 1 / 3`, la partie sans facteur
-   carré stricte `sqfreePart (a ^ n - 1)` satisfait `a ^ n ≤ a ^ C₀ * sqfreePart (a ^ n - 1) ^ 2`
-   (`abc_sqfreePart_lower`) ;
-3. En multipliant sur `n = 1, ..., N` et en intervertissant le produit selon l'ordre multiplicatif
-   `ordMod a p` (coupé en un seuil `D = N / 8`), on obtient `N ≤ 240 * (goodPrimes a N).card`
-   pour tout `N` assez grand (`goodPrimes_card_linear_lower`) ;
-4. En posant `N = Nat.log a x`, on en déduit `(1 / (480 * log a)) * log x ≤ nonWieferichCount a x`
-   pour tout `x ≥ a ^ N₀` (`silverman_nonWieferich_of_abc`).
+For every base `a ≥ 2`, assuming the *abc* conjecture:
+1. Every prime factor `p` of exponent `1` in `a ^ n - 1` is non-Wieferich in base `a`
+   (`nonWieferich_of_factorization_eq_one`);
+2. By *abc* applied to the triple `(1, a ^ n - 1, a ^ n)` with `ε = 1 / 3`, the strict
+   squarefree part `sqfreePart (a ^ n - 1)` satisfies `a ^ n ≤ a ^ C₀ * sqfreePart (a ^ n - 1) ^ 2`
+   (`abc_sqfreePart_lower`);
+3. Multiplying over `n = 1, ..., N` and reordering the product by the multiplicative order
+   `ordMod a p` (split at a threshold `D = N / 8`), we obtain `N ≤ 240 * (goodPrimes a N).card`
+   for all sufficiently large `N` (`goodPrimes_card_linear_lower`);
+4. Setting `N = Nat.log a x`, we deduce `(1 / (480 * log a)) * log x ≤ nonWieferichCount a x`
+   for all `x ≥ a ^ N₀` (`silverman_nonWieferich_of_abc`).
 
-Cf. `litterature/1988_Silverman_Wieferich-et-conjecture-abc.md`.
+Cf. `literature/1988_Silverman_Wieferich-and-abc-Conjecture.md`.
 -/
 
 public section
@@ -40,7 +40,7 @@ namespace Assumptions.Proofs
 
 open Finset
 
-/-! ### Étape 1 : Développement binomial modulo `p ^ 2` -/
+/-! ### Step 1: Binomial expansion modulo `p ^ 2` -/
 
 private lemma pow_one_add_mul_modEq (k p m : ℕ) :
     (1 + k * p) ^ m ≡ 1 + m * k * p [MOD p ^ 2] := by
@@ -55,7 +55,7 @@ private lemma pow_one_add_mul_modEq (k p m : ℕ) :
       ring
     rw [hEq, Nat.ModEq, Nat.add_mul_mod_self_right]
 
-/-! ### Étape 2 : Ordre multiplicatif de `a` modulo `p` -/
+/-! ### Step 2: Multiplicative order of `a` modulo `p` -/
 
 private noncomputable def ordMod (a p : ℕ) : ℕ :=
   orderOf (a : ZMod p)
@@ -84,7 +84,7 @@ private lemma dvd_pow_ordMod_sub_one {a p : ℕ} (ha : 1 ≤ a) :
   rw [← zmod_eq_one_iff_dvd_sub_one (Nat.one_le_pow (ordMod a p) a (by omega)), Nat.cast_pow]
   exact pow_orderOf_eq_one (a : ZMod p)
 
-/-! ### Étape 3 : Critère non-Wieferich pour les facteurs premiers simples de `a ^ n - 1` -/
+/-! ### Step 3: Non-Wieferich criterion for simple prime factors of `a ^ n - 1` -/
 
 private lemma nonWieferich_of_factorization_eq_one {a n p : ℕ}
     (ha : 2 ≤ a) (hn : 1 ≤ n) (hp : p.Prime)
@@ -169,7 +169,7 @@ private lemma nonWieferich_of_factorization_eq_one {a n p : ℕ}
     (hp.pow_dvd_iff_le_factorization han_sub_ne).mp hp2_dvd_an
   omega
 
-/-! ### Étape 4 : Partie sans facteur carré stricte et bornes sur le radical -/
+/-! ### Step 4: Strict squarefree part and radical bounds -/
 
 private def sqfreePart (m : ℕ) : ℕ :=
   ∏ p ∈ m.primeFactors.filter (fun p ↦ m.factorization p = 1), p
@@ -254,7 +254,7 @@ private lemma radical_abc_sq_le {a n : ℕ} (ha : 2 ≤ a) (hn : 1 ≤ n) :
     _ ≤ a ^ 2 * (sqfreePart (a ^ n - 1) * a ^ n) := Nat.mul_le_mul_left _ hrad2
     _ = a ^ 2 * sqfreePart (a ^ n - 1) * a ^ n := by ring
 
-/-! ### Étape 5 : Minoration de `sqfreePart (a ^ n - 1)` par la conjecture *abc* -/
+/-! ### Step 5: Lower bound on `sqfreePart (a ^ n - 1)` via the *abc* conjecture -/
 
 private lemma abc_sqfreePart_lower (habc : ABCConjectureStmt) {a : ℕ} (ha : 2 ≤ a) :
     ∃ C₀ : ℕ, ∀ n : ℕ, 1 ≤ n →
@@ -316,7 +316,7 @@ private lemma abc_sqfreePart_lower (habc : ABCConjectureStmt) {a : ℕ} (ha : 2 
       _ = ((a : ℝ) ^ C₀ * (sqfreePart (a ^ n - 1) : ℝ) ^ 2) * ((a : ℝ) ^ n) ^ 2 := by ring
   exact le_of_mul_le_mul_right hmul (by positivity)
 
-/-! ### Étape 6 : Comptage des multiples dans `{1, ..., N}` -/
+/-! ### Step 6: Counting multiples in `{1, ..., N}` -/
 
 private lemma card_Icc_filter_dvd_le {N d : ℕ} (hd : 0 < d) :
     ((Finset.Icc 1 N).filter (fun n ↦ d ∣ n)).card ≤ N / d := by
@@ -335,7 +335,7 @@ private lemma card_Icc_filter_dvd_le {N d : ℕ} (hd : 0 < d) :
       _ = d * (n₂ / d) := by rw [heq]
       _ = n₂ := Nat.mul_div_cancel' hn₂.2
 
-/-! ### Étape 7 : Majoration du produit des parties sans facteur carré -/
+/-! ### Step 7: Upper bound on the product of squarefree parts -/
 
 private def goodPrimes (a N : ℕ) : Finset ℕ :=
   (Finset.Icc 1 (a ^ N)).filter (fun p ↦ p.Prime ∧ ¬ p ∣ a ∧ a ^ (p - 1) % p ^ 2 ≠ 1)
@@ -495,7 +495,7 @@ private lemma prod_sqfreePart_le {a N D : ℕ} (ha : 2 ≤ a) (hD : 1 ≤ D) :
         Nat.mul_le_mul (prod_goodPrimes_small_ord_le ha) (prod_goodPrimes_large_ord_le ha hD)
     _ = a ^ (D * N + (goodPrimes a N).card * N * (N / D)) := (pow_add a _ _).symm
 
-/-! ### Étape 8 : Minoration linéaire du nombre de bons premiers non-Wieferich -/
+/-! ### Step 8: Linear lower bound on the number of good non-Wieferich primes -/
 
 private lemma two_mul_sum_Icc (N : ℕ) :
     2 * ∑ n ∈ Finset.Icc 1 N, n = N * (N + 1) := by
@@ -572,11 +572,11 @@ private lemma goodPrimes_card_linear_lower (habc : ABCConjectureStmt) {a : ℕ} 
       _ = 60 * (goodPrimes a N).card := by ring
   omega
 
-/-! ### Étape 9 : Théorème de Silverman (1988) et décharge de la typeclass -/
+/-! ### Step 9: Silverman's Theorem (1988) and typeclass discharge -/
 
-/-- **Théorème de Silverman (1988)** — Sous la conjecture *abc*, pour toute base `a ≥ 2`,
-il existe une constante `c > 0` telle que le nombre de premiers non-Wieferich `p ≤ x` en base `a`
-soit au moins `c * log x` pour tout `x` assez grand. -/
+/-- **Silverman's Theorem (1988)** — Assuming the *abc* conjecture, for every base `a ≥ 2`,
+there exists a constant `c > 0` such that the number of non-Wieferich primes `p ≤ x` in base `a`
+is at least `c * log x` for all sufficiently large `x`. -/
 theorem silverman_nonWieferich_of_abc : SilvermanNonWieferichOfABCStmt := by
   intro habc a ha
   obtain ⟨N₀, hN₀_ge, hN₀_bound⟩ := goodPrimes_card_linear_lower habc ha
@@ -618,7 +618,7 @@ theorem silverman_nonWieferich_of_abc : SilvermanNonWieferichOfABCStmt := by
         mul_le_mul_of_nonneg_left hlog_bound (by positivity)
     _ = (nonWieferichCount a x : ℝ) := by field_simp
 
-/-- Décharge automatique de `AssumeSilvermanNonWieferichOfABC`. -/
+/-- Automatic discharge of `AssumeSilvermanNonWieferichOfABC`. -/
 instance : AssumeSilvermanNonWieferichOfABC := ⟨silverman_nonWieferich_of_abc⟩
 
 end Assumptions.Proofs

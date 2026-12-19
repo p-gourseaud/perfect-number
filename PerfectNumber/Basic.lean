@@ -6,11 +6,11 @@ public import Mathlib.NumberTheory.LucasLehmer
 public import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Nombres parfaits — socle commun
+# Perfect Numbers — Shared Foundation
 
-Définitions et résultats de base autour des nombres parfaits (`Nat.Perfect`) :
-- exemples concrets (`6` et `28`) ;
-- théorème d'Euclide–Euler caractérisant les nombres parfaits pairs.
+Basic definitions and results around perfect numbers (`Nat.Perfect`):
+- concrete examples (`6` and `28`);
+- the Euclid–Euler theorem characterizing even perfect numbers.
 -/
 
 public section
@@ -20,12 +20,12 @@ namespace PerfectNumber
 open ArithmeticFunction Finset
 open scoped sigma
 
-/-- `6` est un nombre parfait. -/
+/-- `6` is a perfect number. -/
 theorem perfect_six : Nat.Perfect 6 := by
   rw [Nat.perfect_iff_sum_properDivisors (by decide)]
   decide
 
-/-- `28` est un nombre parfait. -/
+/-- `28` is a perfect number. -/
 theorem perfect_twenty_eight : Nat.Perfect 28 := by
   rw [Nat.perfect_iff_sum_properDivisors (by decide)]
   decide
@@ -34,7 +34,7 @@ private theorem sigma_two_pow_eq_mersenne_succ (k : ℕ) : σ 1 (2 ^ k) = mersen
   simp_rw [sigma_one_apply, mersenne, ← one_add_one_eq_two, ← geom_sum_mul_add 1 (k + 1)]
   norm_num
 
-/-- Sens d'Euclide : si `2 ^ (k + 1) - 1` est premier, alors `2 ^ k * (2 ^ (k + 1) - 1)` est parfait. -/
+/-- Euclid's direction: if `2 ^ (k + 1) - 1` is prime, then `2 ^ k * (2 ^ (k + 1) - 1)` is perfect. -/
 theorem perfect_two_pow_mul_mersenne_of_prime (k : ℕ) (pr : (mersenne (k + 1)).Prime) :
     Nat.Perfect (2 ^ k * mersenne (k + 1)) := by
   rw [Nat.perfect_iff_sum_divisors_eq_two_mul, ← mul_assoc, ← pow_succ', ← sigma_one_apply,
@@ -64,8 +64,8 @@ private theorem eq_two_pow_mul_odd {n : ℕ} (hpos : 0 < n) :
   apply Dvd.intro k
   rw [pow_succ, mul_assoc, ← hm]
 
-/-- Sens d'Euler : tout nombre parfait pair est de la forme `2 ^ k * (2 ^ (k + 1) - 1)` avec
-`2 ^ (k + 1) - 1` premier. -/
+/-- Euler's direction: every even perfect number has the form `2 ^ k * (2 ^ (k + 1) - 1)` with
+`2 ^ (k + 1) - 1` prime. -/
 theorem eq_two_pow_mul_prime_mersenne_of_even_perfect {n : ℕ} (ev : Even n) (perf : Nat.Perfect n) :
     ∃ k : ℕ, Nat.Prime (mersenne (k + 1)) ∧ n = 2 ^ k * mersenne (k + 1) := by
   have hpos := perf.2
@@ -105,8 +105,8 @@ theorem eq_two_pow_mul_prime_mersenne_of_even_perfect {n : ℕ} (ev : Even n) (p
     contrapose hm
     simp [hm]
 
-/-- **Théorème d'Euclide–Euler** : un entier naturel `n` est pair et parfait si et seulement s'il
-existe `k` tel que `2 ^ (k + 1) - 1` soit premier (nombre premier de Mersenne) et
+/-- **Euclid–Euler theorem**: a natural number `n` is even and perfect if and only if there
+exists `k` such that `2 ^ (k + 1) - 1` is prime (a Mersenne prime) and
 `n = 2 ^ k * (2 ^ (k + 1) - 1)`. -/
 theorem euclid_euler {n : ℕ} :
     Even n ∧ Nat.Perfect n ↔

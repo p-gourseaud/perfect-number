@@ -4,12 +4,12 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Assumptions.OddPerfect
 
 /-!
-# Preuve du théorème d'Euler sur les nombres parfaits impairs
+# Proof of Euler's Theorem on Odd Perfect Numbers
 
-Démontre `Assumptions.EulerOddPerfectStmt` (1747 / pub. 1849) sans `sorry` et décharge
-la typeclass `Assumptions.AssumeEulerOddPerfect`.
+Proves `Assumptions.EulerOddPerfectStmt` (1747 / pub. 1849) without `sorry` and discharges
+the typeclass `Assumptions.AssumeEulerOddPerfect`.
 
-Cf. `litterature/1849_Euler_Forme-parfaits-impairs.md`.
+Cf. `literature/1849_Euler_Odd-Perfect-Form.md`.
 -/
 
 public section
@@ -19,12 +19,12 @@ namespace Assumptions.Proofs
 open ArithmeticFunction Finset
 open scoped sigma
 
-/-- Formule explicite de `σ 1 (p ^ e)` pour `p` premier. -/
+/-- Explicit formula for `σ 1 (p ^ e)` for prime `p`. -/
 theorem sigma_one_prime_pow {p : ℕ} (hp : p.Prime) (e : ℕ) :
     σ 1 (p ^ e) = ∑ i ∈ range (e + 1), p ^ i := by
   simpa using (sigma_apply_prime_pow (k := 1) (i := e) hp)
 
-/-- Multiplicativité de `σ 1` sur la factorisation première d'un entier non nul. -/
+/-- Multiplicativity of `σ 1` over the prime factorization of a nonzero integer. -/
 theorem sigma_one_eq_prod_primeFactors {n : ℕ} (hn : n ≠ 0) :
     σ 1 n = ∏ q ∈ n.primeFactors, σ 1 (q ^ n.factorization q) := by
   conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn]
@@ -45,13 +45,13 @@ private theorem sigma_one_prime_pow_mod_two {p : ℕ} (hp : p.Prime) (hodd : Odd
     rw [hpow]
     omega
 
-/-- Pour un premier impair `p`, `σ 1 (p ^ e)` est pair si et seulement si `e` est impair. -/
+/-- For an odd prime `p`, `σ 1 (p ^ e)` is even if and only if `e` is odd. -/
 theorem even_sigma_one_prime_pow_iff {p : ℕ} (hp : p.Prime) (hodd : Odd p) (e : ℕ) :
     Even (σ 1 (p ^ e)) ↔ Odd e := by
   rw [Nat.even_iff, Nat.odd_iff, sigma_one_prime_pow_mod_two hp hodd e]
   omega
 
-/-- Si `e` est impair et `p` est premier, alors `p + 1 ∣ σ 1 (p ^ e)`. -/
+/-- If `e` is odd and `p` is prime, then `p + 1 ∣ σ 1 (p ^ e)`. -/
 theorem one_add_dvd_sigma_one_prime_pow_of_odd {p : ℕ} (hp : p.Prime) {e : ℕ} (he : Odd e) :
     p + 1 ∣ σ 1 (p ^ e) := by
   rcases he with ⟨k, rfl⟩
@@ -89,8 +89,8 @@ private theorem odd_prod_of_odd {ι : Type*} (s : Finset ι) (f : ι → ℕ)
     rw [prod_insert ha]
     exact (h a (mem_insert_self a s)).mul (ih fun x hx ↦ h x (mem_insert_of_mem hx))
 
-/-- **Théorème d'Euler (1747 / pub. 1849)** : tout nombre parfait impair s'écrit
-`n = p ^ α * m ^ 2` avec `p` premier, `gcd(p, m) = 1`, `p ≡ 1 [MOD 4]` et `α ≡ 1 [MOD 4]`. -/
+/-- **Euler's theorem (1747 / pub. 1849)**: every odd perfect number can be written as
+`n = p ^ α * m ^ 2` with `p` prime, `gcd(p, m) = 1`, `p ≡ 1 [MOD 4]`, and `α ≡ 1 [MOD 4]`. -/
 theorem euler_odd_perfect : EulerOddPerfectStmt := by
   intro n hodd hperf
   have hpos : 0 < n := hperf.2
@@ -199,7 +199,7 @@ theorem euler_odd_perfect : EulerOddPerfectStmt := by
     omega
   exact ⟨p, n.factorization p, m, hp_prime, hcop, hp4, hα4, hfact_eq⟩
 
-/-- Décharge automatique de `AssumeEulerOddPerfect`. -/
+/-- Automatic discharge of `AssumeEulerOddPerfect`. -/
 instance : AssumeEulerOddPerfect := ⟨euler_odd_perfect⟩
 
 end Assumptions.Proofs

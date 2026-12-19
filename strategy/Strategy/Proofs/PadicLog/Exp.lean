@@ -4,13 +4,13 @@ public import Strategy.Proofs.PadicLog.Basic
 public import Strategy.Proofs.PadicLog.Disc
 
 /-!
-# Exponentielle, estimations de norme et inversion `log`/`exp` sur `ℚ_[p]` et `ℂ_[p]`
+# Exponential, norm estimates, and `log`/`exp` inversion on `ℚ_[p]` and `ℂ_[p]`
 
-Portage en Lean `v4.37.0` + Mathlib `v4.37.0` de
-`OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Exp.lean` du dépôt `openai/math`
-(commit `d8a83e95f2784780115951f4e26343f0de305676`, sous licence **Apache License 2.0**),
-enrichi des spécialisations directes `Padic.norm_log`, `Padic.log_exp`, `Padic.exp_log`,
-`Padic.log_eq_zero` et `Padic.continuousAt_log` sur `ℚ_[p]`.
+Port to Lean `v4.37.0` + Mathlib `v4.37.0` of
+`OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Exp.lean` from the `openai/math` repository
+(commit `d8a83e95f2784780115951f4e26343f0de305676`, licensed under **Apache License 2.0**),
+augmented with direct specializations `Padic.norm_log`, `Padic.log_exp`, `Padic.exp_log`,
+`Padic.log_eq_zero`, and `Padic.continuousAt_log` on `ℚ_[p]`.
 -/
 
 noncomputable section
@@ -40,7 +40,7 @@ public lemma inv_p_le_expRadius : (p : ℝ)⁻¹ ≤ expRadius p := by
   exact pow_le_of_le_one (expRadius_pos p).le (expRadius_lt_one p).le
     (Nat.sub_pos_of_lt hp.out.one_lt).ne'
 
-/-- Pour tout nombre premier impair `p ≥ 3`, `p⁻¹ < expRadius p` (strictement, car `p - 1 ≥ 2`). -/
+/-- For every odd prime `p ≥ 3`, `p⁻¹ < expRadius p` (strictly, since `p - 1 ≥ 2`). -/
 public lemma inv_p_lt_expRadius_of_two_lt (hp2 : 2 < p) : (p : ℝ)⁻¹ < expRadius p := by
   rw [← expRadius_pow]
   have hlt : 1 < p - 1 := by omega
@@ -213,7 +213,7 @@ private lemma norm_log_exp_error (hf : IsLog p f) {x : K} (hx : ‖x‖ < expRad
   rw [← sub_add_sub_cancel (f (exp x)) (exp x - 1) x]
   exact (IsUltrametricDist.norm_add_le_max ..).trans (max_le h (norm_exp_error hx))
 
-/-- Inversion des séries : le terme d'erreur en `p ^ n * x` divisé par `‖p ^ n‖` tend vers `0`. -/
+/-- Series inversion: the error term at `p ^ n * x` divided by `‖p ^ n‖` tends to `0`. -/
 public lemma log_exp (hf : IsLog p f) {x : K} (hx : ‖x‖ < expRadius p) :
     f (exp x) = x := by
   have lim := (tendsto_pow_p p K).norm.mul_const (‖x‖ ^ 2 / expRadius p)

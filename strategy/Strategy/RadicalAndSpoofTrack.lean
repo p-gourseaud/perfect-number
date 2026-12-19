@@ -6,15 +6,15 @@ public import Assumptions.OddPerfect
 public import Strategy.CanonicalForm
 
 /-!
-# Axe 4 — Radical `rad(N)`, fenêtres globales (`ω(N)`, `N`) et critère anti-« spoof »
+# Track 4 — Radical `rad(N)`, global windows (`ω(N)`, `N`), and anti-"spoof" criterion
 
-Cet axe regroupe les stratégies de **contradiction globale** :
-1. Contraindre `rad(N)` par le haut (via *abc* effectif appliqué globalement aux composantes
-   de `N`) pour contredire `AssumeLucaPomeranceRadical` (`8 * N < rad(N) ^ 3`).
-2. Établir une borne supérieure uniforme `ω(N) ≤ B` (par ex. `B = 9`) pour contredire
+This track collects **global contradiction** strategies:
+1. Bound `rad(N)` from above (via effective *abc* applied globally to the components
+   of `N`) to contradict `AssumeLucaPomeranceRadical` (`8 * N < rad(N) ^ 3`).
+2. Establish a uniform upper bound `ω(N) ≤ B` (e.g., `B = 9`) to contradict
    `AssumeNielsenOmegaGeTen` (`10 ≤ ω(N)`).
-3. Formaliser le **critère anti-spoof** rappelant que toute obstruction censée prouver
-   `no_odd_perfect` doit impérativement échouer sur les factorisations *spoof* comme
+3. Formalize the **anti-spoof criterion**, recalling that any obstruction meant to prove
+   `no_odd_perfect` must necessarily fail on *spoof* factorizations such as
    `Assumptions.descartesSpoof` (`3² · 7² · 11² · 13² · 22021¹`).
 -/
 
@@ -24,9 +24,9 @@ namespace Strategy
 
 open Assumptions
 
-/-- **[Niveau 2 — Verrou D sous `AssumeEffectiveABC`]**
-Borne supérieure globale sur le radical d'un nombre parfait impair assez grand :
-`rad(n) ^ 3 ≤ 8 * n`, qui entre en contradiction frontale avec `AssumeLucaPomeranceRadical`
+/-- **[Level 2 — Lock D under `AssumeEffectiveABC`]**
+Global upper bound on the radical of a sufficiently large odd perfect number:
+`rad(n) ^ 3 ≤ 8 * n`, which directly contradicts `AssumeLucaPomeranceRadical`
 (`8 * n < rad(n) ^ 3`). -/
 abbrev GoalGlobalRadicalUpperBoundStmt : Prop :=
   ∃ M₀ : ℕ, ∀ n : ℕ, M₀ ≤ n → Odd n → Nat.Perfect n → (radical n) ^ 3 ≤ 8 * n
@@ -34,34 +34,34 @@ abbrev GoalGlobalRadicalUpperBoundStmt : Prop :=
 class GoalGlobalRadicalUpperBound : Prop where
   out : GoalGlobalRadicalUpperBoundStmt
 
-/-- **[Niveau 1 — Jalon auxiliaire]** Absence de nombre parfait impair strictement inférieur à
-une borne `B` donnée (déjà couvert jusqu'à `B = 10 ^ 1500` par `AssumeOchemRaoLowerBound`). -/
+/-- **[Level 1 — Auxiliary milestone]** Nonexistence of an odd perfect number strictly below
+a given bound `B` (already covered up to `B = 10 ^ 1500` by `AssumeOchemRaoLowerBound`). -/
 abbrev GoalNoOddPerfectBelowStmt (B : ℕ) : Prop :=
   ∀ n : ℕ, n < B → Odd n → ¬ Nat.Perfect n
 
 class GoalNoOddPerfectBelow (B : ℕ) : Prop where
   out : GoalNoOddPerfectBelowStmt B
 
-/-- **[Niveau 2 — Verrou global sur `ω(N)`]**
-Borne supérieure uniforme `ω(n) ≤ B` sur tout nombre parfait impair (pour `B = 9`, contredit
-immédiatement `AssumeNielsenOmegaGeTen`). -/
+/-- **[Level 2 — Global lock on `ω(N)`]**
+Uniform upper bound `ω(n) ≤ B` for every odd perfect number (for `B = 9`, immediately
+contradicts `AssumeNielsenOmegaGeTen`). -/
 abbrev GoalGlobalOmegaUpperBoundStmt (B : ℕ) : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n → omega n ≤ B
 
 class GoalGlobalOmegaUpperBound (B : ℕ) : Prop where
   out : GoalGlobalOmegaUpperBoundStmt B
 
-/-- **[Critère méthodologique anti-spoof]**
-Pour un *spoof* `F` comme celui de Descartes (`3² · 7² · 11² · 13² · 22021¹`), le produit des
-bases formelles distinctes (`3 * 7 * 11 * 13 * 22021 = 66129063`) diffère strictement du vrai
-radical de sa valeur entière (`rad(3² · 7² · 11² · 13² · 19² · 61) = 3 * 7 * 11 * 13 * 19 * 61 = 3480477`).
-Toute propriété `P` qui sépare les vrais nombres parfaits des *spoofs* doit exploiter cette
-différence de primalité réelle. -/
+/-- **[Methodological anti-spoof criterion]**
+For a *spoof* `F` such as Descartes's (`3² · 7² · 11² · 13² · 22021¹`), the product of its
+distinct formal bases (`3 * 7 * 11 * 13 * 22021 = 66129063`) differs strictly from the true
+radical of its integer value (`rad(3² · 7² · 11² · 13² · 19² · 61) = 3 * 7 * 11 * 13 * 19 * 61 = 3480477`).
+Any property `P` that separates true perfect numbers from *spoofs* must exploit this
+difference in actual primality. -/
 @[expose] def spoofFormalBaseProduct (F : SpoofFactorization) : ℕ :=
   (F.map fun ⟨b, _⟩ ↦ b.natAbs).prod
 
-/-- Vérification directe en Lean que le vrai radical de la valeur de `descartesSpoof` est
-strictement inférieur au produit de ses bases formelles (illustration concrète de l'effet *abc*). -/
+/-- Direct verification in Lean that the true radical of the value of `descartesSpoof` is
+strictly smaller than the product of its formal bases (a concrete illustration of the *abc* effect). -/
 theorem descartesSpoof_true_radical_lt_formal :
     radical (spoofValue descartesSpoof).natAbs < spoofFormalBaseProduct descartesSpoof := by
   have hval : (spoofValue descartesSpoof).natAbs = 198585576189 := by decide

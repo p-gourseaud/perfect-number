@@ -13,20 +13,20 @@ import OAI.NumberTheory.Transcendence.Arith.AlgHeight.Int
 import OAI.NumberTheory.Vojta.Unbounded.RadicalProperties
 
 /-!
-# Pont de vérification : `SharpHigherABC`, `MinimalFourTermException` & `NTermABC` (`k = 4`)
+# Verification Bridge: `SharpHigherABC`, `MinimalFourTermException` & `NTermABC` (`k = 4`)
 
-Ce fichier vérifie dans le noyau Lean `v4.34.1` (harnais `external/verify-abc/`,
-Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`) :
+This file verifies in the Lean `v4.34.1` kernel (harness `external/verify-abc/`,
+Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`):
 
-1. La pureté axiomatique (`#print axioms`) de `OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc`
-   et de `OAI.NumberTheory.Vojta.Unbounded.minimal_four_term_exception`.
-2. Le **théorème de Brownawell–Masser** sur les courbes planes irréductibles de genre `g ≤ 1` :
-   pour toute courbe `s : Curve` non linéaire (`2 ≤ s.m`), `s.m ≤ 3 * (2 * s.g - 2 + s.r)`.
-   En particulier, pour tout `c > 3`, `exceptional c` ne contient **que les 3 droites de
-   sous-sommes nulles** (`1 + x₀ = 0`, `1 + x₁ = 0`, `x₀ + x₁ = 0`).
-3. Le pont complet vers le cas **`k = 4`** (exposant `2 * 4 - 5 + ε = 3 + ε`) de
-   `Assumptions.NTermABCConjectureStmt` (`PerfectNumber_FourTermABCStmt`), qui couvre
-   **100 % des usages effectifs** de `NTermABCConjectureStmt` dans `strategy/`.
+1. The axiom purity (`#print axioms`) of `OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc`
+   and `OAI.NumberTheory.Vojta.Unbounded.minimal_four_term_exception`.
+2. The **Brownawell–Masser theorem** for irreducible plane curves of genus `g ≤ 1`:
+   for every nonlinear curve `s : Curve` (`2 ≤ s.m`), `s.m ≤ 3 * (2 * s.g - 2 + s.r)`.
+   In particular, for every `c > 3`, `exceptional c` contains **only the 3 vanishing-subsum
+   lines** (`1 + x₀ = 0`, `1 + x₁ = 0`, `x₀ + x₁ = 0`).
+3. The complete bridge to the **`k = 4`** case (exponent `2 * 4 - 5 + ε = 3 + ε`) of
+   `Assumptions.NTermABCConjectureStmt` (`PerfectNumber_FourTermABCStmt`), which covers
+   **100% of the actual uses** of `NTermABCConjectureStmt` in `strategy/`.
 -/
 
 namespace ExternalBridge.HigherABC
@@ -42,7 +42,7 @@ noncomputable section
 
 attribute [local instance] functionFieldTheory
 
-/-! ## Bloc 1 : Moteur wronskien et borne de Brownawell–Masser (`g ≤ 1`) -/
+/-! ## Block 1: Wronskian Engine and Brownawell–Masser Bound (`g ≤ 1`) -/
 
 section WronskianEngine
 
@@ -103,7 +103,7 @@ private lemma live_order [IsCurve F] {δ : Derivation K F F} {P : Place F}
   rw [P.ord_div (mul_ne_zero t0 d) z0, P.ord_mul t0 d] at eq
   exact ⟨d, by omega⟩
 
-/-- Si `δ` est non nulle (`Live`) en au moins une place `P`, son noyau est réduit aux constantes `K`. -/
+/-- If `δ` is nonzero (`Live`) at some place `P`, its kernel consists only of the constants `K`. -/
 private lemma ker_eq_const_of_live [IsCurve F] {δ : Derivation K F F} {P : Place F}
     (h : Live δ P) {z : F} (hz : δ z = 0) : ∃ c : K, z = C c := by
   by_cases hreg : P.Reg z
@@ -114,7 +114,7 @@ private lemma ker_eq_const_of_live [IsCurve F] {δ : Derivation K F F} {P : Plac
   · have hord : P.ord z ≠ 0 := by intro heq; exact hreg heq.ge
     exact absurd hz (live_order h hord).1
 
-/-- Pour `Live δ P` et `z` régulier en `P`, la dérivée `i`-ème baisse l'ordre d'au plus `i`. -/
+/-- For `Live δ P` and `z` regular at `P`, the `i`-th derivative decreases the order by at most `i`. -/
 private lemma ord_iteratedDerivation_ge_of_live [IsCurve F] {δ : Derivation K F F} {P : Place F}
     (h : Live δ P) {z : F} (hz : P.Reg z) (i : ℕ) :
     P.ord z - (i : ℤ) ≤ P.ord (iteratedDerivation δ i z) := by
@@ -131,7 +131,7 @@ private lemma ord_iteratedDerivation_ge_of_live [IsCurve F] {δ : Derivation K F
       have hi := ih hreg1
       omega
 
-/-- Si `z ≠ 0` et `iteratedDerivation δ i z = 0` n'arrive pas, borner l'ordre d'une somme finie. -/
+/-- If `z ≠ 0` and `iteratedDerivation δ i z = 0` does not occur, bound the order of a finite sum. -/
 private lemma ord_sum_ge {ι : Type*} (P : Place F) (s : Finset ι) (g : ι → F) (b : ℤ)
     (h : ∀ i ∈ s, g i ≠ 0 → b ≤ P.ord (g i)) (hs : ∑ i ∈ s, g i ≠ 0) :
     b ≤ P.ord (∑ i ∈ s, g i) := by
@@ -150,8 +150,8 @@ private lemma ord_sum_ge {ι : Type*} (P : Place F) (s : Finset ι) (g : ι → 
         have h2 := ih (fun i hi => h i (Finset.mem_insert_of_mem hi)) hsum
         exact le_trans (le_min h1 h2) (P.min_ord_le hs)
 
-/-- Borne inférieure de l'ordre d'un déterminant `3 × 3` lorsque chaque entrée `(i, j)` vérifie
-une borne `P.ord (A i j) ≥ col j + row i`. -/
+/-- Lower bound on the order of a `3 × 3` determinant when every entry `(i, j)` satisfies
+a bound `P.ord (A i j) ≥ col j + row i`. -/
 private lemma ord_det_fin3_ge (P : Place F) (A : Matrix (Fin 3) (Fin 3) F)
     (col row : Fin 3 → ℤ)
     (hA : ∀ i j, A i j ≠ 0 → col j + row i ≤ P.ord (A i j))
@@ -185,14 +185,14 @@ private lemma ord_det_fin3_ge (P : Place F) (A : Matrix (Fin 3) (Fin 3) F)
     Equiv.sum_comp σ row
   rwa [hperm] at hle
 
-/-- Non-annulation du wronskien `3 × 3` de 3 fonctions `K`-linéairement indépendantes lorsque
+/-- Nonvanishing of the `3 × 3` Wronskian of 3 `K`-linearly independent functions when
 `ker δ = K`. -/
 private lemma wr3_ne_zero (δ : Derivation K F F)
     (hker : ∀ z : F, δ z = 0 → ∃ c : K, z = C c)
     {f : Fin 3 → F} (hli : LinearIndependent K f) :
     wr δ f ≠ 0 := by
   have hf0 : f 0 ≠ 0 := hli.ne_zero 0
-  -- Diviser par `f 0` pour normaliser la première colonne à `1`.
+  -- Divide by `f 0` to normalize the first column to `1`.
   let g : Fin 3 → F := fun j => (f 0)⁻¹ * f j
   have hscale : wr δ g = (f 0)⁻¹ ^ 3 * wr δ f := wr_scale δ f (f 0)⁻¹
   suffices hg : wr δ g ≠ 0 by
@@ -202,7 +202,7 @@ private lemma wr3_ne_zero (δ : Derivation K F F)
   have hg0 : g 0 = 1 := inv_mul_cancel₀ hf0
   have hdg0 : δ (g 0) = 0 := by rw [hg0, δ.map_one_eq_zero]
   have hddg0 : δ (δ (g 0)) = 0 := by rw [hdg0, map_zero]
-  -- Calcul explicite du déterminant `3 × 3` dont la première colonne est `(1, 0, 0)`.
+  -- Explicit computation of the `3 × 3` determinant whose first column is `(1, 0, 0)`.
   have iter0 : ∀ x : F, iteratedDerivation δ 0 x = x := fun _ => iteratedDerivation_zero _ _
   have iter1 : ∀ x : F, iteratedDerivation δ 1 x = δ x := fun x => by
     rw [iteratedDerivation_succ, iteratedDerivation_zero]
@@ -215,7 +215,7 @@ private lemma wr3_ne_zero (δ : Derivation K F F)
       hg0, δ.map_one_eq_zero, map_zero]
     ring
   rw [hdet_eq]
-  -- `δ (g 1) ≠ 0`, sinon `g 1` est constante donc `f 1 = c * f 0`.
+  -- `δ (g 1) ≠ 0`; otherwise `g 1` is constant, so `f 1 = c * f 0`.
   have hdg1 : δ (g 1) ≠ 0 := by
     intro h0
     obtain ⟨c, hc⟩ := hker (g 1) h0
@@ -225,7 +225,7 @@ private lemma wr3_ne_zero (δ : Derivation K F F)
     have hdep := Fintype.linearIndependent_iff.mp hli ![(-c), 1, 0] (by
       simp [Fin.sum_univ_three, hrel]) 1
     exact one_ne_zero hdep
-  -- Si `δ (g 1) * δ (δ (g 2)) - δ (g 2) * δ (δ (g 1)) = 0`, alors `δ (δ (g 2) / δ (g 1)) = 0`.
+  -- If `δ (g 1) * δ (δ (g 2)) - δ (g 2) * δ (δ (g 1)) = 0`, then `δ (δ (g 2) / δ (g 1)) = 0`.
   intro hzero
   have hquot : δ (δ (g 2) / δ (g 1)) = 0 := by
     have hmul : (δ (g 2) / δ (g 1)) * δ (g 1) = δ (g 2) := div_mul_cancel₀ _ hdg1
@@ -256,8 +256,8 @@ private lemma wr3_ne_zero (δ : Derivation K F F)
     abel) 2
   exact one_ne_zero hdep
 
-/-- Pour une somme de 4 fonctions `f₀ + f₁ + f₂ + f₃ = 0`, le wronskien de 3 quelconques
-d'entre elles a le même ordre en toute place `P` (au signe près, elles sont égales). -/
+/-- For a sum of 4 functions `f₀ + f₁ + f₂ + f₃ = 0`, the Wronskian of any 3
+of them has the same order at every place `P` (they agree up to sign). -/
 private lemma wr3_omit_eq_pm (δ : Derivation K F F) {f : Fin 4 → F}
     (hsum : ∑ j : Fin 4, f j = 0) (i₀ : Fin 4) :
     ∃ σ : Fin 3 → Fin 4,
@@ -305,7 +305,7 @@ private lemma wr3_omit_eq_pm (δ : Derivation K F F) {f : Fin 4 → F}
     have hcomp : f ∘ ![0, 1, 2] = ![f 0, f 1, f 2] := by ext i; fin_cases i <;> rfl
     rw [hcomp]
 
-/-- Borne locale du wronskien en une place `P` où `Live δ P`. -/
+/-- Local Wronskian bound at a place `P` where `Live δ P`. -/
 private lemma ord_wr3_ge_of_live [IsCurve F] {δ : Derivation K F F} {P : Place F}
     (h : Live δ P) {f : Fin 4 → F} (hf_ne : ∀ j : Fin 4, f j ≠ 0) (hsum : ∑ j : Fin 4, f j = 0)
     (hw : wr δ ![f 0, f 1, f 2] ≠ 0) :
@@ -334,7 +334,7 @@ private lemma ord_wr3_ge_of_live [IsCurve F] {δ : Derivation K F F} {P : Place 
       3 * lineDiv f P + P.ord (wr δ (f ∘ σ)) := by
     rw [hscale, P.ord_mul (pow_ne_zero 3 hu0) hw', P.ord_pow, hu_ord]
     ring
-  -- Somme des ordres de `u * f (σ k)` sur les 3 indices ≠ i₀
+  -- Sum of the orders of `u * f (σ k)` over the 3 indices ≠ i₀
   have hsum_compl : ∑ k : Fin 3, P.ord (u * f (σ k)) =
       (∑ j : Fin 4, P.ord (f j)) + 4 * lineDiv f P := by
     have hbij : ∑ k : Fin 3, P.ord (u * f (σ k)) =
@@ -375,7 +375,7 @@ private lemma ord_wr3_ge_of_live [IsCurve F] {δ : Derivation K F F} {P : Place 
     rw [hrow, hsum_compl, hord_scale] at hdet_ge
     omega
   · rw [ite_eq_right hmark, sub_zero]
-    -- Hors de `marks f`, tous les `u * f j` sont d'ordre 0, donc chaque entrée est régulière (`ord ≥ 0`).
+    -- Outside `marks f`, all `u * f j` have order 0, so every entry is regular (`ord ≥ 0`).
     have hdet_ge := ord_det_fin3_ge P
       (Matrix.of fun i k : Fin 3 => iteratedDerivation δ i (u * (f ∘ σ) k))
       (fun _ => 0) (fun _ => 0)
@@ -396,8 +396,8 @@ private lemma ord_wr3_ge_of_live [IsCurve F] {δ : Derivation K F F} {P : Place 
     simp at hdet_ge
     omega
 
-/-- Borne locale du wronskien en une place `O` où `δ = (-y²) • δ'` avec `Live δ' O` et
-`O.ord y = 1` (cas genre 0 au pôle `O` du paramètre `x = y⁻¹`). -/
+/-- Local Wronskian bound at a place `O` where `δ = (-y²) • δ'` with `Live δ' O` and
+`O.ord y = 1` (genus-0 case at the pole `O` of the parameter `x = y⁻¹`). -/
 private lemma ord_wr3_ge_at_infty_genus_zero [IsCurve F]
     {δ δ' : Derivation K F F} {O : Place F} {y : F}
     (h' : Live δ' O) (hy : O.ord y = 1) (hrel : ∀ z : F, δ z = -(y ^ 2) * δ' z)
@@ -484,8 +484,8 @@ private lemma ord_wr3_ge_at_infty_genus_zero [IsCurve F]
   rw [hrow, hsum_compl, hord_scale] at hdet_ge
   omega
 
-/-- Construction de la dérivation standard `δ x = 1` pour un paramètre `Leading O 1 x`,
-qui est `Live` en toute place `P ≠ O`. -/
+/-- Construction of the standard derivation `δ x = 1` for a parameter `Leading O 1 x`,
+which is `Live` at every place `P ≠ O`. -/
 private lemma exists_derivation_of_leading_one [IsCurve F] {O : Place F} {x : F}
     (hx : Leading O 1 x) :
     ∃ δ : Derivation K F F, δ x = 1 ∧ ∀ P : Place F, P ≠ O → Live δ P := by
@@ -494,7 +494,7 @@ private lemma exists_derivation_of_leading_one [IsCurve F] {O : Place F} {x : F}
     algebraicIndependent_unique_type_iff.mpr (hx.nonconstant (by decide)).transcendental
   obtain ⟨δ, hδ⟩ := derivation_of_independent ai (fun _ => (1 : F))
   have dx : δ x = 1 := hδ ()
-  -- Tout élément de `Below O n` est un polynôme en `x` de degré `≤ n`, donc `δ` préserve `Below O n`.
+  -- Every element of `Below O n` is a polynomial in `x` of degree `≤ n`, so `δ` preserves `Below O n`.
   have hfilt : ∀ (n : ℕ) (z : F), Below O n z → Below O (n + 1) (δ z) := by
     intro n
     induction n with
@@ -521,8 +521,8 @@ private lemma exists_derivation_of_leading_one [IsCurve F] {O : Place F} {x : F}
   rw [dx, P.res_one]
   exact one_ne_zero
 
-/-- Sur un corps de fonctions engendré par un seul élément `Leading O 1 x`, deux dérivations
-qui coïncident sur `x` sont égales partout. -/
+/-- On a function field generated by a single element `Leading O 1 x`, two derivations
+that agree on `x` are equal everywhere. -/
 private lemma derivation_eq_of_leading_one [IsCurve F] {O : Place F} {x : F}
     (hx : Leading O 1 x) {δ₁ δ₂ : Derivation K F F} (heq : δ₁ x = δ₂ x) (z : F) :
     δ₁ z = δ₂ z := by
@@ -554,16 +554,16 @@ private lemma derivation_eq_of_leading_one [IsCurve F] {O : Place F} {x : F}
   rw [htop] at hle
   exact sub_eq_zero.mp (hle trivial)
 
-/-- **Théorème de Brownawell–Masser (genre `0` et `1`)** pour toute courbe plane irréductible
-non linéaire (`2 ≤ s.m`) dans `ℙ²` :
-- si `s.g = 0`, alors `s.m ≤ 3 * (s.r - 2)` ;
-- si `s.g = 1`, alors `s.m ≤ 3 * s.r`. -/
+/-- **Brownawell–Masser theorem (genus `0` and `1`)** for every irreducible nonlinear
+plane curve (`2 ≤ s.m`) in `ℙ²`:
+- if `s.g = 0`, then `s.m ≤ 3 * (s.r - 2)`;
+- if `s.g = 1`, then `s.m ≤ 3 * s.r`. -/
 private lemma brownawell_masser_low_genus (s : Curve) (hm : 2 ≤ s.m) :
     (s.g = 0 → (s.m : ℤ) ≤ 3 * ((s.r : ℤ) - 2)) ∧
     (s.g = 1 → (s.m : ℤ) ≤ 3 * (s.r : ℤ)) := by
   have hsum : ∑ j : Fin 4, s.f j = 0 := by
     simp [Fin.sum_univ_four, Curve.f, coords]
-  -- Indépendance linéaire sur `K` des 3 coordonnées `![1, s.χ 0, s.χ 1]`.
+  -- Linear independence over `K` of the 3 coordinates `![1, s.χ 0, s.χ 1]`.
   have hli : LinearIndependent K ![s.f 0, s.f 1, s.f 2] := by
     rw [LinearIndependent]
     intro l₁ l₂ h
@@ -615,15 +615,15 @@ private lemma brownawell_masser_low_genus (s : Curve) (hm : 2 ≤ s.m) :
     · exact hc0
     · exact hc1
     · exact hc2
-  -- Somme globale des bornes locales via `deg_divs` et `deg_lineDiv`.
+  -- Global sum of the local bounds via `deg_divs` and `deg_lineDiv`.
   let M : Finset (Place s.Fn) := (marks_finite s.f).toFinset
   have hM_card : (M.card : ℤ) = (s.r : ℤ) := by
     unfold Curve.r
     rw [Set.ncard_eq_toFinset_card _ (marks_finite s.f)]
   constructor
-  · -- Cas genre 0
+  · -- Genus 0 case
     intro hg0
-    -- Choisir `O ∈ marks s.f` (existe car `deg (lineDiv s.f) = s.m ≥ 2 > 0`).
+    -- Choose `O ∈ marks s.f` (exists since `deg (lineDiv s.f) = s.m ≥ 2 > 0`).
     have hO_ex : ∃ O : Place s.Fn, O ∈ marks s.f := by
       by_contra hno
       push Not at hno
@@ -643,7 +643,7 @@ private lemma brownawell_masser_low_genus (s : Curve) (hm : 2 ≤ s.m) :
     obtain ⟨O, hO_mark⟩ := hO_ex
     obtain ⟨x, hx⟩ := exists_line hg0 O
     obtain ⟨δ, hdx, hlive⟩ := exists_derivation_of_leading_one hx
-    -- Construire une place `O' ≠ O` où `x` s'annule pour obtenir `δ'` `Live` en `O`.
+    -- Construct a place `O' ≠ O` where `x` vanishes to obtain `δ'` `Live` at `O`.
     obtain ⟨O', hO'ne, hO'res⟩ := hx.exists_res (by decide) 0
     have hO'ord : 1 ≤ O'.ord x := by
       have hpos := hx.pos_of_res (by decide) hO'ne hO'res
@@ -673,7 +673,7 @@ private lemma brownawell_masser_low_genus (s : Curve) (hm : 2 ≤ s.m) :
     have hw : wr δ ![s.f 0, s.f 1, s.f 2] ≠ 0 := wr3_ne_zero δ hker hli
     have hy_ord : O.ord x⁻¹ = 1 := by rw [O.ord_inv, hx.ord]; norm_num
     have hlocO := ord_wr3_ge_at_infty_genus_zero hliveO' hy_ord hrel s.f_ne_zero hsum hw
-    -- Construire le diviseur `B = ∑ divs (s.f j) + lineDiv s.f - 3 • M + 6 • O ≤ divs W`.
+    -- Construct the divisor `B = ∑ divs (s.f j) + lineDiv s.f - 3 • M + 6 • O ≤ divs W`.
     let B : Divisor s.Fn :=
       (∑ j : Fin 4, divs (s.f j)) + lineDiv s.f -
         (∑ P ∈ M, Finsupp.single P (3 : ℤ)) + Finsupp.single O (6 : ℤ)
@@ -693,7 +693,7 @@ private lemma brownawell_masser_low_genus (s : Curve) (hm : 2 ≤ s.m) :
     simp only [B, map_add, map_sub, map_sum, deg_divs, Finset.sum_const_zero, zero_add,
       s.deg_lineDiv, deg_single, Finset.sum_const, nsmul_eq_mul, hM_card] at hdeg
     omega
-  · -- Cas genre 1
+  · -- Genus 1 case
     intro hg1
     obtain ⟨δ, hlive⟩ := exists_velocity (F := s.Fn) hg1
     obtain ⟨O⟩ := nonempty_place s.Fn
@@ -715,10 +715,10 @@ private lemma brownawell_masser_low_genus (s : Curve) (hm : 2 ≤ s.m) :
       s.deg_lineDiv, deg_single, Finset.sum_const, nsmul_eq_mul, hM_card] at hdeg
     omega
 
-/-! ## Bloc 2 : Classification des droites exceptionnelles (`c > 3` ⇒ sous-somme nulle) -/
+/-! ## Block 2: Classification of Exceptional Lines (`c > 3` ⇒ vanishing subsum) -/
 
-/-- Pour tout `c > 3`, toute courbe `s` vérifiant `Box c s` est une droite (`s.m = 1`) avec
-`s.r ≤ 2` places marquées. -/
+/-- For every `c > 3`, every curve `s` satisfying `Box c s` is a line (`s.m = 1`) with
+`s.r ≤ 2` marked places. -/
 private lemma box_gt_three_imp_line {c : ℝ} (hc : 3 < c) {s : Curve} (hs : Box c s) :
     s.m = 1 ∧ s.r ≤ 2 := by
   have hm_pos := s.m_pos
@@ -744,14 +744,14 @@ private lemma box_gt_three_imp_line {c : ℝ} (hc : 3 < c) {s : Curve} (hs : Box
     have : (s.r : ℤ) < 1 := by exact_mod_cast this
     omega
 
-/-- Pour tout `c > 3`, tout point `x ∈ exceptional c` possède une sous-somme nulle de deux
-coordonnées (`1 + x 0 = 0 ∨ 1 + x 1 = 0 ∨ x 0 + x 1 = 0`). -/
+/-- For every `c > 3`, every point `x ∈ exceptional c` has a vanishing subsum of two
+coordinates (`1 + x 0 = 0 ∨ 1 + x 1 = 0 ∨ x 0 + x 1 = 0`). -/
 private lemma exceptional_gt_three_imp_subsum {c : ℝ} (hc : 3 < c) {x : Fin 2 → K}
     (hx : x ∈ exceptional c) :
     1 + x 0 = 0 ∨ 1 + x 1 = 0 ∨ x 0 + x 1 = 0 := by
   obtain ⟨_, ⟨s, hs, rfl⟩, hx_locus⟩ := Set.mem_iUnion₂.mp hx
   obtain ⟨hm1, hr2⟩ := box_gt_three_imp_line hc hs
-  -- `lineDiv s.f` est effectif de degré `1`, donc égal à `Finsupp.single O 1`.
+  -- `lineDiv s.f` is effective of degree `1`, hence equal to `Finsupp.single O 1`.
   have hnonneg : 0 ≤ lineDiv s.f := by
     intro P
     have := neg_ord_le_lineDiv s.f P 0
@@ -773,12 +773,12 @@ private lemma exceptional_gt_three_imp_subsum {c : ℝ} (hc : 3 < c) {x : Fin 2 
     refine ⟨0, ?_⟩
     rw [hlineO, Finsupp.single_eq_same]
     simp [Curve.f, coords]
-  -- Chaque `s.f j` (`j ∈ {1, 2, 3}`) vérifie `Below O 1 (s.f j)`.
+  -- Each `s.f j` (`j ∈ {1, 2, 3}`) satisfies `Below O 1 (s.f j)`.
   have hbelow : ∀ j : Fin 4, Below O 1 (s.f j) := fun j => by
     refine ⟨?_, fun {P} hPO => ?_⟩
     · have := neg_ord_le_lineDiv s.f O j; rw [hlineO, Finsupp.single_eq_same] at this; omega
     · have := neg_ord_le_lineDiv s.f P j; rw [hlineO, Finsupp.single_eq_of_ne hPO] at this; omega
-  -- Toute fonction `s.f j` non constante a un zéro `Z ≠ O`, qui appartient à `marks s.f`.
+  -- Every nonconstant function `s.f j` has a zero `Z ≠ O`, which belongs to `marks s.f`.
   have hzero_mark : ∀ j : Fin 4, Nonconstant (s.f j) →
       ∃ Z : Place s.Fn, Z ≠ O ∧ Z ∈ marks s.f ∧ Z.res (s.f j) = 0 := by
     intro j hnc
@@ -795,7 +795,7 @@ private lemma exceptional_gt_three_imp_subsum {c : ℝ} (hc : 3 < c) {x : Fin 2 
     refine ⟨0, j, ?_⟩
     have h0 : Z.ord (s.f 0) = 0 := by simp [Curve.f, coords]
     omega
-  -- Puisque `s.r = (marks s.f).ncard ≤ 2` et `O ∈ marks s.f`, deux zéros distincts de `O` coïncident.
+  -- Since `s.r = (marks s.f).ncard ≤ 2` and `O ∈ marks s.f`, any two zeros distinct from `O` coincide.
   have huniq : ∀ Z₁ Z₂ : Place s.Fn,
       Z₁ ≠ O → Z₁ ∈ marks s.f → Z₂ ≠ O → Z₂ ∈ marks s.f → Z₁ = Z₂ := by
     intro Z₁ Z₂ h1ne h1m h2ne h2m
@@ -809,7 +809,7 @@ private lemma exceptional_gt_three_imp_subsum {c : ℝ} (hc : 3 < c) {x : Fin 2 
     have hle := Set.ncard_le_ncard hsub (marks_finite s.f)
     unfold Curve.r at hr2
     omega
-  -- Relever le point `x ∈ locus s.poly` en une place `Px` de `s.Fn`.
+  -- Lift the point `x ∈ locus s.poly` to a place `Px` of `s.Fn`.
   obtain ⟨Px, hPx_eq⟩ := Curve.exists_lift s hx_locus
   have hPx_f : ∀ j : Fin 4, Px.res (s.f j) = coords x j := fun j => congrFun hPx_eq j
   have hres3 : ∀ Z : Place s.Fn, Z ≠ O → Z.res (s.f 3) = -1 - Z.res (s.f 1) - Z.res (s.f 2) := by
@@ -819,11 +819,11 @@ private lemma exceptional_gt_three_imp_subsum {c : ℝ} (hc : 3 < c) {x : Fin 2 
     change Z.res (-1 - s.f 1 - s.f 2) = _
     rw [Z.res_sub (Z.reg_sub ((Z.reg_neg).mpr Z.reg_one) hr1) hr2',
       Z.res_sub ((Z.reg_neg).mpr Z.reg_one) hr1, Z.res_neg 1, Z.res_one]
-  -- Analyse par cas selon quelles coordonnées parmi `s.f 1, s.f 2, s.f 3` sont constantes.
+  -- Case analysis according to which coordinates among `s.f 1, s.f 2, s.f 3` are constant.
   by_cases h1 : Nonconstant (s.f 1)
   · by_cases h2 : Nonconstant (s.f 2)
     · by_cases h3 : Nonconstant (s.f 3)
-      · -- Les 3 sont non constantes ⇒ même zéro `Z ≠ O` ⇒ `1 = 0`, contradiction !
+      · -- All 3 are nonconstant ⇒ same zero `Z ≠ O` ⇒ `1 = 0`, contradiction!
         obtain ⟨Z₁, hZ1ne, hZ1m, hZ1r⟩ := hzero_mark 1 h1
         obtain ⟨Z₂, hZ2ne, hZ2m, hZ2r⟩ := hzero_mark 2 h2
         obtain ⟨Z₃, hZ3ne, hZ3m, hZ3r⟩ := hzero_mark 3 h3
@@ -833,7 +833,7 @@ private lemma exceptional_gt_three_imp_subsum {c : ℝ} (hc : 3 < c) {x : Fin 2 
         have hsumZ := hres3 Z₁ hZ1ne
         rw [hZ1r, hZ2r, hZ3r] at hsumZ
         norm_num at hsumZ
-      · -- `s.f 3` constante, `s.f 1` et `s.f 2` non constantes ⇒ `x 0 + x 1 = 0`.
+      · -- `s.f 3` constant, `s.f 1` and `s.f 2` nonconstant ⇒ `x 0 + x 1 = 0`.
         rw [Nonconstant, not_not] at h3
         obtain ⟨c, hc⟩ := h3
         obtain ⟨Z₁, hZ1ne, hZ1m, hZ1r⟩ := hzero_mark 1 h1
@@ -850,7 +850,7 @@ private lemma exceptional_gt_three_imp_subsum {c : ℝ} (hc : 3 < c) {x : Fin 2 
           rw [← hc, Px.res_algebraMap] at this
           simpa [coords] using this.symm
         right; right; linear_combination -hx3 - hc_eq
-    · -- `s.f 2` constante (`s.χ 1 = C b`), `s.f 1` non constante ⇒ `1 + x 1 = 0`.
+    · -- `s.f 2` constant (`s.χ 1 = C b`), `s.f 1` nonconstant ⇒ `1 + x 1 = 0`.
       rw [Nonconstant, not_not] at h2
       obtain ⟨b, hb⟩ := h2
       have h3 : Nonconstant (s.f 3) := by
@@ -874,7 +874,7 @@ private lemma exceptional_gt_three_imp_subsum {c : ℝ} (hc : 3 < c) {x : Fin 2 
         rw [← hb, Px.res_algebraMap] at this
         simpa [coords] using this.symm
       right; left; linear_combination hx2 + hb_eq
-  · -- `s.f 1` constante (`s.χ 0 = C a`). Alors `s.f 2` ne peut pas être constante non plus.
+  · -- `s.f 1` constant (`s.χ 0 = C a`). Then `s.f 2` cannot be constant either.
     rw [Nonconstant, not_not] at h1
     obtain ⟨a, ha⟩ := h1
     have h2 : Nonconstant (s.f 2) := by
@@ -897,7 +897,7 @@ private lemma exceptional_gt_three_imp_subsum {c : ℝ} (hc : 3 < c) {x : Fin 2 
             (IntermediateField.algebraMap_mem _ a)) (IntermediateField.algebraMap_mem _ b)
       have hdeg0 : deg (lineDiv s.f) = 0 := by
         rw [hlineO, deg_single]
-        -- Contradiction : `s.Fn` contient un élément transcendantal (`IsCurve`).
+        -- Contradiction: `s.Fn` contains a transcendental element (`IsCurve`).
         exfalso
         obtain ⟨t, ht_nc, _⟩ := IsCurve.exists_nonconstant_finite (F := s.Fn)
         have ht_mem : t ∈ (⊥ : IntermediateField K s.Fn) := by rw [← hbot, htop]; trivial
@@ -928,17 +928,17 @@ private lemma exceptional_gt_three_imp_subsum {c : ℝ} (hc : 3 < c) {x : Fin 2 
 
 end WronskianEngine
 
-/-! ## Bloc 3 : Pont arithmétique vers `NTermABCConjectureStmt` pour `k = 4` -/
+/-! ## Block 3: Arithmetic Bridge to `NTermABCConjectureStmt` for `k = 4` -/
 
 section FourTermBridge
 
 open NumberField IsDedekindDomain OAI.NumberTheory.Transcendence.Arith
 
-/-- Copie textuelle exacte de `Assumptions.radical` (`assumptions/Assumptions/Helpers.lean`). -/
+/-- Exact verbatim copy of `Assumptions.radical` (`assumptions/Assumptions/Helpers.lean`). -/
 def perfectNumberRadical (n : ℕ) : ℕ :=
   ∏ p ∈ n.primeFactors, p
 
-/-- Spécialisation exacte au cas `k = 4` (`2 * 4 - 5 + ε = 3 + ε`) de
+/-- Exact specialization to the case `k = 4` (`2 * 4 - 5 + ε = 3 + ε`) of
 `Assumptions.NTermABCConjectureStmt` (`assumptions/Assumptions/ExternalConjectures.lean`). -/
 abbrev PerfectNumber_FourTermABCStmt (K4 : ℝ → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → 0 < K4 ε ∧
@@ -980,13 +980,13 @@ private lemma bezout_four (a : Fin 4 → ℤ)
   linear_combination hg1 - h0123 - Int.gcdB (a 0) g123 * h123 -
     Int.gcdB (a 0) g123 * Int.gcdB (a 1) g23 * h23
 
-/-- Pour un quadruplet d'entiers globalement premiers entre eux, la hauteur projective logarithmique
-`hgt (fun i => (a i : K))` vaut `log (max_i |a i|)`. -/
+/-- For a globally coprime quadruple of integers, the logarithmic projective height
+`hgt (fun i => (a i : K))` equals `log (max_i |a i|)`. -/
 private lemma hgt_int_coprime_ge (a : Fin 4 → ℤ) (ha : ∀ i, a i ≠ 0)
     (hbez : ∃ c : Fin 4 → ℤ, ∑ i : Fin 4, c i * a i = 1) (j : Fin 4) :
     Real.log ((a j).natAbs : ℝ) ≤ hgt (fun i : Fin 4 => (a i : K)) := by
   obtain ⟨c, hc⟩ := hbez
-  -- Descente dans `ℚ` par invariance de `projectiveHeight` par plongement.
+  -- Descent to `ℚ` by invariance of `projectiveHeight` under embeddings.
   have hmap : hgt (fun i : Fin 4 => (a i : K)) = projectiveHeight (fun i : Fin 4 => (a i : ℚ)) := by
     have heq : (fun i : Fin 4 => (a i : K)) = (fun i => algebraMap ℚ K (a i : ℚ)) := by
       ext i; simp
@@ -998,7 +998,7 @@ private lemma hgt_int_coprime_ge (a : Fin 4 → ℤ) (ha : ∀ i, a i ≠ 0)
     have := congrFun h0 0
     exact ha 0 (by simpa using this)
   rw [Height.logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hne]
-  -- À toute place finie `v` de `ℚ`, `⨆ i, v (a i) = 1` grâce à l'identité de Bézout.
+  -- At every finite place `v` of `ℚ`, `⨆ i, v (a i) = 1` by Bézout's identity.
   have hna : ∀ v : FinitePlace ℚ, (⨆ i : Fin 4, v (a i : ℚ)) = 1 := by
     intro v
     have hv : IsNonarchimedean (v ·) := FinitePlace.add_le v
@@ -1044,7 +1044,7 @@ private local instance instFiniteDimensionalBot : FiniteDimensional ℚ (⊥ : N
 
 private local instance instNumberFieldBot : NumberField (⊥ : Num) := NumberField.mk
 
-/-- L'anneau des entiers du sous-corps minimal `(⊥ : Num)` (isomorphe à `ℚ`) est isomorphe à `ℤ`. -/
+/-- The ring of integers of the minimal subfield `(⊥ : Num)` (isomorphic to `ℚ`) is isomorphic to `ℤ`. -/
 private def ringOfIntegersBotEquivInt : ℤ ≃+* 𝓞 (⊥ : Num) := by
   refine RingEquiv.ofBijective (Int.castRingHom (𝓞 (⊥ : Num))) ⟨Int.cast_injective, ?_⟩
   intro z
@@ -1057,7 +1057,7 @@ private def ringOfIntegersBotEquivInt : ℤ ≃+* 𝓞 (⊥ : Num) := by
   rw [map_intCast]
   exact hn
 
-/-- Borne supérieure du radical logarithmique sur `(⊥ : Num)` par `log (rad(∏ |a i|))`. -/
+/-- Upper bound on the logarithmic radical over `(⊥ : Num)` by `log (rad(∏ |a i|))`. -/
 private lemma radical_bot_int_le (a : Fin 4 → ℤ) (ha : ∀ i, a i ≠ 0) :
     radical (fun i : Fin 4 => (a i : (⊥ : Num))) ≤
       Real.log (perfectNumberRadical ((a 0).natAbs * (a 1).natAbs * (a 2).natAbs * (a 3).natAbs) : ℝ) := by
@@ -1067,7 +1067,7 @@ private lemma radical_bot_int_le (a : Fin 4 → ℤ) (ha : ∀ i, a i ≠ 0) :
     simp only [N, mul_ne_zero_iff, Int.natAbs_ne_zero]
     exact ⟨⟨⟨ha 0, ha 1⟩, ha 2⟩, ha 3⟩
   have hfinrankQ : Module.finrank ℚ E = 1 := IntermediateField.finrank_bot
-  -- `eZ : ℤ ≃+* 𝓞 E` et `Module.finrank ℤ (𝓞 E) = 1`.
+  -- `eZ : ℤ ≃+* 𝓞 E` and `Module.finrank ℤ (𝓞 E) = 1`.
   let eZ : ℤ ≃+* 𝓞 E := ringOfIntegersBotEquivInt
   have hfinrankZ : Module.finrank ℤ (𝓞 E) = 1 := by
     have hlin : ℤ ≃ₗ[ℤ] 𝓞 E :=
@@ -1081,7 +1081,7 @@ private lemma radical_bot_int_le (a : Fin 4 → ℤ) (ha : ∀ i, a i ≠ 0) :
           rw [map_mul, zsmul_eq_mul]
           rfl }
     rw [← hlin.finrank_eq, Module.finrank_self]
-  -- Support fini des places contribuant au radical.
+  -- Finite support of places contributing to the radical.
   let S : Set (HeightOneSpectrum (𝓞 E)) :=
     {v | ¬ ∀ i j : Fin 4, v.valuation E (a i : E) = v.valuation E (a j : E)}
   have hS_fin : S.Finite := finite_radical_places (fun i => by exact_mod_cast ha i)
@@ -1098,8 +1098,8 @@ private lemma radical_bot_int_le (a : Fin 4 → ℤ) (ha : ∀ i, a i ≠ 0) :
     have hv' : ¬ ∀ i j : Fin 4, v.valuation E (a i : E) = v.valuation E (a j : E) :=
       (Set.Finite.mem_toFinset hS_fin).mp hv
     rw [ite_eq_right hv', hfinrankQ, Nat.cast_one, div_one]
-  -- Pour chaque `v ∈ T`, `Ideal.absNorm v.asIdeal` est un nombre premier divisant `N`
-  -- et caractérise entièrement `v.asIdeal`.
+  -- For each `v ∈ T`, `Ideal.absNorm v.asIdeal` is a prime dividing `N`
+  -- and completely characterizes `v.asIdeal`.
   have hv_prop : ∀ v ∈ T,
       v.asIdeal = Ideal.span {((Ideal.absNorm v.asIdeal : ℕ) : 𝓞 E)} ∧
       (Ideal.absNorm v.asIdeal).Prime ∧
@@ -1107,7 +1107,7 @@ private lemma radical_bot_int_le (a : Fin 4 → ℤ) (ha : ∀ i, a i ≠ 0) :
     intro v hv
     have hv' : ¬ ∀ i j : Fin 4, v.valuation E (a i : E) = v.valuation E (a j : E) :=
       (Set.Finite.mem_toFinset hS_fin).mp hv
-    -- Il existe `i₁` tel que `v.valuation E (a i₁) < 1`, donc `(a i₁ : 𝓞 E) ∈ v.asIdeal`.
+    -- There exists `i₁` such that `v.valuation E (a i₁) < 1`, hence `(a i₁ : 𝓞 E) ∈ v.asIdeal`.
     have hex_mem : ∃ i₁ : Fin 4, (a i₁ : 𝓞 E) ∈ v.asIdeal := by
       have hle : ∀ i : Fin 4, v.valuation E (a i : E) ≤ 1 := fun i => by
         have : (a i : E) = algebraMap (𝓞 E) E (a i : 𝓞 E) := by simp
@@ -1122,7 +1122,7 @@ private lemma radical_bot_int_le (a : Fin 4 → ℤ) (ha : ∀ i, a i ≠ 0) :
         exact hno i ((v.valuation_lt_one_iff_mem (a i : 𝓞 E)).mp hlt)
       exact hv' (fun i j => (hall1 i).trans (hall1 j).symm)
     obtain ⟨i₁, hi₁⟩ := hex_mem
-    -- Idéal premier non nul `I = v.asIdeal.comap eZ` de `ℤ` → engendré par un nombre premier `p`.
+    -- Nonzero prime ideal `I = v.asIdeal.comap eZ` of `ℤ` → generated by a prime number `p`.
     let I : Ideal ℤ := v.asIdeal.comap eZ.toRingHom
     have hI_prime : I.IsPrime := v.isPrime.comap eZ.toRingHom
     have hI_ne : I ≠ ⊥ := by
@@ -1183,7 +1183,7 @@ private lemma radical_bot_int_le (a : Fin 4 → ℤ) (ha : ∀ i, a i ≠ 0) :
       · exact dvd_mul_of_dvd_right hp_dvd_i1 _
     rw [habs]
     exact ⟨hv_span, hp_prime, Nat.mem_primeFactors.mpr ⟨hp_prime, hp_dvd_N, hN0⟩⟩
-  -- Injectivité de `v ↦ Ideal.absNorm v.asIdeal` sur `T` et majoration par la somme sur `N.primeFactors`.
+  -- Injectivity of `v ↦ Ideal.absNorm v.asIdeal` on `T` and upper bound by the sum over `N.primeFactors`.
   let f : HeightOneSpectrum (𝓞 E) → ℕ := fun v => Ideal.absNorm v.asIdeal
   have hinj : Set.InjOn f ↑T := by
     intro v₁ hv₁ v₂ hv₂ heq
@@ -1212,16 +1212,16 @@ private lemma radical_bot_int_le (a : Fin 4 → ℤ) (ha : ∀ i, a i ≠ 0) :
       unfold perfectNumberRadical
       rw [Nat.cast_prod]
 
-/-- Constante positive pour le cas `k = 4` de `NTermABC` déduite de `minimal_four_term_exception`. -/
+/-- Positive constant for the `k = 4` case of `NTermABC` deduced from `minimal_four_term_exception`. -/
 def fourTermK (ε : ℝ) : ℝ :=
   if hε : 0 < ε then
     let C := Classical.choose ((minimal_four_term_exception.1 (3 + ε) (by linarith)).upper 1 one_pos)
     Real.exp (C * cost 1 (⊥ : Num)) + 1
   else 1
 
-/-- **Pont complet vers `NTermABC` (`k = 4`, exposant `3 + ε`)** :
-`OAI.NumberTheory.Vojta.Unbounded.minimal_four_term_exception` + théorème de Brownawell–Masser
-(`exceptional_gt_three_imp_subsum`) impliquent la spécialisation exacte `k = 4` de
+/-- **Complete bridge to `NTermABC` (`k = 4`, exponent `3 + ε`)**:
+`OAI.NumberTheory.Vojta.Unbounded.minimal_four_term_exception` + the Brownawell–Masser theorem
+(`exceptional_gt_three_imp_subsum`) imply the exact `k = 4` specialization of
 `Assumptions.NTermABCConjectureStmt`. -/
 theorem bridge_fourTermABC : PerfectNumber_FourTermABCStmt fourTermK := by
   intro ε hε
@@ -1235,7 +1235,7 @@ theorem bridge_fourTermABC : PerfectNumber_FourTermABCStmt fourTermK := by
     rw [dite_eq_left hε]
   refine ⟨by rw [hK_eq]; positivity, ?_⟩
   intro L hlen hne hgcd hsum hsub x hxL
-  -- Décomposer la liste `L` de longueur 4 en `[a₀, a₁, a₂, a₃]`.
+  -- Decompose the list `L` of length 4 into `[a₀, a₁, a₂, a₃]`.
   rcases L with _ | ⟨a₀, _ | ⟨a₁, _ | ⟨a₂, _ | ⟨a₃, _ | _⟩⟩⟩⟩
   all_goals try (simp at hlen; done)
   let a : Fin 4 → ℤ := ![a₀, a₁, a₂, a₃]
@@ -1246,7 +1246,7 @@ theorem bridge_fourTermABC : PerfectNumber_FourTermABCStmt fourTermK := by
   have ha_gcd : Nat.gcd (a 0).natAbs (Nat.gcd (a 1).natAbs (Nat.gcd (a 2).natAbs (a 3).natAbs)) = 1 := by
     simpa [a, List.foldr, Nat.gcd_zero_right] using hgcd
   have hbez := bezout_four a ha_gcd
-  -- Construire le point projectif `pt = ![a₁/a₀, a₂/a₀] : Fin 2 → K`.
+  -- Construct the projective point `pt = ![a₁/a₀, a₂/a₀] : Fin 2 → K`.
   have ha0K : (a 0 : K) ≠ 0 := by exact_mod_cast ha_ne 0
   let pt : Fin 2 → K := ![(a 1 : K) / (a 0 : K), (a 2 : K) / (a 0 : K)]
   have hcoords : ∀ i : Fin 4, coords pt i = (a i : K) / (a 0 : K) := by
@@ -1269,7 +1269,7 @@ theorem bridge_fourTermABC : PerfectNumber_FourTermABCStmt fourTermK := by
     intro i
     rw [hcoords i]
     exact div_mem (IntermediateField.intCast_mem _ (a i)) (IntermediateField.intCast_mem _ (a 0))
-  -- Vérifier que `pt ∉ exceptional (3 + ε)` via l'absence de sous-somme nulle.
+  -- Verify that `pt ∉ exceptional (3 + ε)` via the absence of vanishing subsums.
   have hnot_exc : pt ∉ exceptional (3 + ε) := by
     intro hexc
     rcases exceptional_gt_three_imp_subsum hc3 hexc with h01 | h02 | h12
@@ -1297,9 +1297,9 @@ theorem bridge_fourTermABC : PerfectNumber_FourTermABCStmt fourTermK := by
       have h12Z : a₁ + a₂ = 0 := by exact_mod_cast h12'
       exact hsub [a₁, a₂] (.cons a₀ (.cons_cons a₁ (.cons_cons a₂ (.cons a₃ .slnil))))
         (List.cons_ne_nil _ _) (by simp) (by simpa using h12Z)
-  -- Appliquer la borne supérieure de `minimal_four_term_exception`.
+  -- Apply the upper bound from `minimal_four_term_exception`.
   have hmain := hspec (⊥ : Num) pt hU hnot_exc hmem_bot
-  -- Invariance de `hgt` et `rad` par multiplication par `a 0`.
+  -- Invariance of `hgt` and `rad` under multiplication by `a 0`.
   have hhgt_eq : hgt (coords pt) = hgt (fun i : Fin 4 => (a i : K)) := by
     let v : Fin 4 → (⊥ : Num) := fun i => ⟨coords pt i, hmem_bot i⟩
     have hv_eq : coords pt = fun i => algebraMap (⊥ : Num) K (v i) := rfl
@@ -1322,7 +1322,7 @@ theorem bridge_fourTermABC : PerfectNumber_FourTermABCStmt fourTermK := by
       change (a 0 : K) * coords pt i = (a i : K)
       rw [hcoords i, mul_div_cancel₀ _ ha0K]
     rw [← hsmul, radical_smul _ (by exact_mod_cast ha_ne 0)]
-  -- Trouver l'indice `j : Fin 4` correspondant à `x ∈ [a₀, a₁, a₂, a₃]`.
+  -- Find the index `j : Fin 4` corresponding to `x ∈ [a₀, a₁, a₂, a₃]`.
   have hx_idx : ∃ j : Fin 4, a j = x := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hxL
     rcases hxL with rfl | rfl | rfl | rfl
@@ -1367,7 +1367,7 @@ theorem bridge_fourTermABC : PerfectNumber_FourTermABCStmt fourTermK := by
 
 end FourTermBridge
 
-/-! ## Bloc 4 : Pont complet `LinearForms.jointRadicalBound` → `JointRadicalBoundStmt` -/
+/-! ## Block 4: Complete Bridge `LinearForms.jointRadicalBound` → `JointRadicalBoundStmt` -/
 
 section JointRadicalBridge
 
@@ -1375,7 +1375,7 @@ open OAI.NumberTheory.Transcendence.Arith
 open OAI.NumberTheory.Vojta.Unbounded.LinearForms
 open NumberField IsDedekindDomain
 
-/-- Copie textuelle exacte de `Assumptions.JointRadicalBoundStmt`
+/-- Exact verbatim copy of `Assumptions.JointRadicalBoundStmt`
 (`assumptions/Assumptions/ExternalConjectures.lean`). -/
 abbrev PerfectNumber_JointRadicalBoundStmt : Prop :=
   ∀ (k : ℕ) (η : ℝ), 0 < η →
@@ -1387,14 +1387,14 @@ abbrev PerfectNumber_JointRadicalBoundStmt : Prop :=
         (∏ i : Fin k, (c i : ℝ)) ^ (1 - η) ≤
           C * (perfectNumberRadical (∏ i : Fin k, a i * b i * c i) : ℝ)
 
-/-- L'anneau des entiers de `ℚ` est isomorphe à `ℤ`. -/
+/-- The ring of integers of `ℚ` is isomorphic to `ℤ`. -/
 private def ringOfIntegersRatEquivInt : ℤ ≃+* 𝓞 ℚ := by
   refine RingEquiv.ofBijective (Int.castRingHom (𝓞 ℚ)) ⟨Int.cast_injective, ?_⟩
   intro z
   obtain ⟨n, hn⟩ := IsIntegrallyClosed.isIntegral_iff.mp z.2
   exact ⟨n, Subtype.ext hn⟩
 
-/-- Pour `0 < c` et `a` premier avec `c`, `log c ≤ height (a / c)` dans `ℚ`. -/
+/-- For `0 < c` and `a` coprime to `c`, `log c ≤ height (a / c)` in `ℚ`. -/
 private lemma log_le_height_rat_coprime {a c : ℕ} (hc : 0 < c)
     (hcop : Nat.Coprime a c) : Real.log (c : ℝ) ≤ height ((a : ℚ) / (c : ℚ)) := by
   let v : Option Unit → ℚ := fun i => Option.elim i 1 (fun _ => (a : ℚ) / (c : ℚ))
@@ -1414,7 +1414,7 @@ private lemma log_le_height_rat_coprime {a c : ℕ} (hc : 0 < c)
     have := congrFun h0 none
     exact hcQ (by simpa [w] using this)
   rw [Height.logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hne]
-  -- Identité de Bézout : `u * c + t * a = 1`.
+  -- Bézout's identity: `u * c + t * a = 1`.
   have hbez : (a : ℤ) * Int.gcdA (a : ℤ) (c : ℤ) + (c : ℤ) * Int.gcdB (a : ℤ) (c : ℤ) = 1 := by
     have h1 := (Int.gcd_eq_gcd_ab (a : ℤ) (c : ℤ)).symm
     have hg : a.gcd c = 1 := hcop
@@ -1456,8 +1456,8 @@ private lemma log_le_height_rat_coprime {a c : ℕ} (hc : 0 < c)
   rw [hnorm]
   exact le_ciSup (f := fun i : Option Unit => ‖w i‖) (Set.finite_range _).bddAbove none
 
-/-- Borne supérieure du radical logarithmique sur `ℚ` pour toute famille finie d'entiers non nuls
-divisant un même `N > 0`. -/
+/-- Upper bound on the logarithmic radical over `ℚ` for any finite family of nonzero integers
+dividing a common `N > 0`. -/
 private lemma radical_rat_int_le {ι : Type} [Fintype ι] (w : ι → ℤ) (hw : ∀ x, w x ≠ 0)
     {N : ℕ} (hN0 : N ≠ 0) (hdvd : ∀ x, (w x).natAbs ∣ N) :
     radical (fun x : ι => (w x : ℚ)) ≤ Real.log (perfectNumberRadical N : ℝ) := by
@@ -1592,9 +1592,9 @@ private lemma radical_rat_int_le {ι : Type} [Fintype ι] (w : ι → ℤ) (hw :
       unfold perfectNumberRadical
       rw [Nat.cast_prod]
 
-/-- **Pont complet vers `Assumptions.JointRadicalBoundStmt`** :
-`OAI.NumberTheory.Vojta.Unbounded.LinearForms.jointRadicalBound` spécialisé à `ι = Fin k`,
-`K = ℚ`, `u = 1` implique exactement `PerfectNumber_JointRadicalBoundStmt`. -/
+/-- **Complete bridge to `Assumptions.JointRadicalBoundStmt`**:
+`OAI.NumberTheory.Vojta.Unbounded.LinearForms.jointRadicalBound` specialized to `ι = Fin k`,
+`K = ℚ`, `u = 1` implies `PerfectNumber_JointRadicalBoundStmt` exactly. -/
 theorem bridge_jointRadicalBound : PerfectNumber_JointRadicalBoundStmt := by
   intro k η hη
   by_cases hη1 : η < 1
@@ -1620,11 +1620,11 @@ theorem bridge_jointRadicalBound : PerfectNumber_JointRadicalBoundStmt := by
       rw [h1sub i] at h0
       exact div_ne_zero (Nat.cast_ne_zero.mpr (hb i).ne') (Nat.cast_ne_zero.mpr (hc i).ne') h0
     have hmain := hC ℚ z hP hz0 hz1
-    -- Étape 1 : minoration de `∑ height (z i)` par `Real.log (∏ (c i : ℝ))`.
+    -- Step 1: lower bound on `∑ height (z i)` by `Real.log (∏ (c i : ℝ))`.
     have hsum_h : Real.log (∏ i : Fin k, (c i : ℝ)) ≤ ∑ i : Fin k, height (z i) := by
       rw [Real.log_prod fun i _ => Nat.cast_ne_zero.mpr (hc i).ne']
       exact Finset.sum_le_sum fun i _ => log_le_height_rat_coprime (hc i) (hcop_ac i)
-    -- Étape 2 : majoration de `Gauge.mean (jointRad z)` par `Real.log (rad (∏ a i * b i * c i))`.
+    -- Step 2: upper bound on `Gauge.mean (jointRad z)` by `Real.log (rad (∏ a i * b i * c i))`.
     let vec : Option (Fin k × Bool) → ℚ
       | none => 1
       | some (i, false) => z i
@@ -1719,7 +1719,7 @@ theorem bridge_jointRadicalBound : PerfectNumber_JointRadicalBoundStmt := by
     have hmean_le : Gauge.mean (jointRad z) ≤ Real.log (perfectNumberRadical N : ℝ) := by
       rw [← hrad_eq_mean, ← radical_smul vec hD_ne, hsmul]
       exact radical_rat_int_le w hw_ne hN0 hw_dvd
-    -- Étape 3 : exponentiation.
+    -- Step 3: exponentiation.
     have hlog_ineq :
         (1 - η) * Real.log (∏ i : Fin k, (c i : ℝ)) ≤
           Real.log (perfectNumberRadical N : ℝ) + C * cost 1 ℚ := by
@@ -1738,7 +1738,7 @@ theorem bridge_jointRadicalBound : PerfectNumber_JointRadicalBoundStmt := by
     rw [Real.exp_add, Real.exp_log hR_pos, mul_comm (1 - η), ← Real.rpow_def_of_pos hprod_pos,
       mul_comm (perfectNumberRadical N : ℝ)] at hexp
     exact hexp
-  · -- Cas trivial `1 ≤ η` (`1 - η ≤ 0`) : `(∏ c_i)^(1 - η) ≤ 1 ≤ rad(...)`.
+  · -- Trivial case `1 ≤ η` (`1 - η ≤ 0`): `(∏ c_i)^(1 - η) ≤ 1 ≤ rad(...)`.
     refine ⟨1, 1, one_ne_zero, one_pos, fun a b c ha hb hadd _ _ => ?_⟩
     have hc : ∀ i, 1 ≤ c i := fun i => by have := ha i; have := hb i; have := hadd i; omega
     have hprod_ge1 : (1 : ℝ) ≤ ∏ i : Fin k, (c i : ℝ) := by
@@ -1761,7 +1761,7 @@ end JointRadicalBridge
 
 end
 
--- Vérification de pureté axiomatique dans le noyau Lean `v4.34.1`.
+-- Verification of axiom purity in the Lean `v4.34.1` kernel.
 #print axioms OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc
 #print axioms OAI.NumberTheory.Vojta.Unbounded.minimal_four_term_exception
 #print axioms OAI.NumberTheory.Vojta.Unbounded.LinearForms.jointRadicalBound

@@ -5,17 +5,17 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.NumberTheory.Padics.ProperSpace
 
 /-!
-# Approximation de `1` par puissances équilibrées `x ^ n * p ^ z`
+# Approximation of `1` by balanced powers `x ^ n * p ^ z`
 
-Portage en Lean `v4.37.0` + Mathlib `v4.37.0` de
-`OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Approximation.lean` du dépôt `openai/math`
-(commit `d8a83e95f2784780115951f4e26343f0de305676`, sous licence **Apache License 2.0**).
+Port to Lean `v4.37.0` + Mathlib `v4.37.0` of
+`OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Approximation.lean` from the `openai/math` repository
+(commit `d8a83e95f2784780115951f4e26343f0de305676`, licensed under **Apache License 2.0**).
 -/
 
 namespace PadicComplex
 namespace LogTheory
 
-/-- Propriété d'approximation de `1` par puissances équilibrées. -/
+/-- Approximation property of `1` by balanced powers. -/
 @[expose] public def Approximation (p : ℕ) (K : Type*) [NormedField K] : Prop :=
   ∀ (r : ℝ), 0 < r → ∀ (x : K), x ≠ 0 →
     ∃ n : ℕ, 0 < n ∧ ∃ z : ℤ, ‖x ^ n * (p : K) ^ z - 1‖ < r
@@ -108,7 +108,7 @@ public lemma approximation_cp : Approximation p ℂ_[p] := by
 
 end LogTheory
 
-/-- Tout élément non nul de `ℂ_[p]` admet une puissance équilibrée arbitrairement proche de `1`. -/
+/-- Every nonzero element of `ℂ_[p]` admits a balanced power arbitrarily close to `1`. -/
 public lemma exists_power_close {p : ℕ} [Fact p.Prime]
     {x : ℂ_[p]} (hx : x ≠ 0) {r : ℝ} (hr : 0 < r) :
     ∃ n : ℕ, 0 < n ∧ ∃ z : ℤ, ‖x ^ n * (p : ℂ_[p]) ^ z - 1‖ < r :=

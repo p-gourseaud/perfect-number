@@ -4,17 +4,17 @@ public import Mathlib.Data.Set.Finite.Basic
 public import PerfectNumber.Basic
 
 /-!
-# Nombres parfaits pairs
+# Even Perfect Numbers
 
-Volet dédié à l'étude de l'infinité des nombres parfaits pairs et de son équivalence
-avec l'infinité des nombres premiers de Mersenne.
+Part dedicated to the study of the infinitude of even perfect numbers and its equivalence
+with the infinitude of Mersenne primes.
 -/
 
 public section
 
 namespace PerfectNumber
 
-/-- Application qui associe à `p` le candidat nombre parfait pair `2 ^ (p - 1) * (2 ^ p - 1)`. -/
+/-- Map assigning to `p` the candidate even perfect number `2 ^ (p - 1) * (2 ^ p - 1)`. -/
 def evenPerfectOfExponent (p : ℕ) : ℕ :=
   2 ^ (p - 1) * mersenne p
 
@@ -44,7 +44,7 @@ private theorem image_mersenne_primes_eq_even_perfect :
   · rintro ⟨k, hk, rfl⟩
     exact ⟨k + 1, hk, rfl⟩
 
-/-- L'infinité des nombres parfaits pairs équivaut à l'infinité des nombres premiers de Mersenne. -/
+/-- The infinitude of even perfect numbers is equivalent to the infinitude of Mersenne primes. -/
 theorem infinite_even_perfect_iff_infinite_mersenne_primes :
     {n : ℕ | Even n ∧ Nat.Perfect n}.Infinite ↔
       {p : ℕ | Nat.Prime (mersenne p)}.Infinite := by
@@ -66,7 +66,7 @@ theorem infinite_even_perfect_iff_infinite_mersenne_primes :
       exact Nat.not_prime_zero (by simpa [mersenne] using hb)
     exact strictMonoOn_evenPerfectOfExponent.injOn ha1 hb1 hab
 
-/-- **Conjecture (problème ouvert)** : il existe une infinité de nombres parfaits pairs. -/
+/-- **Conjecture (open problem)**: there exist infinitely many even perfect numbers. -/
 theorem infinite_even_perfect : {n : ℕ | Even n ∧ Nat.Perfect n}.Infinite := by
   sorry
 

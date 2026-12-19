@@ -3,12 +3,12 @@ module
 public import Assumptions.Proofs.Euler
 
 /-!
-# Preuve du théorème de Touchard (1953) via la méthode de Holdener (2002)
+# Proof of Touchard's Theorem (1953) via Holdener's Method (2002)
 
-Démontre `Assumptions.TouchardCongruenceStmt` sans `sorry` à partir de la forme d'Euler
-(`Assumptions.Proofs.euler_odd_perfect`) et décharge `Assumptions.AssumeTouchardCongruence`.
+Proves `Assumptions.TouchardCongruenceStmt` without `sorry` from Euler's form
+(`Assumptions.Proofs.euler_odd_perfect`) and discharges `Assumptions.AssumeTouchardCongruence`.
 
-Cf. `litterature/1953_Touchard-Holdener_Congruences-parfaits-impairs.md`.
+Cf. `literature/1953_Touchard-Holdener_Odd-Perfect-Congruences.md`.
 -/
 
 public section
@@ -18,8 +18,8 @@ namespace Assumptions.Proofs
 open ArithmeticFunction
 open scoped sigma
 
-/-- **Théorème de Touchard (1953) / preuve élémentaire de Holdener (2002)** :
-tout nombre parfait impair vérifie `n ≡ 1 [MOD 12]` ou `n ≡ 9 [MOD 36]`. -/
+/-- **Touchard's Theorem (1953) / Holdener's elementary proof (2002)**:
+every odd perfect number satisfies `n ≡ 1 [MOD 12]` or `n ≡ 9 [MOD 36]`. -/
 theorem touchard_congruence : TouchardCongruenceStmt := by
   intro n hodd hperf
   obtain ⟨p, α, m, hp_prime, hcop, hp4, hα4, hn_eq⟩ := euler_odd_perfect n hodd hperf
@@ -116,7 +116,7 @@ theorem touchard_congruence : TouchardCongruenceStmt := by
       rw [hn_eq, Nat.mul_mod, hpα3, hm2_3]
     omega
 
-/-- Décharge automatique de `AssumeTouchardCongruence`. -/
+/-- Automatic discharge of `AssumeTouchardCongruence`. -/
 instance : AssumeTouchardCongruence := ⟨touchard_congruence⟩
 
 end Assumptions.Proofs

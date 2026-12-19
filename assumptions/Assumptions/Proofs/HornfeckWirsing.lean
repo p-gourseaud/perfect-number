@@ -17,23 +17,23 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Preuve du théorème de densité de Hornfeck–Wirsing (1957 / 1959)
+# Proof of the Hornfeck–Wirsing Density Theorem (1957 / 1959)
 
-Démontre `Assumptions.HornfeckWirsingDensityStmt` sans `sorry` ni `axiom` custom, et décharge
-automatiquement la typeclass `Assumptions.AssumeHornfeckWirsingDensity`.
+Proves `Assumptions.HornfeckWirsingDensityStmt` without `sorry` or custom `axiom`, and
+automatically discharges the typeclass `Assumptions.AssumeHornfeckWirsingDensity`.
 
-Pour tout `x ≥ max 3 ⌈exp (exp 4)⌉₊`, en posant `L = log x`, `L₂ = log L` et `y = ⌈4 * L / L₂⌉₊` :
-1. Tout nombre parfait `N ≤ x` a une partie `y`-friable `B = smoothPart N y` strictement
-   supérieure à `1` (`one_lt_smoothPart_of_perfect`) ;
-2. Par l'algorithme de reconstruction déterministe de Wirsing (`exists_wirsing_encoding`),
-   `N` est reconstruit à partir de `B` et d'une composition d'exposants positifs de somme
-   `≤ ⌊2 * L / L₂⌋₊` ;
-3. Le nombre de telles compositions est majoré par `2 ^ ⌊2 * L / L₂⌋₊ ≤ exp (2 * L / L₂)` ;
-4. Le nombre d'entiers `y`-friables `≤ x` est majoré par `exp (97 * L / L₂)` via un produit
-   d'Euler fini (astuce de Rankin, `smoothCount_bound`) ;
-5. On obtient `perfectCount x ≤ exp (99 * log x / log (log x))`.
+For every `x ≥ max 3 ⌈exp (exp 4)⌉₊`, setting `L = log x`, `L₂ = log L`, and `y = ⌈4 * L / L₂⌉₊`:
+1. Every perfect number `N ≤ x` has a `y`-smooth part `B = smoothPart N y` strictly
+   greater than `1` (`one_lt_smoothPart_of_perfect`);
+2. By Wirsing's deterministic reconstruction algorithm (`exists_wirsing_encoding`),
+   `N` is reconstructed from `B` and a composition of positive exponents with sum
+   `≤ ⌊2 * L / L₂⌋₊`;
+3. The number of such compositions is bounded above by `2 ^ ⌊2 * L / L₂⌋₊ ≤ exp (2 * L / L₂)`;
+4. The number of `y`-smooth integers `≤ x` is bounded above by `exp (97 * L / L₂)` via a finite
+   Euler product (Rankin's trick, `smoothCount_bound`);
+5. Hence `perfectCount x ≤ exp (99 * log x / log (log x))`.
 
-Cf. `litterature/1957_Hornfeck-Wirsing_Densite-nombres-parfaits.md`.
+Cf. `literature/1957_Hornfeck-Wirsing_Perfect-Number-Density.md`.
 -/
 
 public section
@@ -43,7 +43,7 @@ namespace Assumptions.Proofs
 open ArithmeticFunction Finset
 open scoped sigma
 
-/-! ### Bloc A : Inégalités réelles élémentaires et paramètres -/
+/-! ### Block A: Elementary real inequalities and parameters -/
 
 private lemma half_lt_log_two : (1 : ℝ) / 2 < Real.log 2 := by
   have h1 : (-1 / 2 : ℝ) + 1 < Real.exp (-1 / 2) := Real.add_one_lt_exp (by norm_num)
@@ -147,7 +147,7 @@ private lemma params_bounds {x : ℕ} (hx : thresholdX₀ ≤ x) :
     exact hlog_y.trans_le (Real.log_le_log hy_pos hle)
   exact ⟨h4_L₂, hL₂_le_L, hL_pos, hL₂_pos, h4_le_y, hy_le, hlog_y, hlog_y1⟩
 
-/-! ### Bloc B : Arithmétique de `σ`, partie friable / rugueuse et `1 < smoothPart N y` -/
+/-! ### Block B: Arithmetic of `σ`, smooth / rough part, and `1 < smoothPart N y` -/
 
 private lemma lt_sigma_one_of_one_lt {m : ℕ} (hm : 1 < m) : m < σ 1 m := by
   rw [sigma_one_apply]
@@ -391,7 +391,7 @@ private lemma one_lt_smoothPart_of_perfect {x N : ℕ} (hx : thresholdX₀ ≤ x
       _ = (N.primeFactors.card : ℝ) / (y : ℝ) := Real.log_exp _
   linarith [half_lt_log_two]
 
-/-! ### Bloc C : Algorithme de Wirsing et reconstruction déterministe -/
+/-! ### Block C: Wirsing's algorithm and deterministic reconstruction -/
 
 private def excessPrimes (B : ℕ) : Finset ℕ :=
   (σ 1 B).primeFactors.filter fun p ↦ (2 * B).factorization p < (σ 1 B).factorization p
@@ -567,7 +567,7 @@ private lemma exists_wirsing_encoding {N y : ℕ} (hperf : Nat.Perfect N) :
           _ ≤ p₀ ^ e * A' := Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) e) hpow'
           _ = A := hA_eq
 
-/-! ### Bloc D : Comptage des compositions d'exposants positifs -/
+/-! ### Block D: Counting compositions of positive exponents -/
 
 private def incHead : List ℕ → List ℕ
   | [] => []
@@ -683,7 +683,7 @@ private lemma mem_compositionsLe {M : ℕ} {ls : List ℕ}
     refine Finset.mem_biUnion.mpr ⟨(h :: t).sum - 1, Finset.mem_range.mpr (by omega), ?_⟩
     exact mem_compositionsPos (List.cons_ne_nil h t) hpos (by omega)
 
-/-! ### Bloc E : Borne de Rankin finie sur les entiers `y`-friables -/
+/-! ### Block E: Finite Rankin bound on `y`-smooth integers -/
 
 private def smoothSet (x y : ℕ) : Finset ℕ :=
   (Finset.Icc 1 x).filter fun n ↦ ∀ p ∈ n.primeFactors, p ≤ y
@@ -1062,11 +1062,11 @@ private lemma smoothCount_bound {x : ℕ} (hx : thresholdX₀ ≤ x) :
     _ = Real.exp (s * L + 19 * (y : ℝ)) := (Real.exp_add _ _).symm
     _ ≤ Real.exp (97 * L / L₂) := Real.exp_le_exp.mpr hsum_exp
 
-/-! ### Bloc F : Assemblage final — Théorème de Hornfeck–Wirsing (1957 / 1959) -/
+/-! ### Block F: Final assembly — Hornfeck–Wirsing Theorem (1957 / 1959) -/
 
-/-- **Théorème de Hornfeck–Wirsing (1957 / 1959)** — Il existe une constante `c > 0`
-(ici `c = 99`) telle que pour tout `x` assez grand, le nombre de nombres parfaits `≤ x`
-satisfait `V(x) ≤ exp (c * log x / log (log x))`. -/
+/-- **Hornfeck–Wirsing Theorem (1957 / 1959)** — There exists a constant `c > 0`
+(here `c = 99`) such that for all sufficiently large `x`, the number of perfect numbers `≤ x`
+satisfies `V(x) ≤ exp (c * log x / log (log x))`. -/
 theorem hornfeck_wirsing_density : HornfeckWirsingDensityStmt := by
   refine ⟨99, by norm_num, thresholdX₀, le_max_left 3 _, fun x hx ↦ ?_⟩
   set L := Real.log (x : ℝ)
@@ -1137,7 +1137,7 @@ theorem hornfeck_wirsing_density : HornfeckWirsingDensityStmt := by
     _ = Real.exp (97 * L / L₂ + 2 * L / L₂) := (Real.exp_add _ _).symm
     _ = Real.exp (99 * L / L₂) := by rw [h99]
 
-/-- Décharge automatique de `AssumeHornfeckWirsingDensity`. -/
+/-- Automatic discharge of `AssumeHornfeckWirsingDensity`. -/
 instance : AssumeHornfeckWirsingDensity := ⟨hornfeck_wirsing_density⟩
 
 end Assumptions.Proofs

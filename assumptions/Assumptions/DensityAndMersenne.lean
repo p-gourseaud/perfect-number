@@ -7,15 +7,14 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Assumptions.ExternalConjectures
 
 /-!
-# Hypothèses de la littérature — Densité et nombres de Mersenne
+# Literature Assumptions — Density and Mersenne Numbers
 
-Traduction en Lean 4 des résultats de densité (Hornfeck–Wirsing 1957/1959), du pont de
-Silverman (1988, *abc* → premiers non-Wieferich) et de la conjecture heuristique de
-Lenstra–Pomerance–Wagstaff (1983).
+Lean 4 formalization of the density results (Hornfeck–Wirsing 1957/1959), Silverman's
+bridge (1988, *abc* → non-Wieferich primes), and the Lenstra–Pomerance–Wagstaff
+heuristic conjecture (1983).
 
-Rappel : le théorème d'Euclide–Euler (`PerfectNumber.euclid_euler`) et le test de
-Lucas–Lehmer (`Mathlib.NumberTheory.LucasLehmer`) sont déjà prouvés et ne nécessitent
-aucune hypothèse.
+Recall: the Euclid–Euler theorem (`PerfectNumber.euclid_euler`) and the Lucas–Lehmer test
+(`Mathlib.NumberTheory.LucasLehmer`) are already proved and require no assumption.
 -/
 
 public section
@@ -24,13 +23,13 @@ namespace Assumptions
 
 open Filter
 
-/-- Fonction de comptage des nombres parfaits `≤ x`. -/
+/-- Counting function of perfect numbers `≤ x`. -/
 noncomputable def perfectCount (x : ℕ) : ℕ :=
   ((Finset.Icc 1 x).filter fun n ↦ Nat.Perfect n).card
 
-/-- **Théorème de Hornfeck–Wirsing (1957 / 1959)** — Il existe `c > 0` tel que pour tout `x ≥ 3`
-assez grand, `V(x) ≤ exp(c * log x / log (log x))`.
-Cf. `litterature/1957_Hornfeck-Wirsing_Densite-nombres-parfaits.md`. -/
+/-- **Hornfeck–Wirsing theorem (1957 / 1959)** — There exists `c > 0` such that for all sufficiently
+large `x ≥ 3`, `V(x) ≤ exp(c * log x / log (log x))`.
+Cf. `literature/1957_Hornfeck-Wirsing_Perfect-Number-Density.md`. -/
 abbrev HornfeckWirsingDensityStmt : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ x : ℕ, X₀ ≤ x →
     (perfectCount x : ℝ) ≤ Real.exp (c * Real.log x / Real.log (Real.log x))
@@ -38,15 +37,15 @@ abbrev HornfeckWirsingDensityStmt : Prop :=
 class AssumeHornfeckWirsingDensity : Prop where
   out : HornfeckWirsingDensityStmt
 
-/-- Fonction de comptage des nombres premiers non-Wieferich `p ≤ x` en base `a`
+/-- Counting function of non-Wieferich primes `p ≤ x` to base `a`
 (`a ^ (p - 1) ≢ 1 [MOD p ^ 2]`). -/
 noncomputable def nonWieferichCount (a x : ℕ) : ℕ :=
   ((Finset.Icc 1 x).filter fun p ↦ Nat.Prime p ∧ a ^ (p - 1) % p ^ 2 ≠ 1).card
 
-/-- **Théorème de Silverman (1988)** — Sous la conjecture *abc*, pour toute base `a ≥ 2`,
-il existe `c_a > 0` tel que le nombre de premiers non-Wieferich `≤ x` soit au moins `c_a * log x`
-pour tout `x` assez grand.
-Cf. `litterature/1988_Silverman_Wieferich-et-conjecture-abc.md`. -/
+/-- **Silverman's theorem (1988)** — Under the *abc* conjecture, for every base `a ≥ 2`,
+there exists `c_a > 0` such that the number of non-Wieferich primes `≤ x` is at least `c_a * log x`
+for all sufficiently large `x`.
+Cf. `literature/1988_Silverman_Wieferich-and-abc-Conjecture.md`. -/
 abbrev SilvermanNonWieferichOfABCStmt : Prop :=
   ABCConjectureStmt →
     ∀ a : ℕ, 2 ≤ a → ∃ c : ℝ, 0 < c ∧ ∃ X₀ : ℕ, ∀ x : ℕ, X₀ ≤ x →
@@ -55,14 +54,14 @@ abbrev SilvermanNonWieferichOfABCStmt : Prop :=
 class AssumeSilvermanNonWieferichOfABC : Prop where
   out : SilvermanNonWieferichOfABCStmt
 
-/-- Fonction de comptage des exposants premiers `p ≤ x` tels que `2 ^ p - 1` est premier. -/
+/-- Counting function of prime exponents `p ≤ x` such that `2 ^ p - 1` is prime. -/
 noncomputable def mersennePrimeExponentCount (x : ℕ) : ℕ :=
   ((Finset.Icc 1 x).filter fun p ↦ Nat.Prime p ∧ Nat.Prime (mersenne p)).card
 
-/-- **Conjecture heuristique de Lenstra–Pomerance–Wagstaff (1983)** (non démontrée) :
-le nombre d'exposants `p ≤ x` donnant un nombre premier de Mersenne est équivalent à
-`(exp γ / log 2) * log x` (avec `γ` la constante d'Euler–Mascheroni).
-Cf. `litterature/1983_Wagstaff_Heuristique-premiers-Mersenne.md`. -/
+/-- **Lenstra–Pomerance–Wagstaff heuristic conjecture (1983)** (unproved):
+the number of exponents `p ≤ x` yielding a Mersenne prime is asymptotic to
+`(exp γ / log 2) * log x` (where `γ` is the Euler–Mascheroni constant).
+Cf. `literature/1983_Wagstaff_Mersenne-Prime-Heuristic.md`. -/
 abbrev WagstaffMersenneConjectureStmt (eulerMascheroni : ℝ) : Prop :=
   Tendsto
     (fun x : ℕ ↦

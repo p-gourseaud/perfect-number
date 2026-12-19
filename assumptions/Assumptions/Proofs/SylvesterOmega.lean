@@ -11,23 +11,23 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Preuve du théorème de Sylvester (1888) : `ω(N) ≥ 5`
+# Proof of Sylvester's Theorem (1888): `ω(N) ≥ 5`
 
-Démontre `Assumptions.SylvesterOmegaGeFiveStmt` sans `sorry` ni `axiom` custom à partir de la
-forme d'Euler (`Assumptions.Proofs.euler_odd_perfect`) et de `105 ∤ N`
-(`Assumptions.Proofs.sylvester_not_dvd_105`), et décharge automatiquement la typeclass
+Proves `Assumptions.SylvesterOmegaGeFiveStmt` without `sorry` or custom `axiom` from
+Euler's form (`Assumptions.Proofs.euler_odd_perfect`) and `105 ∤ N`
+(`Assumptions.Proofs.sylvester_not_dvd_105`), and automatically discharges the typeclass
 `Assumptions.AssumeSylvesterOmegaGeFive`.
 
-Plan de la preuve :
-- **Bloc A** : socle Euler, parité et fermeture des facteurs premiers de `σ(q ^ e)` et `p + 1` ;
-- **Bloc B** : bornes d'abondance purement sur `ℕ` (`∏ (q - 1) / q`, borne exacte en un premier,
-  minoration sur un sous-ensemble de facteurs premiers) ;
-- **Bloc C** : lemme de type Zsigmondy élémentaire pour diviseur premier impair `d ∣ e + 1` ;
-- **Bloc D** : analyse modulo `5` et grande dichotomie pour `{3, 5, q₃, q₄}` ;
-- **Bloc E** : élimination des cas `3 ∤ N`, `ω(N) ≤ 3`, `{3, 7, q₃, q₄}`, `{3, 5, 11, q₄}`,
-  `{3, 5, 13, q₄}`, `{3, 5, q₃, q₄}` (`17 ≤ q₃ < q₄`) et synthèse finale.
+Proof outline:
+- **Block A**: Euler foundation, parity, and prime-factor closure of `σ(q ^ e)` and `p + 1`;
+- **Block B**: abundancy bounds purely over `ℕ` (`∏ (q - 1) / q`, exact bound at a prime,
+  lower bound over a subset of prime factors);
+- **Block C**: elementary Zsigmondy-type lemma for an odd prime divisor `d ∣ e + 1`;
+- **Block D**: analysis modulo `5` and grand dichotomy for `{3, 5, q₃, q₄}`;
+- **Block E**: elimination of the cases `3 ∤ N`, `ω(N) ≤ 3`, `{3, 7, q₃, q₄}`, `{3, 5, 11, q₄}`,
+  `{3, 5, 13, q₄}`, `{3, 5, q₃, q₄}` (`17 ≤ q₃ < q₄`), and final synthesis.
 
-Cf. `litterature/1888_Sylvester_Facteurs-premiers-parfaits-impairs.md`.
+Cf. `literature/1888_Sylvester_Odd-Perfect-Prime-Factors.md`.
 -/
 
 public section
@@ -37,7 +37,7 @@ namespace Assumptions.Proofs
 open ArithmeticFunction Finset
 open scoped sigma
 
-/-! ### Utilitaires généraux -/
+/-! ### General utilities -/
 
 private theorem odd_of_dvd_odd {a b : ℕ} (hb : Odd b) (hab : a ∣ b) : Odd a := by
   rcases Nat.even_or_odd a with ha_ev | ha_od
@@ -81,9 +81,9 @@ private theorem primeFactors_nonempty_of_perfect {n : ℕ} (hperf : Nat.Perfect 
     omega
   exact ⟨n.minFac, Nat.mem_primeFactors.mpr ⟨Nat.minFac_prime hne1, Nat.minFac_dvd n, hne0⟩⟩
 
-/-! ### Bloc A — Socle Euler & fermeture -/
+/-! ### Block A — Euler foundation & closure -/
 
-/-- **L1** : Tout facteur premier d'un entier impair est premier, impair et `≥ 3`. -/
+/-- **L1**: Every prime factor of an odd integer is prime, odd, and `≥ 3`. -/
 private theorem odd_prime_mem_primeFactors_ge_three {n q : ℕ}
     (hodd : Odd n) (hq : q ∈ n.primeFactors) : q.Prime ∧ Odd q ∧ 3 ≤ q := by
   have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors hq
@@ -92,8 +92,8 @@ private theorem odd_prime_mem_primeFactors_ge_three {n q : ℕ}
   have hq_mod : q % 2 = 1 := Nat.odd_iff.mp hq_odd
   exact ⟨hq_prime, hq_odd, by omega⟩
 
-/-- **L2** : Propriétés de la factorisation d'un nombre parfait impair vis-à-vis de son premier
-d'Euler `p`. -/
+/-- **L2**: Factorization properties of an odd perfect number with respect to its Euler
+prime `p`. -/
 private theorem euler_prime_mem_and_non_euler_even {n p α m : ℕ}
     (hperf : Nat.Perfect n) (hp : p.Prime) (hcop : Nat.Coprime p m)
     (hp4 : p % 4 = 1) (hα4 : α % 4 = 1) (hn_eq : n = p ^ α * m ^ 2) :
@@ -136,8 +136,8 @@ private theorem euler_prime_mem_and_non_euler_even {n p α m : ℕ}
   have hqp : q ≠ p := by omega
   exact ⟨hqp, hnon_euler q hq hqp⟩
 
-/-- **L3** : Tout diviseur premier impair de `σ 1 (q ^ v_q(n))` appartient à `n.primeFactors` et
-est distinct de `q`. -/
+/-- **L3**: Every odd prime divisor of `σ 1 (q ^ v_q(n))` belongs to `n.primeFactors` and
+is distinct from `q`. -/
 private theorem prime_mem_primeFactors_of_dvd_sigma_pow {n q r : ℕ}
     (hperf : Nat.Perfect n) (hq : q ∈ n.primeFactors)
     (hr : r.Prime) (hr_odd : Odd r) (hdvd : r ∣ σ 1 (q ^ n.factorization q)) :
@@ -156,8 +156,8 @@ private theorem prime_mem_primeFactors_of_dvd_sigma_pow {n q r : ℕ}
     exact (hr.coprime_iff_not_dvd.mp hcop) hdvd
   exact ⟨hr_mem, hrq⟩
 
-/-- **L3b** : Tout diviseur premier impair de `p + 1` (où `p` est le premier d'Euler de `n`)
-appartient à `n.primeFactors` et est distinct de `p`. -/
+/-- **L3b**: Every odd prime divisor of `p + 1` (where `p` is the Euler prime of `n`)
+belongs to `n.primeFactors` and is distinct from `p`. -/
 private theorem prime_mem_primeFactors_of_dvd_euler_succ {n p α m r : ℕ}
     (hperf : Nat.Perfect n) (hp : p.Prime) (hcop : Nat.Coprime p m)
     (hp4 : p % 4 = 1) (hα4 : α % 4 = 1) (hn_eq : n = p ^ α * m ^ 2)
@@ -171,9 +171,9 @@ private theorem prime_mem_primeFactors_of_dvd_euler_succ {n p α m r : ℕ}
     exact one_add_dvd_sigma_one_prime_pow_of_odd hp hα_odd
   exact prime_mem_primeFactors_of_dvd_sigma_pow hperf hp_mem hr hr_odd (dvd_trans hdvd hp1_dvd)
 
-/-! ### Bloc B — Bornes d'abondance purement sur `ℕ` -/
+/-! ### Block B — Abundancy bounds purely over `ℕ` -/
 
-/-- **L4** : Monotonie de `x ↦ x / (x - 1)` sans division sur `ℕ`. -/
+/-- **L4**: Monotonicity of `x ↦ x / (x - 1)` without division over `ℕ`. -/
 private theorem mul_pred_le_of_le {a b : ℕ} (ha : 2 ≤ a) (hab : a ≤ b) :
     b * (a - 1) ≤ a * (b - 1) := by
   have ha1 : a - 1 + 1 = a := by omega
@@ -189,14 +189,14 @@ private theorem mul_pred_le_of_le {a b : ℕ} (ha : 2 ≤ a) (hab : a ≤ b) :
   have h3 : b * a = a * b := mul_comm b a
   omega
 
-/-- Inégalité stricte élémentaire `(q - 1) * σ 1 (q ^ e) < q * q ^ e` pour `q` premier. -/
+/-- Elementary strict inequality `(q - 1) * σ 1 (q ^ e) < q * q ^ e` for prime `q`. -/
 private theorem pred_mul_sigma_lt_mul_pow {q : ℕ} (hq : q.Prime) (e : ℕ) :
     (q - 1) * σ 1 (q ^ e) < q * q ^ e := by
   have hgeom := sigma_one_prime_pow_geom_eq hq e
   rw [pow_succ'] at hgeom
   omega
 
-/-- **L5** : Borne d'abondance globale `2 * ∏ (q - 1) < ∏ q` pour tout nombre parfait `n`. -/
+/-- **L5**: Global abundancy bound `2 * ∏ (q - 1) < ∏ q` for every perfect number `n`. -/
 private theorem abundancy_upper_bound_primeFactors {n : ℕ} (hperf : Nat.Perfect n) :
     2 * (∏ q ∈ n.primeFactors, (q - 1)) < ∏ q ∈ n.primeFactors, q := by
   have hpos : 0 < n := hperf.2
@@ -226,7 +226,7 @@ private theorem abundancy_upper_bound_primeFactors {n : ℕ} (hperf : Nat.Perfec
       _ < (∏ q ∈ n.primeFactors, q) * n := hprod_lt
   exact Nat.lt_of_mul_lt_mul_right hmul
 
-/-- **L6** : Borne d'abondance exacte en un premier `q₀ ∈ n.primeFactors` fixé. -/
+/-- **L6**: Exact abundancy bound at a fixed prime `q₀ ∈ n.primeFactors`. -/
 private theorem abundancy_upper_bound_exact_one {n q₀ : ℕ} (hperf : Nat.Perfect n)
     (hq₀ : q₀ ∈ n.primeFactors) (hne : (n.primeFactors.erase q₀).Nonempty) :
     2 * q₀ ^ n.factorization q₀ * (∏ q ∈ n.primeFactors.erase q₀, (q - 1)) <
@@ -273,8 +273,8 @@ private theorem abundancy_upper_bound_exact_one {n q₀ : ℕ} (hperf : Nat.Perf
       _ = (B * ∏ q ∈ S, q) * n := by rw [hAn]
   exact Nat.lt_of_mul_lt_mul_right hmul
 
-/-- **L7** : Minoration d'abondance sur un sous-ensemble `T ⊆ n.primeFactors` avec exposants
-minorés `L q ≤ n.factorization q`. -/
+/-- **L7**: Abundancy lower bound over a subset `T ⊆ n.primeFactors` with lower-bounded
+exponents `L q ≤ n.factorization q`. -/
 private theorem abundancy_lower_bound_subset {n : ℕ} (hperf : Nat.Perfect n)
     {T : Finset ℕ} (hT : T ⊆ n.primeFactors) (L : ℕ → ℕ)
     (hL : ∀ q ∈ T, L q ≤ n.factorization q) :
@@ -322,7 +322,7 @@ private theorem abundancy_lower_bound_subset {n : ℕ} (hperf : Nat.Perfect n)
       _ = (2 * ∏ q ∈ T, q ^ L q) * n := by ring
   exact Nat.le_of_mul_le_mul_right hfinal hpos
 
-/-! ### Bloc C — Mini-Zsigmondy élémentaire pour diviseur premier impair `d` -/
+/-! ### Block C — Elementary mini-Zsigmondy for an odd prime divisor `d` -/
 
 private theorem geom_sum_nat_identity (A k : ℕ) (hA : 1 ≤ A) :
     1 + (A - 1) * ∑ j ∈ range k, A ^ j = A ^ k := by
@@ -336,7 +336,7 @@ private theorem geom_sum_nat_identity (A k : ℕ) (hA : 1 ≤ A) :
       _ = A * A ^ k := by rw [hA1]
       _ = A ^ k * A := mul_comm _ _
 
-/-- **L8** : Si `d ∣ e + 1` (avec `1 ≤ d`), alors `σ 1 (q ^ (d - 1)) ∣ σ 1 (q ^ e)`. -/
+/-- **L8**: If `d ∣ e + 1` (with `1 ≤ d`), then `σ 1 (q ^ (d - 1)) ∣ σ 1 (q ^ e)`. -/
 private theorem sigma_prime_pow_dvd_of_succ_dvd {q d e : ℕ} (hq : q.Prime) (hd : 1 ≤ d)
     (hdvd : d ∣ e + 1) : σ 1 (q ^ (d - 1)) ∣ σ 1 (q ^ e) := by
   rcases hdvd with ⟨k, hk⟩
@@ -358,8 +358,8 @@ private theorem sigma_prime_pow_dvd_of_succ_dvd {q d e : ℕ} (hq : q.Prime) (hd
     omega
   exact Nat.eq_of_mul_eq_mul_left (by have := hq.two_le; omega) h4
 
-/-- **L9** : Tout diviseur premier `r` de `σ 1 (q ^ (d - 1))` (pour `q, d` premiers) vérifie
-`q ^ d % r = 1` et soit `(r = d ∧ q % d = 1)`, soit `d ∣ r - 1`. -/
+/-- **L9**: Every prime divisor `r` of `σ 1 (q ^ (d - 1))` (for primes `q, d`) satisfies
+`q ^ d % r = 1` and either `(r = d ∧ q % d = 1)` or `d ∣ r - 1`. -/
 private theorem prime_dvd_sigma_prime_pow_sub_one_imp {q d r : ℕ}
     (hq : q.Prime) (hd : d.Prime) (hr : r.Prime)
     (hdvd : r ∣ σ 1 (q ^ (d - 1))) :
@@ -414,7 +414,7 @@ private theorem prime_dvd_sigma_prime_pow_sub_one_imp {q d r : ℕ}
     have hdvd_card : orderOf (q : ZMod r) ∣ r - 1 := ZMod.orderOf_dvd_card_sub_one hq_ne0
     rwa [hord] at hdvd_card
 
-/-- **L10** : Pour `q` premier et `d` premier impair, `d ^ 2 ∤ σ 1 (q ^ (d - 1))`. -/
+/-- **L10**: For a prime `q` and an odd prime `d`, `d ^ 2 ∤ σ 1 (q ^ (d - 1))`. -/
 private theorem not_sq_dvd_sigma_prime_pow_sub_one {q d : ℕ}
     (hq : q.Prime) (hd : d.Prime) (hd_odd : Odd d) :
     ¬ (d ^ 2 ∣ σ 1 (q ^ (d - 1))) := by
@@ -498,8 +498,8 @@ private theorem not_sq_dvd_sigma_prime_pow_sub_one {q d : ℕ}
   rw [sq] at hle
   omega
 
-/-- **L11** : Mini-Zsigmondy élémentaire : pour `q, d` premiers impairs, `σ 1 (q ^ (d - 1))`
-possède un diviseur premier primitif `r` vérifiant `2 * d ∣ r - 1` et `q ^ d % r = 1`. -/
+/-- **L11**: Elementary mini-Zsigmondy: for odd primes `q, d`, `σ 1 (q ^ (d - 1))`
+has a primitive prime divisor `r` satisfying `2 * d ∣ r - 1` and `q ^ d % r = 1`. -/
 private theorem exists_primitive_prime_dvd_sigma_sub_one {q d : ℕ}
     (hq : q.Prime) (hq_odd : Odd q) (hd : d.Prime) (hd_odd : Odd d) :
     ∃ r : ℕ, r.Prime ∧ Odd r ∧ r ≠ q ∧ r ≠ d ∧
@@ -579,8 +579,8 @@ private theorem exists_primitive_prime_dvd_sigma_sub_one {q d : ℕ}
     hd_odd.coprime_two_left.mul_dvd_of_dvd_of_dvd h2_dvd_r1 hd_dvd_r1
   exact ⟨r, hr_prime, hr_odd, hr_ne_q, hr_ne_d, hr_dvd_S, h2d_dvd_r1, hqd_mod⟩
 
-/-- **L12a** : Lemme tueur pour un nombre parfait impair : tout diviseur premier impair `d` de
-`v_q(n) + 1` force un facteur premier `r ∈ n.primeFactors \ {q}` avec `2 * d ∣ r - 1` et
+/-- **L12a**: Killer lemma for an odd perfect number: every odd prime divisor `d` of
+`v_q(n) + 1` forces a prime factor `r ∈ n.primeFactors \ {q}` with `2 * d ∣ r - 1` and
 `q ^ d % r = 1`. -/
 private theorem killer_lemma_for_odd_perfect {n q d : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (hq : q ∈ n.primeFactors)
@@ -595,8 +595,8 @@ private theorem killer_lemma_for_odd_perfect {n q d : ℕ}
     prime_mem_primeFactors_of_dvd_sigma_pow hperf hq hr_prime hr_odd (dvd_trans hr_dvd_sub hsub_dvd)
   exact ⟨r, hr_mem, hr_ne_q, h2d_dvd, hqd_mod⟩
 
-/-- **L12b** : Tout facteur premier non-Euler `q ≠ p` d'un nombre parfait impair possède un
-successeur tueur `(d, r)` avec `d` premier impair, `r ∈ n.primeFactors \ {q}`, `2 * d ∣ r - 1` et
+/-- **L12b**: Every non-Euler prime factor `q ≠ p` of an odd perfect number has a
+killer successor `(d, r)` with `d` an odd prime, `r ∈ n.primeFactors \ {q}`, `2 * d ∣ r - 1`, and
 `q ^ d % r = 1`. -/
 private theorem non_euler_has_killer_successor {n p α m q : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n)
@@ -618,7 +618,7 @@ private theorem non_euler_has_killer_successor {n p α m q : ℕ}
     killer_lemma_for_odd_perfect hodd hperf hq hd_prime hd_odd hd_dvd
   exact ⟨d, r, hd_prime, hd_odd, hr_mem, hr_ne_q, h2d_dvd, hqd_mod⟩
 
-/-! ### Bloc D — Analyse modulo `5` & Grande Dichotomie pour `{3, 5, q₃, q₄}` -/
+/-! ### Block D — Analysis modulo `5` & Grand Dichotomy for `{3, 5, q₃, q₄}` -/
 
 private theorem sigma_one_prime_pow_mod_five_of_mod_five_eq_one
     {q : ℕ} (hq : q.Prime) (hq5 : q % 5 = 1) (e : ℕ) :
@@ -630,7 +630,7 @@ private theorem sigma_one_prime_pow_mod_five_of_mod_five_eq_one
     rw [sum_range_succ, Nat.add_mod, ih, Nat.pow_mod, hq5, one_pow]
     omega
 
-/-- **L13a** : Pour `q` premier et `e` pair, si `5 ∣ σ 1 (q ^ e)` alors `q % 5 = 1` et
+/-- **L13a**: For prime `q` and even `e`, if `5 ∣ σ 1 (q ^ e)` then `q % 5 = 1` and
 `5 ∣ e + 1`. -/
 private theorem five_dvd_sigma_prime_pow_of_even {q e : ℕ}
     (hq : q.Prime) (he : Even e) (h5 : 5 ∣ σ 1 (q ^ e)) :
@@ -670,7 +670,7 @@ private theorem five_dvd_sigma_prime_pow_of_even {q e : ℕ}
     exact Nat.dvd_of_mod_eq_zero (by omega)
   exact ⟨hq5, h5_e1⟩
 
-/-- **L13b** : Pour `p` premier et `α % 4 = 1`, si `5 ∣ σ 1 (p ^ α)` alors soit `p % 5 = 4`, soit
+/-- **L13b**: For prime `p` and `α % 4 = 1`, if `5 ∣ σ 1 (p ^ α)` then either `p % 5 = 4` or
 `p % 5 = 1 ∧ 5 ∣ α + 1`. -/
 private theorem five_dvd_sigma_prime_pow_of_mod_four_eq_one {p α : ℕ}
     (hp : p.Prime) (hα4 : α % 4 = 1) (h5 : 5 ∣ σ 1 (p ^ α)) :
@@ -725,9 +725,9 @@ private theorem five_dvd_sigma_prime_pow_of_mod_four_eq_one {p α : ℕ}
     have h0 : σ 1 (p ^ α) % 5 = 0 := Nat.mod_eq_zero_of_dvd h5
     exact ⟨h1, Nat.dvd_of_mod_eq_zero (by omega)⟩
 
-/-- **L14 (Grande Dichotomie)** : Si `n` est un nombre parfait impair avec
-`n.primeFactors = {3, 5, q₃, q₄}` (`11 ≤ q₃ < q₄`) et premier d'Euler `p`, alors soit
-`q₃ % 10 = 1 ∧ q₄ % 10 = 1`, soit `p ∈ {q₃, q₄} ∧ p % 20 = 9`. -/
+/-- **L14 (Grand Dichotomy)**: If `n` is an odd perfect number with
+`n.primeFactors = {3, 5, q₃, q₄}` (`11 ≤ q₃ < q₄`) and Euler prime `p`, then either
+`q₃ % 10 = 1 ∧ q₄ % 10 = 1` or `p ∈ {q₃, q₄} ∧ p % 20 = 9`. -/
 private theorem grand_dichotomy_three_five_four_primes {n p α m q₃ q₄ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n)
     (hp : p.Prime) (hcop : Nat.Coprime p m) (hp4 : p % 4 = 1) (hα4 : α % 4 = 1)
@@ -808,7 +808,7 @@ private theorem grand_dichotomy_three_five_four_primes {n p α m q₃ q₄ : ℕ
     obtain ⟨hq5, h5_dvd⟩ := five_dvd_sigma_prime_pow_of_even hq_prime hq_ev h5_dvd_σq
     exact hboth_of_five hq5 h5_dvd
 
-/-! ### Bloc E — Utilitaires d'élimination et cas `3 ∤ N`, `ω ≤ 3`, `{3, 7, q₃, q₄}` -/
+/-! ### Block E — Elimination utilities and cases `3 ∤ N`, `ω ≤ 3`, `{3, 7, q₃, q₄}` -/
 
 private theorem abundancy_bound_two {a₁ a₂ q₁ q₂ : ℕ}
     (ha₁ : 2 ≤ a₁) (ha₂ : 2 ≤ a₂) (h₁ : a₁ ≤ q₁) (h₂ : a₂ ≤ q₂)
@@ -1070,7 +1070,7 @@ private theorem next_odd_prime_ge {a b : ℕ} (hb_prime : b.Prime) (hb_odd : Odd
     have hcases : b = 33 ∨ b = 35 := by omega
     rcases hcases with rfl | rfl <;> exact absurd hb_prime (by decide)
 
-/-- Aucun nombre parfait impair n'a `ω(n) ≤ 2`. -/
+/-- No odd perfect number has `ω(n) ≤ 2`. -/
 private theorem not_omega_le_two {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) :
     ¬ (omega n ≤ 2) := by
   intro hle
@@ -1093,7 +1093,7 @@ private theorem not_omega_le_two {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n
     have hbad := abundancy_bound_two (by decide : 2 ≤ 3) (by decide : 2 ≤ 5) ha3 hb5 h5
     omega
 
-/-- **L15** : Si `3 ∤ n`, aucun nombre parfait impair ne vérifie `ω(n) ≤ 4`. -/
+/-- **L15**: If `3 ∤ n`, no odd perfect number satisfies `ω(n) ≤ 4`. -/
 private theorem not_omega_le_four_of_not_three_dvd {n : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (h3 : ¬ 3 ∣ n) : ¬ (omega n ≤ 4) := by
   intro hle
@@ -1132,7 +1132,7 @@ private theorem not_omega_le_four_of_not_three_dvd {n : ℕ}
       (by decide : 2 ≤ 11) (by decide : 2 ≤ 13) ha5 hb7 hc11 hd13 h5
     omega
 
-/-- **L16** : Si `3 ∣ n`, aucun nombre parfait impair ne vérifie `ω(n) = 3`. -/
+/-- **L16**: If `3 ∣ n`, no odd perfect number satisfies `ω(n) = 3`. -/
 private theorem not_omega_eq_three_of_three_dvd {n : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (h3 : 3 ∣ n) : omega n ≠ 3 := by
   intro h3c
@@ -1205,7 +1205,7 @@ private theorem not_omega_eq_three_of_three_dvd {n : ℕ}
     simp only [mem_insert, mem_singleton] at h7_mem
     omega
 
-/-- **L17** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 7, q₃, q₄}` avec
+/-- **L17**: No odd perfect number has `n.primeFactors = {3, 7, q₃, q₄}` with
 `11 ≤ q₃ < q₄`. -/
 private theorem not_four_primes_three_seven {n q₃ q₄ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n)
@@ -1391,7 +1391,7 @@ private theorem not_three_killer_target_29_89_149 {d r : ℕ}
     rw [hd37, three_pow_thirtyseven_mod_onefortynine] at hpow
     omega
 
-/-- **L18a** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 11, q₄}` avec
+/-- **L18a**: No odd perfect number has `n.primeFactors = {3, 5, 11, q₄}` with
 `11 < q₄`. -/
 private theorem not_four_primes_three_five_eleven {n q₄ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (h11lt : 11 < q₄)
@@ -1522,7 +1522,7 @@ private theorem not_four_primes_three_five_eleven {n q₄ : ℕ}
         · rw [eleven_pow_seven_mod_seventyone] at hpow
           omega
 
-/-- **L18b** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 13, q₄}` avec
+/-- **L18b**: No odd perfect number has `n.primeFactors = {3, 5, 13, q₄}` with
 `13 < q₄`. -/
 private theorem not_four_primes_three_five_thirteen {n q₄ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (h13lt : 13 < q₄)
@@ -1659,7 +1659,7 @@ private theorem prime_between_11_and_30 {q : ℕ} (hq : q.Prime) (h11 : 11 ≤ q
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
   · exact absurd hq (not_prime_of_mul (a := 2) (b := 15) rfl (by omega) (by omega))
 
-/-- **L18c** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 17, q₄}` avec
+/-- **L18c**: No odd perfect number has `n.primeFactors = {3, 5, 17, q₄}` with
 `17 < q₄`. -/
 private theorem not_four_primes_three_five_seventeen {n q₄ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (h17lt : 17 < q₄)
@@ -1714,7 +1714,7 @@ private theorem not_four_primes_three_five_seventeen {n q₄ : ℕ}
     simp only [mem_insert, mem_singleton] at h23_mem
     omega
 
-/-- **L18d** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 19, q₄}` avec
+/-- **L18d**: No odd perfect number has `n.primeFactors = {3, 5, 19, q₄}` with
 `19 < q₄`. -/
 private theorem not_four_primes_three_five_nineteen {n q₄ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (h19lt : 19 < q₄)
@@ -1765,7 +1765,7 @@ private theorem not_four_primes_three_five_nineteen {n q₄ : ℕ}
     exact absurd hpow (by decide)
   · exact not_three_killer_target_29_89_149 hd hd_odd hq₄_cases h2d hpow
 
-/-- **L18e** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 23, q₄}` avec
+/-- **L18e**: No odd perfect number has `n.primeFactors = {3, 5, 23, q₄}` with
 `23 < q₄`. -/
 private theorem not_four_primes_three_five_twentythree {n q₄ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (h23lt : 23 < q₄)
@@ -1816,7 +1816,7 @@ private theorem not_four_primes_three_five_twentythree {n q₄ : ℕ}
     rw [hd7, five_pow_seven_mod_twentynine] at hpow
     omega
 
-/-- **L18f** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, 29, q₄}` avec
+/-- **L18f**: No odd perfect number has `n.primeFactors = {3, 5, 29, q₄}` with
 `29 < q₄`. -/
 private theorem not_four_primes_three_five_twentynine {n q₄ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (h29lt : 29 < q₄)
@@ -1853,7 +1853,7 @@ private theorem not_four_primes_three_five_twentynine {n q₄ : ℕ}
   · rcases eq_or_eq_of_two_mul_odd_prime_dvd_thirty hd h2d with rfl | rfl <;>
       exact absurd hpow (by decide)
 
-/-- **L18** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, 5, q₃, q₄}` avec
+/-- **L18**: No odd perfect number has `n.primeFactors = {3, 5, q₃, q₄}` with
 `11 ≤ q₃ < q₄`. -/
 private theorem not_four_primes_three_five {n q₃ q₄ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n)
@@ -1881,7 +1881,7 @@ private theorem not_four_primes_three_five {n q₃ q₄ : ℕ}
   · exact not_four_primes_three_five_twentythree hodd hperf hqlt hpf
   · exact not_four_primes_three_five_twentynine hodd hperf hqlt hpf
 
-/-- **L19** : Aucun nombre parfait impair ne possède `n.primeFactors = {3, q₂, q₃, q₄}` avec
+/-- **L19**: No odd perfect number has `n.primeFactors = {3, q₂, q₃, q₄}` with
 `11 ≤ q₂ < q₃ < q₄`. -/
 private theorem not_four_primes_three_ge_eleven {n q₂ q₃ q₄ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n)
@@ -1899,7 +1899,7 @@ private theorem not_four_primes_three_ge_eleven {n q₂ q₃ q₄ : ℕ}
     (by decide : 2 ≤ 13) (by decide : 2 ≤ 17) le_rfl h11 h13 h17 h5
   omega
 
-/-- **L20** : Si `3 ∣ n`, aucun nombre parfait impair ne vérifie `ω(n) = 4`. -/
+/-- **L20**: If `3 ∣ n`, no odd perfect number satisfies `ω(n) = 4`. -/
 private theorem not_omega_eq_four_of_three_dvd {n : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (h3 : 3 ∣ n) : omega n ≠ 4 := by
   intro h4c
@@ -1939,8 +1939,8 @@ private theorem not_omega_eq_four_of_three_dvd {n : ℕ}
     exact not_four_primes_three_seven hodd hperf hq₃_ge11 h34 hpf
   · exact not_four_primes_three_ge_eleven hodd hperf h11 h23 h34 hpf
 
-/-- **Théorème de Sylvester (1888)** : tout nombre parfait impair possède au moins `5` facteurs
-premiers distincts (`ω(n) ≥ 5`). -/
+/-- **Sylvester's Theorem (1888)**: every odd perfect number has at least `5` distinct
+prime factors (`ω(n) ≥ 5`). -/
 theorem sylvester_omega_ge_five : SylvesterOmegaGeFiveStmt := by
   intro n hodd hperf
   by_contra hlt

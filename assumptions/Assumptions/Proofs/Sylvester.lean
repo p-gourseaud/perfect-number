@@ -3,13 +3,13 @@ module
 public import Assumptions.Proofs.Euler
 
 /-!
-# Preuve du théorème de Sylvester (1888) : `105 ∤ N`
+# Proof of Sylvester's Theorem (1888): `105 ∤ N`
 
-Démontre `Assumptions.SylvesterNotDvd105Stmt` sans `sorry` à partir de la forme d'Euler
-(`Assumptions.Proofs.euler_odd_perfect`) et d'une minoration d'abondance purement sur `ℕ`,
-et décharge `Assumptions.AssumeSylvesterNotDvd105`.
+Proves `Assumptions.SylvesterNotDvd105Stmt` without `sorry` from Euler's form
+(`Assumptions.Proofs.euler_odd_perfect`) and an abundancy lower bound purely over `ℕ`,
+and discharges `Assumptions.AssumeSylvesterNotDvd105`.
 
-Cf. `litterature/1888_Sylvester_Facteurs-premiers-parfaits-impairs.md`.
+Cf. `literature/1888_Sylvester_Odd-Perfect-Prime-Factors.md`.
 -/
 
 public section
@@ -27,8 +27,8 @@ private theorem sigma_one_prime_pow_succ {q : ℕ} (hq : q.Prime) (k : ℕ) :
   refine sum_congr rfl fun i _ ↦ ?_
   rw [pow_succ']
 
-/-- Monotonie du rapport d'abondance `σ(q ^ a) / q ^ a ≤ σ(q ^ b) / q ^ b` pour `a ≤ b`
-(exprimée sans division sur `ℕ`). -/
+/-- Monotonicity of the abundancy ratio `σ(q ^ a) / q ^ a ≤ σ(q ^ b) / q ^ b` for `a ≤ b`
+(stated without division over `ℕ`). -/
 theorem abundancy_mono_prime_pow {q : ℕ} (hq : q.Prime) {a b : ℕ} (hab : a ≤ b) :
     σ 1 (q ^ a) * q ^ b ≤ σ 1 (q ^ b) * q ^ a := by
   induction hab with
@@ -65,7 +65,7 @@ private theorem two_le_factorization_of_prime_mod_four_eq_three
     exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hqdvd_m 2) _
   exact (hq.pow_dvd_iff_le_factorization hperf.2.ne').mp hq2_dvd_n
 
-/-- **Théorème de Sylvester (1888)** : aucun nombre parfait impair n'est divisible par `105`. -/
+/-- **Sylvester's Theorem (1888)**: no odd perfect number is divisible by `105`. -/
 theorem sylvester_not_dvd_105 : SylvesterNotDvd105Stmt := by
   intro n hodd hperf h105
   have hpos : 0 < n := hperf.2
@@ -161,7 +161,7 @@ theorem sylvester_not_dvd_105 : SylvesterNotDvd105Stmt := by
     exact hmul
   omega
 
-/-- Décharge automatique de `AssumeSylvesterNotDvd105`. -/
+/-- Automatic discharge of `AssumeSylvesterNotDvd105`. -/
 instance : AssumeSylvesterNotDvd105 := ⟨sylvester_not_dvd_105⟩
 
 end Assumptions.Proofs

@@ -6,25 +6,25 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Preuve du théorème d'Acquaah–Konyagin (2012) : `P₁(N) ^ 3 < 3 * N`
+# Proof of the Acquaah–Konyagin Theorem (2012): `P₁(N) ^ 3 < 3 * N`
 
-Démontre `Assumptions.AcquaahKonyaginUpperBoundStmt` sans `sorry` ni `axiom` custom à partir
-uniquement de la forme d'Euler (`Assumptions.Proofs.euler_odd_perfect`), et décharge
-automatiquement la typeclass `Assumptions.AssumeAcquaahKonyaginUpperBound`.
+Proves `Assumptions.AcquaahKonyaginUpperBoundStmt` without `sorry` or custom `axiom` from
+Euler's form alone (`Assumptions.Proofs.euler_odd_perfect`), and automatically discharges
+the typeclass `Assumptions.AssumeAcquaahKonyaginUpperBound`.
 
-En fait, on établit le résultat strictement plus fort que **tout** facteur premier `r ∣ n`
-d'un nombre parfait impair `n = p ^ α * m ^ 2` vérifie `r ^ 3 < 3 * n` :
-- Étape 1 (`nthLargestPrimeFactor_one_mem_primeFactors`) : `P₁(n) ∈ n.primeFactors` ;
-- Étape 2 (`non_euler_prime_pow_four_lt`) : pour tout premier non-Euler `r ≠ p`, `r ^ 4 < n` ;
-- Étape 3 (`euler_prime_cube_lt_of_alpha_ge_five`) : si `5 ≤ α`, `p ^ 5 ≤ n` donc `p ^ 3 < 3 * n` ;
-- Étape 4 (`sub_one_mul_k_lower_bound`) : lemmes arithmétiques purs sur `σ(q ^ k)` et sur la
-  congruence `q ^ c ∣ (q - 1) * k - 1` ;
-- Étape 5 (`alpha_one_euler_prime_sq_lt_three_mul_m_sq`) : pour `α = 1` (`n = p * m ^ 2`),
-  `p ^ 2 < 3 * m ^ 2` (exploitant de façon essentielle la primalité de `p`) ;
-- Étape 6 (`prime_factor_cube_lt_three_mul` & `acquaah_konyagin_upper_bound`) : synthèse et
+In fact, we establish the strictly stronger result that **every** prime factor `r ∣ n`
+of an odd perfect number `n = p ^ α * m ^ 2` satisfies `r ^ 3 < 3 * n`:
+- Step 1 (`nthLargestPrimeFactor_one_mem_primeFactors`): `P₁(n) ∈ n.primeFactors`;
+- Step 2 (`non_euler_prime_pow_four_lt`): for every non-Euler prime `r ≠ p`, `r ^ 4 < n`;
+- Step 3 (`euler_prime_cube_lt_of_alpha_ge_five`): if `5 ≤ α`, `p ^ 5 ≤ n` so `p ^ 3 < 3 * n`;
+- Step 4 (`sub_one_mul_k_lower_bound`): pure arithmetic lemmas on `σ(q ^ k)` and on the
+  congruence `q ^ c ∣ (q - 1) * k - 1`;
+- Step 5 (`alpha_one_euler_prime_sq_lt_three_mul_m_sq`): for `α = 1` (`n = p * m ^ 2`),
+  `p ^ 2 < 3 * m ^ 2` (essentially exploiting the primality of `p`);
+- Step 6 (`prime_factor_cube_lt_three_mul` & `acquaah_konyagin_upper_bound`): synthesis and
   `instance : AssumeAcquaahKonyaginUpperBound`.
 
-Cf. `litterature/2012_Acquaah-Konyagin_Borne-superieure-plus-grand-facteur.md`.
+Cf. `literature/2012_Acquaah-Konyagin_Largest-Prime-Factor-Upper-Bound.md`.
 -/
 
 public section
@@ -42,8 +42,8 @@ private theorem sigma_one_prime_pow_succ {q : ℕ} (hq : q.Prime) (k : ℕ) :
   refine sum_congr rfl fun i _ ↦ ?_
   rw [pow_succ']
 
-/-- **[Étape 1]** Si `n` possède au moins un facteur premier, alors son plus grand facteur premier
-`P₁(n) = nthLargestPrimeFactor n 1` appartient à `n.primeFactors`. -/
+/-- **[Step 1]** If `n` has at least one prime factor, then its largest prime factor
+`P₁(n) = nthLargestPrimeFactor n 1` belongs to `n.primeFactors`. -/
 theorem nthLargestPrimeFactor_one_mem_primeFactors {n : ℕ} (hne : n.primeFactors.Nonempty) :
     nthLargestPrimeFactor n 1 ∈ n.primeFactors := by
   unfold nthLargestPrimeFactor
@@ -57,8 +57,8 @@ theorem nthLargestPrimeFactor_one_mem_primeFactors {n : ℕ} (hne : n.primeFacto
     have ha_mem : a ∈ n.primeFactors.sort (· ≥ ·) := by rw [hL]; simp
     simpa using (Finset.mem_sort (s := n.primeFactors) (r := (· ≥ ·))).mp ha_mem
 
-/-- **[Étape 4a]** Identité géométrique exacte sur `ℕ` : `1 + (q - 1) * σ 1 (q ^ k) = q ^ (k + 1)`
-pour tout premier `q` et tout exposant `k`. -/
+/-- **[Step 4a]** Exact geometric identity over `ℕ`: `1 + (q - 1) * σ 1 (q ^ k) = q ^ (k + 1)`
+for every prime `q` and every exponent `k`. -/
 theorem sigma_one_prime_pow_geom_eq {q : ℕ} (hq : q.Prime) (k : ℕ) :
     1 + (q - 1) * σ 1 (q ^ k) = q ^ (k + 1) := by
   induction k with
@@ -78,7 +78,7 @@ theorem sigma_one_prime_pow_geom_eq {q : ℕ} (hq : q.Prime) (k : ℕ) :
       _ = q * q ^ (k + 1) := by rw [ih]
       _ = q ^ (k + 1 + 1) := (pow_succ' q (k + 1)).symm
 
-/-- **[Étape 4b]** Tout nombre premier `q` est premier avec `σ 1 (q ^ k)`. -/
+/-- **[Step 4b]** Every prime number `q` is coprime to `σ 1 (q ^ k)`. -/
 theorem prime_coprime_sigma_one_prime_pow {q : ℕ} (hq : q.Prime) (k : ℕ) :
     Nat.Coprime q (σ 1 (q ^ k)) := by
   rw [hq.coprime_iff_not_dvd]
@@ -109,8 +109,8 @@ private theorem odd_of_dvd_odd {a b : ℕ} (hb : Odd b) (hab : a ∣ b) : Odd a 
     exact (Nat.not_even_iff_odd.mpr hb) (even_iff_two_dvd.mpr (dvd_trans (even_iff_two_dvd.mp ha_ev) hab))
   · exact ha_od
 
-/-- **[Étape 2]** Pour tout facteur premier non-Euler `r ≠ p` d'un nombre parfait impair
-`n = p ^ α * m ^ 2`, on a la majoration forte `r ^ 4 < n`. -/
+/-- **[Step 2]** For every non-Euler prime factor `r ≠ p` of an odd perfect number
+`n = p ^ α * m ^ 2`, we have the strong upper bound `r ^ 4 < n`. -/
 theorem non_euler_prime_pow_four_lt {n p α m r : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n)
     (hp : p.Prime) (hp4 : p % 4 = 1) (hα4 : α % 4 = 1)
@@ -207,8 +207,8 @@ theorem non_euler_prime_pow_four_lt {n p α m r : ℕ}
       exact Nat.mul_le_mul_left (r ^ 2) hle_A
     nlinarith
 
-/-- **[Étape 3]** Si l'exposant d'Euler satisfait `5 ≤ α`, alors `p ^ 3 < 3 * n`
-(en fait `p ^ 5 ≤ n`). -/
+/-- **[Step 3]** If the Euler exponent satisfies `5 ≤ α`, then `p ^ 3 < 3 * n`
+(in fact `p ^ 5 ≤ n`). -/
 theorem euler_prime_cube_lt_of_alpha_ge_five {n p α m : ℕ}
     (hperf : Nat.Perfect n) (hp : p.Prime) (hα5 : 5 ≤ α) (hn_eq : n = p ^ α * m ^ 2) :
     p ^ 3 < 3 * n := by
@@ -225,8 +225,8 @@ theorem euler_prime_cube_lt_of_alpha_ge_five {n p α m : ℕ}
     nlinarith
   omega
 
-/-- **[Étape 4c]** Lemme clé de minoration sur la congruence `q ^ c ∣ (q - 1) * k - 1` :
-pour `3 ≤ q`, `1 ≤ c` et `1 ≤ k`, on a `(q - 2) * q ^ c + 1 ≤ (q - 1) * k` et
+/-- **[Step 4c]** Key lower-bound lemma on the congruence `q ^ c ∣ (q - 1) * k - 1`:
+for `3 ≤ q`, `1 ≤ c`, and `1 ≤ k`, we have `(q - 2) * q ^ c + 1 ≤ (q - 1) * k` and
 `2 * q * q ^ c ≤ 3 * (q - 1) * k ^ 2`. -/
 theorem sub_one_mul_k_lower_bound {q c k : ℕ} (hq : 3 ≤ q) (hc : 1 ≤ c) (hk : 1 ≤ k)
     (hdvd : q ^ c ∣ (q - 1) * k - 1) :
@@ -282,8 +282,8 @@ theorem sub_one_mul_k_lower_bound {q c k : ℕ} (hq : 3 ≤ q) (hc : 1 ≤ c) (h
       _ = (q - 1) * (3 * (q - 1) * k ^ 2) := by ring
   exact ⟨hbound1, Nat.le_of_mul_le_mul_left hmul (by omega)⟩
 
-/-- **[Étape 5 — Cœur du théorème d'Acquaah–Konyagin]** Pour tout nombre parfait impair avec
-exposant d'Euler `α = 1` (`n = p * m ^ 2`), on a `p ^ 2 < 3 * m ^ 2`. -/
+/-- **[Step 5 — Core of the Acquaah–Konyagin theorem]** For every odd perfect number with
+Euler exponent `α = 1` (`n = p * m ^ 2`), we have `p ^ 2 < 3 * m ^ 2`. -/
 theorem alpha_one_euler_prime_sq_lt_three_mul_m_sq {n p m : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n)
     (hp : p.Prime) (hcop : Nat.Coprime p m) (hp4 : p % 4 = 1) (hn_eq : n = p * m ^ 2) :
@@ -516,8 +516,8 @@ theorem alpha_one_euler_prime_sq_lt_three_mul_m_sq {n p m : ℕ}
       _ = ((q - 1) * k ^ 2) * (3 * m ^ 2) := by ring
   exact Nat.lt_of_mul_lt_mul_left hfinal
 
-/-- **[Étape 6a — Version renforcée]** Tout facteur premier `r ∈ n.primeFactors` d'un nombre
-parfait impair `n` vérifie `r ^ 3 < 3 * n`. -/
+/-- **[Step 6a — Strengthened version]** Every prime factor `r ∈ n.primeFactors` of an odd
+perfect number `n` satisfies `r ^ 3 < 3 * n`. -/
 theorem prime_factor_cube_lt_three_mul (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     {r : ℕ} (hr : r ∈ n.primeFactors) : r ^ 3 < 3 * n := by
   obtain ⟨p, α, m, hp, hcop, hp4, hα4, hn_eq⟩ := euler_odd_perfect n hodd hperf
@@ -544,8 +544,8 @@ theorem prime_factor_cube_lt_three_mul (n : ℕ) (hodd : Odd n) (hperf : Nat.Per
       nlinarith
     omega
 
-/-- **[Étape 6b — Théorème d'Acquaah–Konyagin (2012)]** Le plus grand facteur premier d'un nombre
-parfait impair vérifie `P₁(n) ^ 3 < 3 * n`. -/
+/-- **[Step 6b — Acquaah–Konyagin theorem (2012)]** The largest prime factor of an odd
+perfect number satisfies `P₁(n) ^ 3 < 3 * n`. -/
 theorem acquaah_konyagin_upper_bound : AcquaahKonyaginUpperBoundStmt := by
   intro n hodd hperf
   obtain ⟨p, α, m, hp, _, _, hα4, hn_eq⟩ := euler_odd_perfect n hodd hperf
@@ -557,7 +557,7 @@ theorem acquaah_konyagin_upper_bound : AcquaahKonyaginUpperBoundStmt := by
     nthLargestPrimeFactor_one_mem_primeFactors ⟨p, hp_mem⟩
   exact prime_factor_cube_lt_three_mul n hodd hperf hP1_mem
 
-/-- Décharge automatique de `AssumeAcquaahKonyaginUpperBound`. -/
+/-- Automatic discharge of `AssumeAcquaahKonyaginUpperBound`. -/
 instance : AssumeAcquaahKonyaginUpperBound := ⟨acquaah_konyagin_upper_bound⟩
 
 end Assumptions.Proofs

@@ -5,19 +5,19 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Assumptions.OddPerfect
 
 /-!
-# Paramétrisation canonique `(p, α, s, u, v)` d'un nombre parfait impair
+# Canonical Parametrization `(p, α, s, u, v)` of an Odd Perfect Number
 
-Socle commun des quatre axes d'attaque de `OddPerfect`.
+Shared foundation for the four attack tracks on `OddPerfect`.
 
-À partir du théorème d'Euler (`N = p ^ α * m ^ 2`, `p ≡ α ≡ 1 [MOD 4]`, `gcd(p, m) = 1`),
-l'entier fondamental `d = gcd(m ^ 2, σ(m ^ 2)) = σ(m ^ 2) / p ^ α` vérifie
-`m ^ 2 = d * (σ(p ^ α) / 2)`. Ainsi `d` et `σ(p ^ α) / 2` partagent exactement la même partie
-sans facteur carré `s`, ce qui donne la paramétrisation canonique :
+From Euler's theorem (`N = p ^ α * m ^ 2`, `p ≡ α ≡ 1 [MOD 4]`, `gcd(p, m) = 1`),
+the fundamental integer `d = gcd(m ^ 2, σ(m ^ 2)) = σ(m ^ 2) / p ^ α` satisfies
+`m ^ 2 = d * (σ(p ^ α) / 2)`. Thus `d` and `σ(p ^ α) / 2` share the exact same
+squarefree part `s`, yielding the canonical parametrization:
 - `d = s * u ^ 2`
 - `σ(p ^ α) = 2 * s * v ^ 2`
 - `m = s * u * v`
 - `σ(m ^ 2) = p ^ α * s * u ^ 2`
-et fait apparaître le triplet *abc* exact `1 + 2 * (p - 1) * s * v ^ 2 = p ^ (α + 1)`.
+and exposing the exact *abc* triple `1 + 2 * (p - 1) * s * v ^ 2 = p ^ (α + 1)`.
 -/
 
 public section
@@ -27,17 +27,17 @@ namespace Strategy
 open ArithmeticFunction
 open scoped sigma
 
-/-- Paramétrisation canonique `(p, α, s, u, v)` d'un hypothétique nombre parfait impair `n`. -/
+/-- Canonical parametrization `(p, α, s, u, v)` of a hypothetical odd perfect number `n`. -/
 structure OddPerfectParams (n : ℕ) where
-  /-- Premier d'Euler (unique facteur premier d'exposant impair). -/
+  /-- Euler prime (unique prime factor with odd exponent). -/
   p : ℕ
-  /-- Exposant d'Euler (`α ≡ 1 [MOD 4]`). -/
+  /-- Euler exponent (`α ≡ 1 [MOD 4]`). -/
   α : ℕ
-  /-- Partie sans facteur carré commune à `d = gcd(m ^ 2, σ(m ^ 2))` et `σ(p ^ α) / 2`. -/
+  /-- Common squarefree part of `d = gcd(m ^ 2, σ(m ^ 2))` and `σ(p ^ α) / 2`. -/
   s : ℕ
-  /-- Racine de la partie carrée de `d = s * u ^ 2`. -/
+  /-- Square root of the square part of `d = s * u ^ 2`. -/
   u : ℕ
-  /-- Racine de la partie carrée de `σ(p ^ α) / 2 = s * v ^ 2`. -/
+  /-- Square root of the square part of `σ(p ^ α) / 2 = s * v ^ 2`. -/
   v : ℕ
   hp_prime : Nat.Prime p
   hs_squarefree : Squarefree s
@@ -52,25 +52,25 @@ structure OddPerfectParams (n : ℕ) where
   hsigma_m : σ 1 ((s * u * v) ^ 2) = p ^ α * s * u ^ 2
   hgcd_eq : Nat.gcd ((s * u * v) ^ 2) (σ 1 ((s * u * v) ^ 2)) = s * u ^ 2
 
-/-- Partie racine carrée `m = s * u * v` de la composante paire `m ^ 2`. -/
+/-- Square-root part `m = s * u * v` of the even-exponent component `m ^ 2`. -/
 abbrev OddPerfectParams.m {n : ℕ} (P : OddPerfectParams n) : ℕ :=
   P.s * P.u * P.v
 
-/-- Indice fondamental `d = gcd(m ^ 2, σ(m ^ 2)) = s * u ^ 2 = σ(m ^ 2) / p ^ α`. -/
+/-- Fundamental index `d = gcd(m ^ 2, σ(m ^ 2)) = s * u ^ 2 = σ(m ^ 2) / p ^ α`. -/
 abbrev OddPerfectParams.index {n : ℕ} (P : OddPerfectParams n) : ℕ :=
   P.s * P.u ^ 2
 
-/-- **[Niveau 1 — Jalon démontrable]** Tout nombre parfait impair admet une paramétrisation
-canonique `OddPerfectParams n`. (Découle directement de `Assumptions.Proofs.euler_odd_perfect`
-et de la décomposition en partie sans facteur carré.) -/
+/-- **[Level 1 — Provable milestone]** Every odd perfect number admits a canonical
+parametrization `OddPerfectParams n`. (Follows directly from `Assumptions.Proofs.euler_odd_perfect`
+and the squarefree-part decomposition.) -/
 abbrev GoalCanonicalDecompositionStmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n → Nonempty (OddPerfectParams n)
 
 class GoalCanonicalDecomposition : Prop where
   out : GoalCanonicalDecompositionStmt
 
-/-- **[Niveau 1 — Jalon démontrable]** Identité diophantienne exacte (triplet *abc*) sur la
-composante d'Euler : `1 + 2 * (p - 1) * s * v ^ 2 = p ^ (α + 1)` avec coprimalité triviale. -/
+/-- **[Level 1 — Provable milestone]** Exact Diophantine identity (*abc* triple) on the
+Euler component: `1 + 2 * (p - 1) * s * v ^ 2 = p ^ (α + 1)` with trivial coprimality. -/
 abbrev GoalEulerABCEquationStmt : Prop :=
   ∀ (n : ℕ) (P : OddPerfectParams n),
     1 + 2 * (P.p - 1) * P.s * P.v ^ 2 = P.p ^ (P.α + 1) ∧
@@ -79,8 +79,8 @@ abbrev GoalEulerABCEquationStmt : Prop :=
 class GoalEulerABCEquation : Prop where
   out : GoalEulerABCEquationStmt
 
-/-- **[Niveau 1 — Jalon démontrable]** Pour toute paramétrisation canonique, `p ^ α ≠ m`
-(car `gcd(p, m) = 1` et `m > 1`), ce qui justifie la dichotomie stricte de Dris
+/-- **[Level 1 — Provable milestone]** For every canonical parametrization, `p ^ α ≠ m`
+(since `gcd(p, m) = 1` and `m > 1`), which justifies Dris's strict dichotomy
 `p ^ α < m ∨ m < p ^ α`. -/
 abbrev GoalEulerPowerNeSquareRootStmt : Prop :=
   ∀ (n : ℕ) (P : OddPerfectParams n), P.p ^ P.α ≠ P.m

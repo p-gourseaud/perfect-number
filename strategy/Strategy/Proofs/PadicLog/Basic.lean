@@ -4,11 +4,11 @@ public import Strategy.Proofs.PadicLog.Approximation
 import Mathlib.Algebra.Category.Grp.Injective
 
 /-!
-# Existence, unicité et propriétés algébriques de `Padic.log` et `PadicComplex.log`
+# Existence, uniqueness, and algebraic properties of `Padic.log` and `PadicComplex.log`
 
-Portage en Lean `v4.37.0` + Mathlib `v4.37.0` de
-`OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Basic.lean` du dépôt `openai/math`
-(commit `d8a83e95f2784780115951f4e26343f0de305676`, sous licence **Apache License 2.0**).
+Port to Lean `v4.37.0` + Mathlib `v4.37.0` of
+`OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Basic.lean` from the `openai/math` repository
+(commit `d8a83e95f2784780115951f4e26343f0de305676`, licensed under **Apache License 2.0**).
 -/
 
 noncomputable section
@@ -46,7 +46,7 @@ private theorem injective_small (t : Kˣ) (ht : ‖(t : K)‖ < 1) :
   rw [← hz, this, zpow_zero]
   rfl
 
-/-- Existence du logarithme $p$-adique normalisé sur toute extension complète de `ℚ_[p]`. -/
+/-- Existence of the normalized $p$-adic logarithm on any complete extension of `ℚ_[p]`. -/
 public theorem exists_log (p : ℕ) [hp : Fact p.Prime] [NormedAlgebra ℚ_[p] K]
     [CharZero K] [CompleteSpace K] : ∃ f : K → K, IsLog p f := by
   classical
@@ -113,7 +113,7 @@ public lemma balanced {x : K} (hx : x ≠ 0) (n : ℕ) (z : ℤ) :
   have hpne : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.out.ne_zero
   rw [hf.mul (pow_ne_zero _ hx) (zpow_ne_zero _ hpne), hf.pow, hf.zpow, hf.at_p, mul_zero, add_zero]
 
-/-- Fonctorialité et unicité dès que la source vérifie `Approximation p K`. -/
+/-- Functoriality and uniqueness whenever the domain satisfies `Approximation p K`. -/
 public lemma map {L : Type*} [NormedField L] [CharZero L] {g : L → L}
     (hg : IsLog p g) (hap : Approximation p K) (i : K →+* L) (hi : Isometry i) (x : K) :
     i (f x) = g (i x) := by
@@ -184,7 +184,7 @@ end Padic
 
 open PadicComplex PadicComplex.LogTheory
 
-/-- Compatibilité des logarithmes $p$-adiques sur `ℚ_[p]` et `ℂ_[p]`. -/
+/-- Compatibility of the $p$-adic logarithms on `ℚ_[p]` and `ℂ_[p]`. -/
 public lemma PadicComplex.log_algebraMap {p : ℕ} [Fact p.Prime] (x : ℚ_[p]) :
     log (algebraMap ℚ_[p] ℂ_[p] x) = algebraMap ℚ_[p] ℂ_[p] (Padic.log x) := by
   symm

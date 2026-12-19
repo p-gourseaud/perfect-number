@@ -3,20 +3,20 @@ module
 public import PerfectNumber.Basic
 
 /-!
-# Nombres parfaits impairs
+# Odd Perfect Numbers
 
-Volet dédié à l'étude de l'inexistence des nombres parfaits impairs.
+Part dedicated to the study of the nonexistence of odd perfect numbers.
 -/
 
 public section
 
 namespace PerfectNumber
 
-/-- **Conjecture (problème ouvert)** : il n'existe aucun nombre parfait impair. -/
+/-- **Conjecture (open problem)**: there exists no odd perfect number. -/
 theorem no_odd_perfect (n : ℕ) (hodd : Odd n) : ¬ Nat.Perfect n := by
   sorry
 
-/-- Corollaire : tout nombre parfait est pair. -/
+/-- Corollary: every perfect number is even. -/
 theorem perfect_imp_even (n : ℕ) (h : Nat.Perfect n) : Even n := by
   rcases Nat.even_or_odd n with heven | hodd
   · exact heven

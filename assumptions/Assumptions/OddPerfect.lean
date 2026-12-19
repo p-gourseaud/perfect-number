@@ -5,21 +5,21 @@ public import Mathlib.NumberTheory.Divisors
 public import Assumptions.Helpers
 
 /-!
-# Hypothèses de la littérature — Volet nombres parfaits impairs
+# Literature Assumptions — Odd Perfect Numbers Part
 
-Traduction en Lean 4 des théorèmes majeurs de `./litterature/` concernant les nombres parfaits
-impairs, sous forme de propositions (`...Stmt`) et de typeclasses (`class Assume... : Prop`).
-Aucun `axiom` global ni `sorry` n'est introduit : chaque preuve consommant une hypothèse
-la déclare explicitement et peut la décharger via une `instance` dès qu'elle est prouvée.
+Lean 4 formalization of the major theorems from `./literature/` concerning odd perfect
+numbers, stated as propositions (`...Stmt`) and typeclasses (`class Assume... : Prop`).
+No global `axiom` or `sorry` is introduced: each proof consuming an assumption
+declares it explicitly and can discharge it via an `instance` as soon as it is proved.
 -/
 
 public section
 
 namespace Assumptions
 
-/-- **Théorème d'Euler (1747 / pub. 1849)** — Forme des nombres parfaits impairs :
-`N = p ^ α * m ^ 2` avec `p` premier, `gcd(p, m) = 1`, `p ≡ 1 [MOD 4]` et `α ≡ 1 [MOD 4]`.
-Cf. `litterature/1849_Euler_Forme-parfaits-impairs.md`. -/
+/-- **Euler's theorem (1747 / pub. 1849)** — Form of odd perfect numbers:
+`N = p ^ α * m ^ 2` with `p` prime, `gcd(p, m) = 1`, `p ≡ 1 [MOD 4]`, and `α ≡ 1 [MOD 4]`.
+Cf. `literature/1849_Euler_Odd-Perfect-Form.md`. -/
 abbrev EulerOddPerfectStmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n →
     ∃ p α m : ℕ, Nat.Prime p ∧ Nat.Coprime p m ∧ p % 4 = 1 ∧ α % 4 = 1 ∧ n = p ^ α * m ^ 2
@@ -27,88 +27,88 @@ abbrev EulerOddPerfectStmt : Prop :=
 class AssumeEulerOddPerfect : Prop where
   out : EulerOddPerfectStmt
 
-/-- **Théorème de Sylvester (1888)** — Aucun nombre parfait impair n'est divisible par `105`.
-Cf. `litterature/1888_Sylvester_Facteurs-premiers-parfaits-impairs.md`. -/
+/-- **Sylvester's theorem (1888)** — No odd perfect number is divisible by `105`.
+Cf. `literature/1888_Sylvester_Odd-Perfect-Prime-Factors.md`. -/
 abbrev SylvesterNotDvd105Stmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n → ¬ (105 ∣ n)
 
 class AssumeSylvesterNotDvd105 : Prop where
   out : SylvesterNotDvd105Stmt
 
-/-- **Théorème de Sylvester (1888)** — Tout nombre parfait impair possède au moins `5` facteurs
-premiers distincts (`ω(n) ≥ 5`).
-Cf. `litterature/1888_Sylvester_Facteurs-premiers-parfaits-impairs.md`. -/
+/-- **Sylvester's theorem (1888)** — Every odd perfect number has at least `5` distinct
+prime factors (`ω(n) ≥ 5`).
+Cf. `literature/1888_Sylvester_Odd-Perfect-Prime-Factors.md`. -/
 abbrev SylvesterOmegaGeFiveStmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n → 5 ≤ omega n
 
 class AssumeSylvesterOmegaGeFive : Prop where
   out : SylvesterOmegaGeFiveStmt
 
-/-- **Théorème de finitude de Dickson (1913)** — Pour tout `k ≥ 1`, l'ensemble des nombres
-parfaits impairs ayant exactement `k` facteurs premiers distincts est fini.
-Cf. `litterature/1913_Dickson_Finitude-parfaits-impairs.md`. -/
+/-- **Dickson's finiteness theorem (1913)** — For every `k ≥ 1`, the set of odd
+perfect numbers with exactly `k` distinct prime factors is finite.
+Cf. `literature/1913_Dickson_Odd-Perfect-Finiteness.md`. -/
 abbrev DicksonFiniteStmt : Prop :=
   ∀ k : ℕ, {n : ℕ | Odd n ∧ Nat.Perfect n ∧ omega n = k}.Finite
 
 class AssumeDicksonFinite : Prop where
   out : DicksonFiniteStmt
 
-/-- **Théorème de Touchard (1953) / Holdener (2002)** — Tout nombre parfait impair vérifie
-`n ≡ 1 [MOD 12]` ou `n ≡ 9 [MOD 36]`.
-Cf. `litterature/1953_Touchard-Holdener_Congruences-parfaits-impairs.md`. -/
+/-- **Touchard's (1953) / Holdener's (2002) theorem** — Every odd perfect number satisfies
+`n ≡ 1 [MOD 12]` or `n ≡ 9 [MOD 36]`.
+Cf. `literature/1953_Touchard-Holdener_Odd-Perfect-Congruences.md`. -/
 abbrev TouchardCongruenceStmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n → n % 12 = 1 ∨ n % 36 = 9
 
 class AssumeTouchardCongruence : Prop where
   out : TouchardCongruenceStmt
 
-/-- **Théorème d'Iannucci (1999)** — Le deuxième plus grand facteur premier d'un nombre parfait
-impair dépasse `10 ^ 4`.
-Cf. `litterature/1999_Iannucci_Bornes-facteurs-premiers-P2-P3.md`. -/
+/-- **Iannucci's theorem (1999)** — The second largest prime factor of an odd perfect
+number exceeds `10 ^ 4`.
+Cf. `literature/1999_Iannucci_Prime-Factor-Bounds-P2-P3.md`. -/
 abbrev IannucciSecondPrimeStmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n → 10 ^ 4 < nthLargestPrimeFactor n 2
 
 class AssumeIannucciSecondPrime : Prop where
   out : IannucciSecondPrimeStmt
 
-/-- **Théorème d'Iannucci (2000)** — Le troisième plus grand facteur premier d'un nombre parfait
-impair dépasse `100`.
-Cf. `litterature/1999_Iannucci_Bornes-facteurs-premiers-P2-P3.md`. -/
+/-- **Iannucci's theorem (2000)** — The third largest prime factor of an odd perfect
+number exceeds `100`.
+Cf. `literature/1999_Iannucci_Prime-Factor-Bounds-P2-P3.md`. -/
 abbrev IannucciThirdPrimeStmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n → 100 < nthLargestPrimeFactor n 3
 
 class AssumeIannucciThirdPrime : Prop where
   out : IannucciThirdPrimeStmt
 
-/-- **Théorème de Nielsen (2003)** — Borne supérieure explicite `n < 2 ^ (4 ^ ω(n))`.
-Cf. `litterature/2003_Nielsen_Borne-superieure-omega.md`. -/
+/-- **Nielsen's theorem (2003)** — Explicit upper bound `n < 2 ^ (4 ^ ω(n))`.
+Cf. `literature/2003_Nielsen_Upper-Bound-omega.md`. -/
 abbrev NielsenUpperBoundStmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n → n < 2 ^ (4 ^ omega n)
 
 class AssumeNielsenUpperBound : Prop where
   out : NielsenUpperBoundStmt
 
-/-- **Théorème de Goto–Ohno (2008)** — Le plus grand facteur premier d'un nombre parfait impair
-dépasse `10 ^ 8`.
-Cf. `litterature/2008_Goto-Ohno_Borne-plus-grand-facteur-premier.md`. -/
+/-- **Goto–Ohno theorem (2008)** — The largest prime factor of an odd perfect number
+exceeds `10 ^ 8`.
+Cf. `literature/2008_Goto-Ohno_Largest-Prime-Factor-Bound.md`. -/
 abbrev GotoOhnoLargestPrimeStmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n → 10 ^ 8 < nthLargestPrimeFactor n 1
 
 class AssumeGotoOhnoLargestPrime : Prop where
   out : GotoOhnoLargestPrimeStmt
 
-/-- **Théorème de Luca–Pomerance (2010)** — Pour tout nombre parfait impair `n` assez grand,
-`rad(n) > 2 * n ^ (1 / 3)`, écrit sans racine réelle sous la forme `8 * n < rad(n) ^ 3`.
-Cf. `litterature/2010_Luca-Pomerance_Radical-nombres-parfaits.md`. -/
+/-- **Luca–Pomerance theorem (2010)** — For every sufficiently large odd perfect number `n`,
+`rad(n) > 2 * n ^ (1 / 3)`, written without real roots as `8 * n < rad(n) ^ 3`.
+Cf. `literature/2010_Luca-Pomerance_Perfect-Number-Radical.md`. -/
 abbrev LucaPomeranceRadicalStmt : Prop :=
   ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → Odd n → Nat.Perfect n → 8 * n < (radical n) ^ 3
 
 class AssumeLucaPomeranceRadical : Prop where
   out : LucaPomeranceRadicalStmt
 
-/-- **Théorème d'Ochem–Rao (2012)** — Tout nombre parfait impair vérifie `n > 10 ^ 1500`,
-`Ω(n) ≥ 101`, et possède une composante primaire `p ^ a ‖ n` dépassant `10 ^ 62`.
-Cf. `litterature/2012_Ochem-Rao_Borne-taille-et-Omega.md`. -/
+/-- **Ochem–Rao theorem (2012)** — Every odd perfect number satisfies `n > 10 ^ 1500`,
+`Ω(n) ≥ 101`, and has a prime-power component `p ^ a ‖ n` exceeding `10 ^ 62`.
+Cf. `literature/2012_Ochem-Rao_Lower-Bound-Size-and-Omega.md`. -/
 abbrev OchemRaoLowerBoundStmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n →
     10 ^ 1500 < n ∧
@@ -118,18 +118,18 @@ abbrev OchemRaoLowerBoundStmt : Prop :=
 class AssumeOchemRaoLowerBound : Prop where
   out : OchemRaoLowerBoundStmt
 
-/-- **Théorème d'Acquaah–Konyagin (2012)** — Le plus grand facteur premier d'un nombre parfait
-impair vérifie `P₁(n) < (3 * n) ^ (1 / 3)`, écrit sans racine réelle `P₁(n) ^ 3 < 3 * n`.
-Cf. `litterature/2012_Acquaah-Konyagin_Borne-superieure-plus-grand-facteur.md`. -/
+/-- **Acquaah–Konyagin theorem (2012)** — The largest prime factor of an odd perfect
+number satisfies `P₁(n) < (3 * n) ^ (1 / 3)`, written without real roots as `P₁(n) ^ 3 < 3 * n`.
+Cf. `literature/2012_Acquaah-Konyagin_Largest-Prime-Factor-Upper-Bound.md`. -/
 abbrev AcquaahKonyaginUpperBoundStmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n → (nthLargestPrimeFactor n 1) ^ 3 < 3 * n
 
 class AssumeAcquaahKonyaginUpperBound : Prop where
   out : AcquaahKonyaginUpperBoundStmt
 
-/-- **Théorème de Nielsen (2015)** — Tout nombre parfait impair possède au moins `10` facteurs
-premiers distincts (`ω(n) ≥ 10`).
-Cf. `litterature/2015_Nielsen_Borne-inferieure-omega-10.md`. -/
+/-- **Nielsen's theorem (2015)** — Every odd perfect number has at least `10` distinct
+prime factors (`ω(n) ≥ 10`).
+Cf. `literature/2015_Nielsen_Lower-Bound-omega-10.md`. -/
 abbrev NielsenOmegaGeTenStmt : Prop :=
   ∀ n : ℕ, Odd n → Nat.Perfect n → 10 ≤ omega n
 

@@ -8,14 +8,14 @@ public import Strategy.MultiComponentABCTrack
 import Mathlib.Tactic.Ring
 
 /-!
-# Réductions logiques vérifiées en Lean vers `OddPerfect` (`∀ n, Odd n → ¬ Nat.Perfect n`)
+# Lean-verified logical reductions to `OddPerfect` (`∀ n, Odd n → ¬ Nat.Perfect n`)
 
-Ce module **démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`)** que chacun des
-assemblages de buts intermédiaires proposés dans `Strategy` entraîne formellement l'inexistence
-des nombres parfaits impairs.
+This module **proves completely in Lean 4 (zero `sorry`, zero `axiom`)** that each assembly
+of intermediate goals proposed in `Strategy` formally implies the nonexistence of odd perfect
+numbers.
 
-Il certifie ainsi la **cohérence logique du plan d'attaque** avant même d'attaquer la preuve
-individuelle de chaque `Goal...Stmt`.
+It thus certifies the **logical consistency of the attack plan** before tackling the individual
+proof of each `Goal...Stmt`.
 -/
 
 public section
@@ -25,14 +25,14 @@ namespace Strategy
 open ArithmeticFunction Assumptions
 open scoped sigma
 
-/-- Énoncé cible d'inexistence des nombres parfaits impairs (identique à
+/-- Target statement of the nonexistence of odd perfect numbers (identical to
 `PerfectNumber.no_odd_perfect`). -/
 abbrev OddPerfectTarget : Prop :=
   ∀ n : ℕ, Odd n → ¬ Nat.Perfect n
 
-/-- **Réduction 1 (Axe 1 — Dichotomie sur l'exposant d'Euler `α = 1` vs `α ≥ 5`)** :
-Si tout nombre parfait impair admet sa paramétrisation canonique et qu'aucun n'existe ni pour
-`α = 1` ni pour `α ≥ 5`, alors il n'existe aucun nombre parfait impair. -/
+/-- **Reduction 1 (Track 1 — Dichotomy on the Euler exponent `α = 1` vs. `α ≥ 5`)**:
+If every odd perfect number admits its canonical parameterization and none exists for either
+`α = 1` or `α ≥ 5`, then no odd perfect number exists. -/
 theorem no_odd_perfect_of_alpha_dichotomy
     (hCanon : GoalCanonicalDecompositionStmt)
     (hAlpha1 : GoalNoOddPerfectAlphaOneStmt)
@@ -47,10 +47,10 @@ theorem no_odd_perfect_of_alpha_dichotomy
   · exact hAlpha1 n hodd hperf P h1
   · exact hAlpha5 n hodd hperf P h5
 
-/-- **Réduction 2 (Axe 2 — Dichotomie de Dris `p ^ α < m` vs `m < p ^ α`)** :
-Si tout nombre parfait impair admet sa paramétrisation canonique, vérifie `p ^ α ≠ m`, et
-qu'aucun n'existe ni dans le cas `p ^ α < m` ni dans le cas `m < p ^ α`, alors il n'existe aucun
-nombre parfait impair. -/
+/-- **Reduction 2 (Track 2 — Dris dichotomy `p ^ α < m` vs. `m < p ^ α`)**:
+If every odd perfect number admits its canonical parameterization, satisfies `p ^ α ≠ m`, and
+none exists in either the case `p ^ α < m` or the case `m < p ^ α`, then no odd perfect
+number exists. -/
 theorem no_odd_perfect_of_dris_dichotomy
     (hCanon : GoalCanonicalDecompositionStmt)
     (hNe : GoalEulerPowerNeSquareRootStmt)
@@ -63,9 +63,9 @@ theorem no_odd_perfect_of_dris_dichotomy
   · exact hSmall n hodd hperf P hlt
   · exact hLarge n hodd hperf P hgt
 
-/-- **Réduction 3 (Axe 4 — Contraction sur `ω(N)` via Nielsen 2015)** :
-Combinée à `NielsenOmegaGeTenStmt` (`10 ≤ ω(n)`), toute borne supérieure uniforme `ω(n) ≤ 9`
-entraîne immédiatement l'inexistence des nombres parfaits impairs. -/
+/-- **Reduction 3 (Track 4 — Contradiction on `ω(N)` via Nielsen 2015)**:
+Combined with `NielsenOmegaGeTenStmt` (`10 ≤ ω(n)`), any uniform upper bound `ω(n) ≤ 9`
+immediately implies the nonexistence of odd perfect numbers. -/
 theorem no_odd_perfect_of_omega_le_nine
     (hNielsen : NielsenOmegaGeTenStmt)
     (hUpper : GoalGlobalOmegaUpperBoundStmt 9) :
@@ -75,18 +75,18 @@ theorem no_odd_perfect_of_omega_le_nine
   have hle : omega n ≤ 9 := hUpper n hodd hperf
   omega
 
-/-- **Corollaire (lien direct avec `OchemRaoLowerBoundStmt`)** :
-`OchemRaoLowerBoundStmt` (`10 ^ 1500 < n`) décharge immédiatement `GoalNoOddPerfectBelowStmt (10 ^ 1500)`. -/
+/-- **Corollary (direct link with `OchemRaoLowerBoundStmt`)**:
+`OchemRaoLowerBoundStmt` (`10 ^ 1500 < n`) immediately discharges `GoalNoOddPerfectBelowStmt (10 ^ 1500)`. -/
 theorem no_odd_perfect_below_10_pow_1500 (hOR : OchemRaoLowerBoundStmt) :
     GoalNoOddPerfectBelowStmt (10 ^ 1500) := by
   intro n hlt hodd hperf
   have hgt : 10 ^ 1500 < n := (hOR n hodd hperf).1
   omega
 
-/-- **Réduction 5 (Axe 5.2 — Fermeture du Verrou A `α = 1` via la fenêtre de Dris)** :
-Sous `AcquaahKonyaginUpperBoundStmt`, la fenêtre de Dris `GoalAlphaOneDrisWindowStmt` (`v < u`),
-l'élimination de la bande étroite `GoalAlphaOneDrisNarrowBandImpossibleStmt` (`¬ (v < u < 2 * v)`)
-et `GoalNoOddPerfectSmallEulerPowerStmt` (`p ^ α < m → False`) ferment ensemble
+/-- **Reduction 5 (Track 5.2 — Closing Lock A `α = 1` via the Dris window)**:
+Under `AcquaahKonyaginUpperBoundStmt`, the Dris window `GoalAlphaOneDrisWindowStmt` (`v < u`),
+the elimination of the narrow band `GoalAlphaOneDrisNarrowBandImpossibleStmt` (`¬ (v < u < 2 * v)`),
+and `GoalNoOddPerfectSmallEulerPowerStmt` (`p ^ α < m → False`) together close
 `GoalNoOddPerfectAlphaOneStmt` (`α = 1`). -/
 theorem no_odd_perfect_alpha_one_of_dris_and_narrow_band
     (hAK : AcquaahKonyaginUpperBoundStmt)
@@ -115,9 +115,9 @@ theorem no_odd_perfect_alpha_one_of_dris_and_narrow_band
       omega
     exact hSmall n hodd hperf P hp_lt_m
 
-/-- **Réduction 7 (Générique — Élimination par borne effective)** :
-Dès que tout nombre parfait impair vérifie une majoration effective `n < B` et que
-`GoalNoOddPerfectBelowStmt B` est établi, on conclut formellement `OddPerfectTarget`. -/
+/-- **Reduction 7 (Generic — Elimination by effective bound)**:
+Whenever every odd perfect number satisfies an effective upper bound `n < B` and
+`GoalNoOddPerfectBelowStmt B` is established, we formally conclude `OddPerfectTarget`. -/
 theorem no_odd_perfect_of_effective_bound (B : ℕ)
     (hBound : ∀ n : ℕ, Odd n → Nat.Perfect n → n < B)
     (hBelow : GoalNoOddPerfectBelowStmt B) :
@@ -125,11 +125,11 @@ theorem no_odd_perfect_of_effective_bound (B : ℕ)
   intro n hodd hperf
   exact hBelow n (hBound n hodd hperf) hodd hperf
 
-/-- **Réduction 8 (Axe 5.2 — Fermeture du Verrou A `α = 1` par borne effective sur la bande étroite de Dris)** :
-Si toute solution dans la bande étroite de Dris (`P.α = 1`, `P.v < P.u < 2 * P.v`) vérifie une
-borne effective `n < B` (comme `dris_narrow_band_effective_abc_tight` sous *abc* effectif),
-alors `GoalNoOddPerfectBelowStmt B`, `AcquaahKonyaginUpperBoundStmt`, `GoalAlphaOneDrisWindowStmt`
-et `GoalNoOddPerfectSmallEulerPowerStmt` ferment ensemble `GoalNoOddPerfectAlphaOneStmt`. -/
+/-- **Reduction 8 (Track 5.2 — Closing Lock A `α = 1` by an effective bound on the Dris narrow band)**:
+If every solution in the Dris narrow band (`P.α = 1`, `P.v < P.u < 2 * P.v`) satisfies an
+effective bound `n < B` (such as `dris_narrow_band_effective_abc_tight` under effective *abc*),
+then `GoalNoOddPerfectBelowStmt B`, `AcquaahKonyaginUpperBoundStmt`, `GoalAlphaOneDrisWindowStmt`,
+and `GoalNoOddPerfectSmallEulerPowerStmt` together close `GoalNoOddPerfectAlphaOneStmt`. -/
 theorem no_odd_perfect_alpha_one_of_narrow_band_bound (B : ℕ)
     (hAK : AcquaahKonyaginUpperBoundStmt)
     (hWin : GoalAlphaOneDrisWindowStmt)

@@ -4,22 +4,22 @@ public import Assumptions.OddPerfect
 import Assumptions.Proofs.Nielsen
 
 /-!
-# Preuve du théorème de finitude de Dickson (1913)
+# Proof of Dickson's Finiteness Theorem (1913)
 
-Démontre `Assumptions.DicksonFiniteStmt` sans `sorry` ni `axiom` custom comme corollaire direct de
-la borne supérieure explicite de Nielsen (`Assumptions.Proofs.nielsen_upper_bound` :
-`n < 2 ^ (4 ^ ω(n))`), et décharge automatiquement `Assumptions.AssumeDicksonFinite`.
+Proves `Assumptions.DicksonFiniteStmt` without `sorry` or custom `axiom` as a direct corollary of
+Nielsen's explicit upper bound (`Assumptions.Proofs.nielsen_upper_bound`:
+`n < 2 ^ (4 ^ ω(n))`), and automatically discharges `Assumptions.AssumeDicksonFinite`.
 
-Cf. `litterature/1913_Dickson_Finitude-parfaits-impairs.md`.
+Cf. `literature/1913_Dickson_Odd-Perfect-Finiteness.md`.
 -/
 
 public section
 
 namespace Assumptions.Proofs
 
-/-- **Théorème de finitude de Dickson (1913)** : pour tout entier `k`, l'ensemble des nombres
-parfaits impairs ayant exactement `k` facteurs premiers distincts est fini (il est contenu dans
-l'intervalle fini `Set.Iio (2 ^ (4 ^ k))` d'après le théorème de Nielsen). -/
+/-- **Dickson's finiteness theorem (1913)**: for every integer `k`, the set of odd
+perfect numbers having exactly `k` distinct prime factors is finite (it is contained in
+the finite interval `Set.Iio (2 ^ (4 ^ k))` by Nielsen's theorem). -/
 theorem dickson_finite : DicksonFiniteStmt := by
   intro k
   refine (Set.finite_Iio_nat (2 ^ (4 ^ k))).subset fun n hn ↦ ?_
@@ -28,7 +28,7 @@ theorem dickson_finite : DicksonFiniteStmt := by
   rw [hω] at hlt
   exact hlt
 
-/-- Décharge automatique de `AssumeDicksonFinite`. -/
+/-- Automatic discharge of `AssumeDicksonFinite`. -/
 instance : AssumeDicksonFinite := ⟨dickson_finite⟩
 
 end Assumptions.Proofs

@@ -9,19 +9,19 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
 
 /-!
-# Preuve du théorème de Nielsen (2003) : `n < 2 ^ (4 ^ ω(n))`
+# Proof of Nielsen's Theorem (2003): `n < 2 ^ (4 ^ ω(n))`
 
-Démontre `Assumptions.NielsenUpperBoundStmt` sans `sorry` ni `axiom` custom, entièrement sur `ℕ`
-(sans `ℝ`, sans `ℚ`, sans logarithme), et décharge automatiquement `Assumptions.AssumeNielsenUpperBound`.
+Proves `Assumptions.NielsenUpperBoundStmt` without `sorry` or custom `axiom`, entirely over `ℕ`
+(without `ℝ`, `ℚ`, or logarithms), and automatically discharges `Assumptions.AssumeNielsenUpperBound`.
 
-Plan de la preuve en 4 couches :
-- **Couche 1** : utilitaires sur les listes et inégalités élémentaires (Bernoulli discret, préfixe minimal) ;
-- **Couche 2** : lemmes arithmétiques fins pour les sous-cas du lemme fondamental de Nielsen ;
-- **Couche 3** : lemme fondamental de Nielsen sur les produits de listes croissantes ;
-- **Couche 4** : arithmétique de `σ`, récurrence externe sur les partitions `(U, W, Z)` de `n.primeFactors`
-  et synthèse finale `n < 2 ^ (4 ^ ω(n))`.
+Four-layer proof outline:
+- **Layer 1**: list utilities and elementary inequalities (discrete Bernoulli, minimal prefix);
+- **Layer 2**: fine arithmetic lemmas for the subcases of Nielsen's fundamental lemma;
+- **Layer 3**: Nielsen's fundamental lemma on products of increasing lists;
+- **Layer 4**: arithmetic of `σ`, outer induction on partitions `(U, W, Z)` of `n.primeFactors`,
+  and final synthesis `n < 2 ^ (4 ^ ω(n))`.
 
-Cf. `litterature/2003_Nielsen_Borne-superieure-omega.md`.
+Cf. `literature/2003_Nielsen_Upper-Bound-omega.md`.
 -/
 
 public section
@@ -31,7 +31,7 @@ namespace Assumptions.Proofs
 open ArithmeticFunction Finset
 open scoped sigma
 
-/-! ### Couche 1 — Utilitaires listes & arithmétique élémentaire -/
+/-! ### Layer 1 — List utilities & elementary arithmetic -/
 
 private theorem pow_sub_mono {u v k : ℕ} (hu : 1 ≤ u) (huv : u ≤ v) (_hk : 1 ≤ k) :
     v ^ k + u ^ (2 * k) ≤ u ^ k + v ^ (2 * k) := by
@@ -216,7 +216,7 @@ private theorem head_lt_mul_of_sorted_le {l : List ℕ} {x C s : ℕ}
       _ = (C + 1) * x ^ s := by ring
   omega
 
-/-! ### Couche 2 — Inégalités arithmétiques pour le Lemme 1 -/
+/-! ### Layer 2 — Arithmetic inequalities for Lemma 1 -/
 
 private theorem ceil_div_spec {n d : ℕ} (hd : 1 ≤ d) :
     let C := (n + d - 1) / d
@@ -655,7 +655,7 @@ private theorem nielsen_subcase_sge2_large_d {X d C s : ℕ} (hX : 2 ≤ X) (hdX
         _ ≤ X ^ (M - 1) * X ^ (M + 1) := Nat.mul_le_mul_right _ h3X
         _ = X ^ (2 * M) := by rw [← pow_add, show (M - 1) + (M + 1) = 2 * M by omega]
 
-/-! ### Couche 3 — Lemme fondamental de Nielsen -/
+/-! ### Layer 3 — Nielsen's fundamental lemma -/
 
 private theorem take_append_drop_take {α : Type*} (l : List α) {r k : ℕ} (hrk : r ≤ k) :
     l.take r ++ (l.drop r).take (k - r) = l.take k := by
@@ -730,7 +730,7 @@ private theorem nielsen_prod_bound (m : ℕ) (hm : 1 ≤ m) :
         exists_minimal_prefix (l := l) (A := A) (B := A + 1) (by omega) hA1_prod
       rw [hlen] at hrm
       by_cases hrl : r < m
-      · -- Subcase 1 : r < m
+      · -- Subcase 1: r < m
         let l₁ := l.take r
         let l₂ := l.drop r
         have hl₁_len : l₁.length = r := by dsimp only [l₁]; rw [List.length_take, hlen]; omega
@@ -782,7 +782,7 @@ private theorem nielsen_prod_bound (m : ℕ) (hm : 1 ≤ m) :
         have hcomb := combine_prefix_suffix_bound (P := A * l.prod) (A' := A') (X := A + 1)
           (r := r) (t := m - r) (by omega) hA'1 h2
         rwa [Nat.add_sub_of_le (by omega : r ≤ m)] at hcomb
-      · -- Subcase 2 : r = m
+      · -- Subcase 2: r = m
         have hreq : r = m := by omega
         subst hreq
         have htake_m : l.take r = l := by rw [← hlen, List.take_length]
@@ -839,7 +839,7 @@ private theorem nielsen_prod_bound (m : ℕ) (hm : 1 ≤ m) :
               _ = (X * (x - 1)) * ((xs.take (r - 2)).map (· - 1)).prod := by dsimp only [X]; ring
               _ = (A * x + d) * ((xs.take (r - 2)).map (· - 1)).prod := by rw [hAx_id]
           by_cases hd_eq1 : d = 1
-          · -- Subcase 2a : d = 1
+          · -- Subcase 2a: d = 1
             have hxs_bound := ih (r - 1) (by omega) (by omega) xs (A * x) (A * x + 1)
               hxs_len hxs_ge2 hxs_sort (Nat.mul_pos (by omega) (by omega)) (by omega)
               (by simpa only [hd_eq1] using hxs_prod_ineq)
@@ -856,7 +856,7 @@ private theorem nielsen_prod_bound (m : ℕ) (hm : 1 ≤ m) :
             simpa only [List.prod_cons, mul_assoc] using hxs_bound
           · have hd2 : 2 ≤ d := by omega
             by_cases hr2 : r = 2
-            · -- Subcase 2b : r = 2
+            · -- Subcase 2b: r = 2
               subst hr2
               rw [show 2 - 1 = 1 by rfl, List.length_eq_one_iff] at hxs_len
               rcases hxs_len with ⟨y, rfl⟩
@@ -871,7 +871,7 @@ private theorem nielsen_prod_bound (m : ℕ) (hm : 1 ≤ m) :
               calc
                 A * (x * y) + (A + 1) ^ 2 = A * x * y + (A + 1) ^ 2 := by ring
                 _ ≤ (A + 1) ^ 4 := hm2_res
-            · -- Subcase 2c : d ≥ 2 and r ≥ 3
+            · -- Subcase 2c: d ≥ 2 and r ≥ 3
               have hr3 : 3 ≤ r := by omega
               let C := (A * x + d - 1) / d
               have hC_spec := ceil_div_spec (n := A * x) (d := d) hd1
@@ -1040,7 +1040,7 @@ private theorem nielsen_prod_bound (m : ℕ) (hm : 1 ≤ m) :
                   (X := X) (r := s + 1) (t := t) ht1 hA''1 hzs_ih
                 rwa [show s + 1 + t = r by omega] at hcomb
 
-/-! ### Couche 4 — Arithmétique de `σ`, récurrence externe et théorème de Nielsen -/
+/-! ### Layer 4 — Arithmetic of `σ`, outer induction, and Nielsen's theorem -/
 
 private theorem pred_mul_sigma_prime_pow {p : ℕ} (hp : p.Prime) (e : ℕ) :
     (p - 1) * σ 1 (p ^ e) + 1 = p ^ (e + 1) := by
@@ -1309,7 +1309,7 @@ private theorem nielsen_outer_induction {n : ℕ} (hodd : Odd n) (hperf : Nat.Pe
       have hB_pos : 1 ≤ partB n W Z := partB_pos hW_sub hZ_sub
       have hid := partition_ratio_identity hperf hUW hUZ hWZ hpart
       rcases lt_or_gt_of_ne hAneB with hAltB | hBltA
-      · -- Branche 1 : partA < partB
+      · -- Branch 1: partA < partB
         rw [min_eq_left (le_of_lt hAltB)]
         have hU_ineq : partB n W Z * (∏ p ∈ U, (p - 1)) ≤ partA n W Z * (∏ p ∈ U, p) := by
           have h1 : (∏ p ∈ U, (p - 1)) * (∏ p ∈ U, σ 1 (p ^ n.factorization p)) ≤
@@ -1447,7 +1447,7 @@ private theorem nielsen_outer_induction {n : ℕ} (hodd : Odd n) (hperf : Nat.Pe
           _ = (partA n W Z + 1) ^ (2 ^ r * 2 ^ (m - r)) := (pow_mul _ _ _).symm
           _ = (partA n W Z + 1) ^ (2 ^ m) := by
               rw [← pow_add, Nat.add_sub_of_le hr_le_m]
-      · -- Branche 2 : partB < partA
+      · -- Branch 2: partB < partA
         rw [min_eq_right (le_of_lt hBltA)]
         let f : ℕ → ℕ := fun p ↦ p ^ (n.factorization p + 1)
         have hW_ineq : partA n W Z * (∏ p ∈ W, (f p - 1)) ≤ partB n W Z * (∏ p ∈ W, f p) := by
@@ -1618,7 +1618,7 @@ private theorem nielsen_outer_induction {n : ℕ} (hodd : Odd n) (hperf : Nat.Pe
           _ = (partB n W Z + 1) ^ (2 ^ m) := by
               rw [← pow_add, Nat.add_sub_of_le hr_le_m]
 
-/-- **Théorème de Nielsen (2003)** : tout nombre parfait impair `n` vérifie
+/-- **Nielsen's Theorem (2003)**: every odd perfect number `n` satisfies
 `n < 2 ^ (4 ^ ω(n))`. -/
 theorem nielsen_upper_bound : NielsenUpperBoundStmt := by
   intro n hodd hperf
@@ -1636,7 +1636,7 @@ theorem nielsen_upper_bound : NielsenUpperBoundStmt := by
   have hpos : 0 < n := hperf.2
   omega
 
-/-- Décharge automatique de `AssumeNielsenUpperBound`. -/
+/-- Automatic discharge of `AssumeNielsenUpperBound`. -/
 instance : AssumeNielsenUpperBound := ⟨nielsen_upper_bound⟩
 
 end Assumptions.Proofs

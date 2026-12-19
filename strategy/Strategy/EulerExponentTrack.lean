@@ -4,16 +4,16 @@ public import Assumptions.ExternalConjectures
 public import Strategy.CanonicalForm
 
 /-!
-# Axe 1 — Exposant d'Euler (`α = 1` vs `α ≥ 5`), Nagell–Ljunggren et *abc* effectif
+# Track 1 — Euler Exponent (`α = 1` vs `α ≥ 5`), Nagell–Ljunggren and Effective *abc*
 
-Comme `α ≡ 1 [MOD 4]`, tout nombre parfait impair tombe dans l'un de deux régimes :
-- **Régime `α ≥ 5`** : sur le triplet *abc* `1 + 2 * (p - 1) * s * v ^ 2 = p ^ (α + 1)`,
-  le radical est majoré par `2 * p * (p - 1) * s * v ≈ p ^ 2 * √(2 * s * p ^ α)`.
-  Comme `α + 1 > 2 + α / 2` dès que `α ≥ 5`, la conjecture *abc* effective impose une
-  **minoration explicite de `s`** en fonction de `p ^ α`, éliminant le régime `s` petit
-  (et notamment `s = 1`, équation de Nagell–Ljunggren `σ(p ^ α) = 2 * v ^ 2`).
-- **Régime `α = 1`** : `p + 1 = 2 * s * v ^ 2`. Ce régime contient le *spoof* de Descartes
-  (`22021 + 1 = 2 * 91 * 11 ^ 2`) et constitue le principal verrou ouvert sur l'exposant d'Euler.
+Since `α ≡ 1 [MOD 4]`, every odd perfect number falls into one of two regimes:
+- **Regime `α ≥ 5`**: on the *abc* triple `1 + 2 * (p - 1) * s * v ^ 2 = p ^ (α + 1)`,
+  the radical is bounded above by `2 * p * (p - 1) * s * v ≈ p ^ 2 * √(2 * s * p ^ α)`.
+  Since `α + 1 > 2 + α / 2` whenever `α ≥ 5`, the effective *abc* conjecture forces an
+  **explicit lower bound on `s`** in terms of `p ^ α`, ruling out the small-`s` regime
+  (and in particular `s = 1`, the Nagell–Ljunggren equation `σ(p ^ α) = 2 * v ^ 2`).
+- **Regime `α = 1`**: `p + 1 = 2 * s * v ^ 2`. This regime contains Descartes's *spoof*
+  (`22021 + 1 = 2 * 91 * 11 ^ 2`) and constitutes the main open lock on the Euler exponent.
 -/
 
 public section
@@ -22,17 +22,17 @@ namespace Strategy
 
 open Assumptions
 
-/-- **[Niveau 1 — Jalon démontrable]** Aucun nombre parfait impair n'a simultanément `α ≥ 5`
-et `s = 1` (cas de l'équation de Nagell–Ljunggren `σ(p ^ α) = 2 * v ^ 2`). -/
+/-- **[Level 1 — Provable milestone]** No odd perfect number simultaneously has `α ≥ 5`
+and `s = 1` (the case of the Nagell–Ljunggren equation `σ(p ^ α) = 2 * v ^ 2`). -/
 abbrev GoalNoOddPerfectAlphaGeFiveSquarefreeOneStmt : Prop :=
   ∀ (n : ℕ) (P : OddPerfectParams n), 5 ≤ P.α → P.s ≠ 1
 
 class GoalNoOddPerfectAlphaGeFiveSquarefreeOne : Prop where
   out : GoalNoOddPerfectAlphaGeFiveSquarefreeOneStmt
 
-/-- **[Niveau 1 — Jalon démontrable sous `AssumeEffectiveABC K`]**
-L'application de la conjecture *abc* effective au triplet `1 + 2 * (p - 1) * s * v ^ 2 = p ^ (α + 1)`
-borne `p ^ (α + 1)` par `K(ε) * (2 * p * (p - 1) * s * v) ^ (1 + ε)`. -/
+/-- **[Level 1 — Provable milestone under `AssumeEffectiveABC K`]**
+Applying the effective *abc* conjecture to the triple `1 + 2 * (p - 1) * s * v ^ 2 = p ^ (α + 1)`
+bounds `p ^ (α + 1)` by `K(ε) * (2 * p * (p - 1) * s * v) ^ (1 + ε)`. -/
 abbrev GoalABCBoundOnEulerEquationStmt (K : ℝ → ℝ) : Prop :=
   EffectiveABCConjectureStmt K →
     ∀ (n : ℕ) (P : OddPerfectParams n) (ε : ℝ), 0 < ε →
@@ -42,10 +42,10 @@ abbrev GoalABCBoundOnEulerEquationStmt (K : ℝ → ℝ) : Prop :=
 class GoalABCBoundOnEulerEquation (K : ℝ → ℝ) : Prop where
   out : GoalABCBoundOnEulerEquationStmt K
 
-/-- **[Niveau 1 — Jalon démontrable sous `AssumeEffectiveABC K`]**
-Pour `α ≥ 5` et `ε = 1 / 6` (de sorte que `(1 + ε) * (α / 2 + 2) < α + 1`),
-*abc* effectif force une minoration de `s` en fonction de `p` et `α`, écartant le régime
-`α ≥ 5` à `s` petit. -/
+/-- **[Level 1 — Provable milestone under `AssumeEffectiveABC K`]**
+For `α ≥ 5` and `ε = 1 / 6` (so that `(1 + ε) * (α / 2 + 2) < α + 1`),
+effective *abc* forces a lower bound on `s` in terms of `p` and `α`, ruling out the
+`α ≥ 5` regime with small `s`. -/
 abbrev GoalABCLowerBoundOnSForAlphaGeFiveStmt (K : ℝ → ℝ) : Prop :=
   EffectiveABCConjectureStmt K →
     ∀ (n : ℕ) (P : OddPerfectParams n), 5 ≤ P.α →
@@ -55,15 +55,15 @@ abbrev GoalABCLowerBoundOnSForAlphaGeFiveStmt (K : ℝ → ℝ) : Prop :=
 class GoalABCLowerBoundOnSForAlphaGeFive (K : ℝ → ℝ) : Prop where
   out : GoalABCLowerBoundOnSForAlphaGeFiveStmt K
 
-/-- **[Niveau 2 — Verrou B]** Il n'existe aucun nombre parfait impair avec `α ≥ 5`. -/
+/-- **[Level 2 — Lock B]** There exists no odd perfect number with `α ≥ 5`. -/
 abbrev GoalNoOddPerfectAlphaGeFiveStmt : Prop :=
   ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n), 5 ≤ P.α → False
 
 class GoalNoOddPerfectAlphaGeFive : Prop where
   out : GoalNoOddPerfectAlphaGeFiveStmt
 
-/-- **[Niveau 2 — Verrou A]** Il n'existe aucun nombre parfait impair avec `α = 1`.
-(Cas critique qui contient le *spoof* de Descartes.) -/
+/-- **[Level 2 — Lock A]** There exists no odd perfect number with `α = 1`.
+(Critical case containing Descartes's *spoof*.) -/
 abbrev GoalNoOddPerfectAlphaOneStmt : Prop :=
   ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n), P.α = 1 → False
 

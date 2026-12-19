@@ -5,11 +5,11 @@ import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
-# Logarithme local par limite de puissances `(x ^ (p ^ n) - 1) / p ^ n`
+# Local logarithm via the power limit `(x ^ (p ^ n) - 1) / p ^ n`
 
-Portage en Lean `v4.37.0` + Mathlib `v4.37.0` de
-`OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Series.lean` du dépôt `openai/math`
-(commit `d8a83e95f2784780115951f4e26343f0de305676`, sous licence **Apache License 2.0**).
+Port to Lean `v4.37.0` + Mathlib `v4.37.0` of
+`OAI/NumberTheory/Transcendence/PadicLogarithms/Log/Series.lean` from the `openai/math` repository
+(commit `d8a83e95f2784780115951f4e26343f0de305676`, licensed under **Apache License 2.0**).
 -/
 
 noncomputable section
@@ -120,7 +120,7 @@ private lemma limit_series {x : K} (h : ‖x‖ < 1) :
   intro n
   rw [tsum_choose (pow_pos hp.out.pos n), Nat.cast_pow]
 
-/-- Série logarithmique locale sur le disque ouvert unité autour de `1`. -/
+/-- Local logarithmic series on the open unit disc around `1`. -/
 public def localLog {L : Type*} [NormedField L] (x : L) : L :=
   ∑' k : ℕ, (-1) ^ k * (x - 1) ^ (k + 1) / ((k : L) + 1)
 

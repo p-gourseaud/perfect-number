@@ -2,22 +2,22 @@ import OAI.NumberTheory.ABC.Main
 import OAI.NumberTheory.ABC.Effective.Main
 
 /-!
-# Pont de vérification de signatures : *abc* & *abc* effectif (`external/openai-math`)
+# Signature Verification Bridge: *abc* & effective *abc* (`external/openai-math`)
 
-Ce fichier vérifie dans le noyau Lean `v4.34.1` (via le harnais isolé `external/verify-abc/`
-ou `external/openai-math/lean`, Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`) que :
+This file verifies in the Lean `v4.34.1` kernel (via the isolated harness `external/verify-abc/`
+or `external/openai-math/lean`, Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`) that:
 
-1. `OAI.NumberTheory.ABC.radical` est **définitionnellement égal** à `Assumptions.radical`
+1. `OAI.NumberTheory.ABC.radical` is **definitionally equal** to `Assumptions.radical`
    (`assumptions/Assumptions/Helpers.lean`, L28–29).
-2. `OAI.NumberTheory.ABC.abc.variants.lt_constant_mul` implique
+2. `OAI.NumberTheory.ABC.abc.variants.lt_constant_mul` implies
    `Assumptions.ABCConjectureStmt` (`assumptions/Assumptions/ExternalConjectures.lean`, L28–31).
-3. `OAI.NumberTheory.ABC.Effective.explicit_abc_bound` implique
+3. `OAI.NumberTheory.ABC.Effective.explicit_abc_bound` implies
    `Assumptions.EffectiveABCConjectureStmt (fun ε ↦ (OAI.NumberTheory.ABC.Effective.cutoff ε : ℝ) + 1)`
    (`assumptions/Assumptions/ExternalConjectures.lean`, L38–41).
-4. Toutes les déclarations ci-dessus dépendent exclusivement des axiomes standards de Lean 4
+4. All declarations above depend exclusively on the standard Lean 4 axioms
    (`[propext, Classical.choice, Quot.sound]`).
 
-Usage depuis la racine du dépôt `perfect-number` (après build dans `external/verify-abc/`) :
+Usage from the root of the `perfect-number` repository (after building in `external/verify-abc/`):
 ```bash
 cd external/verify-abc
 lake env lean ../bridges/CheckABC.lean
@@ -26,28 +26,28 @@ lake env lean ../bridges/CheckABC.lean
 
 namespace ExternalBridge.ABC
 
-/-- Copie textuelle exacte de `Assumptions.radical` (`assumptions/Assumptions/Helpers.lean`). -/
+/-- Exact verbatim copy of `Assumptions.radical` (`assumptions/Assumptions/Helpers.lean`). -/
 def perfectNumberRadical (n : ℕ) : ℕ :=
   ∏ p ∈ n.primeFactors, p
 
-/-- Égalité définitionnelle entre notre `radical` et `OAI.NumberTheory.ABC.radical`. -/
+/-- Definitional equality between our `radical` and `OAI.NumberTheory.ABC.radical`. -/
 theorem radical_eq_oai (n : ℕ) :
     perfectNumberRadical n = OAI.NumberTheory.ABC.radical n :=
   rfl
 
-/-- Copie textuelle exacte de `Assumptions.ABCConjectureStmt`. -/
+/-- Exact verbatim copy of `Assumptions.ABCConjectureStmt`. -/
 abbrev PerfectNumber_ABCConjectureStmt : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ K : ℝ, 0 < K ∧
     ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b →
       (c : ℝ) < K * (perfectNumberRadical (a * b * c) : ℝ) ^ (1 + ε)
 
-/-- Copie textuelle exacte de `Assumptions.EffectiveABCConjectureStmt`. -/
+/-- Exact verbatim copy of `Assumptions.EffectiveABCConjectureStmt`. -/
 abbrev PerfectNumber_EffectiveABCConjectureStmt (K : ℝ → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → 0 < K ε ∧
     ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b →
       (c : ℝ) < K ε * (perfectNumberRadical (a * b * c) : ℝ) ^ (1 + ε)
 
-/-- Constante explicite stricte déduite de `OAI.NumberTheory.ABC.Effective.cutoff`. -/
+/-- Explicit strict constant deduced from `OAI.NumberTheory.ABC.Effective.cutoff`. -/
 noncomputable def effectiveK (ε : ℝ) : ℝ :=
   (OAI.NumberTheory.ABC.Effective.cutoff ε : ℝ) + 1
 
@@ -55,8 +55,8 @@ private lemma radical_pos_nat (n : ℕ) : 0 < perfectNumberRadical n := by
   unfold perfectNumberRadical
   exact Finset.prod_pos fun p hp ↦ (Nat.prime_of_mem_primeFactors hp).pos
 
-/-- Pont direct depuis `OAI.NumberTheory.ABC.Effective.explicit_abc_bound`
-vers `Assumptions.EffectiveABCConjectureStmt effectiveK`. -/
+/-- Direct bridge from `OAI.NumberTheory.ABC.Effective.explicit_abc_bound`
+to `Assumptions.EffectiveABCConjectureStmt effectiveK`. -/
 theorem bridge_effectiveABC :
     PerfectNumber_EffectiveABCConjectureStmt effectiveK := by
   intro ε hε
@@ -72,8 +72,8 @@ theorem bridge_effectiveABC :
     linarith
   exact lt_of_le_of_lt hle (mul_lt_mul_of_pos_right hlt hpow)
 
-/-- Pont direct depuis `OAI.NumberTheory.ABC.abc.variants.lt_constant_mul`
-vers `Assumptions.ABCConjectureStmt`. -/
+/-- Direct bridge from `OAI.NumberTheory.ABC.abc.variants.lt_constant_mul`
+to `Assumptions.ABCConjectureStmt`. -/
 theorem bridge_classicalABC : PerfectNumber_ABCConjectureStmt := by
   intro ε hε
   obtain ⟨K, hbound⟩ := OAI.NumberTheory.ABC.abc.variants.lt_constant_mul ε hε
@@ -112,7 +112,7 @@ theorem bridge_classicalABC : PerfectNumber_ABCConjectureStmt := by
     · exact absurd rfl hne
   exact hbound a b c ha hb hc hpair hadd
 
--- Vérification de pureté axiomatique dans le noyau Lean `v4.34.1`.
+-- Axiom-purity check in the Lean `v4.34.1` kernel.
 #print axioms OAI.NumberTheory.ABC.abc
 #print axioms OAI.NumberTheory.ABC.abc.variants.lt_constant_mul
 #print axioms OAI.NumberTheory.ABC.Effective.explicit_abc_bound
