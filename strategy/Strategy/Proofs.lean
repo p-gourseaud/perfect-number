@@ -74,3 +74,4 @@ public import Strategy.Proofs.LockCEoOneOmegaThreeMod3Eq2
 public import Strategy.Proofs.LockCEoOneOmegaThreeCompleteV10
 public import Strategy.Proofs.LockCEoOneOmegaThreeB5Bounds
 public import Strategy.Proofs.LockCEoOneOmegaThreeB5Complete
+public import Strategy.Proofs.LockCOmegaThreeEoFourComplete
