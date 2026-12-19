@@ -59,3 +59,5 @@ public import Strategy.Proofs.AssemblyStatusV7
 public import Strategy.Proofs.LockCEoOneDeep
 public import Strategy.Proofs.RadicalRegimeTightV4
 public import Strategy.Proofs.RadicalRegimeTightV4Close
+public import Strategy.Proofs.LockBGeneralAlphaDeep
+public import Strategy.Proofs.LockCEoOneAllKComplete
