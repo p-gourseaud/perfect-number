@@ -1,0 +1,12 @@
+ M PROGRESS.md
+ M state/backlog.md
+?? checkpoints/sprint_46_20261219_0533/
+?? proofs_or_notes/scripts/sprint_46_trackB_deep_test.py
+?? proofs_or_notes/scripts/sprint_46_trackB_exact_verify.py
+?? proofs_or_notes/scripts/sprint_46_trackB_omega3_audit.py
+?? proofs_or_notes/scripts/sprint_46_trackB_scout.py
+?? proofs_or_notes/scripts/sprint_46_trackB_t28_lean_probe.py
+?? proofs_or_notes/scripts/sprint_46_trackB_test2.py
+?? proofs_or_notes/scripts/sprint_46_trackB_test3.py
+?? reports/sprint_46_blockers.md
+?? reports/sprint_46_progress.md
