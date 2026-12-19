@@ -3,7 +3,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Set.Finite.Basic
 public import Assumptions.ExternalConjectures
-public import Strategy.Proofs.AssemblyStatusV10
+public import Strategy.CanonicalForm
+public import Strategy.Proofs.ResidualLocksTight
 
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Nat.ModEq
@@ -1000,68 +1001,7 @@ theorem alpha_one_omega_three_q0_max_e0_four_complete_abc
           Nat.le_of_dvd hstruct.1 hphi3_dvd_g
         omega
 
-/-! ### Thm 4 : Pont ZERO-coût `AssemblyStatusV10` (`e₀ = 4, q₀ = q_max` éliminé!) -/
-
-/-- **[T28a — Thm 4 : Pont ZERO-coût `AssemblyStatusV10` (`e₀ = 4, q₀ = q_max` éliminé)]** :
-Sur `ResLockCOmegaGe3G1V10` et `ResLockCOmegaGe3GGt1V10`, dès que `9 ^ 21 * M₀ ^ 33 ≤ R`
-(déjà présent dans `hR_v10`), `ω(P.index) = 3 ∧ q₀ = q_max ⇒ P.m.factorization q₀ ≠ 4`. -/
-theorem assembly_v10_e0_four_q0_max_bridge
-    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
-    (R K_d M M₀ : ℕ)
-    (hM₀ : K (1 / 24) < (M₀ : ℝ))
-    (hR : 9 ^ 21 * M₀ ^ 33 ≤ R)
-    {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
-    (ResLockCOmegaGe3G1V10 R K_d M n P q₀ →
-      omega P.index = 3 → (∀ q ∈ P.index.primeFactors, q ≤ q₀) → P.m.factorization q₀ ≠ 4) ∧
-    (ResLockCOmegaGe3GGt1V10 R K_d M n P q₀ →
-      omega P.index = 3 → (∀ q ∈ P.index.primeFactors, q ≤ q₀) → P.m.factorization q₀ ≠ 4) := by
-  have hK_pos : 0 < K (1 / 24) := (hABC (1 / 24) (by norm_num)).1
-  have hM0_ge1 : 1 ≤ M₀ := Nat.cast_pos.mp (lt_trans hK_pos hM₀)
-  have hM0_r1 : (1 : ℝ) ≤ (M₀ : ℝ) := by exact_mod_cast hM0_ge1
-  have hM0_max : max (K (1 / 24)) 1 ≤ (M₀ : ℝ) := max_le hM₀.le hM0_r1
-  have hbd_le_R : (9 ^ 21 : ℝ) * (max (K (1 / 24)) 1) ^ 29 ≤ (R : ℝ) := by
-    calc (9 ^ 21 : ℝ) * (max (K (1 / 24)) 1) ^ 29
-        ≤ (9 ^ 21 : ℝ) * (M₀ : ℝ) ^ 29 :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hM0_max 29) (by positivity)
-      _ ≤ (9 ^ 21 : ℝ) * (M₀ : ℝ) ^ 33 :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hM0_r1 (by decide)) (by positivity)
-      _ = ((9 ^ 21 * M₀ ^ 33 : ℕ) : ℝ) := by rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_pow]; norm_num
-      _ ≤ (R : ℝ) := by exact_mod_cast hR
-  have hcore : P.α = 1 → R < radical P.index → omega P.index = 3 →
-      q₀ ∈ P.m.primeFactors → P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) →
-      (∀ q ∈ P.index.primeFactors, q ≤ q₀) → P.m.factorization q₀ ≠ 4 := by
-    intro hα1 hRlt hω3 hq₀ hp_dvd hq₀_max he4
-    have hq₀_d : q₀ ∈ P.index.primeFactors := q0_mem_index_pf_t28m1 hodd P hα1 hq₀ hp_dvd
-    have hcard_er : (P.index.primeFactors.erase q₀).card = 2 := by
-      rw [Finset.card_erase_of_mem hq₀_d]; unfold omega at hω3; omega
-    obtain ⟨a, b, hab_ne, hpair⟩ := Finset.card_eq_two.mp hcard_er
-    have hpf_ab : P.index.primeFactors = {a, b, q₀} := by
-      rw [← Finset.insert_erase hq₀_d, hpair]
-      ext x; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
-    have ha_lt : a < q₀ := by
-      have ha_er : a ∈ P.index.primeFactors.erase q₀ := by rw [hpair]; simp
-      exact lt_of_le_of_ne (hq₀_max a (Finset.mem_erase.mp ha_er).2) (Finset.mem_erase.mp ha_er).1
-    have hb_lt : b < q₀ := by
-      have hb_er : b ∈ P.index.primeFactors.erase q₀ := by rw [hpair]; simp
-      exact lt_of_le_of_ne (hq₀_max b (Finset.mem_erase.mp hb_er).2) (Finset.mem_erase.mp hb_er).1
-    have hrad_lt : (radical P.index : ℝ) < (9 ^ 21 : ℝ) * (max (K (1 / 24)) 1) ^ 29 := by
-      rcases lt_or_gt_of_ne hab_ne with hab | hba
-      · exact alpha_one_omega_three_q0_max_e0_four_complete_abc K hABC hodd hperf P hα1
-          hab hb_lt hpf_ab hq₀ hp_dvd he4
-      · have hpf_ba : P.index.primeFactors = {b, a, q₀} := by
-          rw [hpf_ab]; ext x; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
-        exact alpha_one_omega_three_q0_max_e0_four_complete_abc K hABC hodd hperf P hα1
-          hba ha_lt hpf_ba hq₀ hp_dvd he4
-    have hRlt_r : (R : ℝ) < (radical P.index : ℝ) := by exact_mod_cast hRlt
-    linarith
-  exact ⟨fun hG1 hω3 hmax ↦
-    let hv5 := hG1.1.1.1.1.1
-    hcore hv5.1 hv5.2.2.1 hω3 hv5.2.2.2.2.2.2.2.2.1 hv5.2.2.2.2.2.2.2.2.2.1 hmax,
-    fun hGt1 hω3 hmax ↦
-    let hv5 := hGt1.1.1.1.1.1
-    hcore hv5.1 hv5.2.2.1 hω3 hv5.2.2.2.2.2.2.2.2.1 hv5.2.2.2.2.2.2.2.2.2.1 hmax⟩
-
-/-! ### Thm 5 & 6 : Finitude 4-variantes *abc* & Filtre anti-*spoof* (`T28a`) -/
+/-! ### Thm 4 & 5 : Finitude 4-variantes *abc* & Filtre anti-*spoof* (`T28a`) -/
 
 private theorem exists_effective_abc_of_abc_t28a (hABC : ABCConjectureStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by

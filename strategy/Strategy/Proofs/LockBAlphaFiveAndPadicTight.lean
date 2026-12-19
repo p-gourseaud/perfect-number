@@ -5,7 +5,6 @@ public import Strategy.Proofs.LockBTightBounds
 public import Strategy.Proofs.LockCOmegaGeThreeDeep
 public import Strategy.Proofs.CyclotomicValuations
 public import Strategy.Proofs.EisensteinDescent
-public import Strategy.Proofs.LogBounds
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.NormNum.Prime
@@ -40,7 +39,7 @@ public section
 namespace Strategy.Proofs
 
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
-open scoped sigma Strategy.Proofs.LogBounds
+open scoped sigma
 
 /-! ### Bloc 0 — Auxiliaires privés (`_lb5`) -/
 

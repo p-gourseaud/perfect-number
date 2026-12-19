@@ -75,28 +75,6 @@ theorem no_odd_perfect_of_omega_le_nine
   have hle : omega n ≤ 9 := hUpper n hodd hperf
   omega
 
-/-- **Réduction 4 (Axe 4 — Contradiction sur le radical `rad(N)` via Luca–Pomerance + *abc*)** :
-Si `LucaPomeranceRadicalStmt` (`8 * n < rad(n) ^ 3` pour `n ≥ N₀`) et
-`GoalGlobalRadicalUpperBoundStmt` (`rad(n) ^ 3 ≤ 8 * n` pour `n ≥ M₀`) tiennent simultanément,
-alors tout nombre parfait impair est borné par `max N₀ M₀`, et une élimination finie sous cette
-borne conclut `OddPerfectTarget`. -/
-theorem no_odd_perfect_of_radical_contradiction
-    (hLP : LucaPomeranceRadicalStmt)
-    (hUpper : GoalGlobalRadicalUpperBoundStmt)
-    (hFin : ∀ B : ℕ, GoalNoOddPerfectBelowStmt B) :
-    OddPerfectTarget := by
-  intro n hodd hperf
-  obtain ⟨N₀, hN₀⟩ := hLP
-  obtain ⟨M₀, hM₀⟩ := hUpper
-  let B := max N₀ M₀
-  by_cases hlt : n < B
-  · exact hFin B n hlt hodd hperf
-  · have hgeN : N₀ ≤ n := le_trans (le_max_left N₀ M₀) (Nat.le_of_not_lt hlt)
-    have hgeM : M₀ ≤ n := le_trans (le_max_right N₀ M₀) (Nat.le_of_not_lt hlt)
-    have h1 : 8 * n < (radical n) ^ 3 := hN₀ n hgeN hodd hperf
-    have h2 : (radical n) ^ 3 ≤ 8 * n := hM₀ n hgeM hodd hperf
-    omega
-
 /-- **Corollaire (lien direct avec `OchemRaoLowerBoundStmt`)** :
 `OchemRaoLowerBoundStmt` (`10 ^ 1500 < n`) décharge immédiatement `GoalNoOddPerfectBelowStmt (10 ^ 1500)`. -/
 theorem no_odd_perfect_below_10_pow_1500 (hOR : OchemRaoLowerBoundStmt) :
@@ -136,21 +114,6 @@ theorem no_odd_perfect_alpha_one_of_dris_and_narrow_band
           _ = P.s * P.u * P.v := by ring
       omega
     exact hSmall n hodd hperf P hp_lt_m
-
-/-- **Réduction 6 (Axe 5.1 — Voie *abc* multi-composantes + GRH vers `OddPerfect`)** :
-Sous *abc* effectif (`EffectiveABCConjectureStmt K`), GRH (`GeneralizedRiemannHypothesisStmt`),
-le contrôle du chevauchement des degrés entrants (`GoalBoundedInDegreeOverlapStmt K`),
-`LucaPomeranceRadicalStmt` et l'élimination finie sous toute borne explicite, on conclut
-formellement `OddPerfectTarget`. -/
-theorem no_odd_perfect_of_multicomponent_abc_overlap
-    (K : ℝ → ℝ)
-    (hABC : EffectiveABCConjectureStmt K)
-    (hGRH : GeneralizedRiemannHypothesisStmt)
-    (hOverlap : GoalBoundedInDegreeOverlapStmt K)
-    (hLP : LucaPomeranceRadicalStmt)
-    (hFin : ∀ B : ℕ, GoalNoOddPerfectBelowStmt B) :
-    OddPerfectTarget :=
-  no_odd_perfect_of_radical_contradiction hLP (hOverlap hABC hGRH) hFin
 
 /-- **Réduction 7 (Générique — Élimination par borne effective)** :
 Dès que tout nombre parfait impair vérifie une majoration effective `n < B` et que

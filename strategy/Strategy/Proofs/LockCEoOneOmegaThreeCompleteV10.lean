@@ -2,7 +2,9 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Assumptions.ExternalConjectures
-public import Strategy.Proofs.AssemblyStatusV10
+public import Strategy.CanonicalForm
+public import Strategy.Proofs.RadicalAndSpoof
+public import Strategy.Proofs.ResidualLocksTight
 
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Nat.ModEq
@@ -1334,151 +1336,7 @@ theorem alpha_one_omega_three_e0_one_mod3_eq1_four_splits_n480_abc
     exact b4_split_n480_t26c K hABC hodd P hα1 hq₀_m hp_dvd hpf hne01 hne03 hne13
       hq₀_p hq₀_odd hq₁_p he₁ hd_m2 hm_n hrad_eq hsub_of hc₁_le hσ1_eq hσ3_eq hVp1
 
-/-! ### Pont maître `AssemblyStatusV10` (ZERO coût `R`/`B`) & Anti-*spoof* -/
-
-/-- **[V10 Bridge — paramétré par Part A (`g = 1 ∨ q₀ % 3 = 2`)]** :
-Démontre la compatibilité exacte avec `AssemblyStatusV10.lean` (`ResLockCOmegaGe3G1V10` &
-`ResLockCOmegaGe3GGt1V10`) à coût **NUL** sur `R` et `B` (`M₄₈₀ ^ 745 ≤ R` déjà présent). -/
-theorem assembly_v10_e0_one_omega_three_bridge_of_partA
-    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
-    (hPartA : ∀ {n q₀ : ℕ}, Odd n → Nat.Perfect n → ∀ P : OddPerfectParams n,
-      P.α = 1 → omega P.index = 3 → q₀ ∈ P.m.primeFactors →
-      P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) → P.m.factorization q₀ = 1 →
-      (eulerGeneratorCofactor P q₀ = 1 ∨ q₀ % 3 = 2) →
-      (radical P.index : ℝ) < K (1 / (480 : ℝ)) ^ 107)
-    (R K_d M M₄₈₀ : ℕ)
-    (hM₄₈₀ : max (K (1 / (480 : ℝ))) 1 ≤ (M₄₈₀ : ℝ))
-    (hR : M₄₈₀ ^ 745 ≤ R)
-    {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
-    (ResLockCOmegaGe3G1V10 R K_d M n P q₀ →
-      (P.m.factorization q₀ = 1 → 4 ≤ omega P.index) ∧
-      (omega P.index = 3 → 2 ≤ P.m.factorization q₀)) ∧
-    (ResLockCOmegaGe3GGt1V10 R K_d M n P q₀ →
-      omega P.index = 3 → P.m.factorization q₀ = 1 →
-      q₀ % 3 = 1 ∧ 3 ∣ eulerGeneratorCofactor P q₀ ∧ 3 ∈ P.index.primeFactors ∧
-      (σ 1 (3 ^ (2 * P.m.factorization 3))).factorization q₀ = 0 ∧
-      (∃ q₁ ∈ P.index.primeFactors, q₁ ≠ q₀ ∧ q₁ ≠ 3 ∧
-        (σ 1 (q₁ ^ (2 * P.m.factorization q₁))).factorization q₀ = 1) ∧
-      (∑ r ∈ P.m.primeFactors \ P.index.primeFactors,
-        (σ 1 (r ^ (2 * P.m.factorization r))).factorization q₀) = 1) := by
-  have hK10 := ten_lt_K_480_e1o3 K hABC
-  have hM1 : (1 : ℝ) ≤ (M₄₈₀ : ℝ) := le_trans (le_max_right _ _) hM₄₈₀
-  have hK107_le_R : K (1 / (480 : ℝ)) ^ 107 ≤ (R : ℝ) := by
-    calc K (1 / (480 : ℝ)) ^ 107 ≤ (max (K (1 / (480 : ℝ))) 1) ^ 107 :=
-          pow_le_pow_left₀ (by linarith) (le_max_left _ _) 107
-      _ ≤ (M₄₈₀ : ℝ) ^ 107 := pow_le_pow_left₀ (by positivity) hM₄₈₀ 107
-      _ ≤ (M₄₈₀ : ℝ) ^ 745 := pow_le_pow_right₀ hM1 (by decide)
-      _ = ((M₄₈₀ ^ 745 : ℕ) : ℝ) := by push_cast; rfl
-      _ ≤ (R : ℝ) := by exact_mod_cast hR
-  refine ⟨fun hG1 ↦ ?_, fun hGt1 hω3 he0 ↦ ?_⟩
-  · have hv5 : ResLockCOmegaGe3G1V5 R K_d M n P q₀ := hG1.1.1.1.1.1
-    have hα1 : P.α = 1 := hv5.1
-    have hRlt : R < radical P.index := hv5.2.2.1
-    have hω_ge3 : 3 ≤ omega P.index := hv5.2.2.2.1
-    have hq₀_m : q₀ ∈ P.m.primeFactors := hv5.2.2.2.2.2.2.2.2.1
-    have hp_dvd : P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) := hv5.2.2.2.2.2.2.2.2.2.1
-    have hg1 : eulerGeneratorCofactor P q₀ = 1 := hv5.2.2.2.2.2.2.2.2.2.2.1
-    have hcontra : omega P.index = 3 → P.m.factorization q₀ = 1 → False := fun hω3 he0 ↦ by
-      have hrad := hPartA hodd hperf P hα1 hω3 hq₀_m hp_dvd he0 (Or.inl hg1)
-      have hRltR : (R : ℝ) < (radical P.index : ℝ) := by exact_mod_cast hRlt
-      linarith
-    refine ⟨fun he0 ↦ by by_contra hlt; exact hcontra (by omega) he0, fun hω3 ↦ ?_⟩
-    have hq₀_p : q₀.Prime := Nat.prime_of_mem_primeFactors hq₀_m
-    have he_ge1 : 1 ≤ P.m.factorization q₀ :=
-      (hq₀_p.dvd_iff_one_le_factorization (m_pos_e1o3 P).ne').mp (Nat.dvd_of_mem_primeFactors hq₀_m)
-    by_contra hlt2; exact hcontra hω3 (by omega)
-  · have hv5 : ResLockCOmegaGe3GGt1V5 R K_d M n P q₀ := hGt1.1.1.1.1.1
-    have hα1 : P.α = 1 := hv5.1
-    have hRlt : R < radical P.index := hv5.2.2.1
-    have hq₀_m : q₀ ∈ P.m.primeFactors := hv5.2.2.2.2.2.2.2.2.1
-    have hp_dvd : P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) := hv5.2.2.2.2.2.2.2.2.2.1
-    have hg_gt1 : 1 < eulerGeneratorCofactor P q₀ := hv5.2.2.2.2.2.2.2.2.2.2.1
-    have hq₀_p : q₀.Prime := Nat.prime_of_mem_primeFactors hq₀_m
-    have hne3 : q₀ ≠ 3 := fun h3 ↦ by
-      have hg1 := (alpha_one_e0_one_all_g_pure_v_val_sum_le_one hodd hperf P hα1 hq₀_m hp_dvd he0).2.2.2.2 h3
-      omega
-    have hmod_ne2 : q₀ % 3 ≠ 2 := fun h2 ↦ by
-      have hrad := hPartA hodd hperf P hα1 hω3 hq₀_m hp_dvd he0 (Or.inr h2)
-      have hRltR : (R : ℝ) < (radical P.index : ℝ) := by exact_mod_cast hRlt
-      linarith
-    have hq₀_mod3 : q₀ % 3 = 1 := by
-      have h3nd : ¬ 3 ∣ q₀ := fun h3 ↦ hne3 ((hq₀_p.eq_one_or_self_of_dvd 3 h3).resolve_left (by decide)).symm
-      have : q₀ % 3 ≠ 0 := fun hz ↦ h3nd (Nat.dvd_of_mod_eq_zero hz)
-      omega
-    have hstruct := alpha_one_euler_generator_cofactor_structure n hodd hperf P hα1 q₀ hq₀_m hp_dvd
-    have hpg : eulerGeneratorCofactor P q₀ * P.p = q₀ ^ 2 + q₀ + 1 := by
-      have h := hstruct.2.1
-      rw [he0, mul_one, sigma_one_prime_pow hq₀_p] at h
-      simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, pow_one] at h
-      linarith
-    have h3_dvd_g : 3 ∣ eulerGeneratorCofactor P q₀ := by
-      have h3_phi : 3 ∣ q₀ ^ 2 + q₀ + 1 := by
-        apply Nat.dvd_of_mod_eq_zero
-        have hm : (q₀ ^ 2 + q₀ + 1) % 3 = ((q₀ % 3) ^ 2 + (q₀ % 3) + 1) % 3 := by
-          simp only [sq, Nat.add_mod, Nat.mul_mod, Nat.mod_mod]
-        rw [hm, hq₀_mod3]; decide
-      rw [← hpg] at h3_phi
-      rcases Nat.prime_three.dvd_mul.mp h3_phi with hg3 | hp3
-      · exact hg3
-      · exfalso
-        have hp_eq3 : P.p = 3 := (P.hp_prime.eq_one_or_self_of_dvd 3 hp3).resolve_left (by decide) |>.symm
-        have := P.hp4; omega
-    have h3_d : 3 ∈ P.index.primeFactors :=
-      Nat.mem_primeFactors.mpr ⟨Nat.prime_three, dvd_trans h3_dvd_g hstruct.2.2.2.2.2.1, (index_pos_e1o3 P).ne'⟩
-    have hq₀_d : q₀ ∈ P.index.primeFactors := by
-      have hT17 := alpha_one_e0_one_v_index_eq_two hodd hperf P hα1 hq₀_m hp_dvd he0
-      exact Nat.mem_primeFactors.mpr
-        ⟨hq₀_p, (hq₀_p.dvd_iff_one_le_factorization (index_pos_e1o3 P).ne').mpr (by omega), (index_pos_e1o3 P).ne'⟩
-    have hcard_er : ((P.index.primeFactors.erase q₀).erase 3).card = 1 := by
-      have h3_er : 3 ∈ P.index.primeFactors.erase q₀ := Finset.mem_erase.mpr ⟨hne3.symm, h3_d⟩
-      rw [Finset.card_erase_of_mem h3_er, Finset.card_erase_of_mem hq₀_d]
-      unfold omega at hω3; omega
-    obtain ⟨q₁, hq₁_eq⟩ := Finset.card_eq_one.mp hcard_er
-    have hq₁_mem_er : q₁ ∈ (P.index.primeFactors.erase q₀).erase 3 := by rw [hq₁_eq]; simp
-    have hne13 : q₁ ≠ 3 := (Finset.mem_erase.mp hq₁_mem_er).1
-    have hq₁_er0 : q₁ ∈ P.index.primeFactors.erase q₀ := (Finset.mem_erase.mp hq₁_mem_er).2
-    have hne10 : q₁ ≠ q₀ := (Finset.mem_erase.mp hq₁_er0).1
-    have hq₁_d : q₁ ∈ P.index.primeFactors := (Finset.mem_erase.mp hq₁_er0).2
-    have hpf : P.index.primeFactors = {q₀, q₁, 3} := by
-      have h3_er : 3 ∈ P.index.primeFactors.erase q₀ := Finset.mem_erase.mpr ⟨hne3.symm, h3_d⟩
-      have h1 : P.index.primeFactors.erase q₀ = insert 3 {q₁} := by
-        rw [← hq₁_eq, Finset.insert_erase h3_er]
-      rw [← Finset.insert_erase hq₀_d, h1]
-      ext x; simp [or_comm]
-    have hB5 : (σ 1 (3 ^ (2 * P.m.factorization 3))).factorization q₀ = 0 ∧
-        (σ 1 (q₁ ^ (2 * P.m.factorization q₁))).factorization q₀ = 1 ∧
-        (∑ r ∈ P.m.primeFactors \ P.index.primeFactors,
-          (σ 1 (r ^ (2 * P.m.factorization r))).factorization q₀) = 1 := by
-      by_contra hnot_B5
-      have hrad := alpha_one_omega_three_e0_one_mod3_eq1_four_splits_n480_abc K hABC hodd hperf P
-        hα1 hq₀_m hp_dvd he0 hpf hne10.symm hne3 hne13 hnot_B5
-      have hRltR : (R : ℝ) < (radical P.index : ℝ) := by exact_mod_cast hRlt
-      linarith
-    exact ⟨hq₀_mod3, h3_dvd_g, h3_d, hB5.1, ⟨q₁, hq₁_d, hne10, hne13, hB5.2.1⟩, hB5.2.2⟩
-
-/-- **[V10 Bridge spécialisé (`T26b + T26c`)]** : ferme `100 %` de `(g = 1 ∨ q₀ % 3 = 2)`
-et `4/5` scissions `B1–B4` de `q₀ % 3 = 1` à coût **NUL** sur `R` et `B`, isolant `B5`. -/
-theorem assembly_v10_e0_one_omega_three_bridge
-    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (R K_d M M₄₈₀ : ℕ)
-    (hM₄₈₀ : max (K (1 / (480 : ℝ))) 1 ≤ (M₄₈₀ : ℝ)) (hR : M₄₈₀ ^ 745 ≤ R)
-    {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
-    (ResLockCOmegaGe3G1V10 R K_d M n P q₀ →
-      (P.m.factorization q₀ = 1 → 4 ≤ omega P.index) ∧
-      (omega P.index = 3 → 2 ≤ P.m.factorization q₀)) ∧
-    (ResLockCOmegaGe3GGt1V10 R K_d M n P q₀ →
-      omega P.index = 3 → P.m.factorization q₀ = 1 →
-      q₀ % 3 = 1 ∧ 3 ∣ eulerGeneratorCofactor P q₀ ∧ 3 ∈ P.index.primeFactors ∧
-      (σ 1 (3 ^ (2 * P.m.factorization 3))).factorization q₀ = 0 ∧
-      (∃ q₁ ∈ P.index.primeFactors, q₁ ≠ q₀ ∧ q₁ ≠ 3 ∧
-        (σ 1 (q₁ ^ (2 * P.m.factorization q₁))).factorization q₀ = 1) ∧
-      (∑ r ∈ P.m.primeFactors \ P.index.primeFactors,
-        (σ 1 (r ^ (2 * P.m.factorization r))).factorization q₀) = 1) :=
-  assembly_v10_e0_one_omega_three_bridge_of_partA K hABC
-    (fun hodd hperf P hα1 hω3 hq₀_m hp_dvd he0 hcond ↦
-      alpha_one_omega_three_e0_one_mod3_eq2_or_g1_complete_n480_abc K hABC hodd hperf P hα1 hω3 hq₀_m hp_dvd he0 hcond)
-    R K_d M M₄₈₀ hM₄₈₀ hR hodd hperf P
-
-/-- **[Filtre anti-*spoof* & témoins `T26` v10 (`100 % ℕ`)]** :
+/-- **[Filtre anti-*spoof* & témoins `T26` (`100 % ℕ`)]** :
 Certifie `descartesSpoof` (`198585576189`, `¬ Prime 22021`, `¬ Perfect`), les témoins Part A
 (`31^2 + 31 + 1 = 3 * 331`, `¬ Prime 993`), et la famille `B5` (`13^2 + 13 + 1 = 3 * 61`, `σ(3^4) = 11^2`). -/
 theorem descartesSpoof_t26_v10_filter :
@@ -1487,8 +1345,8 @@ theorem descartesSpoof_t26_v10_filter :
     (31 ^ 2 + 31 + 1 = 3 * 331 ∧ ¬ Nat.Prime 993) ∧
     (Nat.Prime 13 ∧ Nat.Prime 61 ∧ 61 % 3 = 1 ∧ 13 ^ 2 + 13 + 1 = 3 * 61 ∧ 2 * 13 + 1 = 3 ^ 3 ∧ 4 * 61 = 3 ^ 5 + 1) ∧
     (Nat.Prime 11 ∧ σ 1 (3 ^ 4) = 11 ^ 2) := by
-  have hsp := descartesSpoof_assembly_status_v10_filter.1.1.1.1.1
-  refine ⟨⟨hsp.1, hsp.2.1, hsp.2.2.1⟩,
+  refine ⟨⟨by unfold descartesSpoof spoofValue; norm_num,
+      by norm_num, descartesSpoof_true_radical_eq_and_not_perfect.2⟩,
     ⟨by decide, by norm_num⟩,
     ⟨by norm_num, by norm_num, by decide, by decide, by decide, by decide⟩,
     ⟨by norm_num, by rw [sigma_one_prime_pow Nat.prime_three]; decide⟩⟩

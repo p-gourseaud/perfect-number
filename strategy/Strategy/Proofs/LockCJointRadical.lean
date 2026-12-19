@@ -6,7 +6,6 @@ public import Mathlib.Data.Set.Finite.Basic
 public import Assumptions.ExternalConjectures
 public import Strategy.CanonicalForm
 public import Strategy.Proofs.CanonicalForm
-public import Strategy.Proofs.LogBounds
 
 /-!
 # Percée Verrou C via la borne de radical joint (`JointRadicalBoundStmt`)

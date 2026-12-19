@@ -3,7 +3,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Set.Finite.Basic
 public import Assumptions.ExternalConjectures
-public import Strategy.Proofs.AssemblyStatusV10
+public import Strategy.CanonicalForm
+public import Strategy.Proofs.ResidualLocksTight
 
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Nat.ModEq
@@ -2048,52 +2049,7 @@ theorem alpha_one_omega_three_e0_four_all_q0_complete_abc
             heb_pos hu_pos ha₀_pos hab_pos hg_pos (by omega) hgbab hua
             hσb_eq hσ3_eq hpg hdich.1 hdich_pair hg_supp hg_eq
 
-/-! ### Tranche 4 — Pont ZERO-coût `AssemblyStatusV10`, Finitude 4-variantes & Anti-*spoof* -/
-
-/-- **[T29a — Thm 10 : Pont ZERO-coût `AssemblyStatusV10` (`e₀ ≠ 4` sur TOUT `ω(d) = 3`)]** :
-Sur `ResLockCOmegaGe3G1V10` et `ResLockCOmegaGe3GGt1V10`, dès que
-`max (9 ^ 21 * M₀ ^ 33) (M₉₆ ^ 169) ≤ R` (déjà garanti par `hR_v10`),
-`omega P.index = 3 → P.m.factorization q₀ ≠ 4` (**sans** l'hypothèse `q₀ = q_max` !). -/
-theorem assembly_v10_e0_four_all_q0_bridge
-    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
-    (R K_d M M₀ M₉₆ : ℕ)
-    (hM₀ : K (1 / 24) < (M₀ : ℝ))
-    (hM₉₆ : max (K (1 / 96)) 1 ≤ (M₉₆ : ℝ))
-    (hR : max (9 ^ 21 * M₀ ^ 33) (M₉₆ ^ 169) ≤ R)
-    {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
-    (ResLockCOmegaGe3G1V10 R K_d M n P q₀ →
-      omega P.index = 3 → P.m.factorization q₀ ≠ 4) ∧
-    (ResLockCOmegaGe3GGt1V10 R K_d M n P q₀ →
-      omega P.index = 3 → P.m.factorization q₀ ≠ 4) := by
-  have hK_pos : 0 < K (1 / 24) := (hABC (1 / 24) (by norm_num)).1
-  have hM0_ge1 : 1 ≤ M₀ := Nat.cast_pos.mp (lt_trans hK_pos hM₀)
-  have hM0_r1 : (1 : ℝ) ≤ (M₀ : ℝ) := by exact_mod_cast hM0_ge1
-  have hM0_max : max (K (1 / 24)) 1 ≤ (M₀ : ℝ) := max_le hM₀.le hM0_r1
-  have hbd_le_R : max ((9 ^ 21 : ℝ) * (max (K (1 / 24)) 1) ^ 33) ((max (K (1 / 96)) 1) ^ 169) ≤ (R : ℝ) := by
-    refine max_le ?_ ?_
-    · calc (9 ^ 21 : ℝ) * (max (K (1 / 24)) 1) ^ 33
-          ≤ (9 ^ 21 : ℝ) * (M₀ : ℝ) ^ 33 :=
-            mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hM0_max 33) (by positivity)
-        _ = ((9 ^ 21 * M₀ ^ 33 : ℕ) : ℝ) := by
-            rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_pow]; norm_num
-        _ ≤ (R : ℝ) := by exact_mod_cast le_trans (le_max_left _ _) hR
-    · calc (max (K (1 / 96)) 1) ^ 169
-          ≤ (M₉₆ : ℝ) ^ 169 := pow_le_pow_left₀ (by positivity) hM₉₆ 169
-        _ = ((M₉₆ ^ 169 : ℕ) : ℝ) := by push_cast; rfl
-        _ ≤ (R : ℝ) := by exact_mod_cast le_trans (le_max_right _ _) hR
-  have hcore : P.α = 1 → R < radical P.index → omega P.index = 3 →
-      q₀ ∈ P.m.primeFactors → P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) →
-      P.m.factorization q₀ ≠ 4 := fun hα1 hRlt hω3 hq₀ hp_dvd he4 ↦ by
-    have hrad := alpha_one_omega_three_e0_four_all_q0_complete_abc
-      K hABC hodd hperf P hα1 hω3 hq₀ hp_dvd he4
-    have hRlt_r : (R : ℝ) < (radical P.index : ℝ) := by exact_mod_cast hRlt
-    linarith
-  exact ⟨fun hG1 hω3 ↦
-    let hv5 := hG1.1.1.1.1.1
-    hcore hv5.1 hv5.2.2.1 hω3 hv5.2.2.2.2.2.2.2.2.1 hv5.2.2.2.2.2.2.2.2.2.1,
-    fun hGt1 hω3 ↦
-    let hv5 := hGt1.1.1.1.1.1
-    hcore hv5.1 hv5.2.2.1 hω3 hv5.2.2.2.2.2.2.2.2.1 hv5.2.2.2.2.2.2.2.2.2.1⟩
+/-! ### Tranche 4 — Finitude 4-variantes & Anti-*spoof* -/
 
 private theorem exists_effective_abc_of_abc_t29a (hABC : ABCConjectureStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by

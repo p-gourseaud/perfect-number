@@ -2,7 +2,8 @@ module
 
 public import Mathlib.Data.Set.Finite.Basic
 public import Assumptions.Proofs.Silverman
-public import Strategy.Proofs.AssemblyStatus
+public import Assumptions.Proofs.Nielsen
+public import Strategy.Proofs.SmallEulerPowerBounds
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.NormNum.Prime
 
@@ -49,6 +50,52 @@ open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
 /-! ### Bloc 0 — Auxiliaires privés (`_rlt`) -/
+
+/-- Spécialisation déchargée de `no_odd_perfect_of_alpha_dichotomy`
+(décharge `GoalCanonicalDecompositionStmt`). -/
+theorem no_odd_perfect_of_alpha_dichotomy_discharged
+    (hAlpha1 : GoalNoOddPerfectAlphaOneStmt)
+    (hAlpha5 : GoalNoOddPerfectAlphaGeFiveStmt) :
+    OddPerfectTarget :=
+  no_odd_perfect_of_alpha_dichotomy canonical_decomposition hAlpha1 hAlpha5
+
+/-- Fermeture unifiée du Verrou A (`α = 1`) en combinant `GoalNoOddPerfectSmallEulerPowerStmt` avec
+au choix : (1) *abc* effectif + `GoalNoOddPerfectBelowStmt B`, (2) seuil inconditionnel
+`K (2 / 11) ≤ 28561`, (3) Ochem–Rao + seuil *abc* ou Baker, (4) `NTermABC` + borne `B`, ou
+(5) Baker explicite + borne `B`. -/
+theorem lock_a_effective_alpha_one_closure
+    (hSmall : GoalNoOddPerfectSmallEulerPowerStmt)
+    (hMode :
+      (∃ (K : ℝ → ℝ) (B : ℕ), EffectiveABCConjectureStmt K ∧
+        K (2 / 11) ^ 12 ≤ (B : ℝ) ∧ GoalNoOddPerfectBelowStmt B) ∨
+      (∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K ∧ K (2 / 11) ≤ 28561) ∨
+      (OchemRaoLowerBoundStmt ∧
+        ((∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K ∧ K (2 / 11) ≤ (10 : ℝ) ^ 125) ∨
+          (∃ C : ℝ, 0 < C ∧ C ≤ (10 : ℝ) ^ 23 ∧
+            ∀ ε : ℝ, 0 < ε →
+              ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b →
+                (c : ℝ) < C * ε ^ (-(omega (a * b * c) : ℤ)) *
+                  (radical (a * b * c) : ℝ) ^ (1 + ε)))) ∨
+      (∃ (K : ℕ → ℝ → ℝ) (B : ℕ), NTermABCConjectureStmt K ∧
+        (K 3 (2 / 11) ^ 12 ≤ (B : ℝ) ∨ K 4 (1 / 22) ^ 96 ≤ (B : ℝ)) ∧
+        GoalNoOddPerfectBelowStmt B) ∨
+      (∃ (C : ℝ) (B : ℕ), 0 < C ∧
+        (∀ ε : ℝ, 0 < ε →
+          ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b →
+            (c : ℝ) < C * ε ^ (-(omega (a * b * c) : ℤ)) *
+              (radical (a * b * c) : ℝ) ^ (1 + ε)) ∧
+        (10 : ℝ) ^ 252 * (max C 1) ^ 54 ≤ (B : ℝ) ∧ GoalNoOddPerfectBelowStmt B)) :
+    GoalNoOddPerfectAlphaOneStmt := by
+  rcases hMode with ⟨K, B, hABC, hB, hBelow⟩ | ⟨K, hABC, hK⟩ | ⟨hOR, hCond⟩ |
+      ⟨K, B, hNT, hB, hBelow⟩ | ⟨C, B, hC, hBaker, hB, hBelow⟩
+  · exact no_odd_perfect_alpha_one_of_effective_abc_and_below K hABC B hB hBelow hSmall
+  · exact no_odd_perfect_alpha_one_of_dris_and_narrow_band acquaah_konyagin_upper_bound
+      alpha_one_dris_window (dris_narrow_band_impossible_of_abc_threshold K hABC hK) hSmall
+  · exact no_odd_perfect_alpha_one_of_dris_and_narrow_band acquaah_konyagin_upper_bound
+      alpha_one_dris_window
+      (dris_narrow_band_impossible_of_ochem_rao_and_abc_or_baker hOR hCond) hSmall
+  · exact no_odd_perfect_alpha_one_of_nterm_abc_and_below K hNT B hB hBelow hSmall
+  · exact no_odd_perfect_alpha_one_of_baker_abc_and_below C hC hBaker B hB hBelow hSmall
 
 private theorem m_pos_rlt {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos

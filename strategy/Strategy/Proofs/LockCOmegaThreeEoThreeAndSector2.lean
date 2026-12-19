@@ -3,7 +3,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Set.Finite.Basic
 public import Assumptions.ExternalConjectures
-public import Strategy.Proofs.AssemblyStatusV10
+public import Strategy.CanonicalForm
+public import Strategy.Proofs.ResidualLocksTight
 
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Nat.ModEq

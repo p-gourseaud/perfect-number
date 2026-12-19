@@ -1650,4 +1650,89 @@ theorem descartesSpoof_small_euler_power_filter :
   · rw [hσ3, hσ7, hσ11]
     decide
 
+/-- Borne ponctuelle explicite sous `EffectiveABCConjectureStmt K` lorsque
+`radical P.index ≤ R` (tous `α`), exprimée directement en termes de `(B₁, B_p, B₂)`. -/
+theorem bounded_radical_index_pointwise_explicit_abc_bound (K : ℝ → ℝ)
+    (hABC : EffectiveABCConjectureStmt K) (R B₁ B_p B₂ : ℕ)
+    (hB₁_pos : 1 ≤ B₁)
+    (hB₁ : K (1 / 6) ^ 6 * (max R 1 : ℝ) ^ 7 < (B₁ : ℝ))
+    (hBp : K (1 / 6) ^ 60 * (max R 1 : ℝ) ^ 35 < (B_p : ℝ))
+    (hB₂_pos : 1 ≤ B₂)
+    (hB₂ : K (1 / 6) ^ 6 * ((B_p * max R 1 : ℕ) : ℝ) ^ 7 < (B₂ : ℝ))
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
+    (hrad : radical P.index ≤ R) :
+    n ≤ max (10 * (B₁ ^ B₁) ^ 12) (B_p * (B₂ ^ B₂) ^ 2) := by
+  have hK_pos : 0 < K (1 / 6) := (hABC (1 / 6) (by norm_num)).1
+  have hmax_eq : ((max R 1 : ℕ) : ℝ) = (max R 1 : ℝ) := by rw [Nat.cast_max, Nat.cast_one]
+  have hcases : P.α = 1 ∨ 5 ≤ P.α := by have := P.hα4; omega
+  rcases hcases with hα1 | hα5
+  · obtain ⟨q₀, hq₀, hp_dvd, huniq, _⟩ := alpha_one_unique_euler_generator n hodd hperf P hα1
+    obtain ⟨hm₀_pos, _, _, hm₀_pf, _, _, hm₀_fact, _⟩ :=
+      alpha_one_non_generator_part_spec n hodd hperf P hα1 q₀ hq₀ hp_dvd
+    have hm₀_le : nonGeneratorPart P q₀ ≤ B₁ ^ B₁ := by
+      refine le_pow_self_of_prime_pow_lt_sep hm₀_pos hB₁_pos fun q hq ↦ ?_
+      have hq_er : q ∈ P.m.primeFactors.erase q₀ := hm₀_pf ▸ hq
+      rcases Finset.mem_erase.mp hq_er with ⟨hq_ne, hq_m⟩
+      rw [hm₀_fact q hq]
+      have hndvd : ¬ (P.p ∣ σ 1 (q ^ (2 * P.m.factorization q))) := fun hd ↦ hq_ne (huniq q hq_m hd)
+      have hcomp :=
+        ((per_component_abc_radical_index_bounds K hABC n hodd hperf P q hq_m).2.2.2 hndvd).2.1
+      have hrad_r : (radical P.index : ℝ) ≤ (max R 1 : ℝ) := by
+        rw [← hmax_eq]
+        exact_mod_cast le_trans hrad (le_max_left R 1)
+      have hpow := pow_le_pow_left₀ (Nat.cast_nonneg _) hrad_r 7
+      have hlt : ((q ^ (2 * P.m.factorization q) : ℕ) : ℝ) < (B₁ : ℝ) := by
+        rw [Nat.cast_pow]
+        exact lt_trans (lt_of_lt_of_le hcomp (mul_le_mul_of_nonneg_left hpow (pow_nonneg hK_pos.le 6)))
+          hB₁
+      exact Nat.cast_lt.mp hlt
+    have hn_lt : n < 10 * (nonGeneratorPart P q₀) ^ 12 :=
+      (alpha_one_index_dvd_nonGeneratorPart_sq_mul_sigma n hodd hperf P hα1 q₀ hq₀
+        hp_dvd).2.2.2.2.2.2.2.1
+    have hn_le : n ≤ 10 * (B₁ ^ B₁) ^ 12 :=
+      le_of_lt (lt_of_lt_of_le hn_lt (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_left hm₀_le 12)))
+    exact le_trans hn_le (le_max_left _ _)
+  · have hpα9 := (alpha_ge_five_effective_abc_explicit_bounds K hABC n hodd hperf P hα5).2.2.2.1
+    have hs_dvd_rad : P.s ∣ radical P.index :=
+      (alpha_ge_five_s_arith_structure n hodd hperf P hα5).2.2.2.2.2.2.2.2.2.2.1
+    have hs_le_R : (P.s : ℝ) ≤ (max R 1 : ℝ) := by
+      have hrad_pos : 0 < radical P.index := (radical_dvd_self (index_pos_sep P).ne').2
+      rw [← hmax_eq]
+      exact_mod_cast le_trans (Nat.le_of_dvd hrad_pos hs_dvd_rad) (le_trans hrad (le_max_left R 1))
+    have hpα_le_lhs : ((P.p ^ P.α : ℕ) : ℝ) ≤ 128 ^ 5 * ((P.p ^ P.α : ℕ) : ℝ) ^ 9 := by
+      have hpow_nat : P.p ^ P.α ≤ (P.p ^ P.α) ^ 9 := by
+        calc
+          P.p ^ P.α = (P.p ^ P.α) ^ 1 := (pow_one _).symm
+          _ ≤ (P.p ^ P.α) ^ 9 := Nat.pow_le_pow_right (pow_pos P.hp_prime.pos P.α) (by decide)
+      have h1 : ((P.p ^ P.α : ℕ) : ℝ) ≤ ((P.p ^ P.α : ℕ) : ℝ) ^ 9 := by exact_mod_cast hpow_nat
+      have h128 : (1 : ℝ) ≤ (128 : ℝ) ^ 5 := one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 128)
+      calc
+        ((P.p ^ P.α : ℕ) : ℝ) = 1 * ((P.p ^ P.α : ℕ) : ℝ) := (one_mul _).symm
+        _ ≤ (128 : ℝ) ^ 5 * ((P.p ^ P.α : ℕ) : ℝ) ^ 9 :=
+            mul_le_mul h128 h1 (Nat.cast_nonneg _) (by positivity)
+    have hpα_lt : P.p ^ P.α < B_p := Nat.cast_lt.mp (lt_trans (lt_of_le_of_lt hpα_le_lhs
+      (lt_of_lt_of_le hpα9 (mul_le_mul_of_nonneg_left
+        (pow_le_pow_left₀ (Nat.cast_nonneg _) hs_le_R 35) (pow_nonneg hK_pos.le 60)))) hBp)
+    have hp_le : P.p ≤ B_p := by
+      have hp_le_pow : P.p ≤ P.p ^ P.α := by
+        calc
+          P.p = P.p ^ 1 := (pow_one P.p).symm
+          _ ≤ P.p ^ P.α := Nat.pow_le_pow_right P.hp_prime.pos (by omega)
+      exact le_trans hp_le_pow (le_of_lt hpα_lt)
+    have hm_le : P.m ≤ B₂ ^ B₂ := by
+      refine le_pow_self_of_prime_pow_lt_sep (m_pos_sep P) hB₂_pos fun q hq ↦ ?_
+      have hcomp := (per_component_abc_radical_index_bounds K hABC n hodd hperf P q hq).2.2.1
+      have hprod_le : ((P.p * radical P.index : ℕ) : ℝ) ≤ ((B_p * max R 1 : ℕ) : ℝ) := by
+        exact_mod_cast Nat.mul_le_mul hp_le (le_trans hrad (le_max_left R 1))
+      have hpow := pow_le_pow_left₀ (Nat.cast_nonneg _) hprod_le 7
+      have hlt : ((q ^ (2 * P.m.factorization q) : ℕ) : ℝ) < (B₂ : ℝ) := by
+        rw [Nat.cast_pow]
+        exact lt_trans (lt_of_lt_of_le hcomp (mul_le_mul_of_nonneg_left hpow (pow_nonneg hK_pos.le 6)))
+          hB₂
+      exact Nat.cast_lt.mp hlt
+    have hn_le : n ≤ B_p * (B₂ ^ B₂) ^ 2 := by
+      rw [P.hn_eq]
+      exact Nat.mul_le_mul (le_of_lt hpα_lt) (Nat.pow_le_pow_left hm_le 2)
+    exact le_trans hn_le (le_max_right _ _)
+
 end Strategy.Proofs

@@ -3,7 +3,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Set.Finite.Basic
 public import Assumptions.ExternalConjectures
-public import Strategy.Proofs.AssemblyStatusV10
+public import Strategy.CanonicalForm
+public import Strategy.Proofs.ResidualLocksTight
 public import Strategy.Proofs.LockCEoOneOmegaThreeB5Bounds
 
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -1292,49 +1293,6 @@ theorem alpha_one_omega_three_e0_one_complete_all_g_n480_abc
         (alpha_one_omega_three_e0_one_mod3_eq1_four_splits_n480_abc K hABC hodd hperf P
           hα1 hq₀_m hp_dvd he0 hpf hne10.symm hne3 hne13 hB5)
         (pow_le_pow_right₀ hK1 (by decide))
-
-/-- **Pont `AssemblyStatusV10` complet (`T26 + T27`, ZERO coût `R`/`B`)** :
-supprime `100 %` de `ω(P.index) = 3 ∧ P.m.factorization q₀ = 1` des DEUX verrous Volet A
-`ResLockCOmegaGe3G1V10` et `ResLockCOmegaGe3GGt1V10` dès que `M₄₈₀ ^ 745 ≤ R`. -/
-theorem assembly_v10_e0_one_omega_three_complete_bridge
-    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
-    (R K_d M M₄₈₀ : ℕ)
-    (hM₄₈₀ : max (K (1 / (480 : ℝ))) 1 ≤ (M₄₈₀ : ℝ))
-    (hR : M₄₈₀ ^ 745 ≤ R)
-    {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
-    (ResLockCOmegaGe3G1V10 R K_d M n P q₀ →
-      (P.m.factorization q₀ = 1 → 4 ≤ omega P.index) ∧
-      (omega P.index = 3 → 2 ≤ P.m.factorization q₀)) ∧
-    (ResLockCOmegaGe3GGt1V10 R K_d M n P q₀ →
-      (P.m.factorization q₀ = 1 → 4 ≤ omega P.index) ∧
-      (omega P.index = 3 → 2 ≤ P.m.factorization q₀)) := by
-  have hK10 : (10 : ℝ) < K (1 / (480 : ℝ)) := ten_lt_K_480_b5 K hABC
-  have hM1 : (1 : ℝ) ≤ (M₄₈₀ : ℝ) := le_trans (le_max_right _ _) hM₄₈₀
-  have hK317_le_R : K (1 / (480 : ℝ)) ^ 317 ≤ (R : ℝ) := by
-    calc K (1 / (480 : ℝ)) ^ 317 ≤ (max (K (1 / (480 : ℝ))) 1) ^ 317 :=
-          pow_le_pow_left₀ (by linarith) (le_max_left _ _) 317
-      _ ≤ (M₄₈₀ : ℝ) ^ 317 := pow_le_pow_left₀ (by positivity) hM₄₈₀ 317
-      _ ≤ (M₄₈₀ : ℝ) ^ 745 := pow_le_pow_right₀ hM1 (by decide)
-      _ = ((M₄₈₀ ^ 745 : ℕ) : ℝ) := by push_cast; rfl
-      _ ≤ (R : ℝ) := by exact_mod_cast hR
-  refine ⟨(assembly_v10_e0_one_omega_three_bridge K hABC R K_d M M₄₈₀ hM₄₈₀ hR hodd hperf P).1,
-    fun hGt1 ↦ ?_⟩
-  have hv5 : ResLockCOmegaGe3GGt1V5 R K_d M n P q₀ := hGt1.1.1.1.1.1
-  have hα1 : P.α = 1 := hv5.1
-  have hRlt : R < radical P.index := hv5.2.2.1
-  have hω_ge3 : 3 ≤ omega P.index := hv5.2.2.2.1
-  have hq₀_m : q₀ ∈ P.m.primeFactors := hv5.2.2.2.2.2.2.2.2.1
-  have hp_dvd : P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) := hv5.2.2.2.2.2.2.2.2.2.1
-  have hcontra : omega P.index = 3 → P.m.factorization q₀ = 1 → False := fun hω3 he0 ↦ by
-    have hrad := alpha_one_omega_three_e0_one_complete_all_g_n480_abc
-      K hABC hodd hperf P hα1 hω3 hq₀_m hp_dvd he0
-    have hRltR : (R : ℝ) < (radical P.index : ℝ) := by exact_mod_cast hRlt
-    linarith
-  refine ⟨fun he0 ↦ by by_contra hlt; exact hcontra (by omega) he0, fun hω3 ↦ ?_⟩
-  have hq₀_p : q₀.Prime := Nat.prime_of_mem_primeFactors hq₀_m
-  have he_ge1 : 1 ≤ P.m.factorization q₀ :=
-    (hq₀_p.dvd_iff_one_le_factorization (m_pos_b5 P).ne').mp (Nat.dvd_of_mem_primeFactors hq₀_m)
-  by_contra hlt2; exact hcontra hω3 (by omega)
 
 /-- **Finitude 4-variantes *abc*** (`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`, `0 Poly = 0`)
 de `P.α = 1 ∧ omega P.index = 3 ∧ P.m.factorization q₀ = 1` pour TOUT `g ≥ 1`. -/

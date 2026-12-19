@@ -6,7 +6,7 @@ public import Assumptions.ExternalConjectures
 public import Strategy.Proofs.LockBAlphaFiveJointRadical
 public import Strategy.Proofs.LockBGeneralAlphaDeep
 public import Strategy.Proofs.LockCEoThreeFourTight
-public import Strategy.Proofs.AssemblyStatusV7
+public import Strategy.Proofs.RadicalAndSpoof
 
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Tactic.Linarith
@@ -1661,152 +1661,28 @@ theorem lock_b_product_miracle_captured_finite_of_abc :
   · obtain ⟨K, hEff⟩ := exists_effective_abc_of_abc_pm hABC; exact heff K hEff
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker; exact heff K hEff
 
-/-- **Thm 9 (Pont `AssemblyStatusV7/V8 → V9` à ZERO hausse de `B` pour `N = 24`)** :
-Sous l'enveloppe existante `hB_S` (`B ≤ n`), resserre directement :
-- `ResLockBAlphaGe17V7` (`P.p % 12 = 1`, `1 ≤ A(S_1^s)`, `1 ≤ |S_1^s|`, `Nat.Coprime s₀ s₁`, `sB = s₀ * s₁`,
-  `3 ∣ s₂`, `¬(3 ∣ s₀)`, `¬(3 ∣ s₁)`, `¬(3 ∣ sB)` ; et sous `K(1/96)^6912 ≤ B` : `2 ≤ |S_1^s|`, `29 ≤ α → 3 ≤ |S_1^s|`) ;
-- `ResLockBNot3V7` (`17 ≤ P.α → P.p % 12 = 1 ∧ ¬(3 ∣ P.s * P.v)`, et sous `K(1/96)^6912 ≤ B` :
-  tout `9 ≤ P.α → P.p % 12 = 1 ∧ 1 ≤ |S_1^s| ∧ ¬(3 ∣ P.s * P.v)` et `21 ≤ P.α → 2 ≤ |S_1^s|`) ;
-- `ResLockBAlpha5V7` (`A(S_u) ≤ 2`, `3 ≤ A(S_{sv})`, au plus 1 `(e_q = 1, v_p = 2)`, `(∀ e_q = 1) → 4 ≤ |S_p|`,
-  `S_1^(0) = ∅`, `|S_1^(1)| ≤ 3`, `|S_1^(2)| ≤ 3`). -/
-theorem assembly_v7_lock_b_product_miracle_bridge
-    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
-    (a b R S B : ℕ)
-    (hB_S : ((3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((max S 1 : ℕ) : ℝ) ^ 25) ^ 3 ≤ (B : ℝ))
-    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hBn : B ≤ n) :
-    (ResLockBAlphaGe17V7 a b R S n P →
-      P.p % 12 = 1 ∧
-      1 ≤ eulerPreimagesValSum P (eulerPreimagesSqfreeS P) ∧
-      1 ≤ (eulerPreimagesSqfreeS P).card ∧
-      25 * eulerPreimagesWeightedScore P < 36 * P.α + 624 ∧
-      (K (1 / 96) ^ 6912 ≤ (B : ℝ) →
-        2 ≤ (eulerPreimagesSqfreeS P).card ∧ (29 ≤ P.α → 3 ≤ (eulerPreimagesSqfreeS P).card)) ∧
-      (∀ s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y : ℕ,
-        0 < s₀ → 0 < s₁ → 0 < s₂ → 0 < y₀ → 0 < z₁ → 0 < z₂ →
-        0 < sA → 0 < sB → 0 < x → 0 < y →
-        Squarefree s₀ → Squarefree s₁ → Squarefree s₂ → Squarefree sA → Squarefree sB →
-        (P.p ^ ((P.α + 1) / 2 / 3) + 1) / 2 = s₀ * y₀ ^ 2 →
-        (P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 - P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₁ * z₁ ^ 2 →
-        (P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 + P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₂ * z₂ ^ 2 →
-        σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 →
-        P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 →
-        P.s = sA * sB → P.v = x * y →
-        Nat.Coprime s₀ s₁ ∧ sB = s₀ * s₁ ∧ y = y₀ * z₁ ∧
-        ¬ (3 ∣ s₀) ∧ ¬ (3 ∣ s₁) ∧ 3 ∣ s₂ ∧ ¬ (3 ∣ sB))) ∧
-    (ResLockBNot3V7 a b R S n P →
-      25 * eulerPreimagesWeightedScore P < 36 * P.α + 624 ∧
-      (17 ≤ P.α → P.p % 12 = 1 ∧ 1 ≤ (eulerPreimagesSqfreeS P).card ∧ ¬ (3 ∣ P.s * P.v)) ∧
-      (K (1 / 96) ^ 6912 ≤ (B : ℝ) →
-        P.p % 12 = 1 ∧ 1 ≤ (eulerPreimagesSqfreeS P).card ∧ ¬ (3 ∣ P.s * P.v) ∧
-        (21 ≤ P.α → 2 ≤ (eulerPreimagesSqfreeS P).card))) ∧
-    (ResLockBAlpha5V7 a b R S n P →
-      eulerPreimagesValSum P (eulerPreimagesPureU P) ≤ 2 ∧
-      (eulerPreimagesPureU P).card ≤ 2 ∧
-      3 ≤ eulerPreimagesValSum P ((eulerPreimages P).filter (fun q ↦ q ∣ P.s * P.v)) ∧
-      ((eulerPreimages P).filter (fun q ↦ P.m.factorization q = 1 ∧
-        (σ 1 (q ^ 2)).factorization P.p = 2)).card ≤ 1 ∧
-      ((∀ q ∈ eulerPreimages P, P.m.factorization q = 1) → 4 ≤ (eulerPreimages P).card) ∧
-      (∀ q ∈ eulerPreimages P, P.m.factorization q = 1 → ¬ (q ∣ (P.p + 1) / 2)) ∧
-      ((eulerPreimages P).filter (fun q ↦ P.m.factorization q = 1 ∧ q ∣ P.p ^ 2 - P.p + 1)).card ≤ 3 ∧
-      ((eulerPreimages P).filter (fun q ↦ P.m.factorization q = 1 ∧ q ∣ P.p ^ 2 + P.p + 1)).card ≤ 3) := by
-  have hK1 : 1 < K (1 / 24) := by simpa only [Nat.cast_ofNat] using one_lt_K_ge5_pm K hABC 24 (by decide)
-  have h375K144_le_n : (3 : ℝ) ^ 75 * K (1 / 24) ^ 144 ≤ (n : ℝ) := by
-    have hS1 : (1 : ℝ) ≤ ((max S 1 : ℕ) : ℝ) := Nat.one_le_cast.mpr (le_max_right S 1)
-    have hinner : (3 : ℝ) ^ 25 * K (1 / 24) ^ 48 ≤ (3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((max S 1 : ℕ) : ℝ) ^ 25 :=
-      le_mul_of_one_le_right (by positivity) (one_le_pow₀ hS1)
-    calc (3 : ℝ) ^ 75 * K (1 / 24) ^ 144 = ((3 : ℝ) ^ 25 * K (1 / 24) ^ 48) ^ 3 := by ring
-      _ ≤ ((3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((max S 1 : ℕ) : ℝ) ^ 25) ^ 3 :=
-            pow_le_pow_left₀ (by positivity) hinner 3
-      _ ≤ (B : ℝ) := hB_S
-      _ ≤ (n : ℝ) := by exact_mod_cast hBn
-  have hK144_le_n : K (1 / 24) ^ 144 ≤ (n : ℝ) :=
-    le_trans (le_mul_of_one_le_left (by positivity) (one_le_pow₀ (by norm_num) : (1 : ℝ) ≤ (3 : ℝ) ^ 75)) h375K144_le_n
-  have hnot3_sv : ¬ (3 ∣ (P.α + 1) / 2) → P.p % 12 = 1 → ¬ (3 ∣ P.s * P.v) := by
-    intro hnk3 hp12 h3sv
-    have h3σ : 3 ∣ σ 1 (P.p ^ P.α) := by
-      rw [P.hsigma_p]; exact dvd_trans h3sv ⟨2 * P.v, by ring⟩
-    rw [sigma_one_prime_pow P.hp_prime P.α] at h3σ
-    have hmod_sum : (∑ i ∈ Finset.range (P.α + 1), P.p ^ i) % 3 = (P.α + 1) % 3 := by
-      have hp31 : P.p ≡ 1 [MOD 3] := by rw [Nat.ModEq]; omega
-      have hcong : ∑ i ∈ Finset.range (P.α + 1), P.p ^ i ≡ ∑ _i ∈ Finset.range (P.α + 1), 1 [MOD 3] := by
-        clear h3σ h3sv hnk3 hp12
-        induction (P.α + 1) with
-        | zero => simp only [Finset.range_zero, Finset.sum_empty]; exact Nat.ModEq.refl 0
-        | succ m ih =>
-          rw [Finset.sum_range_succ, Finset.sum_range_succ]
-          exact ih.add (by simpa only [one_pow] using hp31.pow m)
-      have hceq : (∑ i ∈ Finset.range (P.α + 1), P.p ^ i) % 3 =
-          (∑ _i ∈ Finset.range (P.α + 1), 1) % 3 := hcong
-      simpa only [Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one] using hceq
-    have h3α1 : 3 ∣ P.α + 1 := Nat.dvd_of_mod_eq_zero (by rw [← hmod_sum]; exact Nat.mod_eq_zero_of_dvd h3σ)
-    have hα4 := P.hα4
-    exact hnk3 (by rcases h3α1 with ⟨t, ht⟩; exact ⟨t / 2, by omega⟩)
-  refine ⟨?_, ?_, ?_⟩
-  · -- ResLockBAlphaGe17V7
-    intro h17
-    have hα17 : 17 ≤ P.α := h17.1.1.1
-    have hk3 : 3 ∣ (P.α + 1) / 2 := h17.1.1.2.1
-    have hm_lt : P.m < P.p ^ P.α := h17.1.1.2.2.2.2.2.2.1
-    have hdom := lock_b_sqfree_s_preimage_dominance_abc K hABC hodd hperf P (by omega) hm_lt
-    rcases hdom.1 with hn144 | ⟨hW_lt, _, h17c⟩
-    · linarith
-    · obtain ⟨hA1, hc1, hp12⟩ := h17c hα17
-      refine ⟨hp12, hA1, hc1, hW_lt, fun hB96 ↦ ?_, ?_⟩
-      · rcases hdom.2 with hn96 | ⟨_, _, _, hk3c, _⟩
-        · have : K (1 / 96) ^ 6912 ≤ (n : ℝ) := le_trans hB96 (by exact_mod_cast hBn)
-          linarith
-        · exact ⟨(hk3c hk3).1 hα17, (hk3c hk3).2⟩
-      · intro s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y hs₀ hs₁ hs₂ hy₀ hz₁ hz₂ hsA hsB hx hy
-          hs₀f hs₁f hs₂f hsAf hsBf hF0 hF1 hF2 hσk hpk hPs hPv
-        have hT1 := alpha_mod_six_eq_five_mod_twentyfour_and_mod_three_structure
-          n hodd hperf P (by omega) hk3
-        dsimp only at hT1
-        have hT1_all := hT1.2.2 s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y hs₀ hs₁ hs₂ hy₀ hz₁ hz₂ hsA hsB hx hy
-          hs₀f hs₁f hs₂f hsAf hsBf hF0 hF1 hF2 hσk hpk hPs hPv
-        have hp31 : P.p % 3 = 1 := by omega
-        have h31 := hT1_all.2.2.2.2.2.2.1 hp31
-        have h24_1_13 : P.p % 24 = 1 ∨ P.p % 24 = 13 := by omega
-        have hmods : ¬ (3 ∣ s₀) ∧ ¬ (3 ∣ s₁) ∧ 3 ∣ s₂ := by
-          rcases h24_1_13 with h1 | h13
-          · have hc := hT1_all.2.2.1 h1
-            exact ⟨fun h ↦ by omega, fun h ↦ by omega, Nat.dvd_of_mod_eq_zero (by omega)⟩
-          · have hc := hT1_all.2.2.2.2.1 h13
-            exact ⟨fun h ↦ by omega, fun h ↦ by omega, Nat.dvd_of_mod_eq_zero (by omega)⟩
-        have h3nsB : ¬ (3 ∣ sB) := by
-          rw [h31.2.1]; intro h3mul
-          rcases Nat.prime_three.dvd_mul.mp h3mul with h | h
-          · exact hmods.1 h
-          · exact hmods.2.1 h
-        exact ⟨h31.1, h31.2.1, h31.2.2.1, hmods.1, hmods.2.1, hmods.2.2, h3nsB⟩
-  · -- ResLockBNot3V7
-    intro hn3
-    have hα9 : 9 ≤ P.α := hn3.1.1.1
-    have hnk3 : ¬ (3 ∣ (P.α + 1) / 2) := hn3.1.1.2.1
-    have hm_lt : P.m < P.p ^ P.α := hn3.1.1.2.2.1
-    have hdom := lock_b_sqfree_s_preimage_dominance_abc K hABC hodd hperf P (by omega) hm_lt
-    rcases hdom.1 with hn144 | ⟨hW_lt, _, h17c⟩
-    · linarith
-    · refine ⟨hW_lt, fun h17 ↦ ?_, fun hB96 ↦ ?_⟩
-      · obtain ⟨_, hc1, hp12⟩ := h17c h17
-        exact ⟨hp12, hc1, hnot3_sv hnk3 hp12⟩
-      · rcases hdom.2 with hn96 | ⟨_, _, h9c, _, h21c⟩
-        · have : K (1 / 96) ^ 6912 ≤ (n : ℝ) := le_trans hB96 (by exact_mod_cast hBn)
-          linarith
-        · obtain ⟨_, hc1, hp12⟩ := h9c hα9
-          exact ⟨hp12, hc1, hnot3_sv hnk3 hp12, fun h21 ↦ h21c h21 h375K144_le_n⟩
-  · -- ResLockBAlpha5V7
-    intro h5
-    have hα5 : P.α = 5 := h5.1.1.1
-    have hm_lt5 : P.m < P.p ^ 5 := h5.1.1.2.2.2.2.2.1
-    have hT7 := lock_b_alpha_five_product_miracle_tight_abc K hABC hodd hperf P hα5 hm_lt5
-    have hK56_le : K (1 / 24) ^ 56 ≤ (n : ℝ) := le_trans (pow_le_pow_right₀ hK1.le (by decide)) hK144_le_n
-    have hK72_le : K (1 / 24) ^ 72 ≤ (n : ℝ) := le_trans (pow_le_pow_right₀ hK1.le (by decide)) hK144_le_n
-    rcases hT7.1 with hn56 | ⟨hAu2, hcard2, hAsv3, hE12_1⟩
-    · linarith
-    · rcases hT7.2.1 with hn72 | h4card
-      · linarith
-      · have hT3 := (lock_b_mod_six_eq_five_s0_s1_s2_pure_nat hodd P (by omega) (by rw [hα5])).2 hα5
-        exact ⟨hAu2, hcard2, hAsv3, hE12_1, h4card, hT3.1, hT3.2.1, hT3.2.2⟩
+/-- **Thm 9 (Non-divisibilité par `3` de `P.s * P.v` quand `3 ∤ (α + 1)/2` et `p ≡ 1 [12]`, `100 % ℕ`)** : -/
+theorem not_three_dvd_sv_of_not_three_dvd_half_and_mod_twelve {n : ℕ} (P : OddPerfectParams n)
+    (hnk3 : ¬ (3 ∣ (P.α + 1) / 2)) (hp12 : P.p % 12 = 1) : ¬ (3 ∣ P.s * P.v) := by
+  intro h3sv
+  have h3σ : 3 ∣ σ 1 (P.p ^ P.α) := by
+    rw [P.hsigma_p]; exact dvd_trans h3sv ⟨2 * P.v, by ring⟩
+  rw [sigma_one_prime_pow P.hp_prime P.α] at h3σ
+  have hmod_sum : (∑ i ∈ Finset.range (P.α + 1), P.p ^ i) % 3 = (P.α + 1) % 3 := by
+    have hp31 : P.p ≡ 1 [MOD 3] := by rw [Nat.ModEq]; omega
+    have hcong : ∑ i ∈ Finset.range (P.α + 1), P.p ^ i ≡ ∑ _i ∈ Finset.range (P.α + 1), 1 [MOD 3] := by
+      clear h3σ h3sv hnk3 hp12
+      induction (P.α + 1) with
+      | zero => simp only [Finset.range_zero, Finset.sum_empty]; exact Nat.ModEq.refl 0
+      | succ m ih =>
+        rw [Finset.sum_range_succ, Finset.sum_range_succ]
+        exact ih.add (by simpa only [one_pow] using hp31.pow m)
+    have hceq : (∑ i ∈ Finset.range (P.α + 1), P.p ^ i) % 3 =
+        (∑ _i ∈ Finset.range (P.α + 1), 1) % 3 := hcong
+    simpa only [Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one] using hceq
+  have h3α1 : 3 ∣ P.α + 1 := Nat.dvd_of_mod_eq_zero (by rw [← hmod_sum]; exact Nat.mod_eq_zero_of_dvd h3σ)
+  have hα4 := P.hα4
+  exact hnk3 (by rcases h3α1 with ⟨t, ht⟩; exact ⟨t / 2, by omega⟩)
 
 /-- **Thm 10 (Filtre anti-*spoof* `100 % ℕ` & témoins exacts d'optimalité)** :
 Vérifie `descartesSpoof`, le témoin `1 + 2 * 3^7 = 5^4 * 7`, le témoin de Pell `313^2 + 313 + 1 = 3 * 181^2`
@@ -1819,8 +1695,12 @@ theorem descartesSpoof_and_lock_b_product_miracle_filter :
     (Nat.Prime 181 ∧ Nat.Prime 313 ∧ 313 ^ 2 + 313 + 1 = 3 * 181 ^ 2) ∧
     (13 * 57 * 133 * 183 = 18035199 ∧ 18035199 < 2 * 3003 ^ 2) ∧
     (15 < 2 * 3 ^ 2 ∧ 2 * 1 ^ 2 ≤ 15 ∧ 1 * 3 * 5 * 7 = 105) := by
-  have h1 := descartesSpoof_assembly_status_v7_filter.1
-  exact ⟨h1.1.1, h1.1.2.1, h1.1.2.2.1, ⟨by decide, by norm_num⟩, h1.2.1,
-    ⟨by decide, by decide⟩, ⟨by decide, by decide, by decide⟩⟩
+  refine ⟨by unfold descartesSpoof spoofValue; norm_num,
+    by norm_num,
+    descartesSpoof_true_radical_eq_and_not_perfect.2,
+    ⟨by decide, by norm_num⟩,
+    ⟨by norm_num, by norm_num, by decide⟩,
+    ⟨by decide, by decide⟩,
+    ⟨by decide, by decide, by decide⟩⟩
 
 end Strategy.Proofs

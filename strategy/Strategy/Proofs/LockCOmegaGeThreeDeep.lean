@@ -2,7 +2,9 @@ module
 
 public import Mathlib.Data.Set.Finite.Basic
 public import Assumptions.Proofs.Nielsen
-public import Strategy.Proofs.AssemblyStatusV3
+public import Strategy.Proofs.OmegaSixComplete
+public import Strategy.Proofs.OmegaSixLowerBoundTight
+public import Strategy.Proofs.LockBTightBounds
 public import Strategy.Proofs.LockCOmegaTwoDeep
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Nat.Log

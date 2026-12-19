@@ -3,7 +3,9 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Set.Finite.Basic
 public import Assumptions.ExternalConjectures
-public import Strategy.Proofs.AssemblyStatusV9
+public import Strategy.CanonicalForm
+public import Strategy.Proofs.RadicalAndSpoof
+public import Strategy.Proofs.ResidualLocksTight
 
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Nat.ModEq
@@ -1186,82 +1188,7 @@ theorem alpha_one_omega_three_e0_one_sq_preimage_finite_of_abc :
     fun K hNT ↦ heff (K 3) (effective_abc_of_nterm_abc K hNT),
     fun hBaker ↦ by obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker; exact heff K hEff⟩
 
-/-! ### Bloc 4 — Pont `AssemblyStatusV9` (coût nul sur `B`) & Filtre anti-*spoof* `100 % ℕ` -/
-
-/-- **[Bloc 4 — Thm 6 (Pont direct sur `AssemblyStatusV9.lean` — ZERO coût sur `B`)]** :
-Resserre immédiatement `ResLockCOmegaGe3G1V9` et `ResLockCOmegaGe3GGt1V9` dès `K (1 / 24) ^ 33 ≤ R` :
-1. Sur `ResLockCOmegaGe3G1V9` avec `e₀ = 1` :
-   - **`P.s ≠ 1`** (`3 ≤ P.s`), `q₀ = 3 ∨ q₀ % 12 = 11`, et somme pur-`v` `≤ 1` (tout `ω(d) ≥ 3`) ;
-   - Si `omega P.index = 3`, alors **`q₀ % 12 = 11`**, **AUCUN `q ∈ P.index.primeFactors` ne vérifie `q₀ ^ 2 ∣ σ(q ^ (2 * e_q))`**,
-     donc **`q₀` DOIT se scinder `1 + 1`** sur deux premiers distincts (au moins un dans `P.index.primeFactors` avec `2 ≤ e`) !
-2. Sur `ResLockCOmegaGe3GGt1V9` avec `omega P.index = 3 ∧ e₀ = 1` :
-   - Aucun `q ∈ P.index.primeFactors` avec `2 ≤ P.m.factorization q` ne vérifie `q₀ ^ 2 ∣ σ(q ^ (2 * e_q))`. -/
-theorem assembly_v9_e0_one_g_one_tight_bridge
-    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
-    (R K_d M : ℕ) (hR : K (1 / 24) ^ 33 ≤ (R : ℝ))
-    {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
-    (ResLockCOmegaGe3G1V9 R K_d M n P q₀ → P.m.factorization q₀ = 1 →
-      P.s ≠ 1 ∧ 3 ≤ P.s ∧ (q₀ = 3 ∨ q₀ % 12 = 11) ∧
-      (∑ r ∈ P.m.primeFactors \ P.index.primeFactors,
-        (σ 1 (r ^ (2 * P.m.factorization r))).factorization q₀) ≤ 1 ∧
-      (omega P.index = 3 →
-        q₀ % 12 = 11 ∧
-        (∀ q ∈ P.index.primeFactors, ¬ (q₀ ^ 2 ∣ σ 1 (q ^ (2 * P.m.factorization q)))) ∧
-        ∃ q₁ ∈ P.index.primeFactors, q₁ ≠ q₀ ∧
-          (σ 1 (q₁ ^ (2 * P.m.factorization q₁))).factorization q₀ = 1 ∧
-          2 ≤ P.m.factorization q₁)) ∧
-    (ResLockCOmegaGe3GGt1V9 R K_d M n P q₀ → omega P.index = 3 → P.m.factorization q₀ = 1 →
-      ∀ q ∈ P.index.primeFactors, 2 ≤ P.m.factorization q →
-        ¬ (q₀ ^ 2 ∣ σ 1 (q ^ (2 * P.m.factorization q)))) := by
-  have hM := alpha_one_omega_three_e0_one_sq_preimage_finite_of_abc.1 K hABC
-  refine ⟨fun hG1 he0 ↦ ?_, fun hGt1 hω3 he0 q hq_d heq2 hsq ↦ ?_⟩
-  · have hv5 : ResLockCOmegaGe3G1V5 R K_d M n P q₀ := hG1.1.1.1.1
-    have hα1 : P.α = 1 := hv5.1
-    have hRlt : R < radical P.index := hv5.2.2.1
-    have hq₀_m : q₀ ∈ P.m.primeFactors := hv5.2.2.2.2.2.2.2.2.1
-    have hp_dvd : P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) := hv5.2.2.2.2.2.2.2.2.2.1
-    have hg1 : eulerGeneratorCofactor P q₀ = 1 := hv5.2.2.2.2.2.2.2.2.2.2.1
-    have hT1 := alpha_one_e0_one_g_one_s_ne_one_and_mod_twelve hodd hperf P hα1 hq₀_m hp_dvd he0 hg1
-    have hT2 := alpha_one_e0_one_g_one_pure_v_val_sum_le_one hodd hperf P hα1 hq₀_m hp_dvd he0 hg1
-    refine ⟨hT1.1, hT1.2.1, hT1.2.2.1, hT2.2.1, fun hω3 ↦ ?_⟩
-    have h11 : q₀ % 12 = 11 := (hT1.2.2.2.2 (by omega)).1
-    have hno_sq : ∀ q ∈ P.index.primeFactors, ¬ (q₀ ^ 2 ∣ σ 1 (q ^ (2 * P.m.factorization q))) := by
-      intro q hq_d hsq
-      have hn_in : n ∈ {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n, P.α = 1 ∧
-          omega P.index = 3 ∧ ∃ q₀ ∈ P.m.primeFactors,
-          P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) ∧ P.m.factorization q₀ = 1 ∧
-          ∃ q₁ ∈ P.index.primeFactors, q₀ ^ 2 ∣ σ 1 (q₁ ^ (2 * P.m.factorization q₁)) ∧
-          (eulerGeneratorCofactor P q₀ = 1 ∨ 2 ≤ P.m.factorization q₁)} :=
-        ⟨hodd, hperf, P, hα1, hω3, q₀, hq₀_m, hp_dvd, he0, q, hq_d, hsq, Or.inl hg1⟩
-      have hrad := hM.1 n hn_in P hα1 hω3 ⟨q₀, hq₀_m, hp_dvd, he0, q, hq_d, hsq, Or.inl hg1⟩
-      have hRltR : (R : ℝ) < (radical P.index : ℝ) := by exact_mod_cast hRlt
-      linarith
-    obtain ⟨q₁, hq₁_d, hne, hdvd, he1_imp⟩ := hT2.2.2.2
-    have hq₀_p : q₀.Prime := Nat.prime_of_mem_primeFactors hq₀_m
-    have hq₁_p : q₁.Prime := Nat.prime_of_mem_primeFactors hq₁_d
-    have hge1 : 1 ≤ (σ 1 (q₁ ^ (2 * P.m.factorization q₁))).factorization q₀ :=
-      (hq₀_p.dvd_iff_one_le_factorization (sigma_pp_pos_e1g1 hq₁_p _).ne').mp hdvd
-    have hle1 : (σ 1 (q₁ ^ (2 * P.m.factorization q₁))).factorization q₀ ≤ 1 := by
-      by_contra h2
-      exact hno_sq q₁ hq₁_d ((hq₀_p.pow_dvd_iff_le_factorization
-        (sigma_pp_pos_e1g1 hq₁_p _).ne').mpr (by omega))
-    exact ⟨h11, hno_sq, q₁, hq₁_d, hne, by omega, he1_imp (by omega)⟩
-  · have hv5 : ResLockCOmegaGe3GGt1V5 R K_d M n P q₀ := hGt1.1.1.1.1
-    have hα1 : P.α = 1 := hv5.1
-    have hRlt : R < radical P.index := hv5.2.2.1
-    have hq₀_m : q₀ ∈ P.m.primeFactors := hv5.2.2.2.2.2.2.2.2.1
-    have hp_dvd : P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) := hv5.2.2.2.2.2.2.2.2.2.1
-    have hn_in : n ∈ {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n, P.α = 1 ∧
-        omega P.index = 3 ∧ ∃ q₀ ∈ P.m.primeFactors,
-        P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) ∧ P.m.factorization q₀ = 1 ∧
-        ∃ q₁ ∈ P.index.primeFactors, q₀ ^ 2 ∣ σ 1 (q₁ ^ (2 * P.m.factorization q₁)) ∧
-        (eulerGeneratorCofactor P q₀ = 1 ∨ 2 ≤ P.m.factorization q₁)} :=
-      ⟨hodd, hperf, P, hα1, hω3, q₀, hq₀_m, hp_dvd, he0, q, hq_d, hsq, Or.inr heq2⟩
-    have hrad := hM.1 n hn_in P hα1 hω3 ⟨q₀, hq₀_m, hp_dvd, he0, q, hq_d, hsq, Or.inr heq2⟩
-    have hRltR : (R : ℝ) < (radical P.index : ℝ) := by exact_mod_cast hRlt
-    linarith
-
-/-- **[Bloc 4 — Thm 7 (Filtre anti-*spoof* `100 % ℕ` & témoins exacts `T25a`)]** :
+/-- **[Bloc 4 — Thm 6 (Filtre anti-*spoof* `100 % ℕ` & témoins exacts `T25a`)]** :
 Certifie symboliquement (`IMP-04`) que `descartesSpoof` échoue sur la primalité de `22021` et la
 perfection, et valide les témoins concrets `q₀ = 59` (`59 % 12 = 11`, `p = 3541` premier,
 `3542 = 2 * 1771`, `s = 1771 ≠ 1`) et `3 ^ 2 + 3 + 1 = 13` / `18 ^ 2 + 18 + 1 = 7 ^ 3`. -/
@@ -1272,8 +1199,8 @@ theorem descartesSpoof_and_eo_one_g_one_volet_a_filter :
     (Nat.Prime 59 ∧ 59 % 12 = 11 ∧ Nat.Prime 3541 ∧
       59 ^ 2 + 59 + 1 = 3541 ∧ 59 ^ 2 + 59 + 2 = 2 * 1771 ∧ 1771 ≠ 1) ∧
     (3 ^ 2 + 3 + 1 = 13 ∧ 18 ^ 2 + 18 + 1 = 7 ^ 3) := by
-  have hsp := descartesSpoof_assembly_status_v9_filter.1.2.2.2.2.1.1
-  refine ⟨⟨hsp.1, hsp.2.1, hsp.2.2.1⟩,
+  refine ⟨⟨by unfold descartesSpoof spoofValue; norm_num,
+      by norm_num, descartesSpoof_true_radical_eq_and_not_perfect.2⟩,
     ⟨by norm_num, by decide, by norm_num, by decide, by decide, by decide⟩,
     ⟨by decide, by decide⟩⟩
 

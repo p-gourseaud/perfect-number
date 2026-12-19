@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Data.Set.Finite.Basic
 public import Strategy.Proofs.LockCOmegaTwoDeep
-public import Strategy.Proofs.AssemblyStatusV3
+public import Strategy.Proofs.SmallEulerPowerBounds
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.NormNum.Prime
 
@@ -2481,114 +2481,6 @@ theorem no_odd_perfect_of_effective_abc_and_lock_c_omega2_complete (K : ℝ → 
     have hsurv : IsLockCOmegaTwoSurvivorS1S2 P :=
       ⟨q₁, q₀, hpf, hlt, hq₀_m, hp_dvd, hc₁, hg1, hs1, Or.inr he2⟩
     have hn_lt := s1_s2_unified_effective_abc_bound K hABC M₀ M₂₃₉ hM₀ hM₂₃₉
-      n hodd hperf P hα1 hω2 hsurv
-    exact hBelow n (lt_of_lt_of_le hn_lt hB_s1s2) hodd hperf
-
-/-- **[Bloc 4 — Thm 10 (Réduction v3 anti-`IMP-12` sans `hResC_omega2` : 7 → 6 verrous)]** :
-branche directement `T10` dans `no_odd_perfect_of_effective_abc_and_locks_v3` (`AssemblyStatusV3.lean`),
-éliminant **100 %** de `hResC_omega2` sous une unique borne `B`. -/
-theorem no_odd_perfect_of_effective_abc_and_locks_v3_no_omega2
-    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
-    (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
-    (R S B₁ B_p B₂ M₀ B₀ M₂₃₉ B : ℕ)
-    (hB₁_pos : 1 ≤ B₁)
-    (hB₁ : K (1 / 6) ^ 6 * (max R 1 : ℝ) ^ 7 < (B₁ : ℝ))
-    (hBp : K (1 / 6) ^ 60 * (max R 1 : ℝ) ^ 35 < (B_p : ℝ))
-    (hB₂_pos : 1 ≤ B₂)
-    (hB₂ : K (1 / 6) ^ 6 * ((B_p * max R 1 : ℕ) : ℝ) ^ 7 < (B₂ : ℝ))
-    (hM₀ : K (1 / 24) < (M₀ : ℝ))
-    (hM₂₃₉ : K (1 / 239) < (M₂₃₉ : ℝ))
-    (hR_M₀ : M₀ ^ 9 ≤ R)
-    (hB₀ : K (1 / 6) ^ 6 * ((M₀ ^ 23 : ℕ) : ℝ) ^ 7 < (B₀ : ℝ))
-    (hB_A : K (2 / 11) ^ 12 ≤ (B : ℝ))
-    (hB_s : K (((3 * b - 5 * a : ℕ) : ℝ) / (3 * ((5 * a + 9 * b : ℕ) : ℝ))) ^ (45 * b) ≤ (B : ℝ))
-    (hB_S : ((3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((max S 1 : ℕ) : ℝ) ^ 25) ^ 3 ≤ (B : ℝ))
-    (hB_C : max (10 * (B₁ ^ B₁) ^ 12) (B_p * (B₂ ^ B₂) ^ 2) < B)
-    (hB_omega2 : (B₀ ^ B₀) ^ 6 ≤ B)
-    (hB_s1s2 : 2 * (max (2 ^ 16 * (M₀ ^ 9) ^ (4 * M₀ ^ 28 + 4)) (3 ^ 240 * M₂₃₉ ^ 239)) ^ 13 ≤ B)
-    (hBelow : GoalNoOddPerfectBelowStmt B)
-    (hResB_not3 : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
-      9 ≤ P.α → ¬ (3 ∣ (P.α + 1) / 2) → P.m < P.p ^ P.α →
-      (P.p ^ P.α) ^ a < P.s ^ b → R < radical P.index →
-      10 ^ 17 ≤ n → 6 ≤ omega n → 15 * P.s ≤ P.m → 984555 ≤ P.m → 19 ≤ bigOmega n →
-      34453125 * (radical n) ^ 2 ≤ n → (radical n) ^ 8 < n ^ 5 →
-      (∃ sA sB x y : ℕ,
-        0 < sA ∧ 0 < sB ∧ 0 < x ∧ 0 < y ∧ Squarefree sA ∧ Squarefree sB ∧
-        σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧
-        P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧
-        P.s = sA * sB ∧ P.v = x * y ∧
-        ¬ (3 ∣ sA) ∧ ((P.α + 1) / 2).minFac ≤ sA ∧
-        (P.p % 8 = 1 → sA % 8 = ((P.α + 1) / 2) % 8) ∧
-        (P.p % 8 = 5 → sA % 8 = (3 * ((P.α + 1) / 2) - 2) % 8) ∧
-        (¬ (5 ∣ (P.α + 1) / 2) → 7 ≤ sA) ∧
-        S < sA ∧ S < sB) → False)
-    (hResB_alpha5 : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
-      P.α = 5 → 13 ≤ P.p → 3 ∣ P.m → 3 ∣ n → n % 36 = 9 →
-      P.m < P.p ^ 5 → (P.p ^ 5) ^ a < P.s ^ b → R < radical P.index →
-      10 ^ 17 ≤ n → 6 ≤ omega n → 217 ≤ P.s → 15 * P.s ≤ P.m → 984555 ≤ P.m →
-      19 ≤ bigOmega n → 968877 * (radical n) ^ 2 ≤ n → (radical n) ^ 8 < n ^ 5 →
-      (∃ s₀ s₁ s₂ sB y₀ z₁ z₂ y : ℕ,
-        0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < sB ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧ 0 < y ∧
-        Squarefree s₀ ∧ Squarefree s₁ ∧ Squarefree s₂ ∧ Squarefree sB ∧
-        (P.p + 1) / 2 = s₀ * y₀ ^ 2 ∧ P.p ^ 2 - P.p + 1 = s₁ * z₁ ^ 2 ∧
-        P.p ^ 2 + P.p + 1 = s₂ * z₂ ^ 2 ∧ P.p ^ 3 + 1 = 2 * sB * y ^ 2 ∧
-        sB * y ^ 2 = s₀ * s₁ * (y₀ * z₁) ^ 2 ∧ P.s = s₂ * sB ∧ P.v = z₂ * y ∧
-        219 ≤ s₁ * s₂ ∧ 5 * (s₁ * s₂) ≤ P.m ∧ S < sB ∧
-        (P.p % 3 = 2 → 3 ∣ P.v ∧ (¬ (3 ∣ s₀) → 9 ∣ P.m ∧ n % 324 = 81))) → False)
-    (hResB_alpha_ge17 : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
-      17 ≤ P.α → 3 ∣ (P.α + 1) / 2 → 13 ≤ P.p → 3 ∣ P.m → 3 ∣ n → n % 36 = 9 →
-      P.m < P.p ^ P.α → (P.p ^ P.α) ^ a < P.s ^ b → R < radical P.index →
-      10 ^ 17 ≤ n → 6 ≤ omega n → 217 ≤ P.s → 15 * P.s ≤ P.m → 984555 ≤ P.m →
-      19 ≤ bigOmega n → 34453125 * (radical n) ^ 2 ≤ n → (radical n) ^ 8 < n ^ 5 →
-      (∃ s₀ s₁ s₂ y₀ z₁ z₂ sA sB x y : ℕ,
-        0 < s₀ ∧ 0 < s₁ ∧ 0 < s₂ ∧ 0 < y₀ ∧ 0 < z₁ ∧ 0 < z₂ ∧
-        0 < sA ∧ 0 < sB ∧ 0 < x ∧ 0 < y ∧
-        Squarefree s₀ ∧ Squarefree s₁ ∧ Squarefree s₂ ∧ Squarefree sA ∧ Squarefree sB ∧
-        (P.p ^ ((P.α + 1) / 2 / 3) + 1) / 2 = s₀ * y₀ ^ 2 ∧
-        (P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 - P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₁ * z₁ ^ 2 ∧
-        (P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 + P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₂ * z₂ ^ 2 ∧
-        σ 1 (P.p ^ ((P.α + 1) / 2 - 1)) = sA * x ^ 2 ∧
-        P.p ^ ((P.α + 1) / 2) + 1 = 2 * sB * y ^ 2 ∧
-        P.s = sA * sB ∧ P.v = x * y ∧
-        219 ≤ s₁ * s₂ ∧ s₁ * s₂ ∣ 3 * P.s ∧ 5 * (s₁ * s₂) ≤ P.m ∧
-        S < s₀ ∧ S < s₁ ∧ S < s₂ ∧ S < sA ∧ S < sB ∧
-        (P.p % 3 = 2 → 3 ∣ P.v ∧ (¬ (3 ∣ s₀) → 9 ∣ P.m ∧ n % 324 = 81))) → False)
-    (hResC_omega_ge3_g1 : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
-      P.α = 1 → P.p < P.m → R < radical P.index → 3 ≤ omega P.index →
-      10 ^ 17 ≤ n → 6 ≤ omega n → 15 ≤ bigOmega n → 984555 ≤ P.m →
-      1969111 ≤ P.index → 1969111 * P.p < 2 * P.m ^ 2 → (radical n) ^ 62 < n ^ 39 →
-      ∀ q₀ ∈ P.m.primeFactors, P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) →
-        eulerGeneratorCofactor P q₀ = 1 →
-        993 ≤ nonGeneratorPart P q₀ ∧ 3 * n < 2 * (nonGeneratorPart P q₀) ^ 6 ∧
-        q₀ % (2 * P.m.factorization q₀ + 1) ≠ 1 ∧
-        (P.s = 1 →
-          1405 ≤ P.u ∧ 1974025 ≤ P.index ∧ 1053 ≤ nonGeneratorPart P q₀ ∧
-          27 * n < 2 * (nonGeneratorPart P q₀) ^ 6) → False)
-    (hResC_omega_ge3_g_gt1 : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
-      P.α = 1 → P.p < P.m → R < radical P.index → 3 ≤ omega P.index →
-      10 ^ 17 ≤ n → 6 ≤ omega n → 15 ≤ bigOmega n → 984555 ≤ P.m →
-      1969111 ≤ P.index → 1969111 * P.p < 2 * P.m ^ 2 → (radical n) ^ 62 < n ^ 39 →
-      ∀ q₀ ∈ P.m.primeFactors, P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) →
-        1 < eulerGeneratorCofactor P q₀ →
-        Odd (eulerGeneratorCofactor P q₀) ∧
-        3 * eulerGeneratorCofactor P q₀ < q₀ ^ (2 * P.m.factorization q₀) → False)
-    (hResC_alpha_ge5 : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
-      5 ≤ P.α → P.p ^ P.α < P.m → R < radical P.index →
-      10 ^ 17 ≤ n → 6 ≤ omega n → 3 ≤ P.s → ¬ (P.s ∣ P.p + 1) →
-      P.p ^ 2 < P.m → 15 * P.s ≤ P.m → 984555 ≤ P.m → 19 ≤ bigOmega n →
-      968877 * (radical n) ^ 2 ≤ n → (radical n) ^ 8 < n ^ 5 →
-      (9 ≤ P.α → 34453125 * (radical n) ^ 2 ≤ n) →
-      (¬ (3 ∣ n) → 9 ≤ P.α ∧ 463203125 * (radical n) ^ 2 ≤ n) → False) :
-    OddPerfectTarget := by
-  refine no_odd_perfect_of_effective_abc_and_locks_v3 K hABC a b hb_pos hab R S
-    B₁ B_p B₂ M₀ B₀ B hB₁_pos hB₁ hBp hB₂_pos hB₂ hM₀ hB₀ hB_A hB_s hB_S hB_C hB_omega2 hBelow
-    hResB_not3 hResB_alpha5 hResB_alpha_ge17 ?_ hResC_omega_ge3_g1 hResC_omega_ge3_g_gt1
-    hResC_alpha_ge5
-  intro n hodd hperf P hα1 _ hrad hω2 _ _ _ _ _ _ _ _ _ _ _ _
-  rcases alpha_one_omega_two_radical_bound_or_s1_s2 K hABC M₀ hM₀ n hodd hperf P hα1 hω2 with
-    hrad_lt | hsurv
-  · omega
-  · have hn_lt := s1_s2_unified_effective_abc_bound K hABC M₀ M₂₃₉ hM₀ hM₂₃₉
       n hodd hperf P hα1 hω2 hsurv
     exact hBelow n (lt_of_lt_of_le hn_lt hB_s1s2) hodd hperf
 

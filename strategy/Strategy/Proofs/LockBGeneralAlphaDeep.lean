@@ -5,7 +5,7 @@ public import Mathlib.Data.Set.Finite.Basic
 public import Assumptions.ExternalConjectures
 public import Strategy.Proofs.LockBAlphaFiveJointRadical
 public import Strategy.Proofs.LockCEoThreeFourTight
-public import Strategy.Proofs.AssemblyStatusV7
+public import Strategy.Proofs.RadicalAndSpoof
 
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
@@ -2468,70 +2468,7 @@ theorem lock_b_general_alpha_captured_finite_of_abc :
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact heff K hEff
 
-/-- **[Bloc 4 — Thm 14 : Pont direct `AssemblyStatusV7` à ZÉRO hausse de `B`]** :
-Sous `hB_S : ((3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((max S 1 : ℕ) : ℝ) ^ 25) ^ 3 ≤ (B : ℝ)` et
-`B ≤ n`, décharge intégralement toutes les nouvelles clauses de `Thm 8–10` sur `ResLockBNot3V7`,
-`ResLockBAlphaGe17V7` et `ResLockBAlpha5V7`. -/
-theorem assembly_v7_lock_b_general_alpha_bridge
-    (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
-    (a b R S B : ℕ)
-    (hB_S : ((3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((max S 1 : ℕ) : ℝ) ^ 25) ^ 3 ≤ (B : ℝ))
-    (n : ℕ) (hodd : Odd n) (_hperf : Nat.Perfect n) (P : OddPerfectParams n) (hBn : B ≤ n) :
-    (ResLockBNot3V7 a b R S n P →
-      (∀ q ∈ eulerPreimages P, 77 * (σ 1 (q ^ (2 * P.m.factorization q))).factorization P.p < 29 * P.α + 77) ∧
-      (∀ q ∈ eulerPreimages P, (σ 1 (q ^ (2 * P.m.factorization q))).factorization P.p ≤ (P.α - 1) / 2) ∧
-      (3 ≤ (eulerPreimages P).card ∧ (eulerPreimages P).card ≤ P.α) ∧
-      (∀ q ∈ eulerPreimages P, 2 ≤ P.m.factorization q →
-        3 * (σ 1 (q ^ (2 * P.m.factorization q))).factorization P.p ≤ P.α) ∧
-      (∀ q ∈ eulerPreimages P, P.m.factorization q = 1 → q ∣ P.u * P.v →
-        25 * (σ 1 (q ^ 2)).factorization P.p < 3 * P.α + 52) ∧
-      (P.p % 3 = 2 → (∀ q ∈ eulerPreimages P, 2 ≤ P.m.factorization q) ∧
-        (13 ≤ P.α → ¬ (3 ∣ P.α) → 4 ≤ (eulerPreimages P).card))) ∧
-    (ResLockBAlphaGe17V7 a b R S n P →
-      (∀ q ∈ eulerPreimages P,
-        3 * (σ 1 (q ^ (2 * P.m.factorization q))).factorization P.p ≤ P.α - 2) ∧
-      (4 ≤ (eulerPreimages P).card ∧ (eulerPreimages P).card ≤ P.α) ∧
-      (∀ q ∈ eulerPreimages P, P.m.factorization q = 1 → q ∣ P.s * P.v →
-        ¬ (P.p ^ ((P.α + 1) / 3) ∣ q ^ 2 + q + 1)) ∧
-      (∀ q ∈ eulerPreimages P, P.m.factorization q = 1 → q ∣ P.u →
-        25 * (σ 1 (q ^ 2)).factorization P.p < 3 * P.α + 52) ∧
-      (P.p % 3 = 2 → ∀ q ∈ eulerPreimages P, 2 ≤ P.m.factorization q)) ∧
-    (ResLockBAlpha5V7 a b R S n P →
-      (∀ q : ℕ, q.Prime → q ∣ P.s * P.v → ¬ (P.p ^ 2 ∣ q ^ 2 + q + 1)) ∧
-      (∀ q ∈ eulerPreimages P, P.m.factorization q = 1 →
-        (σ 1 (q ^ 2)).factorization P.p = 2 → q ∣ P.u ∧ ¬ (q ∣ P.s * P.v)) ∧
-      (((n : ℝ) < K (1 / 24) ^ 3240 ∧ (n : ℝ) < K (1 / 48) ^ 133) ∨
-        (∀ q ∈ eulerPreimages P,
-          (σ 1 (q ^ (2 * P.m.factorization q))).factorization P.p = 2 →
-            P.m.factorization q ≤ 2))) := by
-  have hK_pos : 0 < K (1 / 24) := (hABC (1 / 24) (by norm_num)).1
-  have hS1 : (1 : ℝ) ≤ ((max S 1 : ℕ) : ℝ) := Nat.one_le_cast.mpr (le_max_right S 1)
-  have h375_le_B : (3 : ℝ) ^ 75 * K (1 / 24) ^ 144 ≤ (B : ℝ) := by
-    have h1 : (3 : ℝ) ^ 25 * K (1 / 24) ^ 48 ≤
-        (3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((max S 1 : ℕ) : ℝ) ^ 25 := by
-      calc (3 : ℝ) ^ 25 * K (1 / 24) ^ 48 = (3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * 1 := (mul_one _).symm
-        _ ≤ (3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((max S 1 : ℕ) : ℝ) ^ 25 :=
-            mul_le_mul_of_nonneg_left (one_le_pow₀ hS1) (by positivity)
-    have h3 := pow_le_pow_left₀ (by positivity) h1 3
-    have hL : ((3 : ℝ) ^ 25 * K (1 / 24) ^ 48) ^ 3 = (3 : ℝ) ^ 75 * K (1 / 24) ^ 144 := by ring
-    exact le_trans (hL ▸ h3) hB_S
-  have hn_not_lt : ¬ ((n : ℝ) < (3 : ℝ) ^ 75 * K (1 / 24) ^ 144) := by
-    have hle_n : (3 : ℝ) ^ 75 * K (1 / 24) ^ 144 ≤ (n : ℝ) :=
-      le_trans h375_le_B (by exact_mod_cast hBn)
-    linarith
-  refine ⟨fun hNot3 ↦ ?_, fun hGe17 ↦ ?_, fun hA5 ↦ ?_⟩
-  · have hα9 : 9 ≤ P.α := hNot3.1.1.1
-    have hm_lt : P.m < P.p ^ P.α := hNot3.1.1.2.2.1
-    exact (lock_b_not3_preimages_volet_a_tight K hABC hodd P hα9 hm_lt).resolve_left hn_not_lt
-  · have hα17 : 17 ≤ P.α := hGe17.1.1.1
-    have hk3 : 3 ∣ (P.α + 1) / 2 := hGe17.1.1.2.1
-    have hm_lt : P.m < P.p ^ P.α := hGe17.1.1.2.2.2.2.2.2.1
-    exact (lock_b_alpha_ge17_preimages_volet_a_tight K hABC hodd P hα17 hk3 hm_lt).resolve_left hn_not_lt
-  · have hα5 : P.α = 5 := hA5.1.1.1
-    have hm_lt : P.m < P.p ^ 5 := hA5.1.1.2.2.2.2.2.1
-    exact alpha_five_preimages_sharp_volet_a_upgrade K hABC hodd P hα5 hm_lt
-
-/-- **[Bloc 4 — Thm 15 : Filtre anti-*spoof* & témoins de précision (`100 % ℕ`)]** :
+/-- **[Bloc 4 — Thm 14 : Filtre anti-*spoof* & témoins de précision (`100 % ℕ`)]** :
 Certifie symboliquement `descartesSpoof` (`198585576189`, `¬ Nat.Prime 22021`, `¬ Nat.Perfect N`)
 et les témoins d'optimalité `(Q = 3, q = 7)`, `(Q = 13, q = 3)` et Pell `(181, 313)`. -/
 theorem descartesSpoof_and_lock_b_general_alpha_filter :
@@ -2541,8 +2478,11 @@ theorem descartesSpoof_and_lock_b_general_alpha_filter :
     (7 ∣ 3 ^ 2 - 3 + 1 ∧ 3 ∣ 7 ^ 2 + 7 + 1 ∧ ¬ (3 ^ 2 ∣ 7 ^ 2 + 7 + 1)) ∧
     (3 ∣ (13 - 1) / 4 ∧ 3 ^ 2 + 3 + 1 = 13) ∧
     (Nat.Prime 181 ∧ Nat.Prime 313 ∧ 313 ^ 2 + 313 + 1 = 3 * 181 ^ 2) := by
-  have hf := descartesSpoof_assembly_status_v7_filter
-  refine ⟨hf.1.1.1, hf.1.1.2.1, hf.1.1.2.2.1, ⟨by decide, by decide, by decide⟩,
-    ⟨by decide, by decide⟩, hf.1.2.1⟩
+  refine ⟨by unfold descartesSpoof spoofValue; norm_num,
+    by norm_num,
+    descartesSpoof_true_radical_eq_and_not_perfect.2,
+    ⟨by decide, by decide, by decide⟩,
+    ⟨by decide, by decide⟩,
+    ⟨by norm_num, by norm_num, by decide⟩⟩
 
 end Strategy.Proofs
