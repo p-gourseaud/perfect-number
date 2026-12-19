@@ -61,3 +61,5 @@ public import Strategy.Proofs.RadicalRegimeTightV4
 public import Strategy.Proofs.RadicalRegimeTightV4Close
 public import Strategy.Proofs.LockBGeneralAlphaDeep
 public import Strategy.Proofs.LockCEoOneAllKComplete
+public import Strategy.Proofs.CyclotomicReciprocityAndPurePower
+public import Strategy.Proofs.AssemblyStatusV8
