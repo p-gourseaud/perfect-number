@@ -1220,3 +1220,7 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 ### Cycle 76 (Sprint 50) — 2026-12-19T07:21:23+01:00 — ÉCHEC DE VALIDATION HÔTE (rollback .lean automatique)
 - Le contrôle hôte `lake build` / `lake env lean` / intégrité a échoué (durée=1502s, A=0, B=0, C=0).
 - Les fichiers `.lean` modifiés ont été restaurés au dernier commit vert ; les notes/scripts `proofs_or_notes/` et les rapports ont été préservés (journal : `logs/lean_run_20261218_2009.log`).
+
+### Cycle 77 (Sprint 51) — 2026-12-19T07:50:04+01:00 — ÉCHEC DE VALIDATION HÔTE (rollback .lean automatique)
+- Le contrôle hôte `lake build` / `lake env lean` / intégrité a échoué (durée=1503s, A=0, B=3, C=0).
+- Les fichiers `.lean` modifiés ont été restaurés au dernier commit vert ; les notes/scripts `proofs_or_notes/` et les rapports ont été préservés (journal : `logs/lean_run_20261218_2009.log`).
