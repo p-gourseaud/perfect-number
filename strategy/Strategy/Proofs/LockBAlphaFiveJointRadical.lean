@@ -5,7 +5,7 @@ public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Set.Finite.Basic
 public import Assumptions.ExternalConjectures
 public import Strategy.Proofs.LockBAlphaFiveAndPadicTight
-public import Strategy.Proofs.LockCJointRadicalTight
+public import Strategy.Proofs.LockCJointRadical
 public import Strategy.Proofs.EvenExponentsObstructions
 
 import Mathlib.Data.Nat.ModEq

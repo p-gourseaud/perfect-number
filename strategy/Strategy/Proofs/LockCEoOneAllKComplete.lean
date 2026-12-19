@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Finset.Card
 public import Assumptions.ExternalConjectures
-public import Strategy.Proofs.LockCEoOneDeep
+public import Strategy.Proofs.LockCEoOneCore
 public import Strategy.Proofs.LockCOmegaTwoComplete
 
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -1514,7 +1514,7 @@ theorem descartesSpoof_and_all_k_e0_one_filter :
     (¬ (22021 ∣ 3 ^ 2 + 3 + 1) ∧ ¬ (22021 ∣ 7 ^ 2 + 7 + 1) ∧
       ¬ (22021 ∣ 11 ^ 2 + 11 + 1) ∧ ¬ (22021 ∣ 13 ^ 2 + 13 + 1)) ∧
     (13 ^ 2 + 13 + 1 = 3 * 61 ∧ 61 % 4 = 1 ∧ 61 + 1 = 2 * 31 * 1 ^ 2) := by
-  have h1 := descartesSpoof_and_eo_one_deep_filter.1
-  exact ⟨h1, ⟨by decide, by decide, by decide, by decide⟩, ⟨by decide, by decide, by decide⟩⟩
+  have h1 := descartesSpoof_and_eo_two_complete_filter.1
+  exact ⟨⟨h1.1, h1.2.1⟩, ⟨by decide, by decide, by decide, by decide⟩, ⟨by decide, by decide, by decide⟩⟩
 
 end Strategy.Proofs

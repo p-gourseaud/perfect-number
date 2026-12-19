@@ -12,7 +12,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import Strategy.Proofs.LockCEoOneDeep
+import Strategy.Proofs.LockCEoOneCore
 import Strategy.Proofs.LockCEoThreeFourTight
 import Strategy.Proofs.OmegaSixComplete
 import Strategy.Proofs.ResidualLocksTight

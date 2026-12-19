@@ -4,7 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Set.Finite.Basic
 public import Assumptions.ExternalConjectures
-public import Strategy.Proofs.LockCJointRadicalV2
+public import Strategy.Proofs.LockCJointRadical
 public import Strategy.Proofs.LockCOmegaGeThreeTight
 
 import Mathlib.Algebra.Order.Archimedean.Real.Basic

@@ -1,6 +1,6 @@
 module
 
-public import Strategy.Proofs.LockCEoOneDeep
+public import Strategy.Proofs.LockCEoOneCore
 
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
@@ -511,9 +511,9 @@ theorem descartesSpoof_cyclotomic_reciprocity_filter :
     (Nat.Prime 13 ∧ Nat.Prime 61 ∧ 13 ^ 2 + 13 + 1 = 3 * 61 ∧
       3 ∣ 2 ^ 2 - 2 + 1 ∧ 13 ∣ 36 ^ 2 - 36 + 1) ∧
     (Nat.Prime 313 ∧ Nat.Prime 181 ∧ 313 ^ 2 + 313 + 1 = 3 * 181 ^ 2) := by
-  have h1 := descartesSpoof_and_eo_one_deep_filter.1
+  have h1 := descartesSpoof_and_eo_two_complete_filter.1
   have hnotperf := descartesSpoof_true_radical_eq_and_not_perfect.2
-  refine ⟨⟨h1.1, h1.2, hnotperf, fun q hq ↦ ?_⟩,
+  refine ⟨⟨h1.1, h1.2.1, hnotperf, fun q hq ↦ ?_⟩,
     ⟨by norm_num, by norm_num, by decide, by decide, by decide⟩,
     ⟨by norm_num, by norm_num, by decide⟩⟩
   simp only [Finset.mem_insert, Finset.mem_singleton] at hq
