@@ -1125,3 +1125,7 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 - **Audits indépendants (Gate 1 `GATE_RESULT.md` + Gate 2 `proof-auditor` Contrôles #1–#6 & `teamwork_challenger`) — APPROUVÉS (`PASS`)** : `lake build` OK (**`7 845` jobs**, `exit 0`, seuls les 2 `sorry` préexistants sur `OddPerfect.lean:16` et `EvenPerfect.lean:70`), `-DwarningAsError=true` `exit 0` sur `4/4` fichiers (`AssemblyStatusV9.lean`, `Strategy/Proofs.lean`, `Strategy.lean`, `PerfectNumber.lean`), `grep` primitives interdites & `^instance` & `Strategy` dans `assumptions/` (`IMP-01`) propres, **`8/8` `#print axioms` purs** (`[propext, Classical.choice, Quot.sound]`), `6/6` `rfl` `PASS`, `inferInstance` `PASS` (`4/4` Gate 1, `5/5` Gate 2). (`V9` marqué **`proved`** dans `state/backlog.md`.)
 - **Prochaine action exacte (Sprint 41, Track A)** : générer/valider un DAG pour la piste candidate `T24` (`OmegaIndexLeTwoComplete.lean`) à partir de `proofs_or_notes/scripts/sprint_39_trackB_t24_*` ou poursuivre les verrous ouverts consignés dans `reports/sprint_40_blockers.md`.
 - **Rapports de sprint** : `reports/sprint_40_progress.md` et `reports/sprint_40_blockers.md`.
+
+### Cycle 67 (Sprint 41) — 2026-12-19T03:15:45+01:00 — ÉCHEC DE VALIDATION HÔTE (rollback .lean automatique)
+- Le contrôle hôte `lake build` / `lake env lean` / intégrité a échoué (durée=1503s, A=0, B=3, C=0).
+- Les fichiers `.lean` modifiés ont été restaurés au dernier commit vert ; les notes/scripts `proofs_or_notes/` et les rapports ont été préservés (journal : `logs/lean_run_20261218_2009.log`).
