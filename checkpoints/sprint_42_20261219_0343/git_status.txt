@@ -1,0 +1,18 @@
+ M PROGRESS.md
+ M state/backlog.md
+ M strategy/Strategy/Proofs.lean
+?? checkpoints/sprint_42_20261219_0343/
+?? proofs_or_notes/scripts/sprint_42_trackB_exact_constants.py
+?? proofs_or_notes/scripts/sprint_42_trackB_explore2.py
+?? proofs_or_notes/scripts/sprint_42_trackB_n96_test.py
+?? proofs_or_notes/scripts/sprint_42_trackB_scout.py
+?? proofs_or_notes/scripts/sprint_42_trackB_sharp_verify.py
+?? proofs_or_notes/scripts/sprint_42_trackB_subcase2b_exact.py
+?? proofs_or_notes/scripts/sprint_42_trackB_subcase2b_proof.py
+?? proofs_or_notes/scripts/sprint_42_trackB_t26_all_n480.py
+?? proofs_or_notes/scripts/sprint_42_trackB_t26_exact_verify.py
+?? proofs_or_notes/track_b/t24_partial_slices_0_6_snapshot.txt
+?? reports/sprint_42_blockers.md
+?? reports/sprint_42_progress.md
+?? strategy/Strategy/Proofs/KanoldUniformExponentsV3.lean
+?? strategy/Strategy/Proofs/LockCEoOneGOneVoletADeep.lean

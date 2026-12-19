@@ -66,3 +66,5 @@ public import Strategy.Proofs.AssemblyStatusV8
 public import Strategy.Proofs.LockBProductMiracleAndVoletA
 public import Strategy.Proofs.KanoldUniformExponentsV2
 public import Strategy.Proofs.AssemblyStatusV9
+public import Strategy.Proofs.KanoldUniformExponentsV3
+public import Strategy.Proofs.LockCEoOneGOneVoletADeep
