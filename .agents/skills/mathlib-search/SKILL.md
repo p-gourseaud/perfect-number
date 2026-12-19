@@ -11,7 +11,7 @@ description: >-
 Use this skill to locate existing Mathlib `v4.37.0` declarations quickly instead of guessing names or reproving standard facts.
 
 ## Reference
-- See [04-number-theory-mathlib.md](../../../docs/04-number-theory-mathlib.md) for the most common number-theory APIs used in this repository.
+- See [LEAN4_GUIDE.md](../../../docs/LEAN4_GUIDE.md) for Lean `v4.37.0` conventions and audit commands used in this repository.
 
 ## Steps
 

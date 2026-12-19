@@ -11,8 +11,7 @@ description: >-
 Use this skill when proving arithmetic or number-theory goals in `PerfectNumber/`.
 
 ## Reference
-- Detailed API inventory and partial-result ideas: [04-number-theory-mathlib.md](../../../docs/04-number-theory-mathlib.md).
-- General tactic guidelines: [03-proof-engineering.md](../../../docs/03-proof-engineering.md).
+- Lean `v4.37.0` conventions, `module` system, and verification guidelines: [LEAN4_GUIDE.md](../../../docs/LEAN4_GUIDE.md).
 
 ## Playbook
 

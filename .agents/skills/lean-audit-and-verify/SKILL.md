@@ -11,7 +11,7 @@ description: >-
 Run this checklist before declaring any Lean task complete or creating a commit.
 
 ## Reference
-- Full verification and debugging guide: [05-verification-and-debugging.md](../../../docs/05-verification-and-debugging.md).
+- Full verification and debugging guide: [LEAN4_GUIDE.md](../../../docs/LEAN4_GUIDE.md).
 
 ## Checklist
 

@@ -11,8 +11,7 @@ description: >-
 Use this procedure whenever you write or modify Lean 4 proofs in this repository.
 
 ## Prerequisites
-- Review [01-project-and-lake.md](../../../docs/01-project-and-lake.md) for the Lean `v4.37.0` `module` system.
-- Review [02-lean4-coding-style.md](../../../docs/02-lean4-coding-style.md) and [03-proof-engineering.md](../../../docs/03-proof-engineering.md) for style and tactics.
+- Review [LEAN4_GUIDE.md](../../../docs/LEAN4_GUIDE.md) for the Lean `v4.37.0` `module` system, coding conventions, and audit guardrails.
 
 ## Steps
 
