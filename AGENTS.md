@@ -1,54 +1,54 @@
-# AGENTS.md — Guide agent pour `perfect-number`
+# AGENTS.md — Agent Guide for `perfect-number`
 
-Ce dépôt formalise en **Lean `v4.37.0`** + **Mathlib `v4.37.0`** les résultats et conjectures autour du **théorème des nombres parfaits**.
+This repository formalizes in **Lean `v4.37.0`** + **Mathlib `v4.37.0`** the results and conjectures surrounding the **perfect number problem**.
 
-**Principe directeur** : le **compilateur Lean est juge déterministe**. Une intuition ou une esquisse de preuve n'est validée que lorsqu'un fichier `.lean` compile proprement sans `sorry`, sans avertissement (`-DwarningAsError=true`) et passe l'audit `#print axioms`.
+**Guiding principle**: the **Lean compiler is the deterministic judge**. An intuition or proof sketch is only validated once a `.lean` file compiles cleanly with zero `sorry`, zero warnings (`-DwarningAsError=true`), and passes the `#print axioms` audit.
 
-## 1. Architecture du projet
+## 1. Project Architecture
 
-Les deux conjectures ouvertes sont **strictement séparées** :
-- [`PerfectNumber/Basic.lean`](PerfectNumber/Basic.lean) : socle commun (`Nat.Perfect`, exemples `6` et `28`, théorème d'Euclide–Euler `PerfectNumber.euclid_euler`).
-- [`PerfectNumber/OddPerfect.lean`](PerfectNumber/OddPerfect.lean) : **inexistence des nombres parfaits impairs** (`PerfectNumber.no_odd_perfect`, `PerfectNumber.perfect_imp_even`).
-- [`PerfectNumber/EvenPerfect.lean`](PerfectNumber/EvenPerfect.lean) : **infinité des nombres parfaits pairs** (`PerfectNumber.infinite_even_perfect`, équivalence `infinite_even_perfect_iff_infinite_mersenne_primes`).
-- [`PerfectNumber.lean`](PerfectNumber.lean) : point d'entrée racine.
-- `assumptions/` (bibliothèque Lake `Assumptions`) : énoncés de la littérature (`...Stmt` / `class Assume... : Prop`) sans `axiom` global ni `sorry`, déchargés par `instance` dans `assumptions/Assumptions/Proofs/` dès qu'ils sont prouvés (jamais d'import depuis `Strategy`).
-- `strategy/` (bibliothèque Lake `Strategy`) : 5 axes, **61 modules de preuves** (`0 sorry`) et synthèse maîtresse plate [`AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean) ([`strategy/README.md`](strategy/README.md)).
+The two open conjectures are **strictly separated**:
+- [`PerfectNumber/Basic.lean`](PerfectNumber/Basic.lean): shared foundation (`Nat.Perfect`, examples `6` and `28`, Euclid–Euler theorem `PerfectNumber.euclid_euler`).
+- [`PerfectNumber/OddPerfect.lean`](PerfectNumber/OddPerfect.lean): **nonexistence of odd perfect numbers** (`PerfectNumber.no_odd_perfect`, `PerfectNumber.perfect_imp_even`).
+- [`PerfectNumber/EvenPerfect.lean`](PerfectNumber/EvenPerfect.lean): **infinitude of even perfect numbers** (`PerfectNumber.infinite_even_perfect`, equivalence `infinite_even_perfect_iff_infinite_mersenne_primes`).
+- [`PerfectNumber.lean`](PerfectNumber.lean): root entry point.
+- `assumptions/` (Lake library `Assumptions`): literature statements (`...Stmt` / `class Assume... : Prop`) with no global `axiom` and no `sorry`, discharged by `instance` in `assumptions/Assumptions/Proofs/` as soon as they are proved (never imports `Strategy`).
+- `strategy/` (Lake library `Strategy`): 5 tracks, **61 proof modules** (`0 sorry`), and flat master synthesis [`AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean) ([`strategy/README.md`](strategy/README.md)).
 
-## 2. Invariants non négociables
+## 2. Non-Negotiable Invariants
 
-1. **Système `module` de Lean `v4.37.0`** : tout fichier `.lean` commence par `module`, déclare ses `public import` / `import` ciblés (jamais `import Mathlib`), encadre les déclarations exportées par `public section`, et marque `@[expose]` toute `def` dépliée hors de son module.
-2. **Intégrité mathématique (aucun faux raccourci)** :
-   - Ne jamais modifier ni affaiblir `no_odd_perfect`, `infinite_even_perfect`, ni les énoncés `...Stmt`.
-   - Ne jamais introduire `axiom`, `admit`, `unsafe`, ni `native_decide`.
-   - Seules les deux conjectures ouvertes peuvent contenir `sorry`. Tout théorème prouvé doit dépendre exclusivement de `[propext, Classical.choice, Quot.sound]`, éviter toute nouvelle `instance` globale (`IMP-06`) et respecter la fidélité sémantique anti-`IMP-12`.
-3. **Méthodologie Lean 4** :
-   - Séparer exploration mathématique (cas limites, filtre anti-*spoof* sur `descartesSpoof`) et formalisation atomique.
-   - Compiler chaque module modifié avec `lake env lean -DwarningAsError=true <fichier>.lean` puis `lake build`.
-   - Après 3 échecs raisonnés sur une tactique ou un sous-but, résumer l'état des `goals` et reformuler plutôt que de boucler.
-   - Isoler les pistes risquées sur une branche dédiée ou un worktree Git.
-4. **Zéro avertissement & hygiène Git** : aucune tactique interactive (`exact?`, `apply?`, `simp?`, `#check`), **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`), ne jamais suivre `.lake/`.
+1. **Lean `v4.37.0` `module` system**: every `.lean` file begins with `module`, declares targeted `public import` / `import` statements (never `import Mathlib`), wraps exported declarations in `public section`, and marks `@[expose]` any `def` unfolded outside its module.
+2. **Mathematical integrity (no false shortcuts)**:
+   - Never modify or weaken `no_odd_perfect`, `infinite_even_perfect`, or any `...Stmt` statement.
+   - Never introduce `axiom`, `admit`, `unsafe`, or `native_decide`.
+   - Only the two open conjectures may contain `sorry`. Every proved theorem must depend exclusively on `[propext, Classical.choice, Quot.sound]`, avoid any new global `instance` (`IMP-06`), and respect anti-`IMP-12` semantic fidelity.
+3. **Lean 4 methodology**:
+   - Separate mathematical exploration (edge cases, anti-spoof filter on `descartesSpoof`) from atomic formalization.
+   - Compile every modified module with `lake env lean -DwarningAsError=true <file>.lean` and then `lake build`.
+   - After 3 reasoned failures on a tactic or subgoal, summarize the `goals` state and reformulate rather than looping.
+   - Isolate risky directions on a dedicated branch or Git worktree.
+4. **Zero warnings & Git hygiene**: no interactive tactics (`exact?`, `apply?`, `simp?`, `#check`), **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`), never track `.lake/`.
 
-## 3. Commandes rapides
+## 3. Quick Commands
 
 ```bash
-lake exe cache get                                                                      # Cache Mathlib précompilé
-lake build Strategy.Proofs.AssemblyStatus                                               # Build ciblé
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/AssemblyStatus.lean        # Vérification stricte
-lake build                                                                              # Compilation complète
+lake exe cache get                                                                      # Precompiled Mathlib cache
+lake build Strategy.Proofs.AssemblyStatus                                               # Targeted build
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/AssemblyStatus.lean        # Strict verification
+lake build                                                                              # Full compilation
 grep -rnE '\b(sorry|axiom|admit|unsafe|native_decide)\b' PerfectNumber.lean PerfectNumber/ assumptions/ strategy/
 ```
 
 ## 4. Documentation
 
-| Besoin | Document |
+| Need | Document |
 | :--- | :--- |
-| Présentation générale, résultats clés et démarrage rapide | [`README.md`](README.md) |
-| Conventions Lean `v4.37.0`, Lake, système `module` et audit | [`docs/GUIDE_LEAN4.md`](docs/GUIDE_LEAN4.md) |
-| Plan d'attaque `OddPerfect`, 61 modules et 6 verrous plats | [`strategy/README.md`](strategy/README.md) |
-| Revue de littérature scientifique et références DOI | [`litterature/README.md`](litterature/README.md) |
-| Audit des submodules externes (RH/GRH, ERH, *abc*, `HigherABC`) | [`external/AUDIT_EXTERNAL_PROOFS.md`](external/AUDIT_EXTERNAL_PROOFS.md) |
+| Overview, key results, and quick start | [`README.md`](README.md) |
+| Lean `v4.37.0` conventions, Lake, `module` system, and audit | [`docs/LEAN4_GUIDE.md`](docs/LEAN4_GUIDE.md) |
+| `OddPerfect` attack plan, 61 modules, and 6 flat locks | [`strategy/README.md`](strategy/README.md) |
+| Scientific literature review and DOI references | [`literature/README.md`](literature/README.md) |
+| Audit of external submodules (RH/GRH, ERH, *abc*, `HigherABC`) | [`external/AUDIT_EXTERNAL_PROOFS.md`](external/AUDIT_EXTERNAL_PROOFS.md) |
 
-## 5. Agents spécialisés (`.agents/agents/`) et Skills (`.agents/skills/`)
+## 5. Specialized Agents (`.agents/agents/`) and Skills (`.agents/skills/`)
 
-- **Agents** : [`proof-planner.md`](.agents/agents/proof-planner.md) (orchestration), [`math-strategist.md`](.agents/agents/math-strategist.md) (esquisses & anti-*spoof*), [`computational-prober.md`](.agents/agents/computational-prober.md) (falsification SymPy/Python), [`lean-prover.md`](.agents/agents/lean-prover.md) (formalisation Lean 4), [`proof-auditor.md`](.agents/agents/proof-auditor.md) (audit indépendant).
-- **Skills** : [`lean-proof-workflow`](.agents/skills/lean-proof-workflow/SKILL.md), [`mathlib-search`](.agents/skills/mathlib-search/SKILL.md), [`number-theory-tactics`](.agents/skills/number-theory-tactics/SKILL.md), [`lean-audit-and-verify`](.agents/skills/lean-audit-and-verify/SKILL.md).
+- **Agents**: [`proof-planner.md`](.agents/agents/proof-planner.md) (orchestration), [`math-strategist.md`](.agents/agents/math-strategist.md) (proof sketches & anti-spoof), [`computational-prober.md`](.agents/agents/computational-prober.md) (SymPy/Python falsification), [`lean-prover.md`](.agents/agents/lean-prover.md) (Lean 4 formalization), [`proof-auditor.md`](.agents/agents/proof-auditor.md) (independent audit).
+- **Skills**: [`lean-proof-workflow`](.agents/skills/lean-proof-workflow/SKILL.md), [`mathlib-search`](.agents/skills/mathlib-search/SKILL.md), [`number-theory-tactics`](.agents/skills/number-theory-tactics/SKILL.md), [`lean-audit-and-verify`](.agents/skills/lean-audit-and-verify/SKILL.md).

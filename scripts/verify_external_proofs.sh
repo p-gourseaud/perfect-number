@@ -2,28 +2,28 @@
 set -euo pipefail
 
 # ==============================================================================
-# Vérification isolée des preuves externes Lean 4 (RH/GRH & abc/Effective abc)
+# Isolated Verification of External Lean 4 Proofs (RH/GRH & abc/Effective abc)
 # ==============================================================================
-# Ce script vérifie localement les preuves formelles externes référencées en
-# git submodules sous `external/` SANS modifier ni polluer le `lakefile.toml`
-# ni la toolchain (`v4.37.0`) racine de `perfect-number`.
+# This script locally verifies the external formal proofs pinned as Git
+# submodules under `external/` WITHOUT modifying or polluting the root
+# `lakefile.toml` or Lean toolchain (`v4.37.0`) of `perfect-number`.
 #
-# Usage :
+# Usage:
 #   ./scripts/verify_external_proofs.sh [options]
 #
-# Options :
-#   --rh               Vérifier RH & GRH (`external/riemann-hypothesis`, Lean v4.37.0)
-#   --abc              Vérifier abc & Effective abc (`external/openai-math`, 585 modules)
-#   --four-term        Vérifier MinimalFourTermException + pont k=4 (`openai-math`, 850 modules)
-#   --higher-abc       Vérifier SharpHigherABC (`openai-math`, 883 modules)
-#   --erh              Vérifier ERH + GRH + Hecke/Artin (`openai-math`, 1 081 modules)
-#   --all              Vérifier --rh et --abc (défaut si aucune cible indiquée)
-#   --all-extended     Vérifier --rh, --abc, --four-term, --higher-abc et --erh
-#   --from-source      Pour --rh : recompiler `Main` sans cache grh-lean (vérification
-#                      indépendante complète des 827 fichiers ; ~plusieurs heures)
-#   --batch-size <N>   Nombre max de modules OAI compilés en parallèle par vague
-#                      dans `external/verify-abc` (défaut : 4, sûr sur 16-20 Go RAM)
-#   -h, --help         Afficher cette aide
+# Options:
+#   --rh               Verify RH & GRH (`external/riemann-hypothesis`, Lean v4.37.0)
+#   --abc              Verify abc & Effective abc (`external/openai-math`, 585 modules)
+#   --four-term        Verify MinimalFourTermException + k=4 bridge (`openai-math`, 850 modules)
+#   --higher-abc       Verify SharpHigherABC (`openai-math`, 883 modules)
+#   --erh              Verify ERH + GRH + Hecke/Artin (`openai-math`, 1,081 modules)
+#   --all              Verify --rh and --abc (default if no target is specified)
+#   --all-extended     Verify --rh, --abc, --four-term, --higher-abc, and --erh
+#   --from-source      For --rh: recompile `Main` without the grh-lean cache (full
+#                      independent check of all 827 files; ~several hours)
+#   --batch-size <N>   Max OAI modules compiled in parallel per wave inside
+#                      `external/verify-abc` (default: 4, safe on 16-20 GB RAM)
+#   -h, --help         Show this help message
 # ==============================================================================
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -46,7 +46,7 @@ while [[ $# -gt 0 ]]; do
     --all-extended) DO_RH=1; DO_ABC=1; DO_FOUR_TERM=1; DO_HIGHER_ABC=1; DO_ERH=1; shift ;;
     --from-source) FROM_SOURCE=1; shift ;;
     --batch-size)
-      BATCH_SIZE="${2:?--batch-size requiert un entier}"
+      BATCH_SIZE="${2:?--batch-size requires an integer}"
       shift 2
       ;;
     -h|--help)
@@ -54,7 +54,7 @@ while [[ $# -gt 0 ]]; do
       exit 0
       ;;
     *)
-      echo "Option inconnue : $1 (voir --help)" >&2
+      echo "Unknown option: $1 (see --help)" >&2
       exit 2
       ;;
   esac
@@ -76,15 +76,15 @@ text = sys.stdin.read()
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'\''([^'\'']+)'\'' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 if not matches:
-    print(f"[ERREUR] Aucune ligne #print axioms détectée pour {label}", file=sys.stderr)
+    print(f"[ERROR] No #print axioms line detected for {label}", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
     bad = [a for a in axioms if a not in allowed]
     if bad:
-        print(f"[ERREUR] Axiome(s) non standard sur {decl} ({label}) : {bad}", file=sys.stderr)
+        print(f"[ERROR] Non-standard axiom(s) on {decl} ({label}): {bad}", file=sys.stderr)
         sys.exit(1)
-print(f"[OK] {len(matches)} déclaration(s) vérifiées pour {label} : axiomes ⊆ [propext, Classical.choice, Quot.sound]")
+print(f"[OK] {len(matches)} declaration(s) verified for {label}: axioms ⊆ [propext, Classical.choice, Quot.sound]")
 ' "$label" <<<"$output"
 }
 
@@ -93,10 +93,10 @@ run_rh_cache_script() {
   if python3 -I -c "import sys; sys.exit(sys.version_info < (3, 11))" 2>/dev/null; then
     (cd "$rh_dir" && python3 -I scripts/lake-cache-get.py)
   elif command -v uv >/dev/null 2>&1; then
-    echo "[RH] python3 < 3.11 détecté : exécution de scripts/lake-cache-get.py via uv (Python 3.12)..."
+    echo "[RH] python3 < 3.11 detected: running scripts/lake-cache-get.py via uv (Python 3.12)..."
     (cd "$rh_dir" && uv run --python 3.12 python -I scripts/lake-cache-get.py)
   else
-    echo "[ERREUR] scripts/lake-cache-get.py requiert Python >= 3.11 (ou 'uv' installé sur PATH)." >&2
+    echo "[ERROR] scripts/lake-cache-get.py requires Python >= 3.11 (or 'uv' installed on PATH)." >&2
     return 1
   fi
 }
@@ -104,36 +104,36 @@ run_rh_cache_script() {
 verify_rh() {
   local rh_dir="$REPO_ROOT/external/riemann-hypothesis"
   echo "========================================================================"
-  echo "[RH/GRH] Vérification de external/riemann-hypothesis (Lean v4.37.0)"
+  echo "[RH/GRH] Verifying external/riemann-hypothesis (Lean v4.37.0)"
   echo "========================================================================"
 
   if [[ ! -f "$rh_dir/lakefile.toml" ]]; then
-    echo "[RH/GRH] Initialisation shallow du submodule external/riemann-hypothesis..."
+    echo "[RH/GRH] Shallow initialization of submodule external/riemann-hypothesis..."
     git -C "$REPO_ROOT" submodule update --init --depth 1 external/riemann-hypothesis
   fi
 
   local rh_head
   rh_head="$(git -C "$rh_dir" rev-parse HEAD)"
-  echo "[RH/GRH] Commit épinglé : $rh_head"
-  echo "[RH/GRH] Toolchain      : $(cat "$rh_dir/lean-toolchain")"
+  echo "[RH/GRH] Pinned commit : $rh_head"
+  echo "[RH/GRH] Toolchain     : $(cat "$rh_dir/lean-toolchain")"
 
   if [[ "$FROM_SOURCE" -eq 1 ]]; then
-    echo "[RH/GRH] Mode --from-source : récupération du cache Mathlib uniquement puis recompilation complète..."
+    echo "[RH/GRH] Mode --from-source: fetching Mathlib cache only, then full recompilation..."
     (cd "$rh_dir" && lake exe mathlib/cache get)
-    echo "[RH/GRH] Recompilation complète depuis les sources (peut prendre plusieurs heures)..."
+    echo "[RH/GRH] Full recompilation from source (may take several hours)..."
     (cd "$rh_dir" && lake build Main)
   else
-    echo "[RH/GRH] Restauration des caches Mathlib + TauCeti + grh-lean..."
-    echo "         (Note CACHE.md : le cache prouve la correspondance binaire SHA-256 ;"
-    echo "          passez --from-source pour une recompilation indépendante intégrale.)"
+    echo "[RH/GRH] Restoring Mathlib + TauCeti + grh-lean caches..."
+    echo "         (CACHE.md note: cache proves SHA-256 binary match;"
+    echo "          pass --from-source for a full independent recompilation.)"
     run_rh_cache_script "$rh_dir"
     (cd "$rh_dir" && lake build --no-build)
   fi
 
-  echo "[RH/GRH] Retypage local de src/Main.lean..."
+  echo "[RH/GRH] Local typechecking of src/Main.lean..."
   (cd "$rh_dir" && lake env lean --tstack=400000 src/Main.lean)
 
-  echo "[RH/GRH] Vérification du pont external/bridges/CheckRH_GRH.lean et #print axioms..."
+  echo "[RH/GRH] Verifying bridge external/bridges/CheckRH_GRH.lean and #print axioms..."
   local bridge_out
   bridge_out="$(cd "$rh_dir" && lake env lean --tstack=400000 "$REPO_ROOT/external/bridges/CheckRH_GRH.lean" 2>&1)"
   check_axioms_clean "$bridge_out" "RH/GRH (CheckRH_GRH.lean)"
@@ -147,12 +147,12 @@ init_openai_math_sparse() {
     pinned_sha="$(git -C "$REPO_ROOT" ls-files --stage external/openai-math | awk '{print $2}')"
   fi
   if [[ -z "$pinned_sha" ]]; then
-    echo "[ERREUR] Impossible de déterminer le commit épinglé de external/openai-math" >&2
+    echo "[ERROR] Unable to determine pinned commit for external/openai-math" >&2
     return 1
   fi
 
   if [[ ! -d "$oai_dir/.git" && ! -f "$oai_dir/.git" ]]; then
-    echo "[openai/math] Clone blobless shallow (--filter=blob:none --no-checkout) @ $pinned_sha..."
+    echo "[openai/math] Shallow blobless clone (--filter=blob:none --no-checkout) @ $pinned_sha..."
     rm -rf "$oai_dir"
     git clone --depth 1 --filter=blob:none --no-checkout \
       https://github.com/openai/math.git "$oai_dir"
@@ -163,7 +163,7 @@ init_openai_math_sparse() {
     fi
   fi
 
-  echo "[openai/math] Application du sparse-checkout ciblé..."
+  echo "[openai/math] Applying targeted sparse-checkout..."
   local paths_file
   paths_file="$(mktemp)"
   trap 'rm -f "$paths_file"' RETURN
@@ -184,7 +184,7 @@ init_openai_math_sparse() {
   git -C "$oai_dir" sparse-checkout init --no-cone
   git -C "$oai_dir" sparse-checkout set --stdin < "$paths_file"
   git -C "$oai_dir" checkout "$pinned_sha"
-  echo "[openai/math] Sparse-checkout prêt @ $(git -C "$oai_dir" rev-parse HEAD)"
+  echo "[openai/math] Sparse-checkout ready @ $(git -C "$oai_dir" rev-parse HEAD)"
 }
 
 verify_oai_targets() {
@@ -192,12 +192,12 @@ verify_oai_targets() {
   local oai_lean="$REPO_ROOT/external/openai-math/lean"
 
   echo "========================================================================"
-  echo "[openai/math] Vérification depuis les sources via external/verify-abc (Lean v4.34.1)"
+  echo "[openai/math] Verifying from source via external/verify-abc (Lean v4.34.1)"
   echo "========================================================================"
 
   init_openai_math_sparse
 
-  echo "[openai/math] Récupération du cache Mathlib v4.34.1 (d13f23b723b8)..."
+  echo "[openai/math] Fetching Mathlib v4.34.1 cache (d13f23b723b8)..."
   (cd "$verify_dir" && lake exe cache get)
 
   local targets=()
@@ -217,7 +217,7 @@ verify_oai_targets() {
     )
   fi
 
-  echo "[openai/math] Compilation topologique RAM-safe (batch_size=$BATCH_SIZE) de : ${targets[*]}"
+  echo "[openai/math] RAM-safe topological compilation (batch_size=$BATCH_SIZE) of: ${targets[*]}"
   python3 "$verify_dir/topo_build.py" \
     --lean-src "$oai_lean" \
     --build-dir "$verify_dir" \
@@ -225,19 +225,19 @@ verify_oai_targets() {
     "${targets[@]}"
 
   if [[ "$DO_ABC" -eq 1 ]]; then
-    echo "[openai/math] Vérification du pont external/bridges/CheckABC.lean et #print axioms..."
+    echo "[openai/math] Verifying bridge external/bridges/CheckABC.lean and #print axioms..."
     local abc_out
     abc_out="$(cd "$verify_dir" && lake env lean "$REPO_ROOT/external/bridges/CheckABC.lean" 2>&1)"
     check_axioms_clean "$abc_out" "abc & Effective abc (CheckABC.lean)"
   fi
 
   if [[ "$DO_FOUR_TERM" -eq 1 && "$DO_HIGHER_ABC" -eq 1 ]]; then
-    echo "[openai/math] Vérification du pont external/bridges/CheckHigherABC.lean et #print axioms..."
+    echo "[openai/math] Verifying bridge external/bridges/CheckHigherABC.lean and #print axioms..."
     local higher_out
     higher_out="$(cd "$verify_dir" && lake env lean "$REPO_ROOT/external/bridges/CheckHigherABC.lean" 2>&1)"
     check_axioms_clean "$higher_out" "SharpHigherABC & MinimalFourTermException / k=4 (CheckHigherABC.lean)"
   elif [[ "$DO_FOUR_TERM" -eq 1 ]]; then
-    echo "[openai/math] Vérification #print axioms sur MinimalFourTermException..."
+    echo "[openai/math] Verifying #print axioms on MinimalFourTermException..."
     local four_out
     four_out="$(cd "$verify_dir" && lake env lean --stdin <<'EOF' 2>&1
 import OAI.NumberTheory.Vojta.Unbounded.Four.MinimalException
@@ -246,7 +246,7 @@ EOF
 )"
     check_axioms_clean "$four_out" "MinimalFourTermException"
   elif [[ "$DO_HIGHER_ABC" -eq 1 ]]; then
-    echo "[openai/math] Vérification #print axioms sur SharpHigherAbc..."
+    echo "[openai/math] Verifying #print axioms on SharpHigherAbc..."
     local sharp_out
     sharp_out="$(cd "$verify_dir" && lake env lean --stdin <<'EOF' 2>&1
 import OAI.NumberTheory.Vojta.Unbounded.SharpHigherAbc
@@ -257,7 +257,7 @@ EOF
   fi
 
   if [[ "$DO_ERH" -eq 1 ]]; then
-    echo "[openai/math] Vérification du pont external/bridges/CheckERH.lean et #print axioms..."
+    echo "[openai/math] Verifying bridge external/bridges/CheckERH.lean and #print axioms..."
     local erh_out
     erh_out="$(cd "$verify_dir" && lake env lean "$REPO_ROOT/external/bridges/CheckERH.lean" 2>&1)"
     check_axioms_clean "$erh_out" "ERH, GRH & Hecke/Artin (CheckERH.lean)"
@@ -273,5 +273,5 @@ if [[ "$DO_ABC" -eq 1 || "$DO_FOUR_TERM" -eq 1 || "$DO_HIGHER_ABC" -eq 1 || "$DO
 fi
 
 echo "========================================================================"
-echo "[SUCCÈS] Vérification externe terminée proprement."
+echo "[SUCCESS] External verification completed cleanly."
 echo "========================================================================"

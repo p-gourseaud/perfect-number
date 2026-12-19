@@ -22,7 +22,7 @@
       "write_file(proofs_or_notes/)",
       "write_file(reports/)",
       "write_file(checkpoints/)",
-      "write_file(litterature/)"
+      "write_file(literature/)"
     ],
     "ask": [
       "command(*)"

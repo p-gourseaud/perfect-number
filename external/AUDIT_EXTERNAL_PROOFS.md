@@ -1,47 +1,47 @@
-# Audit des preuves externes Lean 4 (`external/`)
+# Audit of External Lean 4 Proofs (`external/`)
 
-- **Date de l'audit** : `18 décembre 2026`
-- **Objectif** : épingler en **git submodules isolés** les preuves Lean 4 externes des conjectures majeures utilisées dans [assumptions/Assumptions/ExternalConjectures.lean](../assumptions/Assumptions/ExternalConjectures.lean) (RH, GRH, ERH + Hecke/Artin, *abc*, *abc* effectif, `SharpHigherABC`, `MinimalFourTermException`, pont `NTermABC` `k = 4` et pont `JointRadicalBound`), vérifier leur compilation et leur pureté axiomatique (`#print axioms`) dans leurs toolchains respectives, et documenter factuellement la correspondance exacte de signatures — y compris les écarts théoriques résiduels — sans perturber le `lake build` racine (`v4.37.0`).
+- **Audit date**: `December 18, 2026`
+- **Objective**: pin as **isolated Git submodules** the external Lean 4 formalizations of major conjectures referenced in [assumptions/Assumptions/ExternalConjectures.lean](../assumptions/Assumptions/ExternalConjectures.lean) (RH, GRH, ERH + Hecke/Artin, *abc*, effective *abc*, `SharpHigherABC`, `MinimalFourTermException`, `NTermABC` `k = 4` bridge, and `JointRadicalBound` bridge), verify their compilation and axiom purity (`#print axioms`) in their respective toolchains, and factually document exact signature correspondence — including residual theoretical gaps — without disrupting the root `lake build` (`v4.37.0`).
 
 ---
 
-## 1. Architecture isolée (zéro régression sur `perfect-number`)
+## 1. Isolated Architecture (Zero Regression on `perfect-number`)
 
-Les fichiers racines [`lakefile.toml`](../lakefile.toml) et [`lean-toolchain`](../lean-toolchain) (`v4.37.0`) restent **strictement inchangés** : `lake build` à la racine passe intégralement (**7 795 jobs**, `0 sorry` hors les 2 conjectures ouvertes `no_odd_perfect` et `infinite_even_perfect`).
+The root files [`lakefile.toml`](../lakefile.toml) and [`lean-toolchain`](../lean-toolchain) (`v4.37.0`) remain **strictly unchanged**: root `lake build` passes completely (**7,835 jobs**, `0 sorry` outside the 2 open conjectures `no_odd_perfect` and `infinite_even_perfect`).
 
-| Composant | Rôle | Empreinte / Politique Git |
+| Component | Role | Footprint / Git Policy |
 | :--- | :--- | :--- |
-| `external/riemann-hypothesis` | Submodule Git de `leanprover-community/riemann-hypothesis` (`v4.37.0`) | `shallow = true` (~43 Mo sources, ~16 Go avec `.lake/` + caches Mathlib/TauCeti/grh) |
-| `external/openai-math` | Submodule Git de `openai/math` (`v4.34.1`, 226 390 fichiers en amont) | `shallow = true`, **`update = none`** (initialisation *opt-in* en clone blobless + sparse-checkout ciblé : ~61 Mo pour les 1 894 modules étendus) |
-| `external/verify-abc/` | Harnais Lake `v4.34.1` isolé (`lakefile.toml`, `lake-manifest.json`, `topo_build.py`, listes `abc_`, `four_term_`, `higher_abc_`, `erh_sparse_paths.txt`) | Compile les sources **non modifiées** de `external/openai-math/lean` contre le **même** commit Mathlib (`d13f23b723b8`) sans cloner/patcher les 32 dépendances tierces inutilisées par Families 383 & 384 |
-| `external/bridges/CheckRH_GRH.lean` | Pont de signatures Lean `v4.37.0` : `Main.{riemannHypothesis, LFunction_eq_zero_re}` $\to$ `Assumptions.{RiemannHypothesisStmt, GeneralizedRiemannHypothesisStmt}` | Vérifié par `lake env lean` + `#print axioms` |
-| `external/bridges/CheckABC.lean` | Pont de signatures Lean `v4.34.1` : `OAI.NumberTheory.ABC.{Main, Effective.Main}` $\to$ `Assumptions.{ABCConjectureStmt, EffectiveABCConjectureStmt}` | Vérifié par `lake env lean` + `#print axioms` |
-| `external/bridges/CheckHigherABC.lean` | Pont complet Lean `v4.34.1` (`1 769` lignes, `0 sorry`) : Brownawell–Masser (`g ≤ 1`) par wronskien `3 × 3` + `minimal_four_term_exception` $\to$ correspondance définitionnelle exacte vers `Assumptions.FourTermABCConjectureStmt` (`k = 4`, `3 + ε`), **+ pont `LinearForms.jointRadicalBound` $\to$ `Assumptions.JointRadicalBoundStmt`** + audit `sharp_higher_abc` | Vérifié par `lake env lean` + `#print axioms` (`5/5` pures) |
-| `external/bridges/CheckERH.lean` | Pont de signatures Lean `v4.34.1` : `OAI.NumberTheory.ExtendedRiemannHypothesis.{Main, FormalConjectures}` $\to$ RH, GRH primitif, ERH sur tout corps de nombres `K`, Hecke & Artin `L`-functions | Vérifié par `lake env lean` + `#print axioms` |
-| [`scripts/verify_external_proofs.sh`](../scripts/verify_external_proofs.sh) | Script reproductible (`--rh`, `--abc`, `--four-term`, `--higher-abc`, `--erh`, `--all`, `--all-extended`, `--from-source`, `--batch-size`) | Protège la RAM via compilation par vagues topologiques (`topo_build.py`) et contrôle `#print axioms` multi-lignes |
+| `external/riemann-hypothesis` | Git submodule of `leanprover-community/riemann-hypothesis` (`v4.37.0`) | `shallow = true` (~43 MB sources, ~16 GB with `.lake/` + Mathlib/TauCeti/grh caches) |
+| `external/openai-math` | Git submodule of `openai/math` (`v4.34.1`, 226,390 files upstream) | `shallow = true`, **`update = none`** (*opt-in* initialization via blobless clone + targeted sparse-checkout: ~61 MB for the 1,894 extended modules) |
+| `external/verify-abc/` | Isolated Lake `v4.34.1` harness (`lakefile.toml`, `lake-manifest.json`, `topo_build.py`, path lists `abc_`, `four_term_`, `higher_abc_`, `erh_sparse_paths.txt`) | Compiles the **unmodified** sources of `external/openai-math/lean` against the **same** Mathlib commit (`d13f23b723b8`) without cloning/patching the 32 third-party dependencies unused by Families 383 & 384 |
+| `external/bridges/CheckRH_GRH.lean` | Lean `v4.37.0` signature bridge: `Main.{riemannHypothesis, LFunction_eq_zero_re}` $\to$ `Assumptions.{RiemannHypothesisStmt, GeneralizedRiemannHypothesisStmt}` | Verified via `lake env lean` + `#print axioms` |
+| `external/bridges/CheckABC.lean` | Lean `v4.34.1` signature bridge: `OAI.NumberTheory.ABC.{Main, Effective.Main}` $\to$ `Assumptions.{ABCConjectureStmt, EffectiveABCConjectureStmt}` | Verified via `lake env lean` + `#print axioms` |
+| `external/bridges/CheckHigherABC.lean` | Complete Lean `v4.34.1` bridge (`1,769` lines, `0 sorry`): Brownawell–Masser (`g ≤ 1`) via `3 × 3` Wronskian + `minimal_four_term_exception` $\to$ exact definitional match to `Assumptions.FourTermABCConjectureStmt` (`k = 4`, `3 + ε`), **+ bridge `LinearForms.jointRadicalBound` $\to$ `Assumptions.JointRadicalBoundStmt`** + `sharp_higher_abc` audit | Verified via `lake env lean` + `#print axioms` (`5/5` pure) |
+| `external/bridges/CheckERH.lean` | Lean `v4.34.1` signature bridge: `OAI.NumberTheory.ExtendedRiemannHypothesis.{Main, FormalConjectures}` $\to$ RH, primitive GRH, ERH over any number field `K`, Hecke & Artin `L`-functions | Verified via `lake env lean` + `#print axioms` |
+| [`scripts/verify_external_proofs.sh`](../scripts/verify_external_proofs.sh) | Reproducible verification script (`--rh`, `--abc`, `--four-term`, `--higher-abc`, `--erh`, `--all`, `--all-extended`, `--from-source`, `--batch-size`) | Protects RAM via bounded topological waves (`topo_build.py`) and checks multi-line `#print axioms` output |
 
 ---
 
-## 2. Inventaire exact des dépôts épinglés et vérifications locales
+## 2. Exact Inventory of Pinned Repositories and Local Verifications
 
-### A. `external/riemann-hypothesis` — RH & GRH (Alpöge / Anthropic, édition `grh-lean`)
+### A. `external/riemann-hypothesis` — RH & GRH (Alpöge / Anthropic, `grh-lean` edition)
 
-- **Dépôt** : <https://github.com/leanprover-community/riemann-hypothesis>
-- **Commit épinglé** : `406bf42fd1aadbe53b8eb5dc31d6796bfd4dd0e6`
-- **Toolchain** : `leanprover/lean4:v4.37.0` (**identique à `perfect-number`**)
-- **Commit Mathlib** : `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` (**identique bit à bit au `lake-manifest.json` de `perfect-number`** !)
-- **Dépendances amont** : `mathlib` (`b19a33db3379`), `TauCeti` (`v4.37.0` / `8da081f38942`, 5 966 modules avec cache public), `literature-links` (`330833d6e53f`).
-- **Volume** : **827 fichiers `.lean`** (`489 727` lignes, `43 Mo` de sources ; `0` occurrence non commentée de `sorry`, `axiom`, `admit`, `unsafe` ou `native_decide` dans `src/`).
-- **Prérequis technique** : `scripts/lake-cache-get.py` exige **Python $\ge$ 3.11** (`tomllib`) ; sur un hôte en Python 3.10, `scripts/verify_external_proofs.sh` bascule automatiquement sur `uv run --python 3.12`.
+- **Repository**: <https://github.com/leanprover-community/riemann-hypothesis>
+- **Pinned commit**: `406bf42fd1aadbe53b8eb5dc31d6796bfd4dd0e6`
+- **Toolchain**: `leanprover/lean4:v4.37.0` (**identical to `perfect-number`**)
+- **Mathlib commit**: `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` (**bit-for-bit identical to `perfect-number`'s `lake-manifest.json`**)
+- **Upstream dependencies**: `mathlib` (`b19a33db3379`), `TauCeti` (`v4.37.0` / `8da081f38942`, 5,966 modules with public cache), `literature-links` (`330833d6e53f`).
+- **Size**: **827 `.lean` files** (`489,727` lines, `43 MB` of source; `0` uncommented occurrences of `sorry`, `axiom`, `admit`, `unsafe`, or `native_decide` in `src/`).
+- **Technical prerequisite**: `scripts/lake-cache-get.py` requires **Python $\ge$ 3.11** (`tomllib`); on a Python 3.10 host, `scripts/verify_external_proofs.sh` automatically falls back to `uv run --python 3.12`.
 
-#### Résultat de vérification locale (18 décembre 2026)
+#### Local Verification Result (December 18, 2026)
 
-1. **Restauration des caches publics (`3 min 44 s`, exit `0`)** :
-   - Mathlib `v4.37.0` (`b19a33db3379`) : `9 210` fichiers réutilisés localement (`0` téléchargement grâce au commit Mathlib identique à `perfect-number`).
-   - TauCeti (`8da081f38942`) : `5 966` modules restaurés depuis `cache.taucetiproject.org`.
-   - `grh-lean` (`406bf42fd1aa`) : `819/819` artefacts téléchargés avec `0` erreur SHA-256 et décompressés ; `lake build --no-build` validé (exit `0`).
-2. **Retypage local de `src/Main.lean`** : `lake env lean src/Main.lean` — exit `0` en `18,2 s`.
-3. **Pont de signatures et `#print axioms`** (`external/bridges/CheckRH_GRH.lean` — exit `0` en `11 s` en mode `module`, et confirmé en `2 min 27 s` par traversée complète hors-`module` des `.olean.private`) :
+1. **Public cache restoration (`3 min 44 s`, exit `0`)**:
+   - Mathlib `v4.37.0` (`b19a33db3379`): `9,210` files reused locally (`0` downloads thanks to the identical Mathlib commit shared with `perfect-number`).
+   - TauCeti (`8da081f38942`): `5,966` modules restored from `cache.taucetiproject.org`.
+   - `grh-lean` (`406bf42fd1aa`): `819/819` artifacts downloaded with `0` SHA-256 errors and unpacked; `lake build --no-build` validated (exit `0`).
+2. **Local typechecking of `src/Main.lean`**: `lake env lean src/Main.lean` — exit `0` in `18.2 s`.
+3. **Signature bridge and `#print axioms`** (`external/bridges/CheckRH_GRH.lean` — exit `0` in `11 s` in `module` mode, and confirmed in `2 min 27 s` via full non-`module` traversal of `.olean.private`):
    ```text
    'riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
    'LFunction_eq_zero_re' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -49,29 +49,29 @@ Les fichiers racines [`lakefile.toml`](../lakefile.toml) et [`lean-toolchain`](.
    'ExternalBridge.RH.bridge_generalizedRiemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
    ```
 
-> **Note de sécurité importante (`CACHE.md`) :** télécharger et restaurer les `.olean` précompilés valide la correspondance cryptographique SHA-256 avec le build CI publié par la communauté Lean FRO / TauCeti, mais **ne constitue pas une recompilation indépendante depuis les sources**. Pour une vérification indépendante complète sur cette machine, lancer `./scripts/verify_external_proofs.sh --rh --from-source` (dans `tmux`, plusieurs heures).
+> **Important security note (`CACHE.md`):** downloading and restoring precompiled `.olean` files validates cryptographic SHA-256 matching with the CI build published by the Lean FRO / TauCeti community, but **does not constitute an independent recompilation from source**. For a full independent verification on this machine, run `./scripts/verify_external_proofs.sh --rh --from-source` (inside `tmux`, several hours).
 
 ---
 
-### B. `external/openai-math` — Conjecture *abc*, *abc* effectif, `MinimalFourTermException`, `SharpHigherABC` (Family 383) & ERH / Hecke / Artin (Family 384)
+### B. `external/openai-math` — *abc* Conjecture, Effective *abc*, `MinimalFourTermException`, `SharpHigherABC` (Family 383) & ERH / Hecke / Artin (Family 384)
 
-- **Dépôt** : <https://github.com/openai/math>
-- **Commit épinglé** : `d8a83e95f2784780115951f4e26343f0de305676`
-- **Toolchain** : `leanprover/lean4:v4.34.1` (**incompatible avec `v4.37.0` → isolation stricte obligatoire**)
-- **Commit Mathlib** : `d13f23b723b8a846827a245b89c10fc7d3f11612` (`8 908` fichiers Mathlib en cache officiel)
-- **Structure amont** : monorepo géant de **226 390 fichiers** (`213 049` sous `lean/`, `13 341` sous `preprints/`), dont le `lean/lakefile.lean` déclare **33 dépendances Git externes** avec 16 patches automatiques (`post_update`).
-- **Audit de clôture transitive (0 dépendance externe hors Mathlib, 0 primitive interdite)** :
-  - **Family 383 — Classical & Effective *abc*** (`abc_sparse_paths.txt`) : **585 modules `OAI.*`** (`118 884` lignes).
-  - **Family 383 étendue — `MinimalFourTermException`** (`four_term_sparse_paths.txt`) : **850 modules `OAI.*`** (`177 368` lignes).
-  - **Family 383 étendue — `SharpHigherAbc`** (`higher_abc_sparse_paths.txt`) : **883 modules `OAI.*`** (`192 941` lignes) ; union `MinimalFourTermException ∪ SharpHigherAbc` = **1 075 modules `OAI.*`** uniques.
-  - **Family 384 — ERH, GRH, RH & Hecke/Artin** (`erh_sparse_paths.txt`) : **1 081 modules `OAI.*`** (`199 784` lignes, dont `262` partagés avec `Vojta.Unbounded`).
-  - **Scan anti-primitives interdites** : `0` occurrence non commentée de `sorry`, `axiom`, `admit`, `unsafe` ou `native_decide` sur la totalité des modules vérifiés (`585` modules *abc* + `1 894` modules uniques de l'extension `Four ∪ HigherAbc ∪ ERH`).
-- **Garde-fou mémoire découvert empiriquement** : sur un hôte WSL à 32 cœurs / 19 Go RAM, un `lake build` direct lance 32 processus `lean` simultanés (risque OOM). Le harnais isolé [`external/verify-abc/topo_build.py`](verify-abc/topo_build.py) compile le DAG par **vagues topologiques bornées** (`--batch-size 4` ou `6`, avec `moreLeanArgs = ["-j", "1"]`), maintenant la RAM disponible autour de `13–14 Go / 19 Go`.
+- **Repository**: <https://github.com/openai/math>
+- **Pinned commit**: `d8a83e95f2784780115951f4e26343f0de305676`
+- **Toolchain**: `leanprover/lean4:v4.34.1` (**incompatible with `v4.37.0` → strict isolation mandatory**)
+- **Mathlib commit**: `d13f23b723b8a846827a245b89c10fc7d3f11612` (`8,908` official Mathlib cache files)
+- **Upstream structure**: massive monorepo of **226,390 files** (`213,049` under `lean/`, `13,341` under `preprints/`), whose `lean/lakefile.lean` declares **33 external Git dependencies** with 16 automatic patches (`post_update`).
+- **Transitive closure audit (0 external dependencies outside Mathlib, 0 forbidden primitives)**:
+  - **Family 383 — Classical & Effective *abc*** (`abc_sparse_paths.txt`): **585 `OAI.*` modules** (`118,884` lines).
+  - **Extended Family 383 — `MinimalFourTermException`** (`four_term_sparse_paths.txt`): **850 `OAI.*` modules** (`177,368` lines).
+  - **Extended Family 383 — `SharpHigherAbc`** (`higher_abc_sparse_paths.txt`): **883 `OAI.*` modules** (`192,941` lines); union `MinimalFourTermException ∪ SharpHigherAbc` = **1,075 unique `OAI.*` modules**.
+  - **Family 384 — ERH, GRH, RH & Hecke/Artin** (`erh_sparse_paths.txt`): **1,081 `OAI.*` modules** (`199,784` lines, of which `262` are shared with `Vojta.Unbounded`).
+  - **Forbidden-primitive scan**: `0` uncommented occurrences of `sorry`, `axiom`, `admit`, `unsafe`, or `native_decide` across all verified modules (`585` *abc* modules + `1,894` unique modules in the `Four ∪ HigherAbc ∪ ERH` extension).
+- **Empirically discovered memory guardrail**: on a 32-core / 19 GB RAM WSL host, a direct `lake build` spawns 32 concurrent `lean` processes (OOM risk). The isolated harness [`external/verify-abc/topo_build.py`](verify-abc/topo_build.py) compiles the DAG in **bounded topological waves** (`--batch-size 4` or `6`, with `moreLeanArgs = ["-j", "1"]`), keeping free RAM around `13–14 GB / 19 GB`.
 
-#### 1) Vague 1 — *abc* & *Effective abc* (`OAI.NumberTheory.ABC.{Main, Effective.Main}`) — **Compilé 100 % depuis les sources**
+#### 1) Wave 1 — *abc* & Effective *abc* (`OAI.NumberTheory.ABC.{Main, Effective.Main}`) — **Compiled 100% from Source**
 
-1. **Compilation intégrale (`batch_size = 6`, zéro cache projet)** : **585/585 modules `OAI.*`** (`118 884` lignes) compilés par le noyau Lean `v4.34.1` en **15 min 17 s** (`9 508` jobs Lake, exit `0` ; empreinte `8,7 Go` dont `7,7 Go` Mathlib).
-2. **Pont de signatures et `#print axioms`** (`external/bridges/CheckABC.lean` — exit `0` en `10,9 s`, `0` avertissement) :
+1. **Full compilation (`batch_size = 6`, zero project cache)**: **585/585 `OAI.*` modules** (`118,884` lines) compiled by the Lean `v4.34.1` kernel in **15 min 17 s** (`9,508` Lake jobs, exit `0`; footprint `8.7 GB` including `7.7 GB` Mathlib).
+2. **Signature bridge and `#print axioms`** (`external/bridges/CheckABC.lean` — exit `0` in `10.9 s`, `0` warnings):
    ```text
    'OAI.NumberTheory.ABC.abc' depends on axioms: [propext, Classical.choice, Quot.sound]
    'OAI.NumberTheory.ABC.abc.variants.lt_constant_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -80,14 +80,14 @@ Les fichiers racines [`lakefile.toml`](../lakefile.toml) et [`lean-toolchain`](.
    'ExternalBridge.ABC.bridge_effectiveABC' depends on axioms: [propext, Classical.choice, Quot.sound]
    ```
 
-#### 2) Vague 2 — `MinimalFourTermException` & `SharpHigherAbc` (`OAI.NumberTheory.Vojta.Unbounded`) — **Compilé 100 % depuis les sources**
+#### 2) Wave 2 — `MinimalFourTermException` & `SharpHigherAbc` (`OAI.NumberTheory.Vojta.Unbounded`) — **Compiled 100% from Source**
 
-1. **Compilation intégrale (`batch_size = 6`, zéro cache projet)** : **1 075/1 075 modules `OAI.*`** (union des 850 modules `Four.MinimalException` et 883 modules `SharpHigherAbc`) compilés par le noyau Lean `v4.34.1` en **34 min 16 s** (`5 765` jobs Lake, exit `0`).
-2. **Ponts complets `k = 4` & `JointRadicalBound` et `#print axioms`** (`external/bridges/CheckHigherABC.lean`, `1 769` lignes — exit `0` en `21 s`, **`0` avertissement**, **`0 sorry`**) :
-   - **Bloc 1 (`WronskianEngine`)** : moteur wronskien `3 × 3` et preuve formelle du **théorème de Brownawell–Masser** sur toute courbe plane irréductible non linéaire (`2 ≤ s.m`) de genre `g ≤ 1` (`s.m ≤ 3(s.r - 2)` si `s.g = 0`, `s.m ≤ 3 s.r` si `s.g = 1`).
-   - **Bloc 2 (`exceptional_gt_three_imp_subsum`)** : pour tout `c > 3`, toute courbe de `Box c` est une droite (`s.m = 1`, `s.r ≤ 2`), donc le lieu exceptionnel `exceptional (3 + ε)` est **exclusivement contenu dans les 3 droites de sous-sommes nulles** (`1 + x₀ = 0`, `1 + x₁ = 0`, `x₀ + x₁ = 0`).
-   - **Bloc 3 (`bridge_fourTermABC`)** : descente de hauteur projective `hgt` (via Bézout sur `Fin 4`) et du radical `rad` sur le sous-corps minimal `(⊥ : Num) ≃ ℚ` (`𝓞 (⊥ : Num) ≃+* ℤ`), établissant la spécialisation exacte **`k = 4` (exposant `2·4 - 5 + ε = 3 + ε`)** de `Assumptions.NTermABCConjectureStmt`.
-   - **Bloc 4 (`bridge_jointRadicalBound`)** : spécialisation rationnelle de `OAI.NumberTheory.Vojta.Unbounded.LinearForms.jointRadicalBound` à `ι = Fin k`, `K = ℚ`, `u = 1` (minoration `log c_i ≤ height (a_i / c_i)` par Bézout, majoration `Gauge.mean (jointRad z) ≤ log (rad(∏ a_i b_i c_i))` via `radical_smul` et `𝓞 ℚ ≃+* ℤ`, et cas trivial `1 ≤ η`), établissant exactement `Assumptions.JointRadicalBoundStmt` :
+1. **Full compilation (`batch_size = 6`, zero project cache)**: **1,075/1,075 `OAI.*` modules** (union of the 850 `Four.MinimalException` modules and 883 `SharpHigherAbc` modules) compiled by the Lean `v4.34.1` kernel in **34 min 16 s** (`5,765` Lake jobs, exit `0`).
+2. **Complete `k = 4` & `JointRadicalBound` bridges and `#print axioms`** (`external/bridges/CheckHigherABC.lean`, `1,769` lines — exit `0` in `21 s`, **`0` warnings**, **`0 sorry`**):
+   - **Block 1 (`WronskianEngine`)**: `3 × 3` Wronskian engine and formal proof of the **Brownawell–Masser theorem** on every irreducible nonlinear plane curve (`2 ≤ s.m`) of genus `g ≤ 1` (`s.m ≤ 3(s.r - 2)` if `s.g = 0`, `s.m ≤ 3 s.r` if `s.g = 1`).
+   - **Block 2 (`exceptional_gt_three_imp_subsum`)**: for every `c > 3`, every curve in `Box c` is a line (`s.m = 1`, `s.r ≤ 2`), so the exceptional locus `exceptional (3 + ε)` is **contained exclusively in the 3 vanishing-subsum lines** (`1 + x₀ = 0`, `1 + x₁ = 0`, `x₀ + x₁ = 0`).
+   - **Block 3 (`bridge_fourTermABC`)**: descent of projective height `hgt` (via Bézout on `Fin 4`) and radical `rad` to the minimal subfield `(⊥ : Num) ≃ ℚ` (`𝓞 (⊥ : Num) ≃+* ℤ`), establishing the exact **`k = 4` specialization (exponent `2·4 - 5 + ε = 3 + ε`)** of `Assumptions.NTermABCConjectureStmt`.
+   - **Block 4 (`bridge_jointRadicalBound`)**: rational specialization of `OAI.NumberTheory.Vojta.Unbounded.LinearForms.jointRadicalBound` to `ι = Fin k`, `K = ℚ`, `u = 1` (lower bound `log c_i ≤ height (a_i / c_i)` via Bézout, upper bound `Gauge.mean (jointRad z) ≤ log (rad(∏ a_i b_i c_i))` via `radical_smul` and `𝓞 ℚ ≃+* ℤ`, and trivial case `1 ≤ η`), establishing `Assumptions.JointRadicalBoundStmt` definitionally:
    ```text
    'OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
    'OAI.NumberTheory.Vojta.Unbounded.minimal_four_term_exception' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -96,10 +96,10 @@ Les fichiers racines [`lakefile.toml`](../lakefile.toml) et [`lean-toolchain`](.
    'ExternalBridge.HigherABC.bridge_jointRadicalBound' depends on axioms: [propext, Classical.choice, Quot.sound]
    ```
 
-#### 3) Vague 3 — ERH, GRH, RH & Hecke/Artin (`OAI.NumberTheory.ExtendedRiemannHypothesis.{Main, FormalConjectures}`) — **Compilé 100 % depuis les sources**
+#### 3) Wave 3 — ERH, GRH, RH & Hecke/Artin (`OAI.NumberTheory.ExtendedRiemannHypothesis.{Main, FormalConjectures}`) — **Compiled 100% from Source**
 
-1. **Compilation intégrale (`batch_size = 6`, zéro cache projet)** : **1 081/1 081 modules `OAI.*`** (`199 784` lignes ; `262` réutilisés de Vague 2 + `819` nouveaux) compilés par le noyau Lean `v4.34.1` en **33 min 49 s** (`10 004` jobs Lake, exit `0` ; empreinte totale des Vagues 2 + 3 dans le harnais temporaire : `12 Go`, dont `7,3 Go` Mathlib `v4.34.1` et `4,1 Go` `.lake/build` `OAI.*`).
-2. **Pont de signatures et `#print axioms`** (`external/bridges/CheckERH.lean` — exit `0` en `12 s`, **`0` avertissement**, **`0 sorry`**) :
+1. **Full compilation (`batch_size = 6`, zero project cache)**: **1,081/1,081 `OAI.*` modules** (`199,784` lines; `262` reused from Wave 2 + `819` new) compiled by the Lean `v4.34.1` kernel in **33 min 49 s** (`10,004` Lake jobs, exit `0`; combined Waves 2 + 3 footprint in the temporary harness: `12 GB`, including `7.3 GB` Mathlib `v4.34.1` and `4.1 GB` `OAI.*` `.lake/build`).
+2. **Signature bridge and `#print axioms`** (`external/bridges/CheckERH.lean` — exit `0` in `12 s`, **`0` warnings**, **`0 sorry`**):
    ```text
    'OAI.NumberTheory.ExtendedRiemannHypothesis.riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
    'OAI.NumberTheory.GRH.generalized_riemann_hypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -111,41 +111,41 @@ Les fichiers racines [`lakefile.toml`](../lakefile.toml) et [`lean-toolchain`](.
    'ExternalBridge.ERH.bridge_dedekindERH' depends on axioms: [propext, Classical.choice, Quot.sound]
    ```
 
-> **Note de prudence (*specification gap*) :** la compilation intégrale des 3 vagues ci-dessus prouve **sans recourir à aucun cache projet** que le noyau Lean `v4.34.1` accepte intégralement toutes les preuves et ponts ci-dessus sans axiome non standard. L'audit sémantique humain de l'architecture interne de `openai/math` reste néanmoins en cours dans la communauté mathématique ; c'est pourquoi les énoncés restent exposés comme hypothèses explicites (`Assume...`) dans `Assumptions`.
+> **Caution note (*specification gap*):** the full source compilation of the 3 waves above proves **without relying on any project cache** that the Lean `v4.34.1` kernel accepts all proofs and bridges above with no non-standard axioms. Human semantic auditing of the internal architecture of `openai/math` is nevertheless still ongoing in the mathematical community; this is why these statements remain exposed as explicit hypotheses (`Assume...`) in `Assumptions`.
 
 ---
 
-## 3. Matrice de couverture des 9 hypothèses de `ExternalConjectures.lean`
+## 3. Coverage Matrix for the 9 Hypotheses in `ExternalConjectures.lean`
 
-| Énoncé dans `assumptions/Assumptions/ExternalConjectures.lean` | Usage réel dans `strategy/` | Source externe | Correspondance formelle | Vérification locale |
+| Statement in `assumptions/Assumptions/ExternalConjectures.lean` | Actual Usage in `strategy/` | External Source | Formal Correspondence | Local Verification |
 | :--- | :--- | :--- | :--- | :--- |
-| **`RiemannHypothesisStmt`** (`RiemannHypothesis`) | Hypothèse analytique (référence) | `external/riemann-hypothesis` (`Main.riemannHypothesis`) + `openai/math` (Family 384) | **Égalité définitionnelle (`rfl`)** via `CheckRH_GRH.lean` **et** `CheckERH.lean` | ✅ Vérifié sur **2 preuves indépendantes** (`v4.37.0` + `v4.34.1` 100 % sources) + `#print axioms` |
-| **`GeneralizedRiemannHypothesisStmt`** (`DirichletCharacter.LFunction`) | Hypothèse analytique (référence) | `external/riemann-hypothesis` (`Main.LFunction_eq_zero_re`) + `openai/math` (caractères primitifs) | **Égalité définitionnelle (`rfl`)** via `CheckRH_GRH.lean` (+ `bridge_primitiveGRH` dans `CheckERH.lean`) | ✅ Vérifié sur `v4.37.0` + `v4.34.1` (100 % sources) + `#print axioms` |
-| **`ABCConjectureStmt`** | Utilisé partout (Axes 1–5, `AssemblyStatusV4.lean`) | `external/openai-math` (`OAI.NumberTheory.ABC.abc.variants.lt_constant_mul`) | **Implication directe prouvée** (`CheckABC.lean`, `radical` égal par `rfl`) | ✅ **Compilé 100 % depuis les sources** (585 modules, 15 min 17 s) + `CheckABC.lean` + `#print axioms` |
-| **`EffectiveABCConjectureStmt K`** | Hypothèse maîtresse de `AssemblyStatusV4.lean` | `external/openai-math` (`OAI.NumberTheory.ABC.Effective.explicit_abc_bound`) | **Implication directe prouvée** pour `K ε := (cutoff ε : ℝ) + 1` (`CheckABC.lean`, `cutoff` en tour d'exponentielles) | ✅ **Compilé 100 % depuis les sources** (585 modules, 15 min 17 s) + `CheckABC.lean` + `#print axioms` |
-| **`FourTermABCConjectureStmt K4`** (spécialisation `k = 4`, `3 + ε`) | Consommé directement par `dris_narrow_band_four_term_abc_bounds` et `no_odd_perfect_alpha_one_of_four_term_abc_and_below` (`DrisNarrowBandTight.lean`) | `external/openai-math` (`MinimalFourTermException`) | **Égalité définitionnelle exacte** (`PerfectNumber_FourTermABCStmt`) prouvée par Brownawell–Masser (`g ≤ 1`) + `minimal_four_term_exception` dans `CheckHigherABC.lean` (`bridge_fourTermABC`) | ✅ **Compilé 100 % depuis les sources** (1 075 modules) + `CheckHigherABC.lean` (`0 sorry`, `0` warning) + `#print axioms` |
-| **`JointRadicalBoundStmt`** (borne de radical joint sur `ℚ`, tout `k`) | Consommé directement par `Strategy.Proofs.LockCJointRadical` (fermeture Verrou C sur `d` indépendant de $\omega(v)$ dont `k = 3, e₀ ≤ 3, e₁ = e₂ = 1`, + borne polynomiale `K + 1` équations) | `external/openai-math` (`OAI.NumberTheory.Vojta.Unbounded.LinearForms.jointRadicalBound`) | **Égalité définitionnelle exacte** (`PerfectNumber_JointRadicalBoundStmt`) prouvée dans `CheckHigherABC.lean` (`bridge_jointRadicalBound`, `0 sorry`) | ✅ **Compilé 100 % depuis les sources** (1 075 modules) + `CheckHigherABC.lean` (`21 s`, `0` warning) + `#print axioms` (`5/5` pures) |
-| **`NTermABCConjectureStmt K`** (Browkin–Brzeziński, `k ≥ 3`) | Uniquement spécialisé à `k = 3` (`effective_abc_of_nterm_abc`) et `k = 4` (`fourTermABC_of_nTermABC`) dans `DrisNarrowBandTight.lean` — **jamais `k ≥ 5`** | `external/openai-math` (`MinimalFourTermException` + `SharpHigherAbc`) | **✅ 100 % des usages dans `strategy/` prouvés :** `k = 3` via `CheckABC.lean` et `k = 4` via `CheckHigherABC.lean` (`FourTermABCConjectureStmt`). Pour `k ≥ 5`, `sharp_higher_abc` conserve une hypersurface exceptionnelle `P = 0` de dim $\ge 2$ (non réductible aux seules sous-sommes nulles sans un théorème de type Vojta/Schmidt complet). | ✅ **Compilé 100 % depuis les sources** (1 075 modules, 34 min 16 s) + `CheckHigherABC.lean` (`0 sorry`, `0` warning) + `#print axioms` |
-| **`EffectiveLinnikERHStmt`** ($p \le C (\varphi(q)\log q)^2$) | **0 consommateur** dans `strategy/` (1 seule mention en commentaire dans `AlphaGeFiveStructure.lean`) | `external/openai-math` (Family 384 : `ERH` + `GRH` + `Hecke/Artin`) | **⚠️ Pont partiel (hypothèse ERH/GRH prouvée, déduction analytique manquante)** : `CheckERH.lean` vérifie `ERH` pour tout corps de nombres `K` et `GRH` primitif, mais ni `openai/math`, ni `riemann-hypothesis`, ni `PrimeNumberTheoremAnd` ne formalise la déduction analytique uniforme `GRH ⇒ p ≤ C (φ(q) log q)²` (produit de Hadamard + formule explicite lissée sur tous les caractères mod `q`, ~1 500–3 000 lignes). | ✅ **ERH + Hecke/Artin compilé 100 % depuis les sources** (1 081 modules, 33 min 49 s) + `CheckERH.lean` + `#print axioms` ; écart ERH $\to$ Linnik documenté |
-| **`BakerExplicitABCStmt`** ($C \varepsilon^{-\omega(abc)}$) | Variante optionnelle uniquement (doublée partout par `EffectiveABC` dans `AssemblyStatusV4.lean`) | **Aucune preuve publique** (non impliqué par `openai/math`) | **❌ Conjecture strictement plus forte que *abc*** : `Effective.cutoff` de `openai/math` croît en tour d'exponentielles, pas en $\varepsilon^{-\omega(abc)}$. Aucune formalisation Lean 4 publique ne couvre Baker (2004). | ❌ Reste hypothèse ouverte dans `Assumptions` |
+| **`RiemannHypothesisStmt`** (`RiemannHypothesis`) | Analytic hypothesis (reference) | `external/riemann-hypothesis` (`Main.riemannHypothesis`) + `openai/math` (Family 384) | **Definitional equality (`rfl`)** via `CheckRH_GRH.lean` **and** `CheckERH.lean` | ✅ Verified across **2 independent proofs** (`v4.37.0` + `v4.34.1` 100% from source) + `#print axioms` |
+| **`GeneralizedRiemannHypothesisStmt`** (`DirichletCharacter.LFunction`) | Analytic hypothesis (reference) | `external/riemann-hypothesis` (`Main.LFunction_eq_zero_re`) + `openai/math` (primitive characters) | **Definitional equality (`rfl`)** via `CheckRH_GRH.lean` (+ `bridge_primitiveGRH` in `CheckERH.lean`) | ✅ Verified on `v4.37.0` + `v4.34.1` (100% from source) + `#print axioms` |
+| **`ABCConjectureStmt`** | Used throughout (Tracks 1–5, `AssemblyStatus.lean`) | `external/openai-math` (`OAI.NumberTheory.ABC.abc.variants.lt_constant_mul`) | **Direct implication proved** (`CheckABC.lean`, `radical` equal by `rfl`) | ✅ **Compiled 100% from source** (585 modules, 15 min 17 s) + `CheckABC.lean` + `#print axioms` |
+| **`EffectiveABCConjectureStmt K`** | Master hypothesis of `AssemblyStatus.lean` | `external/openai-math` (`OAI.NumberTheory.ABC.Effective.explicit_abc_bound`) | **Direct implication proved** for `K ε := (cutoff ε : ℝ) + 1` (`CheckABC.lean`, exponential-tower `cutoff`) | ✅ **Compiled 100% from source** (585 modules, 15 min 17 s) + `CheckABC.lean` + `#print axioms` |
+| **`FourTermABCConjectureStmt K4`** (`k = 4` specialization, `3 + ε`) | Consumed directly by `dris_narrow_band_four_term_abc_bounds` and `no_odd_perfect_alpha_one_of_four_term_abc_and_below` (`DrisNarrowBandTight.lean`) | `external/openai-math` (`MinimalFourTermException`) | **Exact definitional match** (`PerfectNumber_FourTermABCStmt`) proved via Brownawell–Masser (`g ≤ 1`) + `minimal_four_term_exception` in `CheckHigherABC.lean` (`bridge_fourTermABC`) | ✅ **Compiled 100% from source** (1,075 modules) + `CheckHigherABC.lean` (`0 sorry`, `0` warnings) + `#print axioms` |
+| **`JointRadicalBoundStmt`** (joint radical bound over `ℚ`, arbitrary `k`) | Consumed directly by `Strategy.Proofs.LockCJointRadical` (Lock C closure on `d` independent of $\omega(v)$ including `k = 3, e₀ ≤ 3, e₁ = e₂ = 1`, + polynomial bound `K + 1` equations) | `external/openai-math` (`OAI.NumberTheory.Vojta.Unbounded.LinearForms.jointRadicalBound`) | **Exact definitional match** (`PerfectNumber_JointRadicalBoundStmt`) proved in `CheckHigherABC.lean` (`bridge_jointRadicalBound`, `0 sorry`) | ✅ **Compiled 100% from source** (1,075 modules) + `CheckHigherABC.lean` (`21 s`, `0` warnings) + `#print axioms` (`5/5` pure) |
+| **`NTermABCConjectureStmt K`** (Browkin–Brzeziński, `k ≥ 3`) | Only specialized at `k = 3` (`effective_abc_of_nterm_abc`) and `k = 4` (`fourTermABC_of_nTermABC`) in `DrisNarrowBandTight.lean` — **never `k ≥ 5`** | `external/openai-math` (`MinimalFourTermException` + `SharpHigherAbc`) | **✅ 100% of uses in `strategy/` proved:** `k = 3` via `CheckABC.lean` and `k = 4` via `CheckHigherABC.lean` (`FourTermABCConjectureStmt`). For `k ≥ 5`, `sharp_higher_abc` retains an exceptional hypersurface `P = 0` of dim $\ge 2$ (not reducible to vanishing subsums alone without a full Vojta/Schmidt-type theorem). | ✅ **Compiled 100% from source** (1,075 modules, 34 min 16 s) + `CheckHigherABC.lean` (`0 sorry`, `0` warnings) + `#print axioms` |
+| **`EffectiveLinnikERHStmt`** ($p \le C (\varphi(q)\log q)^2$) | **0 consumers** in `strategy/` (1 comment mention in `AlphaGeFiveStructure.lean`) | `external/openai-math` (Family 384: `ERH` + `GRH` + `Hecke/Artin`) | **⚠️ Partial bridge (ERH/GRH proved, analytic deduction missing)**: `CheckERH.lean` verifies `ERH` for every number field `K` and primitive `GRH`, but neither `openai/math`, nor `riemann-hypothesis`, nor `PrimeNumberTheoremAnd` formalizes the uniform analytic deduction `GRH ⇒ p ≤ C (φ(q) log q)²` (Hadamard product + smoothed explicit formula over all characters mod `q`, ~1,500–3,000 lines). | ✅ **ERH + Hecke/Artin compiled 100% from source** (1,081 modules, 33 min 49 s) + `CheckERH.lean` + `#print axioms`; ERH $\to$ Linnik gap documented |
+| **`BakerExplicitABCStmt`** ($C \varepsilon^{-\omega(abc)}$) | Optional variant only (paired everywhere with `EffectiveABC` in `AssemblyStatus.lean`) | **No public proof** (not implied by `openai/math`) | **❌ Strictly stronger conjecture than *abc***: `Effective.cutoff` in `openai/math` grows as an exponential tower, not as $\varepsilon^{-\omega(abc)}$. No public Lean 4 formalization covers Baker (2004). | ❌ Remains an open hypothesis in `Assumptions` |
 
 ---
 
-## 4. Commandes reproductibles et notes sur une intégration directe future
+## 4. Reproducible Commands and Notes on Future Direct Integration
 
-### Reproduire les vérifications localement
+### Reproduce Verifications Locally
 
 ```bash
-./scripts/verify_external_proofs.sh --rh                            # RH & GRH (v4.37.0, cache CI)
+./scripts/verify_external_proofs.sh --rh                            # RH & GRH (v4.37.0, CI cache)
 ./scripts/verify_external_proofs.sh --abc --batch-size 6            # abc & Effective abc (v4.34.1, 585 modules)
-./scripts/verify_external_proofs.sh --four-term --higher-abc --batch-size 6  # MinimalFourTermException + SharpHigherAbc + pont k=4 (1 075 modules)
-./scripts/verify_external_proofs.sh --erh --batch-size 6            # ERH + GRH + Hecke/Artin (1 081 modules)
-./scripts/verify_external_proofs.sh --all-extended --batch-size 6   # Suite complète (RH + abc + FourTerm + HigherABC + ERH)
+./scripts/verify_external_proofs.sh --four-term --higher-abc --batch-size 6  # MinimalFourTermException + SharpHigherAbc + k=4 bridge (1,075 modules)
+./scripts/verify_external_proofs.sh --erh --batch-size 6            # ERH + GRH + Hecke/Artin (1,081 modules)
+./scripts/verify_external_proofs.sh --all-extended --batch-size 6   # Full suite (RH + abc + FourTerm + HigherABC + ERH)
 ```
 
-### Note sur une intégration directe future (optionnelle)
+### Notes on Optional Future Direct Integration
 
-- **Pour RH / GRH (`v4.37.0`)** : puisque `external/riemann-hypothesis` partage **exactement** Lean `v4.37.0` et le **même commit Mathlib `b19a33db3379`** que `perfect-number`, un branchement `[[require]]` dans `lakefile.toml` pour décharger `instance : AssumeRiemannHypothesis` et `instance : AssumeGeneralizedRiemannHypothesis` est **techniquement faisable dès aujourd'hui**, au prix d'ajouter ~16 Go de dépendances (`TauCeti` + `grh-lean`) au build de tout contributeur. Le choix actuel (submodule isolé) préserve volontairement la légèreté du dépôt principal.
-- **Pour `openai/math` (`v4.34.1`)** : un branchement direct en `[[require]]` dans `perfect-number` (`v4.37.0`) nécessiterait soit de porter les modules concernés de Lean `v4.34.1` vers `v4.37.0`, soit d'attendre une édition communautaire portée en `v4.37.0` (analogue à `leanprover-community/riemann-hypothesis`), tout en tenant compte de l'audit sémantique humain en cours (*specification gap*).
-- **Vérification alternative *upstream* via `comparator`** : si l'on souhaite exécuter `comparator` + `nanoda` directement dans `external/openai-math/lean` sur `ComparatorChallenges/{ClassicalABC,EffectiveABC,MinimalFourTermException,SharpHigherABC,ERH,HeckeArtin}.json`, suivre `external/openai-math/lean/ComparatorChallenges/README.md` (attention : `lake update` y clone et patche les 33 dépendances du monorepo et requiert `GLIBC_TUNABLES=glibc.malloc.mmap_max=0:glibc.malloc.arena_max=1` sur des builds très larges).
-- **Analyse des techniques mathématiques et théorèmes intermédiaires réexploitables** : pour une cartographie détaillée des moteurs internes, théorèmes portables (`JointRadicalBound`, `PadicLogarithms`, `GaussValuation`, `ImaginaryQuadraticField`, `AlgHeight`), outils tactiques (`HasLogBound` / `scale_arith`, `Speed.lean`) et fausses pistes face aux 6 verrous résiduels d'`OddPerfect`, voir [`litterature/2026_Analyse-techniques-RH-abc-pour-OddPerfect.md`](../litterature/2026_Analyse-techniques-RH-abc-pour-OddPerfect.md).
+- **For RH / GRH (`v4.37.0`)**: because `external/riemann-hypothesis` shares **exactly** Lean `v4.37.0` and the **same Mathlib commit `b19a33db3379`** as `perfect-number`, wiring a `[[require]]` entry in `lakefile.toml` to discharge `instance : AssumeRiemannHypothesis` and `instance : AssumeGeneralizedRiemannHypothesis` is **technically feasible today**, at the cost of adding ~16 GB of dependencies (`TauCeti` + `grh-lean`) to every contributor's build. The current choice (isolated submodule) deliberately keeps the main repository lightweight.
+- **For `openai/math` (`v4.34.1`)**: wiring a direct `[[require]]` dependency into `perfect-number` (`v4.37.0`) would require either porting the relevant modules from Lean `v4.34.1` to `v4.37.0` or waiting for a community port to `v4.37.0` (analogous to `leanprover-community/riemann-hypothesis`), while keeping in mind the ongoing human semantic audit (*specification gap*).
+- **Alternative upstream verification via `comparator`**: to run `comparator` + `nanoda` directly inside `external/openai-math/lean` on `ComparatorChallenges/{ClassicalABC,EffectiveABC,MinimalFourTermException,SharpHigherABC,ERH,HeckeArtin}.json`, follow `external/openai-math/lean/ComparatorChallenges/README.md` (note: `lake update` there clones and patches all 33 monorepo dependencies and requires `GLIBC_TUNABLES=glibc.malloc.mmap_max=0:glibc.malloc.arena_max=1` on very large builds).
+- **Analysis of reusable mathematical techniques and intermediate theorems**: for a detailed map of internal engines, portable theorems (`JointRadicalBound`, `PadicLogarithms`, `GaussValuation`, `ImaginaryQuadraticField`, `AlgHeight`), tactic tools (`HasLogBound` / `scale_arith`, `Speed.lean`), and dead ends against the 6 residual locks of `OddPerfect`, see [`literature/2026_Analysis-RH-abc-Techniques-for-OddPerfect.md`](../literature/2026_Analysis-RH-abc-Techniques-for-OddPerfect.md).
