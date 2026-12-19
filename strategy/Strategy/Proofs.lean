@@ -68,3 +68,4 @@ public import Strategy.Proofs.KanoldUniformExponentsV2
 public import Strategy.Proofs.AssemblyStatusV9
 public import Strategy.Proofs.KanoldUniformExponentsV3
 public import Strategy.Proofs.LockCEoOneGOneVoletADeep
+public import Strategy.Proofs.AssemblyStatusV10
