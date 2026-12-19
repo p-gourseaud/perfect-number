@@ -11,7 +11,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Bloc 0 — Certificats de primalité & moteur zéro-branchement (`100 % ℕ`) -/
+/-! ### Block 0 — Primality certificates & zero-branching engine (`100% ℕ`) -/
 
 private lemma pr_3_k3 : Nat.Prime 3 := by norm_num
 private lemma pr_5_k3 : Nat.Prime 5 := by norm_num
@@ -434,10 +434,10 @@ private lemma contra_of_S_ell_pow_list_k3 {n e ℓ a : ℕ} (hperf : Nat.Perfect
     (fun r hr ↦ hL_mod r (List.mem_toFinset.mp hr)) ?_
   rw [List.toFinset_card_of_nodup hL_nd]; exact hL_len
 
-/-! ### Bloc 1 — Trois nouvelles classes infinies (`mod 35 = 17`, `mod 25 = 12`, `mod 51 = 25`) -/
+/-! ### Block 1 — Three new infinite classes (`mod 35 = 17`, `mod 25 = 12`, `mod 51 = 25`) -/
 
-/-- **[Bloc 1 — Thm 1 (`mod 35 = 17`)]** : Si `∀ q ∈ P.m.primeFactors, P.m.factorization q % 35 = 17`,
-alors `5, 7, 11, 43, 71 ∈ P.m.primeFactors` (renforçant `T23` qui ne donnait que `5 ∈ P.m.primeFactors`). -/
+/-- **[Block 1 — Thm 1 (`mod 35 = 17`)]**: If `∀ q ∈ P.m.primeFactors, P.m.factorization q % 35 = 17`,
+then `5, 7, 11, 43, 71 ∈ P.m.primeFactors` (strengthening `T23`, which only yielded `5 ∈ P.m.primeFactors`). -/
 theorem five_seven_eleven_fortythree_seventyone_mem_m_of_all_mod_thirtyfive_eq_seventeen
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 35 = 17) :
@@ -479,10 +479,10 @@ theorem five_seven_eleven_fortythree_seventyone_mem_m_of_all_mod_thirtyfive_eq_s
       (dvd_trans h1 (dvd_trans h2 (sigma_m_sq_dvd_two_mul_k3 P)))
   exact ⟨h5_m, h7_m, h11_m, h43_m, h71_m⟩
 
-/-- **[Bloc 1 — Thm 2 (`mod 25 = 12` & `2e+1 = 5^w`)]** :
-1. Si `∀ q ∈ P.m.primeFactors, P.m.factorization q % 25 = 12`, alors `5 ∣ n` et
-   `5 ∈ P.m.primeFactors → 11 ∈ P.m.primeFactors ∧ 71 ∈ P.m.primeFactors` ;
-2. Si `∀ q ∈ P.m.primeFactors, ∃ w, 1 ≤ w ∧ 2 * P.m.factorization q + 1 = 5 ^ w`, alors
+/-- **[Block 1 — Thm 2 (`mod 25 = 12` & `2e+1 = 5^w`)]**:
+1. If `∀ q ∈ P.m.primeFactors, P.m.factorization q % 25 = 12`, then `5 ∣ n` and
+   `5 ∈ P.m.primeFactors → 11 ∈ P.m.primeFactors ∧ 71 ∈ P.m.primeFactors`;
+2. If `∀ q ∈ P.m.primeFactors, ∃ w, 1 ≤ w ∧ 2 * P.m.factorization q + 1 = 5 ^ w`, then
    `5 ∈ P.m.primeFactors ∧ 11 ∈ P.m.primeFactors ∧ 71 ∈ P.m.primeFactors ∧ P.p ≠ 5`. -/
 theorem five_eleven_seventyone_mem_m_of_all_mod_twentyfive_eq_twelve
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
@@ -517,8 +517,8 @@ theorem five_eleven_seventyone_mem_m_of_all_mod_twentyfive_eq_twelve
   obtain ⟨h11_m, h71_m⟩ := hchain h5_m h5_mod
   exact ⟨h5_m, h11_m, h71_m, hp5⟩
 
-/-- **[Bloc 1 — Thm 3 (`mod 51 = 25`)]** : Si `∀ q ∈ P.m.primeFactors, P.m.factorization q % 51 = 25`,
-alors `3, 1871, 34511 ∈ P.m.primeFactors ∧ 17 ∣ n`. -/
+/-- **[Block 1 — Thm 3 (`mod 51 = 25`)]**: If `∀ q ∈ P.m.primeFactors, P.m.factorization q % 51 = 25`,
+then `3, 1871, 34511 ∈ P.m.primeFactors ∧ 17 ∣ n`. -/
 theorem three_1871_34511_mem_m_and_seventeen_dvd_of_all_mod_fiftyone_eq_twentyfive
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 51 = 25) :
@@ -554,9 +554,9 @@ theorem three_1871_34511_mem_m_and_seventeen_dvd_of_all_mod_fiftyone_eq_twentyfi
     exact (by decide : Nat.Coprime 17 2).dvd_of_dvd_mul_left h17_2n
   exact ⟨h3_m, h1871_m, h34511_m, h17_n⟩
 
-/-! ### Bloc 2 — Cinq nouvelles contradictions uniformes zéro-branchement (`e_q ∈ {25, 31, 34, 49, 62}`) -/
+/-! ### Block 2 — Five new zero-branching uniform contradictions (`e_q ∈ {25, 31, 34, 49, 62}`) -/
 
-/-- **[Bloc 2 — Thm 4 (`e_q = 25`, `M ^ 50`)]** : Contradiction uniforme complète zéro-branchement (`55` arêtes, `max_p = 135559`). -/
+/-- **[Block 2 — Thm 4 (`e_q = 25`, `M ^ 50`)]**: Complete zero-branching uniform contradiction (`55` edges, `max_p = 135559`). -/
 theorem no_odd_perfect_all_m_factorization_eq_twentyfive
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 25) : False := by
@@ -674,7 +674,7 @@ theorem no_odd_perfect_all_m_factorization_eq_twentyfive
   · exact Or.inr hm_84559
   · exact Or.inr hm_135559
 
-/-- **[Bloc 2 — Thm 5 (`e_q = 31`, `M ^ 62`)]** : Contradiction uniforme complète zéro-branchement (`33` arêtes, `max_p = 189463`). -/
+/-- **[Block 2 — Thm 5 (`e_q = 31`, `M ^ 62`)]**: Complete zero-branching uniform contradiction (`33` edges, `max_p = 189463`). -/
 theorem no_odd_perfect_all_m_factorization_eq_thirtyone
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 31) : False := by
@@ -752,7 +752,7 @@ theorem no_odd_perfect_all_m_factorization_eq_thirtyone
   · exact hn_162709
   · exact Or.inr hm_189463
 
-/-- **[Bloc 2 — Thm 6 (`e_q = 34`, `M ^ 68`)]** : Contradiction uniforme complète zéro-branchement (`73` arêtes, `max_p = 146833`). -/
+/-- **[Block 2 — Thm 6 (`e_q = 34`, `M ^ 68`)]**: Complete zero-branching uniform contradiction (`73` edges, `max_p = 146833`). -/
 theorem no_odd_perfect_all_m_factorization_eq_thirtyfour
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 34) : False := by
@@ -906,7 +906,7 @@ theorem no_odd_perfect_all_m_factorization_eq_thirtyfour
   · exact Or.inr hm_136483
   · exact hn_146833
 
-/-- **[Bloc 2 — Thm 7 (`e_q = 49`, `M ^ 98`)]** : Contradiction uniforme complète zéro-branchement (`52` arêtes, `max_p = 300961`). -/
+/-- **[Block 2 — Thm 7 (`e_q = 49`, `M ^ 98`)]**: Complete zero-branching uniform contradiction (`52` edges, `max_p = 300961`). -/
 theorem no_odd_perfect_all_m_factorization_eq_fortynine
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 49) : False := by
@@ -1023,7 +1023,7 @@ theorem no_odd_perfect_all_m_factorization_eq_fortynine
   · exact Or.inr hm_173647
   · exact hn_300961
 
-/-- **[Bloc 2 — Thm 8 (`e_q = 62`, `M ^ 124`)]** : Contradiction uniforme complète zéro-branchement (`41` arêtes, `max_p = 305771`). -/
+/-- **[Block 2 — Thm 8 (`e_q = 62`, `M ^ 124`)]**: Complete zero-branching uniform contradiction (`41` edges, `max_p = 305771`). -/
 theorem no_odd_perfect_all_m_factorization_eq_sixtytwo
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 62) : False := by
@@ -1120,11 +1120,11 @@ theorem no_odd_perfect_all_m_factorization_eq_sixtytwo
   · exact hn_292661
   · exact Or.inr hm_305771
 
-/-! ### Bloc 3 — Filtre anti-*spoof* `100 % ℕ` -/
+/-! ### Block 3 — Anti-spoof filter `100% ℕ` -/
 
-/-- **[Bloc 3 — Thm 9 (Filtre anti-*spoof* `100 % ℕ` & témoins `T25b`)]** :
-Certifie symboliquement (`IMP-04`) que `descartesSpoof` échoue sur la primalité de `22021` et la
-perfection, et certifie les 3 chaînes infinies et les 5 entiers `2e + 1 ∈ {51, 63, 69, 99, 125}`. -/
+/-- **[Block 3 — Thm 9 (Anti-spoof filter `100% ℕ` & witnesses `T25b`)]**:
+Symbolically certifies (`IMP-04`) that `descartesSpoof` fails on the primality of `22021` and on
+perfection, and certifies the 3 infinite chains and the 5 integers `2e + 1 ∈ {51, 63, 69, 99, 125}`. -/
 theorem descartesSpoof_kanold_uniform_exponents_v3_filter :
     ((spoofValue descartesSpoof).natAbs = 22021 * 3003 ^ 2 ∧
       ¬ Nat.Prime 22021 ∧

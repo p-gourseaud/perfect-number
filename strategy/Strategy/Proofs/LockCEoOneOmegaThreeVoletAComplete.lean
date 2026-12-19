@@ -25,8 +25,8 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_e1o3`), algèbre de puissances symbolique (`IMP-04`)
-et élimination exacte de Goormaghtigh (`G = D₀ * q₂^{g₂}`) -/
+/-! ### Block 0 — Private helpers (`_e1o3`), symbolic power algebra (`IMP-04`)
+and exact Goormaghtigh elimination (`G = D₀ * q₂^{g₂}`) -/
 
 theorem m_pos_e1o3 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -145,8 +145,8 @@ theorem lt_pow_of_pow_lt_pow_e1o3 {x M : ℝ} {a b E : ℕ}
       _ = (M ^ E) ^ a := by rw [← pow_mul]
   exact lt_of_pow_lt_pow_left₀ a (pow_nonneg (by linarith) E) h1
 
-/-- Élimination symbolique sans évaluation de grands exposants (`IMP-04`) :
-de `x ^ a < C₁ * y ^ b` et `y ^ d < C₂ * x ^ e` (`e * b ≤ a * d`), déduit
+/-- Symbolic elimination without evaluating large exponents (`IMP-04`):
+from `x ^ a < C₁ * y ^ b` and `y ^ d < C₂ * x ^ e` (`e * b ≤ a * d`), deduces
 `x ^ (a * d - e * b) < C₁ ^ d * C₂ ^ b`. -/
 theorem real_pow_elim_two_e1o3 {x y C₁ C₂ : ℝ} {a b d e : ℕ}
     (hx : 0 < x) (hy : 0 < y) (hC₁ : 0 < C₁) (_hC₂ : 0 < C₂)
@@ -166,8 +166,8 @@ theorem real_pow_elim_two_e1o3 {x y C₁ C₂ : ℝ} {a b d e : ℕ}
   rw [hsp, mul_comm (C₁ ^ d * C₂ ^ b)] at h3
   exact lt_of_mul_lt_mul_left h3 (by positivity)
 
-/-- Substitution symbolique sans grands littéraux (`IMP-04`) :
-de `x ^ E0 < K ^ EK * y ^ E1 * z ^ E2`, `y ^ a < x`, `z ^ b < y`, déduit
+/-- Symbolic substitution without large literals (`IMP-04`):
+from `x ^ E0 < K ^ EK * y ^ E1 * z ^ E2`, `y ^ a < x`, `z ^ b < y`, deduces
 `x ^ (a * b * E0 - (b * E1 + E2)) < K ^ (a * b * EK)`. -/
 theorem real_pow_subst_three_e1o3 {x y z K : ℝ} {E0 EK E1 E2 a b : ℕ}
     (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (hK : 0 < K)
@@ -248,7 +248,7 @@ theorem sigma_prime_pow_eq_three_primes_e1o3 {q₀ q₁ q₂ x : ℕ}
   conv_lhs => rw [← hprod, heq, Finset.prod_insert (by simp [hne01, hne02]), Finset.prod_pair hne12]
   ring
 
-/-- Élimination de Goormaghtigh à 2 premiers distincts (`q₁ ≠ q₂`). -/
+/-- Goormaghtigh elimination for 2 distinct primes (`q₁ ≠ q₂`). -/
 private theorem goormaghtigh_two_prime_elim_e1o3
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (N : ℕ) (hN2 : 2 ≤ N)
     {q₀ q₁ q₂ e₁ e₂ b₁ b₂ : ℕ}
@@ -446,7 +446,7 @@ private theorem goormaghtigh_two_prime_elim_e1o3
       _ = ((q₀ : ℝ) * (q₂ : ℝ) ^ b₁) * (K (1 / (N : ℝ)) ^ N * (q₁ : ℝ) ^ (N + 2) * (q₂ : ℝ) ^ (2 * N + 3)) := by ring
   simpa only [Nat.cast_mul, Nat.cast_pow] using lt_of_mul_lt_mul_left h4 (by positivity)
 
-/-- Auxiliaire Cas E-B (`U₁ < U₂`) de l'élimination de Goormaghtigh à 3 premiers (`G = D₀ * q₂^{g₂}`). -/
+/-- Case E-B (`U₁ < U₂`) helper for 3-prime Goormaghtigh elimination (`G = D₀ * q₂^{g₂}`). -/
 private theorem goormaghtigh_three_prime_case_EB_e1o3
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (N : ℕ) (hN2 : 2 ≤ N)
     {q₀ q₁ q₂ r e₁ er ar b₁ br vr v1 D0 wr w1 g2 dr d1 δ : ℕ}
@@ -636,7 +636,7 @@ private theorem goormaghtigh_three_prime_case_EB_e1o3
   rw [mul_comm ((q₀ : ℝ) ^ N)] at hlt2
   exact ⟨hr_sub_lt, lt_of_mul_lt_mul_left hlt2 (by positivity)⟩
 
-/-- Noyau Cas E-A (`U₂ < U₁`) : borne `hcore` sur `q₀^N * q₂^((N+1)(vr+v1) + N*b₁ + g₂)`. -/
+/-- Case E-A (`U₂ < U₁`) core: `hcore` bound on `q₀^N * q₂^((N+1)(vr+v1) + N*b₁ + g₂)`. -/
 private theorem goormaghtigh_three_prime_case_EA_core_e1o3
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (N : ℕ) (hN2 : 2 ≤ N)
     {q₀ q₁ q₂ r e₁ er ar b₁ br vr v1 D0 wr w1 g2 dr δ : ℕ}
@@ -832,7 +832,7 @@ private theorem goormaghtigh_three_prime_case_EA_core_e1o3
   rw [hL_rew, hR_rew] at hmulg
   exact lt_of_mul_lt_mul_left hmulg (by positivity)
 
-/-- Auxiliaire Cas E-A (`U₂ < U₁`) de l'élimination de Goormaghtigh à 3 premiers (`G = D₀ * q₂^{g₂}`). -/
+/-- Case E-A (`U₂ < U₁`) helper for 3-prime Goormaghtigh elimination (`G = D₀ * q₂^{g₂}`). -/
 private theorem goormaghtigh_three_prime_case_EA_e1o3
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (N : ℕ) (hN2 : 2 ≤ N)
     {q₀ q₁ q₂ r e₁ er ar b₁ br vr v1 D0 wr w1 g2 dr d1 δ : ℕ}
@@ -968,7 +968,7 @@ private theorem goormaghtigh_three_prime_case_EA_e1o3
         _ = _ := by ring
     exact lt_of_mul_lt_mul_left hq0_N hq₀_r.le
 
-/-- Élimination exacte de Goormaghtigh à 3 premiers distincts (`q₁, q₂, r`, avec `G = D₀ * q₂^{g₂}`). -/
+/-- Exact Goormaghtigh elimination for 3 distinct primes (`q₁, q₂, r`, with `G = D₀ * q₂^{g₂}`). -/
 theorem goormaghtigh_three_prime_elim_e1o3
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (N : ℕ) (hN2 : 2 ≤ N)
     {q₀ q₁ q₂ r e₁ er ar b₁ br : ℕ}
@@ -1117,12 +1117,12 @@ theorem goormaghtigh_three_prime_elim_e1o3
       hD0_pos hwr_pos hw1_pos hr_sub_eq hq1_sub_eq rfl
       hdr_add hd1_add hσr hGt1 hGt2 hcop hrad_dvd hU2_lt)
 
-/-! ### Bloc 1 — Obstructions `100 % ℕ` (valables pour TOUT `g ≥ 1` et TOUT `ω(d) ≥ 1`) -/
+/-! ### Block 1 — `100% ℕ` obstructions (valid for ALL `g ≥ 1` and ALL `ω(d) ≥ 1`) -/
 
-/-- **[Bloc 1 — Thm 1 (`100 % ℕ`, TOUT `g ≥ 1`, TOUT `ω(d) ≥ 1`)]** :
-Pour tout nombre parfait impair avec `P.α = 1`, `P.m.factorization q₀ = 1` et tout cofacteur `g ≥ 1` :
-`6 * P.v ^ 2 ≤ q₀ ^ 2 + q₀ + 4`, `2 * P.v ^ 2 < q₀ ^ 2`, aucun premier pur-`v` n'a `q₀ ^ 2 ∣ σ(r^(2e_r))`,
-la somme pur-`v` des valuations `q₀`-adiques vaut `≤ 1`, et `q₀ = 3 → g = 1`. -/
+/-- **[Block 1 — Thm 1 (`100% ℕ`, ALL `g ≥ 1`, ALL `ω(d) ≥ 1`)]**:
+For any odd perfect number with `P.α = 1`, `P.m.factorization q₀ = 1`, and any cofactor `g ≥ 1`:
+`6 * P.v ^ 2 ≤ q₀ ^ 2 + q₀ + 4`, `2 * P.v ^ 2 < q₀ ^ 2`, no pure-`v` prime has `q₀ ^ 2 ∣ σ(r^(2e_r))`,
+the pure-`v` sum of `q₀`-adic valuations is `≤ 1`, and `q₀ = 3 → g = 1`. -/
 theorem alpha_one_e0_one_all_g_pure_v_val_sum_le_one
     {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hq₀_m : q₀ ∈ P.m.primeFactors)
@@ -1277,8 +1277,8 @@ theorem alpha_one_e0_one_all_g_pure_v_val_sum_le_one
       _ ≤ 1 := hT_le1
   exact ⟨h6v2, h2v2_lt, hno_sq, hsum_le1, hq3_imp⟩
 
-/-- **[Bloc 1 — Thm 2 (`100 % ℕ`)]** : Obstructions cyclotomiques exactes sur `Φ₅`, `Φ₇`, `Φ₉`
-(y compris l'élimination pure `ℕ` de `e₁ = 2` lorsque `q₁ = σ(q₂^(2e₂))` et `q₀ % 4 = 3`). -/
+/-- **[Block 1 — Thm 2 (`100% ℕ`)]**: Exact cyclotomic obstructions on `Φ₅`, `Φ₇`, `Φ₉`
+(including the pure `ℕ` elimination of `e₁ = 2` when `q₁ = σ(q₂^(2e₂))` and `q₀ % 4 = 3`). -/
 theorem cyclotomic_phi5_phi7_phi9_pure_nat_obstructions :
     (∀ x : ℕ, Odd x → (x ^ 4 + x ^ 3 + x ^ 2 + x + 1) % 4 = 1) ∧
     (∀ q r : ℕ, q.Prime → q ∣ r ^ 4 + r ^ 3 + r ^ 2 + r + 1 → q = 5 ∨ q % 5 = 1) ∧
@@ -1382,9 +1382,9 @@ theorem cyclotomic_phi5_phi7_phi9_pure_nat_obstructions :
       omega
   exact ⟨h1, h2, h3, h4, h5, h6⟩
 
-/-! ### Bloc 2 — Fermetures `Case I`, `Case II` & `Case III-A` à `N = 480` (`EffectiveABC` seul) -/
+/-! ### Block 2 — Closures of `Case I`, `Case II` & `Case III-A` at `N = 480` (`EffectiveABC` alone) -/
 
-/-- Auxiliaire `N = 480` pour `q₂ ^ 2 + q₂ + 1 = q₁ ^ c` (`3 ≤ c`). -/
+/-- `N = 480` helper for `q₂ ^ 2 + q₂ + 1 = q₁ ^ c` (`3 ≤ c`). -/
 private theorem phi3_odd_prime_pow_ge_three_n480_e1o3
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q₂ q₁ c : ℕ} (hq₂ : q₂.Prime) (hq₁ : q₁.Prime) (hq₂_odd : Odd q₂)
@@ -1495,8 +1495,8 @@ private theorem phi3_odd_prime_pow_ge_three_n480_e1o3
       (lt_trans (by exact_mod_cast (by omega : q₂ ^ 2 < q₁ ^ c)) hq1c_10) (by decide)
   exact ⟨hq1c_10, hq2_5⟩
 
-/-- **[Bloc 2 — Thm 3 (`Case I` à `N = 480`, `EffectiveABC` seul)]** :
-Fermeture complète à `N = 480` de `q₀ ^ 2 ∣ σ(q₁ ^ (2 * e₁))`, `¬ q₀ ∣ σ(q₂ ^ (2 * e₂))`, `2 ≤ e₁` :
+/-- **[Block 2 — Thm 3 (`Case I` at `N = 480`, `EffectiveABC` alone)]**:
+Complete closure at `N = 480` of `q₀ ^ 2 ∣ σ(q₁ ^ (2 * e₁))`, `¬ q₀ ∣ σ(q₂ ^ (2 * e₂))`, `2 ≤ e₁`:
 `(radical P.index : ℝ) < K (1 / 480) ^ 34`. -/
 theorem alpha_one_omega_three_case_I_n480_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1758,8 +1758,8 @@ theorem alpha_one_omega_three_case_I_n480_abc
       exact lt_pow_of_pow_lt_pow_e1o3 (E := 3) hK1 (by decide : 0 < 1438) h1438 (by decide)
     exact hq0_of_q1e 6 3 hq1e6 hq2_3 (by decide)
 
-/-- **[Bloc 2 — Thm 4 (`Case II` — scission `1 + 1` sur `{q₁, q₂}` à `N = 480`, `EffectiveABC` seul)]** :
-Valable pour **TOUT `g ≥ 1`** dès `2 ≤ e₁` et `2 ≤ e₂` : `(radical P.index : ℝ) < K (1 / 480) ^ 61`. -/
+/-- **[Block 2 — Thm 4 (`Case II` — `1 + 1` split on `{q₁, q₂}` at `N = 480`, `EffectiveABC` alone)]**:
+Valid for **ALL `g ≥ 1`** whenever `2 ≤ e₁` and `2 ≤ e₂`: `(radical P.index : ℝ) < K (1 / 480) ^ 61`. -/
 theorem alpha_one_omega_three_split_on_index_n480_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n q₀ q₁ q₂ : ℕ} (P : OddPerfectParams n)
@@ -2026,8 +2026,8 @@ theorem alpha_one_omega_three_split_on_index_n480_abc
   · have h := hordered q₂ q₁ _ _ b₂ b₁ hq₂_p hq₁_p hne12.symm he2 he1 hb1_le hσ2_eq hσ1_eq hge
     linarith
 
-/-- **[Bloc 2 — Thm 5 (`Case III-A` — scission `1 + 1` sur `{q₁, r}` avec `2 ≤ c` à `N = 480`)]** :
-Valable pour **TOUT `g ≥ 1`** dès `2 ≤ c`, `2 ≤ e₁`, `2 ≤ er` et `σ(r^(2*er)) < q₀^2` :
+/-- **[Block 2 — Thm 5 (`Case III-A` — `1 + 1` split on `{q₁, r}` with `2 ≤ c` at `N = 480`)]**:
+Valid for **ALL `g ≥ 1`** whenever `2 ≤ c`, `2 ≤ e₁`, `2 ≤ er`, and `σ(r^(2*er)) < q₀^2`:
 `(radical P.index : ℝ) < K (1 / 480) ^ 61`. -/
 theorem alpha_one_omega_three_split_pure_v_ge_two_n480_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)

@@ -11,38 +11,38 @@ import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Verrou C résiduel profond (`3 ≤ ω(d)` & `5 ≤ α ∧ p^α < m`, `T9` — Passes 1 & 2)
+# Deep Residual Lock C (`3 ≤ ω(d)` & `5 ≤ α ∧ p^α < m`, `T9` — Passes 1 & 2)
 
-Formalisation intégrale en Lean 4 (`v4.37.0`, zéro `sorry`, zéro `axiom`, zéro `native_decide`,
-zéro `instance` [`IMP-06`]) :
+Complete Lean 4 formalization (`v4.37.0`, zero `sorry`, zero `axiom`, zero `native_decide`,
+zero `instance` [`IMP-06`]):
 
-- **Bloc 0** : auxiliaires privés (`_lc3`) ;
-- **Bloc 1 (`T1–T2`)** :
-  - `nielsen_bridge_and_alpha_ge_five_small_euler_bounds` : pont de Nielsen universel, relèvement
-    inconditionnel `1575289 ≤ P.index` sur `hResC_alpha_ge5`, et couplages *abc* + Nielsen sans
-    `P.m < P.p ^ P.α` ni `1 ≤ K` ;
-  - `alpha_one_universal_m0_and_omega_ge_three_radical_bounds` : relèvements inconditionnels
-    universels `3315 ≤ m₀`, `10989227 ≤ P.index`, spécialisations `e₀ = 1` (`49725 ≤ m₀`),
-    `e₀ = 2` (`9945 ≤ m₀`), et `3 ≤ ω(d) → 345 ≤ rad(d)` (100 % `ℕ`) ;
-- **Bloc 2 (`T3–T4`)** :
-  - `alpha_one_cofactor_lte_decomposition_and_small_rigidity` : décomposition LTE exacte
-    `g = g_ram * g_unram` par la coupe `q₀ % r = 1`, obstruction universelle `e₀ = 1`, et rigidité
-    complète des premiers de Fermat `g = 3` et `g = 5` (100 % `ℕ / ZMod`) ;
-  - `alpha_one_refined_cofactor_and_nagell_ljunggren_abc_bounds` : raffinement *abc* `R₀'`,
-    borne maître paramétrique `(c, j, E₀)`, et Nagell–Ljunggren *abc* à `ε = 1 / 24` ;
-- **Bloc 3 (`IsLockCOmegaThreeCaptured`, `T5–T6`)** :
-  - `IsLockCOmegaThreeCaptured` (`@[expose]`) : strate capturée `ω(d) = 3` (`4 ≤ e₀` ou
-    `e₀ = 3` sous `1 < g`, `P.s ≤ q₀`, `q₁ ∣ (q₀ - 1) * P.v`, `q₂ ∣ (q₀ - 1) * P.v`, ou
-    `¬ q₀ ∣ σ 1 (q₂ ^ (2 * e₂))`) ;
-  - `alpha_one_omega_three_and_parametric_k_effective_abc_bounds` : enveloppe `rad(d) < 9^21 * M₀^17`
-    et fermeture paramétrique pour tout `ω(d) = k ≥ 2` dès `k + 4 ≤ 2 * e₀` ;
-  - `lock_c_omega_ge_three_captured_finite_of_abc` : finitude 4-variantes (`EffectiveABC`, `ABC`,
-    `NTermABC`, `BakerExplicitABC`) ;
-- **Bloc 4 (`T7–T8`)** :
-  - `close_lock_c_residual_strata_of_effective_abc` : réduction effective anti-`IMP-12` resserrant
-    les 3 verrous résiduels du Verrou C (`hResC_alpha_ge5`, `hResC_omega_ge3_g1`, `hResC_omega_ge3_g_gt1`) ;
-  - `descartesSpoof_and_lte_counterexamples_lock_c_omega_ge_three_filter` : filtre anti-*spoof* et
-    témoins exacts LTE / rigidité (100 % `ℕ`).
+- **Block 0**: private helpers (`_lc3`);
+- **Block 1 (`T1–T2`)**:
+  - `nielsen_bridge_and_alpha_ge_five_small_euler_bounds`: universal Nielsen bridge, unconditional
+    lower-bound strengthening `1575289 ≤ P.index` on `hResC_alpha_ge5`, and *abc* + Nielsen couplings
+    without `P.m < P.p ^ P.α` or `1 ≤ K`;
+  - `alpha_one_universal_m0_and_omega_ge_three_radical_bounds`: universal unconditional lower-bound
+    strengthenings `3315 ≤ m₀`, `10989227 ≤ P.index`, specializations `e₀ = 1` (`49725 ≤ m₀`),
+    `e₀ = 2` (`9945 ≤ m₀`), and `3 ≤ ω(d) → 345 ≤ rad(d)` (100% `ℕ`);
+- **Block 2 (`T3–T4`)**:
+  - `alpha_one_cofactor_lte_decomposition_and_small_rigidity`: exact LTE decomposition
+    `g = g_ram * g_unram` via the `q₀ % r = 1` split, universal `e₀ = 1` obstruction, and complete
+    rigidity for the Fermat primes `g = 3` and `g = 5` (100% `ℕ / ZMod`);
+  - `alpha_one_refined_cofactor_and_nagell_ljunggren_abc_bounds`: *abc* refinement `R₀'`,
+    parametric master bound `(c, j, E₀)`, and Nagell–Ljunggren *abc* bound at `ε = 1 / 24`;
+- **Block 3 (`IsLockCOmegaThreeCaptured`, `T5–T6`)**:
+  - `IsLockCOmegaThreeCaptured` (`@[expose]`): captured `ω(d) = 3` stratum (`4 ≤ e₀` or
+    `e₀ = 3` under `1 < g`, `P.s ≤ q₀`, `q₁ ∣ (q₀ - 1) * P.v`, `q₂ ∣ (q₀ - 1) * P.v`, or
+    `¬ q₀ ∣ σ 1 (q₂ ^ (2 * e₂))`);
+  - `alpha_one_omega_three_and_parametric_k_effective_abc_bounds`: envelope `rad(d) < 9^21 * M₀^17`
+    and parametric closure for every `ω(d) = k ≥ 2` whenever `k + 4 ≤ 2 * e₀`;
+  - `lock_c_omega_ge_three_captured_finite_of_abc`: 4-variant finiteness (`EffectiveABC`, `ABC`,
+    `NTermABC`, `BakerExplicitABC`);
+- **Block 4 (`T7–T8`)**:
+  - `close_lock_c_residual_strata_of_effective_abc`: effective anti-`IMP-12` reduction tightening
+    the 3 residual locks of Lock C (`hResC_alpha_ge5`, `hResC_omega_ge3_g1`, `hResC_omega_ge3_g_gt1`);
+  - `descartesSpoof_and_lte_counterexamples_lock_c_omega_ge_three_filter`: anti-*spoof* filter and
+    exact LTE / rigidity witnesses (100% `ℕ`).
 -/
 
 public section
@@ -52,7 +52,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_lc3`) -/
+/-! ### Block 0 — Private helpers (`_lc3`) -/
 
 private theorem m_pos_lc3 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -173,14 +173,14 @@ private theorem radical_prod_ge_of_subset_avoiding_lc3
           Nat.mul_le_mul_right _ hpow_le
   exact ⟨hprod_le, hrad_le_m₀⟩
 
-/-! ### Bloc 1 — Pont de Nielsen (`hResC_alpha_ge5`) & Minorations inconditionnelles -/
+/-! ### Block 1 — Nielsen bridge (`hResC_alpha_ge5`) & unconditional lower bounds -/
 
-/-- **[Bloc 1 — Thm 1]** Pont universel de Nielsen sur `P.v`, relèvement inconditionnel
-`1575289 ≤ P.index` dans `hResC_alpha_ge5`, et couplages *abc* + Nielsen sans `P.m < P.p ^ P.α`
-ni hypothèse parasite `1 ≤ K`. -/
+/-- **[Block 1 — Thm 1]** Universal Nielsen bridge on `P.v`, unconditional lower-bound strengthening
+`1575289 ≤ P.index` in `hResC_alpha_ge5`, and *abc* + Nielsen couplings without `P.m < P.p ^ P.α`
+or spurious hypothesis `1 ≤ K`. -/
 theorem nielsen_bridge_and_alpha_ge_five_small_euler_bounds
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
-    -- (1) Pont de Nielsen universel (100 % ℕ, tous α)
+    -- (1) Universal Nielsen bridge (100% ℕ, all α)
     (P.s * P.v ^ 2 < P.p ^ P.α ∧ P.v ^ 2 < P.p ^ P.α ∧
       3 ^ omega P.v ≤ P.v ∧ 9 ^ omega P.v < P.p ^ P.α ∧
       omega n ≤ 1 + omega P.index + omega P.v ∧
@@ -188,9 +188,9 @@ theorem nielsen_bridge_and_alpha_ge_five_small_euler_bounds
         omega P.v ≤ Nat.log 3 V ∧ n < 2 ^ (4 ^ (1 + K_d + Nat.log 3 V))) ∧
       (∀ K_d X : ℕ, omega P.index ≤ K_d → P.p ^ P.α < X →
         omega P.v ≤ Nat.log 9 X ∧ n < 2 ^ (4 ^ (1 + K_d + Nat.log 9 X)))) ∧
-    -- (2) Relèvement inconditionnel sur hResC_alpha_ge5 (×51 sur 30889)
+    -- (2) Unconditional lower-bound strengthening on hResC_alpha_ge5 (×51 over 30889)
     (5 ≤ P.α → P.p ^ P.α < P.m → 8 * P.m < 5 * P.index ∧ 1575289 ≤ P.index) ∧
-    -- (3) Couplages abc + Nielsen sans P.m < P.p ^ P.α ni 1 ≤ K
+    -- (3) abc + Nielsen couplings without P.m < P.p ^ P.α or 1 ≤ K
     (∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K →
       (∀ (a b K_d X_s : ℕ), 5 ≤ P.α → 0 < b → 5 * a < 3 * b →
         omega P.index ≤ K_d →
@@ -1600,9 +1600,9 @@ private theorem omega_index_three_rad_ge_345_lc3
         exact hbad_prime_factor (r := 13) (by norm_num) (dvd_trans h61_σ hσ_dvd)
           (by rw [hq₁_eq3, hq₂_eq7, hq₃_eq13]; decide)
 
-/-- **[Bloc 1 — Thm 2 (`100 % ℕ`)]** Relèvements inconditionnels universels sur `α = 1` pour
-tout `g ≥ 1` : `3315 ≤ m₀`, `10989227 ≤ P.index`, spécialisations `e₀ = 1` (`49725 ≤ m₀`) et
-`e₀ = 2` (`9945 ≤ m₀`), et minoration `3 ≤ ω(P.index) → 345 ≤ radical P.index`. -/
+/-- **[Block 1 — Thm 2 (`100% ℕ`)]** Universal unconditional lower-bound strengthenings on `α = 1` for
+all `g ≥ 1`: `3315 ≤ m₀`, `10989227 ≤ P.index`, specializations `e₀ = 1` (`49725 ≤ m₀`) and
+`e₀ = 2` (`9945 ≤ m₀`), and lower bound `3 ≤ ω(P.index) → 345 ≤ radical P.index`. -/
 theorem alpha_one_universal_m0_and_omega_ge_three_radical_bounds
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (q₀ : ℕ) (hq₀ : q₀ ∈ P.m.primeFactors)
@@ -1776,7 +1776,7 @@ theorem alpha_one_universal_m0_and_omega_ge_three_radical_bounds
   exact ⟨⟨hω4, hrad2145, hm₀_3315, hσm₀_univ, hd_univ, hprod_lt_of 10989227 hd_univ⟩,
     hs1_part, hg_gt1_part, he1_part, he2_part, hω3_ge, hω3_exact⟩
 
-/-! ### Bloc 2 — Décomposition LTE exacte de `g` & rigidité `g ∈ {3, 5}` (`T3`) -/
+/-! ### Block 2 — Exact LTE decomposition of `g` & rigidity for `g ∈ {3, 5}` (`T3`) -/
 
 private theorem sigma_prime_pow_mul_split_lc3 {q : ℕ} (hq : q.Prime) {a b : ℕ}
     (ha : 1 ≤ a) (hb : 1 ≤ b) :
@@ -2087,10 +2087,10 @@ private theorem cofactor_prime_rigidity_lc3
         exact (Nat.mul_left_cancel hp_prime.pos this).symm
       omega
 
-/-- **[Bloc 2 — Thm 3 (`100 % ℕ / ZMod`)]** Décomposition LTE exacte `g = g_ram * g_unram` par la
-coupe `q₀ % r = 1`, obstruction universelle `e₀ = 1 → ¬ (q₀ ∣ g + 1) ∧ ¬ (q₀ ∣ P.s) ∧ ¬ (q₀ ∣ P.v)`,
-critère `g.Prime → q₀ % g = 1 → 2 * e₀ + 1 = g`, et rigidité complète des premiers de Fermat
-`g = 3` et `g = 5`. -/
+/-- **[Block 2 — Thm 3 (`100% ℕ / ZMod`)]** Exact LTE decomposition `g = g_ram * g_unram` via the
+`q₀ % r = 1` split, universal obstruction `e₀ = 1 → ¬ (q₀ ∣ g + 1) ∧ ¬ (q₀ ∣ P.s) ∧ ¬ (q₀ ∣ P.v)`,
+criterion `g.Prime → q₀ % g = 1 → 2 * e₀ + 1 = g`, and complete rigidity for the Fermat primes
+`g = 3` and `g = 5`. -/
 theorem alpha_one_cofactor_lte_decomposition_and_small_rigidity
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (q₀ : ℕ) (hq₀ : q₀ ∈ P.m.primeFactors)
@@ -2290,7 +2290,7 @@ theorem alpha_one_cofactor_lte_decomposition_and_small_rigidity
     hg_split, hg_ram_dvd, hram_mem_spec, hunram_mem_spec, hg_unram_one⟩,
     he1_obs, hprime_rig, hg3_rig, hg5_rig⟩
 
-/-! ### Passe 2a — Utilitaires `_lc3`, moteurs *abc* (`T4`), `IsLockCOmegaThreeCaptured` & enveloppes (`T5`) -/
+/-! ### Pass 2a — `_lc3` utilities, *abc* engines (`T4`), `IsLockCOmegaThreeCaptured` & envelopes (`T5`) -/
 
 private theorem cube_linear_le_lc3 {x₀ d : ℕ} (hx : 5 ≤ x₀) :
     (x₀ + 2 * d) ^ 3 ≤ x₀ ^ 3 * 3 ^ d := by
@@ -2453,12 +2453,12 @@ private theorem s_div_gcd_le_prod_erase_lc3 {n : ℕ} (P : OddPerfectParams n)
     rw [heq1, pow_one]
   exact ⟨hs_eq, hr_dvd_M, hs₁_sub, hs₁_eq⟩
 
-/-- **[Bloc 2 — Thm 4]** Raffinement *abc* `R₀'` absorbant tout facteur `s₂` de `P.s` supporté par
-`q₀ * g * (q₀ - 1) * P.v`, borne maître paramétrique `(c, j, E₀ = (3c + j + 6) / 2)` absorbant
-`(2 * e₀ + 1) ^ 3`, et borne *abc* de Nagell–Ljunggren à `ε = 1 / 24` sans constante parasite. -/
+/-- **[Block 2 — Thm 4]** *abc* refinement `R₀'` absorbing any factor `s₂` of `P.s` supported on
+`q₀ * g * (q₀ - 1) * P.v`, parametric master bound `(c, j, E₀ = (3c + j + 6) / 2)` absorbing
+`(2 * e₀ + 1) ^ 3`, and Nagell–Ljunggren *abc* bound at `ε = 1 / 24` with no spurious constant. -/
 theorem alpha_one_refined_cofactor_and_nagell_ljunggren_abc_bounds
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) :
-    -- (1) Raffinement abc R₀' absorbant tout s₂ dont les facteurs premiers divisent q₀*g*(q₀-1)*P.v
+    -- (1) abc refinement R₀' absorbing any s₂ whose prime factors divide q₀*g*(q₀-1)*P.v
     (∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n), P.α = 1 →
       ∀ q₀ ∈ P.m.primeFactors, P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) →
       ∀ s₁ s₂ : ℕ, P.s = s₁ * s₂ →
@@ -2467,7 +2467,7 @@ theorem alpha_one_refined_cofactor_and_nagell_ljunggren_abc_bounds
         (s₂ : ℝ) ^ (1 + ε) * (q₀ : ℝ) ^ (4 * P.m.factorization q₀ + 2) <
           K ε ^ 2 * ((eulerGeneratorCofactor P q₀ ^ 3 * s₁ : ℕ) : ℝ) ^ (1 + ε) *
             (q₀ : ℝ) ^ (((2 * P.m.factorization q₀ + 6 : ℕ) : ℝ) * (1 + ε))) ∧
-    -- (2) Borne maître paramétrique (c, j, E₀ = (3c + j + 6) / 2) absorbant (2e₀ + 1)^3
+    -- (2) Parametric master bound (c, j, E₀ = (3c + j + 6) / 2) absorbing (2e₀ + 1)^3
     (∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n), P.α = 1 →
       ∀ q₀ ∈ P.m.primeFactors, P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) →
       ∀ s₁ s₂ c j : ℕ, P.s = s₁ * s₂ →
@@ -2481,7 +2481,7 @@ theorem alpha_one_refined_cofactor_and_nagell_ljunggren_abc_bounds
         (q₀ : ℝ) < K (1 / (N : ℝ)) ^ (2 * N) * ((2 * E₀ + 1 : ℕ) : ℝ) ^ (3 * (N + 1)) ∧
         (eulerGeneratorCofactor P q₀ = 1 → c = 0 →
           (q₀ : ℝ) < K (1 / ((2 * j + 12 : ℕ) : ℝ)) ^ (4 * j + 24))) ∧
-    -- (3) Nagell–Ljunggren abc à ε = 1 / 24 (zéro constante parasite, exact à e = 1)
+    -- (3) Nagell–Ljunggren abc bound at ε = 1 / 24 (zero spurious constant, exact at e = 1)
     (∀ q q₁ e b : ℕ, q.Prime → Odd q → q₁.Prime → 1 ≤ e → 3 ≤ b →
       σ 1 (q ^ (2 * e)) = q₁ ^ b →
       (q : ℝ) ^ (94 * e - 78) < K (1 / 24) ^ 72 ∧
@@ -2956,10 +2956,10 @@ theorem alpha_one_refined_cofactor_and_nagell_ljunggren_abc_bounds
     exact ⟨h94, h2e, hqq₁⟩
   exact ⟨hpart1, hpart2, hpart3⟩
 
-/-- **[Bloc 3 — Prédicat capturé `ω(d) = 3`]** Prédicat capturé complet sur la strate
-`P.α = 1 ∧ omega P.index = 3` avec `q₀ = max(P.index.primeFactors)` et `g ∣ 2 * e₀ + 1`, couvrant
-`4 ≤ e₀` ainsi que `e₀ = 3` dès `1 < g`, `P.s ≤ q₀`, `q₁ ∣ (q₀ - 1) * P.v`,
-`q₂ ∣ (q₀ - 1) * P.v`, ou `¬ (q₀ ∣ σ 1 (q₂ ^ (2 * P.m.factorization q₂)))`. -/
+/-- **[Block 3 — Captured `ω(d) = 3` predicate]** Complete captured predicate on the stratum
+`P.α = 1 ∧ omega P.index = 3` with `q₀ = max(P.index.primeFactors)` and `g ∣ 2 * e₀ + 1`, covering
+`4 ≤ e₀` as well as `e₀ = 3` whenever `1 < g`, `P.s ≤ q₀`, `q₁ ∣ (q₀ - 1) * P.v`,
+`q₂ ∣ (q₀ - 1) * P.v`, or `¬ (q₀ ∣ σ 1 (q₂ ^ (2 * P.m.factorization q₂)))`. -/
 @[expose] def IsLockCOmegaThreeCaptured {n : ℕ} (P : OddPerfectParams n) (q₀ : ℕ) : Prop :=
   let e₀ := P.m.factorization q₀
   let g := eulerGeneratorCofactor P q₀
@@ -2973,13 +2973,13 @@ theorem alpha_one_refined_cofactor_and_nagell_ljunggren_abc_bounds
         q₁ ∣ (q₀ - 1) * P.v ∨ q₂ ∣ (q₀ - 1) * P.v ∨
         ¬ (q₀ ∣ σ 1 (q₂ ^ (2 * P.m.factorization q₂))))))
 
-/-- **[Bloc 3 — Thm 5]** Enveloppe explicite `rad(d) < 9 ^ 21 * M₀ ^ 17 ∧ n < B` à `ε = 1 / 24`
-sur toute la strate `IsLockCOmegaThreeCaptured` (valide dès `1 ≤ M₀`, avec resserrements
-`< M₀ ^ 17` et `< M₀ ^ 5` lorsque `g = 1`), et fermeture paramétrique pour tout `ω(d) = k ≥ 2`
-dès `q₀ = max(d.pf)`, `g ∣ 2 * e₀ + 1` et `k + 4 ≤ 2 * e₀`. -/
+/-- **[Block 3 — Thm 5]** Explicit envelope `rad(d) < 9 ^ 21 * M₀ ^ 17 ∧ n < B` at `ε = 1 / 24`
+over the entire `IsLockCOmegaThreeCaptured` stratum (valid whenever `1 ≤ M₀`, with tightenings
+`< M₀ ^ 17` and `< M₀ ^ 5` when `g = 1`), and parametric closure for every `ω(d) = k ≥ 2`
+whenever `q₀ = max(d.pf)`, `g ∣ 2 * e₀ + 1`, and `k + 4 ≤ 2 * e₀`. -/
 theorem alpha_one_omega_three_and_parametric_k_effective_abc_bounds
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) :
-    -- (1) Enveloppe explicite à ε = 1 / 24 sur toute la strate IsLockCOmegaThreeCaptured (valide dès 1 ≤ M₀)
+    -- (1) Explicit envelope at ε = 1 / 24 over the entire IsLockCOmegaThreeCaptured stratum (valid whenever 1 ≤ M₀)
     (∀ (M₀ B₀ B : ℕ),
       K (1 / 24) < (M₀ : ℝ) →
       K (1 / 6) ^ 6 * ((9 ^ 21 * M₀ ^ 17 : ℕ) : ℝ) ^ 7 < (B₀ : ℝ) →
@@ -2990,7 +2990,7 @@ theorem alpha_one_omega_three_and_parametric_k_effective_abc_bounds
         (eulerGeneratorCofactor P q₀ = 1 →
           radical P.index < M₀ ^ 17 ∧
           (4 ≤ P.m.factorization q₀ → radical P.index < M₀ ^ 5))) ∧
-    -- (2) Fermeture paramétrique pour TOUT ω(d) = k ≥ 2, q₀ = max(d.pf), g ∣ 2e₀+1, k+4 ≤ 2e₀
+    -- (2) Parametric closure for EVERY ω(d) = k ≥ 2, q₀ = max(d.pf), g ∣ 2e₀+1, k+4 ≤ 2e₀
     (∀ (k : ℕ), 2 ≤ k →
       let N_k := 2 * k + 10
       let E_k := (k + 5) / 2
@@ -3788,7 +3788,7 @@ theorem alpha_one_omega_three_and_parametric_k_effective_abc_bounds
     rw [← pow_mul, show 2 * N_k * k = 2 * k * N_k by ring] at hpow
     exact lt_of_le_of_lt hrad_le_pow hpow
 
-/-! ### Passe 2b — Finitude 4-variantes (`T6`), réduction anti-`IMP-12` (`T7`) & filtre anti-*spoof* (`T8`) -/
+/-! ### Pass 2b — 4-variant finiteness (`T6`), anti-`IMP-12` reduction (`T7`) & anti-*spoof* filter (`T8`) -/
 
 private theorem exists_effective_abc_of_abc_lc3 (hABC : ABCConjectureStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by
@@ -3797,10 +3797,10 @@ private theorem exists_effective_abc_of_abc_lc3 (hABC : ABCConjectureStmt) :
   simp only [dite_eq_left, hε]
   exact (hABC ε hε).choose_spec
 
-/-- **[Bloc 3 — Thm 6]** Finitude 4-variantes (`EffectiveABC`, `ABC`, `NTermABC` et
-`BakerExplicitABC`) de toute la réunion `CapturedT9` (strate capturée `IsLockCOmegaThreeCaptured`,
-fermeture paramétrique `ω(d) = k` dès `k + 4 ≤ 2 * e₀`, régime `α = 1 ∧ 3 ≤ e₀ ∧ g * P.s ≤ M`,
-et régime `5 ≤ P.α ∧ ω(d) ≤ K_d` couplé à Nielsen). -/
+/-- **[Block 3 — Thm 6]** 4-variant finiteness (`EffectiveABC`, `ABC`, `NTermABC`, and
+`BakerExplicitABC`) of the entire union `CapturedT9` (captured stratum `IsLockCOmegaThreeCaptured`,
+parametric closure `ω(d) = k` whenever `k + 4 ≤ 2 * e₀`, regime `α = 1 ∧ 3 ≤ e₀ ∧ g * P.s ≤ M`,
+and regime `5 ≤ P.α ∧ ω(d) ≤ K_d` coupled with Nielsen). -/
 theorem lock_c_omega_ge_three_captured_finite_of_abc
     (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b) (K_d S M : ℕ) :
     let CapturedT9 : Set ℕ :=
@@ -3899,10 +3899,10 @@ theorem lock_c_omega_ge_three_captured_finite_of_abc
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact heff K hEff
 
-/-- **[Bloc 4 — Thm 7 (Réduction effective anti-`IMP-12`)]** Réduit intégralement les deux
-régimes résiduels `5 ≤ P.α ∧ P.p ^ P.α < P.m` et `P.α = 1 ∧ 3 ≤ omega P.index` à une **unique**
-borne finie `GoalNoOddPerfectBelowStmt B` et aux trois verrous résiduels strictement resserrés
-`hResC_alpha_ge5_tight`, `hResC_omega_ge3_g1_tight` et `hResC_omega_ge3_g_gt1_tight`. -/
+/-- **[Block 4 — Thm 7 (Effective anti-`IMP-12` reduction)]** Completely reduces both
+residual regimes `5 ≤ P.α ∧ P.p ^ P.α < P.m` and `P.α = 1 ∧ 3 ≤ omega P.index` to a **single**
+finite bound `GoalNoOddPerfectBelowStmt B` and the three strictly tightened residual locks
+`hResC_alpha_ge5_tight`, `hResC_omega_ge3_g1_tight`, and `hResC_omega_ge3_g_gt1_tight`. -/
 theorem close_lock_c_residual_strata_of_effective_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
@@ -4088,11 +4088,11 @@ theorem close_lock_c_residual_strata_of_effective_abc
   refine ⟨hbound, fun hBelow n hodd hperf P hcond ↦ ?_⟩
   exact hBelow n (hbound n hodd hperf P hcond) hodd hperf
 
-/-- **[Bloc 4 — Thm 8 (Filtre anti-*spoof* & témoins LTE, 100 % `ℕ`)]** Certifie symboliquement
-sur `descartesSpoof` (`198585576189 = 22021 * 3003 ^ 2`, `d = 819`) la séparation anti-*spoof*
-(`rad(819) = 273 < 345`, `3003 < 3315`, `819 < 10989227`), les deux contre-exemples LTE
-`(11, 10, 7)` et `(37, 10, 7)`, les témoins de rigidité `g ∈ {3, 5}` vs `g ∈ {7, 13}`, ainsi que
-la condition stricte `5 ≤ x₀` de `cube_linear_le_lc3`. -/
+/-- **[Block 4 — Thm 8 (Anti-*spoof* filter & LTE witnesses, 100% `ℕ`)]** Symbolically certifies
+on `descartesSpoof` (`198585576189 = 22021 * 3003 ^ 2`, `d = 819`) the anti-*spoof* separation
+(`rad(819) = 273 < 345`, `3003 < 3315`, `819 < 10989227`), the two LTE counterexamples
+`(11, 10, 7)` and `(37, 10, 7)`, the rigidity witnesses `g ∈ {3, 5}` vs. `g ∈ {7, 13}`, as well as
+the strict condition `5 ≤ x₀` of `cube_linear_le_lc3`. -/
 theorem descartesSpoof_and_lte_counterexamples_lock_c_omega_ge_three_filter :
     let N := (spoofValue descartesSpoof).natAbs
     (N = 198585576189 ∧ ¬ Nat.Prime 22021 ∧ ¬ Nat.Perfect N ∧ 22021 = 19 ^ 2 * 61) ∧

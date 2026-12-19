@@ -10,28 +10,28 @@ import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Verrou B (`α ≡ 5 [MOD 6]`, en particulier `α = 5`) — Percée paires `s₁·s₂`, `s₀·s₂`, `Padic.log` & Eisenstein
+# Lock B (`α ≡ 5 [MOD 6]`, in particular `α = 5`) — Pairwise breakthrough `s₁·s₂`, `s₀·s₂`, `Padic.log` & Eisenstein
 
-Formalisation intégrale en Lean 4 (`v4.37.0`, zéro `sorry`, zéro `axiom`, zéro `native_decide`,
-zéro `instance` [`IMP-06`]) :
+Full formalization in Lean 4 (`v4.37.0`, zero `sorry`, zero `axiom`, zero `native_decide`,
+zero `instance` [`IMP-06`]):
 
-- **Bloc 1** (`alpha_mod_six_eq_five_pairwise_s1_s2_and_s0_s2_abc_bounds`) :
-  Percée mono-équation sous `EffectiveABCConjectureStmt K` (zéro hypersurface `Poly = 0` !)
-  sur l'identité `1 + (Q - 1)(Q + 1) s₁ s₂ (z₁ z₂)² = Q⁶ = p^(6r)` (`Q = P.p ^ r`, `r = (P.α + 1) / 6`) :
-  - pour **`s₁ * s₂`** à `ε = 1 / 24` : `16 ^ 25 * p ^ (88 * r - 50) < K (1 / 24) ^ 48 * (s₁ * s₂) ^ 25`,
-    ce qui à `α = 5` (`r = 1`) donne `16 ^ 25 * p ^ 38 < K (1 / 24) ^ 48 * (s₁ * s₂) ^ 25`
-    (**brise le mur de genre 1 `D Y² = X⁴ + X² + 1` de Sprint 05 !**) ;
-  - pour **`s₀ * s₂`** à `ε = 1 / 24` : `8 ^ 25 * p ^ (63 * r - 50) < K (1 / 24) ^ 48 * (s₀ * s₂) ^ 25`,
-    ce qui à `α = 5` (`r = 1`) donne `8 ^ 25 * p ^ 13 < K (1 / 24) ^ 48 * (s₀ * s₂) ^ 25`.
-  Les deux bornes rentrent dans la **même enveloppe unifiée `X_S / B_S`** de `AssemblyStatusV4`
-  sans augmenter `B` ni introduire de nouveau paramètre `ε`.
-- **Bloc 2** (`alpha_five_pairwise_product_and_eisenstein_tight`, `alpha_five_pairwise_nielsen_and_finite_of_abc`) :
-  Structure exacte `Nat.gcd s₀ s₁ ∣ 3`, `sB * (Nat.gcd s₀ s₁) ^ 2 = s₀ * s₁`,
-  minoration `S ^ 3 < 81 * P.s ^ 2` (et `S ^ 3 < P.s ^ 2` si `P.p % 3 = 1`),
-  intégration de `EisensteinDescent` et `CyclotomicValuations` (`Padic.log`),
-  couplage universel de Nielsen pour `hResC_alpha_ge5_tight` à `α = 5`, et finitude 4-variantes *abc*.
-- **Bloc 3** (`descartesSpoof_and_alpha_five_pairwise_filter`) :
-  Filtre anti-*spoof* et témoins frontières `p ∈ {5, 13, 17, 313}` (100 % `ℕ`).
+- **Block 1** (`alpha_mod_six_eq_five_pairwise_s1_s2_and_s0_s2_abc_bounds`):
+  Single-equation breakthrough under `EffectiveABCConjectureStmt K` (zero hypersurface `Poly = 0`!)
+  on the identity `1 + (Q - 1)(Q + 1) s₁ s₂ (z₁ z₂)² = Q⁶ = p^(6r)` (`Q = P.p ^ r`, `r = (P.α + 1) / 6`):
+  - for **`s₁ * s₂`** at `ε = 1 / 24`: `16 ^ 25 * p ^ (88 * r - 50) < K (1 / 24) ^ 48 * (s₁ * s₂) ^ 25`,
+    which at `α = 5` (`r = 1`) yields `16 ^ 25 * p ^ 38 < K (1 / 24) ^ 48 * (s₁ * s₂) ^ 25`
+    (**breaks the genus-1 barrier `D Y² = X⁴ + X² + 1` from Sprint 05!**);
+  - for **`s₀ * s₂`** at `ε = 1 / 24`: `8 ^ 25 * p ^ (63 * r - 50) < K (1 / 24) ^ 48 * (s₀ * s₂) ^ 25`,
+    which at `α = 5` (`r = 1`) yields `8 ^ 25 * p ^ 13 < K (1 / 24) ^ 48 * (s₀ * s₂) ^ 25`.
+  Both bounds fit into the **same unified envelope `X_S / B_S`** of `AssemblyStatus`
+  without increasing `B` or introducing any new parameter `ε`.
+- **Block 2** (`alpha_five_pairwise_product_and_eisenstein_tight`, `alpha_five_pairwise_nielsen_and_finite_of_abc`):
+  Exact structure `Nat.gcd s₀ s₁ ∣ 3`, `sB * (Nat.gcd s₀ s₁) ^ 2 = s₀ * s₁`,
+  lower bound `S ^ 3 < 81 * P.s ^ 2` (and `S ^ 3 < P.s ^ 2` if `P.p % 3 = 1`),
+  integration of `EisensteinDescent` and `CyclotomicValuations` (`Padic.log`),
+  universal Nielsen coupling for `hResC_alpha_ge5_tight` at `α = 5`, and 4-variant *abc* finiteness.
+- **Block 3** (`descartesSpoof_and_alpha_five_pairwise_filter`):
+  Anti-spoof filter and boundary witnesses `p ∈ {5, 13, 17, 313}` (100% `ℕ`).
 -/
 
 public section
@@ -41,7 +41,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_lb5`) -/
+/-! ### Block 0 — Private helpers (`_lb5`) -/
 
 private theorem rpow_div24_pow24_lb5 {x : ℝ} (hx : 0 ≤ x) (m : ℕ) :
     (x ^ ((m : ℝ) / 24)) ^ 24 = x ^ m := by
@@ -539,22 +539,22 @@ private theorem pair_s0_s2_abc_lb5
     exact lt_trans hnr (pow_lt_pow_left₀ hpa_XS (by positivity) (by decide : 3 ≠ 0))
   exact ⟨hparam02, h25, hpa2, hpa_XS, hn_lt⟩
 
-/-! ### Bloc 1 — Percée `EffectiveABC` (`ε = 1 / 24`) sur `s₁ · s₂` et `s₀ · s₂` (`α ≡ 5 [MOD 6]`) -/
+/-! ### Block 1 — `EffectiveABC` breakthrough (`ε = 1 / 24`) on `s₁ · s₂` and `s₀ · s₂` (`α ≡ 5 [MOD 6]`) -/
 
-/-- **[Bloc 1 — Thm 1 : Percée mono-équation sur `s₁ · s₂` et `s₀ · s₂` (`α ≡ 5 [MOD 6]`)]** :
-Sous `EffectiveABCConjectureStmt K`, pour tout nombre parfait impair `P : OddPerfectParams n`
-avec `5 ≤ P.α` et `3 ∣ (P.α + 1) / 2`, en posant `r := (P.α + 1) / 2 / 3` (`1 ≤ r`, impair) et
-`Q := P.p ^ r` :
-1. (**Paire `s₁ * s₂`**, brise le mur de genre 1 de Sprint 05 à `α = 5` !) :
+/-- **[Block 1 — Thm 1: Single-equation breakthrough on `s₁ · s₂` and `s₀ · s₂` (`α ≡ 5 [MOD 6]`)]**:
+Under `EffectiveABCConjectureStmt K`, for every odd perfect number `P : OddPerfectParams n`
+with `5 ≤ P.α` and `3 ∣ (P.α + 1) / 2`, setting `r := (P.α + 1) / 2 / 3` (`1 ≤ r`, odd) and
+`Q := P.p ^ r`:
+1. (**Pair `s₁ * s₂`**, breaks the genus-1 barrier from Sprint 05 at `α = 5`!):
    `16 ^ 25 * (P.p : ℝ) ^ (88 * r - 50) < K (1 / 24) ^ 48 * ((s₁ * s₂ : ℕ) : ℝ) ^ 25`,
-   d'où `((P.p ^ P.α : ℕ) : ℝ) ^ 7 < K (1 / 24) ^ 48 * ((s₁ * s₂ : ℕ) : ℝ) ^ 25`,
+   whence `((P.p ^ P.α : ℕ) : ℝ) ^ 7 < K (1 / 24) ^ 48 * ((s₁ * s₂ : ℕ) : ℝ) ^ 25`,
    `((P.p ^ P.α : ℕ) : ℝ) < (3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((s₁ * s₂ : ℕ) : ℝ) ^ 25`,
-   et (si `P.m < P.p ^ P.α`) `(n : ℝ) < K (1 / 24) ^ 48 * ((s₁ * s₂ : ℕ) : ℝ) ^ 25` ;
-2. (**Paire `s₀ * s₂`**) :
+   and (if `P.m < P.p ^ P.α`) `(n : ℝ) < K (1 / 24) ^ 48 * ((s₁ * s₂ : ℕ) : ℝ) ^ 25`;
+2. (**Pair `s₀ * s₂`**):
    `8 ^ 25 * (P.p : ℝ) ^ (63 * r - 50) < K (1 / 24) ^ 48 * ((s₀ * s₂ : ℕ) : ℝ) ^ 25`,
-   d'où `((P.p ^ P.α : ℕ) : ℝ) ^ 2 < K (1 / 24) ^ 48 * ((s₀ * s₂ : ℕ) : ℝ) ^ 25`,
+   whence `((P.p ^ P.α : ℕ) : ℝ) ^ 2 < K (1 / 24) ^ 48 * ((s₀ * s₂ : ℕ) : ℝ) ^ 25`,
    `((P.p ^ P.α : ℕ) : ℝ) < (3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((s₀ * s₂ : ℕ) : ℝ) ^ 25`,
-   et (si `P.m < P.p ^ P.α`) `(n : ℝ) < ((3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((s₀ * s₂ : ℕ) : ℝ) ^ 25) ^ 3`. -/
+   and (if `P.m < P.p ^ P.α`) `(n : ℝ) < ((3 : ℝ) ^ 25 * K (1 / 24) ^ 48 * ((s₀ * s₂ : ℕ) : ℝ) ^ 25) ^ 3`. -/
 theorem alpha_mod_six_eq_five_pairwise_s1_s2_and_s0_s2_abc_bounds
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) (hk3 : 3 ∣ (P.α + 1) / 2) :
@@ -584,19 +584,19 @@ theorem alpha_mod_six_eq_five_pairwise_s1_s2_and_s0_s2_abc_bounds
     fun _ _ _ _ hs₀ hs₂ hy₀ hz₂ hF0 hF2 ↦
       pair_s0_s2_abc_lb5 K hABC P hα5 hk3 hs₀ hs₂ hy₀ hz₂ hF0 hF2⟩
 
-/-! ### Bloc 2 — Structure exacte `α = 5` (gcd, `S³ < 81·s²`, Eisenstein, `Padic.log`) & Finitude -/
+/-! ### Block 2 — Exact structure at `α = 5` (gcd, `S³ < 81·s²`, Eisenstein, `Padic.log`) & Finiteness -/
 
-/-- **[Bloc 2 — Thm 2 : Structure exacte des paires à `α = 5` (`hResB_alpha5`)]** :
-Pour `P.α = 5` avec la 3-factorisation `(p + 1) / 2 = s₀ * y₀ ^ 2`, `p² - p + 1 = s₁ * z₁ ^ 2`,
-`p² + p + 1 = s₂ * z₂ ^ 2`, `sB * y ^ 2 = s₀ * s₁ * (y₀ * z₁) ^ 2`, `P.s = s₂ * sB` :
-1. `Nat.gcd s₀ s₁ ∣ 3` et `sB * (Nat.gcd s₀ s₁) ^ 2 = s₀ * s₁` (`sB ≤ s₀ * s₁`) ;
-2. Si `S < sB`, `S < s₁ * s₂` et `S < s₀ * s₂`, alors **`S < s₀ * s₁`**,
-   **`S ^ 3 < 81 * P.s ^ 2`**, et au plus un des trois facteurs `{s₀, s₁, s₂}` vérifie `· ≤ T`
-   pour tout `T ^ 2 ≤ S` ;
-3. Si `P.p % 3 = 1` (via `Padic.log` + `EisensteinDescent`) :
-   `3 ∣ P.s ∧ ¬ 3 ∣ P.v ∧ sB = s₀ * s₁ ∧ (S < sB → S < s₁ * s₂ → S < s₀ * s₂ → S ^ 3 < P.s ^ 2)` ;
-4. Les formes normiques d'Eisenstein `u² + u v + v²` et `4 · = A² + 3 B²` valent pour
-   `s₁`, `s₂` et `s₁ * s₂`. -/
+/-- **[Block 2 — Thm 2: Exact pairwise structure at `α = 5` (`hResB_alpha5`)]**:
+For `P.α = 5` with the 3-factorization `(p + 1) / 2 = s₀ * y₀ ^ 2`, `p² - p + 1 = s₁ * z₁ ^ 2`,
+`p² + p + 1 = s₂ * z₂ ^ 2`, `sB * y ^ 2 = s₀ * s₁ * (y₀ * z₁) ^ 2`, `P.s = s₂ * sB`:
+1. `Nat.gcd s₀ s₁ ∣ 3` and `sB * (Nat.gcd s₀ s₁) ^ 2 = s₀ * s₁` (`sB ≤ s₀ * s₁`);
+2. If `S < sB`, `S < s₁ * s₂`, and `S < s₀ * s₂`, then **`S < s₀ * s₁`**,
+   **`S ^ 3 < 81 * P.s ^ 2`**, and at most one of the three factors `{s₀, s₁, s₂}` satisfies `· ≤ T`
+   for every `T ^ 2 ≤ S`;
+3. If `P.p % 3 = 1` (via `Padic.log` + `EisensteinDescent`):
+   `3 ∣ P.s ∧ ¬ 3 ∣ P.v ∧ sB = s₀ * s₁ ∧ (S < sB → S < s₁ * s₂ → S < s₀ * s₂ → S ^ 3 < P.s ^ 2)`;
+4. The Eisenstein norm forms `u² + u v + v²` and `4 · = A² + 3 B²` hold for
+   `s₁`, `s₂`, and `s₁ * s₂`. -/
 theorem alpha_five_pairwise_product_and_eisenstein_tight
     {n : ℕ} (P : OddPerfectParams n) (hα5 : P.α = 5)
     {s₀ s₁ s₂ sB y₀ z₁ z₂ y : ℕ}
@@ -710,13 +710,13 @@ theorem alpha_five_pairwise_product_and_eisenstein_tight
   exact ⟨hg_dvd_3, hsB_g2, hS_conseq, hp31_conseq,
     ⟨heis.1, heis.2.1, heis.2.2.1, heis.2.2.2.1, heis.2.2.2.2.1, heis.2.2.2.2.2.1⟩⟩
 
-/-- **[Bloc 2 — Thm 3 : Couplage Nielsen (`hResC_alpha_ge5_tight`) & Finitude 4-variantes `α = 5`]** :
-1. Sous `EffectiveABCConjectureStmt K`, pour `P.α = 5`, `omega P.index ≤ K_d` et la même enveloppe
-   `X_S` de `AssemblyStatusV4` (`3^25 * K(1/24)^48 * (max S 1)^25 ≤ X_S`), si `s₁ * s₂ ≤ S` ou
-   `s₀ * s₂ ≤ S`, alors `P.p ^ 5 < X_S` et `n < 2 ^ (4 ^ (1 + K_d + Nat.log 9 X_S))`
-   (sans `P.m < P.p ^ 5` !) ;
-2. L'ensemble des nombres parfaits impairs à `P.α = 5`, `(P.m < P.p ^ 5 ∨ omega P.index ≤ K_d)`,
-   et `(s₁ * s₂ ≤ S ∨ s₀ * s₂ ≤ S)` est **fini** sous `EffectiveABC`, `ABC`, `NTermABC` et
+/-- **[Block 2 — Thm 3: Nielsen coupling (`hResC_alpha_ge5_tight`) & 4-variant finiteness at `α = 5`]**:
+1. Under `EffectiveABCConjectureStmt K`, for `P.α = 5`, `omega P.index ≤ K_d`, and the same envelope
+   `X_S` from `AssemblyStatus` (`3^25 * K(1/24)^48 * (max S 1)^25 ≤ X_S`), if `s₁ * s₂ ≤ S` or
+   `s₀ * s₂ ≤ S`, then `P.p ^ 5 < X_S` and `n < 2 ^ (4 ^ (1 + K_d + Nat.log 9 X_S))`
+   (without `P.m < P.p ^ 5`!);
+2. The set of odd perfect numbers with `P.α = 5`, `(P.m < P.p ^ 5 ∨ omega P.index ≤ K_d)`,
+   and `(s₁ * s₂ ≤ S ∨ s₀ * s₂ ≤ S)` is **finite** under `EffectiveABC`, `ABC`, `NTermABC`, and
    `BakerExplicitABC`. -/
 theorem alpha_five_pairwise_nielsen_and_finite_of_abc (K_d S : ℕ) :
     let CapturedPair5 : Set ℕ :=
@@ -820,11 +820,11 @@ theorem alpha_five_pairwise_nielsen_and_finite_of_abc (K_d S : ℕ) :
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact heff K hEff
 
-/-! ### Bloc 3 — Filtre anti-*spoof* & témoins frontières (`100 % ℕ`) -/
+/-! ### Block 3 — Anti-spoof filter & boundary witnesses (`100% ℕ`) -/
 
-/-- Certification symbolique sur `descartesSpoof` (`198585576189 = 22021 * 3003^2`), sur les
-témoins frontières de `α = 5` (`p = 17` avec `s₀ = 1`, `p = 313` avec `s₂ = 3` Pell), et sur
-l'identité `16 * R₁₂² < p¹⁰ * s₁ * s₂`, `8 * R₀₂² < p¹¹ * s₀ * s₂`. -/
+/-- Symbolic certification on `descartesSpoof` (`198585576189 = 22021 * 3003^2`), on the
+boundary witnesses for `α = 5` (`p = 17` with `s₀ = 1`, `p = 313` with Pell `s₂ = 3`), and on
+the identity `16 * R₁₂² < p¹⁰ * s₁ * s₂`, `8 * R₀₂² < p¹¹ * s₀ * s₂`. -/
 theorem descartesSpoof_and_alpha_five_pairwise_filter :
     ((313 + 1) / 2 = 157 * 1 ^ 2 ∧ 313 ^ 2 - 313 + 1 = 1993 * 7 ^ 2 ∧
       313 ^ 2 + 313 + 1 = 3 * 181 ^ 2 ∧

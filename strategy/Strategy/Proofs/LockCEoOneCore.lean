@@ -16,17 +16,17 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Socle structurel Verrou C (`e₀ = 1`) — `Φ₃`, `T17-B`, Goormaghtigh complet et Cas A (`T17-D`)
+# Structural Foundation for Lock C (`e₀ = 1`) — `Φ₃`, `T17-B`, Complete Goormaghtigh, and Case A (`T17-D`)
 
-Regroupe les briques atomiques réutilisées par les fermetures complètes de `e₀ = 1`
+Collects the atomic building blocks reused by the complete closures of `e₀ = 1`
 (`LockCEoOneAllKComplete`, `LockCEoOneGOneVoletADeep`, `LockCEoOneOmegaThree*`,
-`CyclotomicReciprocityAndPurePower`) et par la synthèse `AssemblyStatus` :
+`CyclotomicReciprocityAndPurePower`) and by the `AssemblyStatus` synthesis:
 
-1. `not_dvd_phi3_of_prime_mod_three_eq_two` et `alpha_one_e0_one_v_index_eq_two` (`v_{q₀}(d) = 2`) ;
-2. `alpha_one_omega_le_bigOmega_index_add_two` (`T17-B` inconditionnel : `ω(n) + Ω(g) ≤ Ω(d) + 2`) ;
-3. `modular_bound_of_dvd_phi3_add_cofactor_a1`, `modular_bound_of_dvd_phi3_and_phi3_eq_mul` et
-   `goormaghtigh_complete_abc_bound` ;
-4. `lock_c_any_k_e0_one_extra_v_prime_of_joint_radical` (Cas A complet `T17-D`, tout `k ≥ 1`, tout `g ≥ 1`).
+1. `not_dvd_phi3_of_prime_mod_three_eq_two` and `alpha_one_e0_one_v_index_eq_two` (`v_{q₀}(d) = 2`);
+2. `alpha_one_omega_le_bigOmega_index_add_two` (unconditional `T17-B`: `ω(n) + Ω(g) ≤ Ω(d) + 2`);
+3. `modular_bound_of_dvd_phi3_add_cofactor_a1`, `modular_bound_of_dvd_phi3_and_phi3_eq_mul`, and
+   `goormaghtigh_complete_abc_bound`;
+4. `lock_c_any_k_e0_one_extra_v_prime_of_joint_radical` (complete Case A `T17-D`, all `k ≥ 1`, all `g ≥ 1`).
 -/
 
 public section
@@ -36,7 +36,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Strategy Finset
 open scoped sigma
 
-/-! ### Bloc 0 : Utilitaires partagés (`_e1`) -/
+/-! ### Block 0: Shared utilities (`_e1`) -/
 
 private theorem m_pos_e1 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -193,9 +193,9 @@ private theorem one_le_bigOmega_of_two_le_e1 {a : ℕ} (ha : 2 ≤ a) : 1 ≤ bi
     rw [h0, List.prod_nil] at h1; omega
   exact List.length_pos_of_ne_nil hne
 
-/-! ### Bloc 1 : Socle pur `ℕ`, `T17-B`, Modulaire et Goormaghtigh complet -/
+/-! ### Block 1: Pure `ℕ` foundation, `T17-B`, modular bounds, and complete Goormaghtigh -/
 
-/-- 1. Vacuité pure `ℕ` : `q₀` premier, `q₀ % 3 = 2` ⇒ `∀ r, ¬ (q₀ ∣ r^2 + r + 1)`. -/
+/-- 1. Pure `ℕ` vacuity: `q₀` prime, `q₀ % 3 = 2` ⇒ `∀ r, ¬ (q₀ ∣ r^2 + r + 1)`. -/
 theorem not_dvd_phi3_of_prime_mod_three_eq_two {q₀ : ℕ} (hq₀ : q₀.Prime) (hmod : q₀ % 3 = 2)
     (r : ℕ) : ¬ (q₀ ∣ r ^ 2 + r + 1) := by
   intro hdvd
@@ -219,7 +219,7 @@ theorem not_dvd_phi3_of_prime_mod_three_eq_two {q₀ : ℕ} (hq₀ : q₀.Prime)
   have hq_eq3 : q₀ = 3 := (Nat.prime_three.eq_one_or_self_of_dvd q₀ hq_dvd3).resolve_left hq₀.ne_one
   omega
 
-/-- 2. Structure exacte `e₀ = 1` (tout `g ≥ 1`) : `q₀ ∤ P.s`, `q₀ ∤ P.v`, `v_{q₀}(P.index) = 2`,
+/-- 2. Exact `e₀ = 1` structure (all `g ≥ 1`): `q₀ ∤ P.s`, `q₀ ∤ P.v`, `v_{q₀}(P.index) = 2`,
 `2 * g * P.s * P.v^2 = q₀^2 + q₀ + 1 + g < 2 * q₀^2`. -/
 theorem alpha_one_e0_one_v_index_eq_two
     {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -292,9 +292,9 @@ theorem alpha_one_e0_one_v_index_eq_two
     omega
   exact ⟨hq_ns, hq_nv, hvd, h2gsv2, hgsv2_lt⟩
 
-/-- 3. **Percée `T17-B` (`100 % ℕ` — ZÉRO `abc`, ZÉRO `JRB`, ZÉRO `Poly = 0`)** :
-Pour tout nombre parfait impair avec `P.α = 1`, `omega n + bigOmega g ≤ bigOmega P.index + 2`,
-`bigOmega P.index ≤ 2 * ∑_{q ∈ d.pf} e_q`, et par Nielsen `n < 2 ^ (4 ^ (bigOmega P.index + 2))` ! -/
+/-- 3. **Breakthrough `T17-B` (`100% ℕ` — ZERO `abc`, ZERO `JRB`, ZERO `Poly = 0`)**:
+For every odd perfect number with `P.α = 1`, `omega n + bigOmega g ≤ bigOmega P.index + 2`,
+`bigOmega P.index ≤ 2 * ∑_{q ∈ d.pf} e_q`, and by Nielsen `n < 2 ^ (4 ^ (bigOmega P.index + 2))`! -/
 theorem alpha_one_omega_le_bigOmega_index_add_two
     {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hq₀_m : q₀ ∈ P.m.primeFactors)
@@ -385,8 +385,8 @@ theorem alpha_one_omega_le_bigOmega_index_add_two
       (Nat.pow_le_pow_right (by decide) (Nat.pow_le_pow_right (by decide) hω_le))
   exact ⟨hbound1, hbound2, hn_lt⟩
 
-/-- 4a. Nouvelle borne modulaire `a = 1` : `r ∣ q₀^2 + q₀ + 1 + g ∧ r^2 + r + 1 = t * q₀`
-⇒ `r ∣ (g + 1) * t^2 + t + 1` et `q₀ ^ 2 < 4 * (g + 3) * r ^ 3`. -/
+/-- 4a. New `a = 1` modular bound: `r ∣ q₀^2 + q₀ + 1 + g ∧ r^2 + r + 1 = t * q₀`
+⇒ `r ∣ (g + 1) * t^2 + t + 1` and `q₀ ^ 2 < 4 * (g + 3) * r ^ 3`. -/
 theorem modular_bound_of_dvd_phi3_add_cofactor_a1
     {q₀ r t g : ℕ} (hr2 : 2 ≤ r) (hg1 : 1 ≤ g)
     (hdvd : r ∣ q₀ ^ 2 + q₀ + 1 + g) (hphi3 : r ^ 2 + r + 1 = t * q₀) :
@@ -423,8 +423,8 @@ theorem modular_bound_of_dvd_phi3_add_cofactor_a1
   exact ⟨hr_dvd_poly, Nat.lt_of_mul_lt_mul_left hmul⟩
 
 
-/-- 5. Borne modulaire `q_j ∣ Φ₃(q₀) ∧ q_j² + q_j + 1 = t * q₀` :
-soit `(q_j = 3 ∧ q₀ = 13 ∧ t = 1)`, soit `(2 ≤ t ∧ q₀ ^ 2 < 8 * q_j ^ 3)`. -/
+/-- 5. Modular bound `q_j ∣ Φ₃(q₀) ∧ q_j² + q_j + 1 = t * q₀`:
+either `(q_j = 3 ∧ q₀ = 13 ∧ t = 1)` or `(2 ≤ t ∧ q₀ ^ 2 < 8 * q_j ^ 3)`. -/
 theorem modular_bound_of_dvd_phi3_and_phi3_eq_mul
     {q₀ qj t : ℕ} (hqj : qj.Prime) (hqj_odd : Odd qj)
     (hqj_phi3 : qj ∣ q₀ ^ 2 + q₀ + 1) (hphi3 : qj ^ 2 + qj + 1 = t * q₀) :
@@ -670,9 +670,9 @@ private theorem goormaghtigh_ge5_e1
   have hm_le : M ^ 4 ≤ M ^ 16 := pow_le_pow_right₀ hM1 (by decide)
   exact lt_of_lt_of_le hq_lt1 (mul_le_mul hc_le hm_le (by positivity) (by positivity))
 
-/-- 6. **Goormaghtigh complet (`3 ≤ n₂ < n₁` impairs)** sous `EffectiveABC` seul :
-si `r₁, r₂` sont premiers `≥ 3`, `3 ≤ n₂ < n₁` impairs et `σ(r₁^(n₁-1)) = σ(r₂^(n₂-1)) = q₁`,
-alors `(q₁ : ℝ) < 24 ^ 17 * max (K (1 / 24)) 1 ^ 16`. -/
+/-- 6. **Complete Goormaghtigh (`3 ≤ n₂ < n₁` odd)** under `EffectiveABC` alone:
+if `r₁, r₂` are primes `≥ 3`, `3 ≤ n₂ < n₁` are odd, and `σ(r₁^(n₁-1)) = σ(r₂^(n₂-1)) = q₁`,
+then `(q₁ : ℝ) < 24 ^ 17 * max (K (1 / 24)) 1 ^ 16`. -/
 theorem goormaghtigh_complete_abc_bound
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {r₁ r₂ n₁ n₂ q₁ : ℕ} (hr₁ : r₁.Prime) (hr₂ : r₂.Prime)
@@ -871,7 +871,7 @@ theorem goormaghtigh_complete_abc_bound
   · exact goormaghtigh_ge5_e1 K hABC hr₁ hr₂ hr₁_ge3 hr_lt hn₁_odd hn₂_ge5 hn_lt hσ₁ hσ₂
 
 
-/-! ### Bloc 3 : Percée `T17-D` — Cas A COMPLET (`e₀ = 1`, tout `k ≥ 1`, tout `g ≥ 1`, `N = 96`) -/
+/-! ### Block 3: Breakthrough `T17-D` — COMPLETE Case A (`e₀ = 1`, all `k ≥ 1`, all `g ≥ 1`, `N = 96`) -/
 
 private theorem v_fact_of_not_mem_index_casA {n : ℕ} (P : OddPerfectParams n) {r : ℕ}
     (hr_m : r ∈ P.m.primeFactors) (hr_nd : r ∉ P.index.primeFactors) :
@@ -1616,9 +1616,9 @@ private theorem casA_subcase_A2b {q₀ r g s v R' : ℕ} {P_rest M : ℝ}
     _ < (2 : ℝ) ^ 2850 * ((2 : ℝ) ^ 96 * M ^ 192 * (R' : ℝ) ^ 384 * (q₀ : ℝ) ^ 294) := h3
     _ = (2 : ℝ) ^ 2946 * M ^ 192 * (R' : ℝ) ^ 384 * (q₀ : ℝ) ^ 294 := h4
 
-/-- **Percée `T17-D` — Cas A COMPLET pour `e₀ = 1` (TOUT `k ≥ 1`, TOUT `g ≥ 1`, TOUS `e_j, e_r ≥ 1`, `N = 96`)** :
-10/10 sous-cas (`A.1`, `A.2a`, `A.2b`, `A.3a`, `A.3b`, `A.3c1`, `A.3c2`, `A.3c3i`, `A.3c3ii`, `A.3c3iii`)
-fermés en UN SEUL théorème avec borne unifiée `(radical P.index : ℝ) < 2 ^ 52 * M ^ 22 ∧ n < B_fin` ! -/
+/-- **Breakthrough `T17-D` — COMPLETE Case A for `e₀ = 1` (ALL `k ≥ 1`, ALL `g ≥ 1`, ALL `e_j, e_r ≥ 1`, `N = 96`)**:
+10/10 subcases (`A.1`, `A.2a`, `A.2b`, `A.3a`, `A.3b`, `A.3c1`, `A.3c2`, `A.3c3i`, `A.3c3ii`, `A.3c3iii`)
+closed in A SINGLE theorem with unified bound `(radical P.index : ℝ) < 2 ^ 52 * M ^ 22 ∧ n < B_fin`! -/
 theorem lock_c_any_k_e0_one_extra_v_prime_of_joint_radical
     (hJ : JointRadicalBoundStmt) (k : ℕ) :
     ∃ (Poly_A : MvPolynomial (Fin (k + 1)) ℚ) (M : ℝ) (B_fin : ℕ), Poly_A ≠ 0 ∧ 1 ≤ M ∧

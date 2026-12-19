@@ -16,22 +16,22 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Verrou B général (`5 ≤ α`) & Percée Réciprocité Cyclotomique — `LockBGeneralAlphaDeep.lean` (`T19`)
+# General Lock B (`5 ≤ α`) & Cyclotomic Reciprocity Breakthrough — `LockBGeneralAlphaDeep.lean` (`T19`)
 
-Formalisation intégrale en Lean 4 (`v4.37.0`, preuve complète sans trous ni axiomes additionnels,
-zéro `instance` [`IMP-06`], strictement anti-`IMP-12`) des théorèmes de `T19` :
+Full formalization in Lean 4 (`v4.37.0`, complete gap-free proof with no additional axioms,
+zero `instance` declarations [`IMP-06`], strictly anti-`IMP-12`) of the theorems of `T19`:
 
-- **Bloc 1 (`Thm 1–3`, 100 % pur `ℕ`)** : Réciprocité Cyclotomique Quadratique sans hypothèse
-  `3 ∤ Q` (`¬ (Q ^ 2 ∣ q ^ 2 + q + 1)` pour tout `Q ≥ 2, q ∣ Q ^ 2 ± Q + 1`), demi-équations
-  `q ∣ (Q + 1) / 2` et `q ∣ (Q - 1) / 4`, et corollaire universel pour tout `5 ≤ P.α` ;
-- **Bloc 2 (`Thm 4–7`, moteurs *abc* paramétriques, `0 Poly = 0`)** : Euler-*abc* `(4 * P.v) ^ (N + 1)`,
-  préimages `(B1) + (B2)` paramétrique, Réciprocité-*abc* unifiée `3 + X ^ 2 = 4 * L * p ^ a`
-  absorbée dans `3 ^ 75 * K (1 / 24) ^ 144 ≤ B`, et Nagell–Ljunggren `q ^ 2 + q + 1 = P.p ^ k` ;
-- **Bloc 3 (`Thm 8–11`, resserrage Volet A)** : `α = 5` (`p ^ 2 ∤ Φ₃(q)` sur `s * v`, kill `(2, 3)`),
+- **Block 1 (`Thm 1–3`, 100% pure `ℕ`)**: Quadratic Cyclotomic Reciprocity without the hypothesis
+  `3 ∤ Q` (`¬ (Q ^ 2 ∣ q ^ 2 + q + 1)` for all `Q ≥ 2, q ∣ Q ^ 2 ± Q + 1`), half-equations
+  `q ∣ (Q + 1) / 2` and `q ∣ (Q - 1) / 4`, and universal corollary for all `5 ≤ P.α`;
+- **Block 2 (`Thm 4–7`, parametric *abc* engines, `0 Poly = 0`)**: Euler-*abc* `(4 * P.v) ^ (N + 1)`,
+  parametric `(B1) + (B2)` preimages, unified Reciprocity-*abc* `3 + X ^ 2 = 4 * L * p ^ a`
+  absorbed into `3 ^ 75 * K (1 / 24) ^ 144 ≤ B`, and Nagell–Ljunggren `q ^ 2 + q + 1 = P.p ^ k`;
+- **Block 3 (`Thm 8–11`, Part A tightening)**: `α = 5` (`p ^ 2 ∤ Φ₃(q)` on `s * v`, eliminating `(2, 3)`),
   `ResLockBNot3V7` (`3 ≤ |S_p|`, `77 * v_p < 29 * α + 77`), `ResLockBAlphaGe17V7` (`4 ≤ |S_p|`,
-  `3 * v_p ≤ α - 2`), et `5 ≤ |S_p|` pour `p ≡ 2 [MOD 3]` dès `17 ≤ α` ;
-- **Bloc 4 (`Thm 12–15`)** : upgrade Volet B JRB (`(p^α)^7 < m^4` / `(p^α)^11 < m^6`,
-  `0` nouveau `Poly = 0`), finitude 4-variantes, pont `AssemblyStatusV7`, et filtre anti-*spoof*.
+  `3 * v_p ≤ α - 2`), and `5 ≤ |S_p|` for `p ≡ 2 [MOD 3]` once `17 ≤ α`;
+- **Block 4 (`Thm 12–15`)**: Part B JRB upgrade (`(p^α)^7 < m^4` / `(p^α)^11 < m^6`,
+  `0` new `Poly = 0`), 4-variant finiteness, `AssemblyStatusV7` bridge, and anti-spoof filter.
 -/
 
 public section
@@ -41,7 +41,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_lbga`) -/
+/-! ### Block 0 — Private helpers (`_lbga`) -/
 
 private theorem m_pos_lbga {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -133,10 +133,10 @@ private theorem n_lt_p3a_lbga {n : ℕ} (P : OddPerfectParams n) (hm_lt : P.m < 
       _ = P.p ^ (3 * P.α) := by rw [← pow_mul, ← pow_add]; congr 1; ring
   exact_mod_cast hn_nat
 
-/-! ### Bloc 1 — Réciprocité Cyclotomique Quadratique en `100 % ℕ` (`0` *abc*, `0` `m < p^α`) -/
+/-! ### Block 1 — Quadratic Cyclotomic Reciprocity in `100% ℕ` (`0` *abc*, `0` `m < p^α`) -/
 
-/-- **[Bloc 1 — Thm 1 : Réciprocité Cyclotomique Quadratique pure `ℕ`]** :
-Pour **tout** `Q ≥ 2` (**même si `3 ∣ Q`**) et tout diviseur `q ∣ Q ^ 2 ± Q + 1`, on a
+/-- **[Block 1 — Thm 1: Pure `ℕ` Quadratic Cyclotomic Reciprocity]**:
+For **all** `Q ≥ 2` (**even if `3 ∣ Q`**) and every divisor `q ∣ Q ^ 2 ± Q + 1`, we have
 `¬ (Q ^ 2 ∣ q ^ 2 + q + 1)`. -/
 theorem quadratic_cyclotomic_reciprocity_not_sq_dvd
     (Q q : ℕ) (hQ2 : 2 ≤ Q)
@@ -344,9 +344,9 @@ theorem quadratic_cyclotomic_reciprocity_not_sq_dvd
         rw [hMQ1, hLQ1] at hL
         nlinarith
 
-/-- **[Bloc 1 — Thm 2 : Réciprocité pure `ℕ` sur `(Q + 1) / 2` et `(Q - 1) / 4`]** :
-Pour tous `Q ≥ 5` impair et `q ≥ 3` impair :
-- `q ∣ (Q + 1) / 2 → ¬ (Q ∣ q ^ 2 + q + 1)` ;
+/-- **[Block 1 — Thm 2: Pure `ℕ` reciprocity on `(Q + 1) / 2` and `(Q - 1) / 4`]**:
+For all odd `Q ≥ 5` and odd `q ≥ 3`:
+- `q ∣ (Q + 1) / 2 → ¬ (Q ∣ q ^ 2 + q + 1)`;
 - `4 ∣ Q - 1 → q ∣ (Q - 1) / 4 → (Q ∣ q ^ 2 + q + 1 ↔ q ^ 2 + q + 1 = Q)`. -/
 theorem odd_div_half_add_one_and_sub_one_phi3_reciprocity
     (Q q : ℕ) (hQ_odd : Odd Q) (hQ5 : 5 ≤ Q) (hq_odd : Odd q) (hq3 : 3 ≤ q) :
@@ -459,11 +459,11 @@ theorem odd_div_half_add_one_and_sub_one_phi3_reciprocity
     rw [ht1, mul_one] at ht
     exact ht
 
-/-- **[Bloc 1 — Thm 3 : Corollaire pur `ℕ` universel pour `5 ≤ P.α` (Verrou B & Verrou C)]** :
-Pour tout nombre parfait impair à `5 ≤ P.α` et tout premier `q ∣ P.s * P.v`, avec `k = (P.α + 1) / 2` :
-1. `3 ∣ k → ¬ (P.p ^ ((P.α + 1) / 3) ∣ q ^ 2 + q + 1)` ;
-2. `q ∣ (P.p ^ k + 1) / 2 → ¬ (P.p ^ k ∣ q ^ 2 + q + 1)` ;
-3. `q ∣ σ 1 (P.p ^ (k - 1)) → (P.p ^ k ∣ q ^ 2 + q + 1 ↔ q ^ 2 + q + 1 = P.p ^ k)` ;
+/-- **[Block 1 — Thm 3: Universal pure `ℕ` corollary for `5 ≤ P.α` (Lock B & Lock C)]**:
+For every odd perfect number with `5 ≤ P.α` and every prime `q ∣ P.s * P.v`, with `k = (P.α + 1) / 2`:
+1. `3 ∣ k → ¬ (P.p ^ ((P.α + 1) / 3) ∣ q ^ 2 + q + 1)`;
+2. `q ∣ (P.p ^ k + 1) / 2 → ¬ (P.p ^ k ∣ q ^ 2 + q + 1)`;
+3. `q ∣ σ 1 (P.p ^ (k - 1)) → (P.p ^ k ∣ q ^ 2 + q + 1 ↔ q ^ 2 + q + 1 = P.p ^ k)`;
 4. `¬ (P.p ^ (k + 1) ∣ q ^ 2 + q + 1)`. -/
 theorem alpha_ge_five_sigma_p_divisors_phi3_pure_nat
     {n q : ℕ} (hodd : Odd n) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α)
@@ -627,10 +627,10 @@ theorem alpha_ge_five_sigma_p_divisors_phi3_pure_nat
       omega
     · exact hrec.1 hqB hpk_dvd
 
-/-! ### Bloc 2 — Moteurs *abc* paramétriques universels pour tout `5 ≤ P.α` (`0 Poly = 0`) -/
+/-! ### Block 2 — Universal parametric *abc* engines for all `5 ≤ P.α` (`0 Poly = 0`) -/
 
-/-- **[Bloc 2 — Thm 4 : Euler-*abc* paramétrique universel pour `5 ≤ P.α` et `1 ≤ N`]** :
-`(4 * P.v) ^ (N + 1) < K (1 / N) ^ N * P.p ^ (P.α + N + 2)` et, si `2 * N + 4 ≤ (N - 1) * P.α`,
+/-- **[Block 2 — Thm 4: Universal parametric Euler-*abc* for `5 ≤ P.α` and `1 ≤ N`]**:
+`(4 * P.v) ^ (N + 1) < K (1 / N) ^ N * P.p ^ (P.α + N + 2)` and, if `2 * N + 4 ≤ (N - 1) * P.α`,
 `8 ^ (N + 1) * P.p ^ ((N - 1) * P.α - (2 * N + 4)) < K (1 / N) ^ (2 * N) * P.s ^ (N + 1)`. -/
 theorem alpha_ge_five_euler_abc_four_v_param
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -749,9 +749,9 @@ theorem alpha_ge_five_euler_abc_four_v_param
   rw [hL_split, hR_sq] at hfinal
   exact lt_of_mul_lt_mul_right hfinal (by positivity)
 
-/-- **[Bloc 2 — Thm 5 : Préimages `(B1) + (B2)` paramétrique universel (`5 ≤ P.α`, `1 ≤ N`)]** :
-Pour tout `q ∈ P.m.primeFactors`, `P.m < P.p ^ P.α`, `1 ≤ a`, `P.p ^ a ∣ σ 1 (q ^ (2 * e))`,
-et tout `1 ≤ N`, on a `(P.p : ℝ) ^ ((a - 1) * ((3 * N + 1) * e - N - 2)) < K (1 / N) ^ (3 * N * e) * P.p ^ ((P.α + 1) * (N + 2 * e + 2))`. -/
+/-- **[Block 2 — Thm 5: Universal parametric `(B1) + (B2)` preimages (`5 ≤ P.α`, `1 ≤ N`)]**:
+For every `q ∈ P.m.primeFactors`, `P.m < P.p ^ P.α`, `1 ≤ a`, `P.p ^ a ∣ σ 1 (q ^ (2 * e))`,
+and every `1 ≤ N`, we have `(P.p : ℝ) ^ ((a - 1) * ((3 * N + 1) * e - N - 2)) < K (1 / N) ^ (3 * N * e) * P.p ^ ((P.α + 1) * (N + 2 * e + 2))`. -/
 theorem alpha_ge_five_preimage_eq1_abc_param
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n q a : ℕ} (P : OddPerfectParams n) (hm_lt : P.m < P.p ^ P.α)
@@ -1149,12 +1149,12 @@ private theorem reciprocity_abc_n_lt_three75_K144_lbga
     lt_of_mul_lt_mul_left hfinal2 (by positivity)
   exact lt_of_pow_lt_pow_left₀ 2 (by positivity) hn2_final
 
-/-- **[Bloc 2 — Thm 6 : Percée Réciprocité-*abc* unifiée sur `3 + X ^ 2 = 4 * L * p ^ a` (`0` facteur `3` parasite)]** :
-Pour tout `5 ≤ P.α`, `q ∣ P.s * P.v`, `1 ≤ a ≤ (P.α + 1) / 2`, `P.p ^ a ∣ q ^ 2 + q + 1`,
-et tout `N ≥ 1` :
-- `(2 : ℝ) ^ (N + 3) * 4 ^ (2 * N) * P.p ^ ((3 * N + 5) * a) < 144 ^ (N + 1) * 7 ^ (N + 3) * K (1 / N) ^ (2 * N) * P.p ^ ((2 * N + 6) * k + (2 * N + 2))` ;
-- à `N = 24` : `(2 : ℝ) ^ 23 * P.p ^ (77 * a) < 3 ^ 50 * 7 ^ 27 * K (1 / 24) ^ 48 * P.p ^ (54 * k + 50)` ;
-- si de plus `P.m < P.p ^ P.α` et `29 * P.α + 77 ≤ 77 * a`, alors `(n : ℝ) < 3 ^ 75 * K (1 / 24) ^ 144`. -/
+/-- **[Block 2 — Thm 6: Unified Reciprocity-*abc* breakthrough on `3 + X ^ 2 = 4 * L * p ^ a` (`0` spurious factor of `3`)]**:
+For all `5 ≤ P.α`, `q ∣ P.s * P.v`, `1 ≤ a ≤ (P.α + 1) / 2`, `P.p ^ a ∣ q ^ 2 + q + 1`,
+and all `N ≥ 1`:
+- `(2 : ℝ) ^ (N + 3) * 4 ^ (2 * N) * P.p ^ ((3 * N + 5) * a) < 144 ^ (N + 1) * 7 ^ (N + 3) * K (1 / N) ^ (2 * N) * P.p ^ ((2 * N + 6) * k + (2 * N + 2))`;
+- at `N = 24`: `(2 : ℝ) ^ 23 * P.p ^ (77 * a) < 3 ^ 50 * 7 ^ 27 * K (1 / 24) ^ 48 * P.p ^ (54 * k + 50)`;
+- if moreover `P.m < P.p ^ P.α` and `29 * P.α + 77 ≤ 77 * a`, then `(n : ℝ) < 3 ^ 75 * K (1 / 24) ^ 144`. -/
 theorem alpha_ge_five_reciprocity_abc_bound
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n q a : ℕ} (hodd : Odd n) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α)
@@ -1479,8 +1479,8 @@ theorem alpha_ge_five_reciprocity_abc_bound
   exact ⟨hparam, h24, fun hm_lt ha_th ↦
     reciprocity_abc_n_lt_three75_K144_lbga K hABC P hα5 hm_lt ha_th h24⟩
 
-/-- **[Bloc 2 — Thm 7 : Nagell–Ljunggren `q ^ 2 + q + 1 = P.p ^ k` sous `EffectiveABC` (`N = 24`)]** :
-`(P.p : ℝ) ^ (11 * k - 25) < 2 ^ 11 * K (1 / 24) ^ 24`, et pour `P.m < P.p ^ P.α`,
+/-- **[Block 2 — Thm 7: Nagell–Ljunggren `q ^ 2 + q + 1 = P.p ^ k` under `EffectiveABC` (`N = 24`)]**:
+`(P.p : ℝ) ^ (11 * k - 25) < 2 ^ 11 * K (1 / 24) ^ 24`, and for `P.m < P.p ^ P.α`,
 `(n : ℝ) < 3 ^ 75 * K (1 / 24) ^ 144`. -/
 theorem alpha_ge_five_nagell_ljunggren_k_abc_bound
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1712,12 +1712,12 @@ private theorem euler_uv_e1_abc_bound_lbga
     _ = 1 * K (1 / 24) ^ 144 := (one_mul _).symm
     _ ≤ (3 : ℝ) ^ 75 * K (1 / 24) ^ 144 := mul_le_mul_of_nonneg_right h1le3 (by positivity)
 
-/-! ### Bloc 3 — Resserrage complet Volet A des 3 verrous Verrou B (`0 Poly = 0`) -/
+/-! ### Block 3 — Complete Part A tightening of the 3 locks in Lock B (`0 Poly = 0`) -/
 
-/-- **[Bloc 3 — Thm 8 : Upgrade sharp Volet A à `P.α = 5` (`p ^ 2 ∤ q ^ 2 + q + 1` sur `s * v` & kill `(2, 3)`)]** :
-1. Pur `ℕ` : `q ∣ P.s * P.v → ¬ (P.p ^ 2 ∣ q ^ 2 + q + 1)` ;
-2. Pour toute préimage `q ∈ S_p` à `e_q = 1, v_p = 2`, on a `q ∣ P.u ∧ ¬ (q ∣ P.s * P.v)` ;
-3. Sous `EffectiveABC`, soit `n < K (1 / 24) ^ 3240 ∧ n < K (1 / 48) ^ 133`, soit `v_p = 2 → e_q ≤ 2`. -/
+/-- **[Block 3 — Thm 8: Sharp Part A upgrade at `P.α = 5` (`p ^ 2 ∤ q ^ 2 + q + 1` on `s * v` & eliminating `(2, 3)`)]**:
+1. Pure `ℕ`: `q ∣ P.s * P.v → ¬ (P.p ^ 2 ∣ q ^ 2 + q + 1)`;
+2. For every preimage `q ∈ S_p` with `e_q = 1, v_p = 2`, we have `q ∣ P.u ∧ ¬ (q ∣ P.s * P.v)`;
+3. Under `EffectiveABC`, either `n < K (1 / 24) ^ 3240 ∧ n < K (1 / 48) ^ 133`, or `v_p = 2 → e_q ≤ 2`. -/
 theorem alpha_five_preimages_sharp_volet_a_upgrade
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n : ℕ} (hodd : Odd n) (P : OddPerfectParams n) (hα5 : P.α = 5) (hm_lt : P.m < P.p ^ 5) :
@@ -1844,12 +1844,12 @@ theorem alpha_five_preimages_sharp_volet_a_upgrade
     by_contra hgt
     exact h23 ⟨q, hq_S, ha2, by omega⟩
 
-/-- **[Bloc 3 — Thm 9 : Resserrage complet Volet A de `ResLockBNot3V7` (`0` hausse `B`, `0 Poly = 0`)]** :
-Pour `9 ≤ P.α` et `P.m < P.p ^ P.α`, soit `(n : ℝ) < 3 ^ 75 * K (1 / 24) ^ 144`, soit :
-1. `∀ q ∈ S_p, 77 * v_p(σ(q^(2e))) < 29 * P.α + 77` et `v_p ≤ (P.α - 1) / 2` ;
-2. `3 ≤ |S_p| ≤ P.α` ;
-3. `2 ≤ e_q → 3 * v_p ≤ P.α` ;
-4. `e_q = 1 ∧ q ∣ P.u * P.v → 25 * v_p(σ(q^2)) < 3 * P.α + 52` ;
+/-- **[Block 3 — Thm 9: Complete Part A tightening of `ResLockBNot3V7` (`0` increase in `B`, `0 Poly = 0`)]**:
+For `9 ≤ P.α` and `P.m < P.p ^ P.α`, either `(n : ℝ) < 3 ^ 75 * K (1 / 24) ^ 144`, or:
+1. `∀ q ∈ S_p, 77 * v_p(σ(q^(2e))) < 29 * P.α + 77` and `v_p ≤ (P.α - 1) / 2`;
+2. `3 ≤ |S_p| ≤ P.α`;
+3. `2 ≤ e_q → 3 * v_p ≤ P.α`;
+4. `e_q = 1 ∧ q ∣ P.u * P.v → 25 * v_p(σ(q^2)) < 3 * P.α + 52`;
 5. `P.p % 3 = 2 → (∀ q ∈ S_p, 2 ≤ e_q) ∧ (13 ≤ P.α → ¬ (3 ∣ P.α) → 4 ≤ |S_p|)`. -/
 theorem lock_b_not3_preimages_volet_a_tight
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1991,12 +1991,12 @@ theorem lock_b_not3_preimages_volet_a_tight
       omega
     exact ⟨h77, hhalf, ⟨hcard3, hS.2.2.1⟩, he2_3a, huv_e1, hmod3⟩
 
-/-- **[Bloc 3 — Thm 10 : Resserrage complet Volet A de `ResLockBAlphaGe17V7` (`0` hausse `B`, `0 Poly = 0`)]** :
-Pour `17 ≤ P.α`, `3 ∣ (P.α + 1) / 2` et `P.m < P.p ^ P.α`, soit `(n : ℝ) < 3 ^ 75 * K (1 / 24) ^ 144`, soit :
-1. `∀ q ∈ S_p, 3 * v_p(σ(q^(2e))) ≤ P.α - 2` ;
-2. `4 ≤ |S_p| ≤ P.α` ;
-3. `e_q = 1 → q ∣ P.s * P.v → ¬ (P.p ^ ((P.α + 1) / 3) ∣ q ^ 2 + q + 1)` (pur `ℕ`) ;
-4. `e_q = 1 → q ∣ P.u → 25 * v_p(σ(q^2)) < 3 * P.α + 52` ;
+/-- **[Block 3 — Thm 10: Complete Part A tightening of `ResLockBAlphaGe17V7` (`0` increase in `B`, `0 Poly = 0`)]**:
+For `17 ≤ P.α`, `3 ∣ (P.α + 1) / 2`, and `P.m < P.p ^ P.α`, either `(n : ℝ) < 3 ^ 75 * K (1 / 24) ^ 144`, or:
+1. `∀ q ∈ S_p, 3 * v_p(σ(q^(2e))) ≤ P.α - 2`;
+2. `4 ≤ |S_p| ≤ P.α`;
+3. `e_q = 1 → q ∣ P.s * P.v → ¬ (P.p ^ ((P.α + 1) / 3) ∣ q ^ 2 + q + 1)` (pure `ℕ`);
+4. `e_q = 1 → q ∣ P.u → 25 * v_p(σ(q^2)) < 3 * P.α + 52`;
 5. `P.p % 3 = 2 → ∀ q ∈ S_p, 2 ≤ e_q`. -/
 theorem lock_b_alpha_ge17_preimages_volet_a_tight
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -2101,10 +2101,10 @@ theorem lock_b_alpha_ge17_preimages_volet_a_tight
     exact ⟨h3a_le, ⟨hcard4, hS.2.2.1⟩, hpur_sv, hu_e1, hmod3⟩
 
 
-/-- **[Bloc 3 — Thm 11 : `P.p % 3 = 2` force `4 ≤ |S_p|` (`13 ≤ α`) et `5 ≤ |S_p|` (`17 ≤ α`)]** :
-Lorsque `P.p % 3 = 2` et `P.m < P.p ^ P.α` :
-- pour `13 ≤ P.α` (y compris `α = 21`) : `(n : ℝ) < K (1 / 48) ^ 432 ∨ 4 ≤ (eulerPreimages P).card` ;
-- pour `17 ≤ P.α` (`4 ∤ P.α` toujours !) : `(n : ℝ) < K (1 / 96) ^ 864 ∨ 5 ≤ (eulerPreimages P).card`. -/
+/-- **[Block 3 — Thm 11: `P.p % 3 = 2` forces `4 ≤ |S_p|` (`13 ≤ α`) and `5 ≤ |S_p|` (`17 ≤ α`)]**:
+When `P.p % 3 = 2` and `P.m < P.p ^ P.α`:
+- for `13 ≤ P.α` (including `α = 21`): `(n : ℝ) < K (1 / 48) ^ 432 ∨ 4 ≤ (eulerPreimages P).card`;
+- for `17 ≤ P.α` (`4 ∤ P.α` always!): `(n : ℝ) < K (1 / 96) ^ 864 ∨ 5 ≤ (eulerPreimages P).card`. -/
 theorem lock_b_p_mod_three_eq_two_card_ge_four_five_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n : ℕ} (P : OddPerfectParams n) (hm_lt : P.m < P.p ^ P.α)
@@ -2256,11 +2256,11 @@ theorem lock_b_p_mod_three_eq_two_card_ge_four_five_abc
       have h1 : (eulerPreimages P).card * (P.α - 1) ≤ 4 * (P.α - 1) := Nat.mul_le_mul_right _ hle4
       omega
 
-/-! ### Bloc 4 — Volet B JRB, finitude 4-variantes, pont `AssemblyStatusV7` & filtre anti-*spoof* -/
+/-! ### Block 4 — Part B JRB, 4-variant finiteness, `AssemblyStatusV7` bridge & anti-spoof filter -/
 
-/-- **[Bloc 4 — Thm 12 : Upgrade Volet B JRB pour `9 ≤ P.α` et `17 ≤ P.α` (`0` nouveau `Poly = 0`)]** :
-Depuis `lock_b_eulerPreimages_joint_radical_master`, dès que `(eulerPreimages P).card ≤ K_p` et
-`B ≤ n` (hors `Poly = 0`), on a `9 ≤ P.α → (P.p ^ P.α) ^ 7 < P.m ^ 4` et
+/-- **[Block 4 — Thm 12: Part B JRB upgrade for `9 ≤ P.α` and `17 ≤ P.α` (`0` new `Poly = 0`)]**:
+From `lock_b_eulerPreimages_joint_radical_master`, whenever `(eulerPreimages P).card ≤ K_p` and
+`B ≤ n` (outside `Poly = 0`), we have `9 ≤ P.α → (P.p ^ P.α) ^ 7 < P.m ^ 4` and
 `17 ≤ P.α → (P.p ^ P.α) ^ 11 < P.m ^ 6`. -/
 theorem lock_b_alpha_ge_nine_and_seventeen_joint_radical_upgrade
     (hJ : JointRadicalBoundStmt) (K_p : ℕ) :
@@ -2389,10 +2389,10 @@ theorem lock_b_alpha_ge_nine_and_seventeen_joint_radical_upgrade
       pow_lt_pow_left₀ hnr_ge (by positivity) (by decide)
     linarith
 
-/-- **[Bloc 4 — Thm 13 : Finitude 4-variantes *abc* des strates capturées en `5 ≤ P.α` (`0 Poly = 0`)]** :
-Sous `EffectiveABC`, `ABC`, `NTermABC` et `BakerExplicitABC`, l'ensemble `CapturedLockBGeneralAlpha`
-des nombres parfaits impairs à `5 ≤ P.α ∧ P.m < P.p ^ P.α` capturés par les bornes du Bloc 3
-est fini. -/
+/-- **[Block 4 — Thm 13: 4-variant *abc* finiteness of the captured strata for `5 ≤ P.α` (`0 Poly = 0`)]**:
+Under `EffectiveABC`, `ABC`, `NTermABC`, and `BakerExplicitABC`, the set `CapturedLockBGeneralAlpha`
+of odd perfect numbers with `5 ≤ P.α ∧ P.m < P.p ^ P.α` captured by the Block 3 bounds
+is finite. -/
 theorem lock_b_general_alpha_captured_finite_of_abc :
     let CapturedLockBGeneralAlpha : Set ℕ :=
       {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
@@ -2468,9 +2468,9 @@ theorem lock_b_general_alpha_captured_finite_of_abc :
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact heff K hEff
 
-/-- **[Bloc 4 — Thm 14 : Filtre anti-*spoof* & témoins de précision (`100 % ℕ`)]** :
-Certifie symboliquement `descartesSpoof` (`198585576189`, `¬ Nat.Prime 22021`, `¬ Nat.Perfect N`)
-et les témoins d'optimalité `(Q = 3, q = 7)`, `(Q = 13, q = 3)` et Pell `(181, 313)`. -/
+/-- **[Block 4 — Thm 14: Anti-spoof filter & sharpness witnesses (`100% ℕ`)]**:
+Symbolically certifies `descartesSpoof` (`198585576189`, `¬ Nat.Prime 22021`, `¬ Nat.Perfect N`)
+and the optimality witnesses `(Q = 3, q = 7)`, `(Q = 13, q = 3)`, and Pell `(181, 313)`. -/
 theorem descartesSpoof_and_lock_b_general_alpha_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     ¬ Nat.Prime 22021 ∧

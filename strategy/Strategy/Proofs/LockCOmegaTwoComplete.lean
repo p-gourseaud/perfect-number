@@ -7,25 +7,25 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Verrou C complet (`α = 1`, strate `ω(d) = 2`) — Fermeture 100 % sous *abc* (`T10`)
+# Complete Lock C (`α = 1`, stratum `ω(d) = 2`) — 100% Closure under *abc* (`T10`)
 
-Formalisation intégrale en Lean 4 (`0` trou, `0` primitive non standard, `0` instance) :
+Full formalization in Lean 4 (`0` gaps, `0` non-standard primitives, `0` instances):
 
-## Auxiliaires privés (`_lc2c`)
-- Positivité, parité et sommes `σ 1` (`m_pos_lc2c`, `index_pos_lc2c`, `odd_of_dvd_odd_lc2c`,
+## Private helpers (`_lc2c`)
+- Positivity, parity, and `σ 1` sums (`m_pos_lc2c`, `index_pos_lc2c`, `odd_of_dvd_odd_lc2c`,
   `v_odd_lc2c`, `sigma_prime_pow_pos_lc2c`, `prime_pow_lt_sigma_lc2c`,
   `sigma_one_sq_eq_prod_primeFactors_lc2c`, `sigma_even_strictMono_base_lc2c`,
   `prime_of_sigma_prime_pow_prime_lc2c`, `pair_eq_of_lt_lc2c`,
   `three_lt_K_one_twentyfourth_lc2c`, `exists_effective_abc_of_abc_lc2c`).
 
-## Bloc 1 — Partition canonique, Goormaghtigh 3-termes & bornes `(q₁, v₀, D)`
-- `alpha_one_omega_two_survivor_v_partition` (`Thm 1`) ;
-- `goormaghtigh_prime_abc_bound` (`Thm 2`) ;
+## Block 1 — Canonical partition, 3-term Goormaghtigh & `(q₁, v₀, D)` bounds
+- `alpha_one_omega_two_survivor_v_partition` (`Thm 1`);
+- `goormaghtigh_prime_abc_bound` (`Thm 2`);
 - `sv_large_or_cube_bounds_q1_v0_D` (`Thm 3`).
 
-## Bloc 2 — Fermeture complète du survivant `S1` (`e₀ = 1`)
-- `s1_e_star_eq_one_nat_bound_lc2c` (moteur 100 % `ℕ`, `e* = 1`) ;
-- `s1_e_star_ge_two_abc_bound_lc2c` (moteur *abc* `ε = 1 / 24`, `2 ≤ e*`) ;
+## Block 2 — Complete closure of survivor `S1` (`e₀ = 1`)
+- `s1_e_star_eq_one_nat_bound_lc2c` (100% `ℕ` engine, `e* = 1`);
+- `s1_e_star_ge_two_abc_bound_lc2c` (*abc* engine `ε = 1 / 24`, `2 ≤ e*`);
 - `s1_effective_abc_bound` (`Thm 4`).
 -/
 
@@ -36,7 +36,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Auxiliaires privés (`_lc2c`) -/
+/-! ### Private helpers (`_lc2c`) -/
 
 private theorem m_pos_lc2c {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -203,15 +203,15 @@ private theorem exists_effective_abc_of_abc_lc2c (hABC : ABCConjectureStmt) :
   simp only [dite_eq_left, hε]
   exact (hABC ε hε).choose_spec
 
-/-! ### Bloc 1 — Partition canonique, Goormaghtigh 3-termes & bornes `(q₁, v₀, D)` -/
+/-! ### Block 1 — Canonical partition, 3-term Goormaghtigh & `(q₁, v₀, D)` bounds -/
 
-/-- **[Bloc 1 — Thm 1]** Partition canonique de `P.v` pour les survivants `S1` (`e₀ = 1`) et
-`S2` (`e₀ = 2`) de `P.α = 1 ∧ omega P.index = 2` :
-- `¬ (q₁ ∣ P.v) ∧ ¬ (q₀ ∣ P.v)` et `∀ r ∈ P.v.primeFactors, P.m.factorization r = P.v.factorization r` ;
-- partition canonique `P.v.primeFactors = W_v ⊔ S_v`, `P.v = v₀ * w`, `Nat.Coprime v₀ w` ;
-- sur `S_v`, tout `c_fn r` est impair `≥ 1` avec `σ 1 (r ^ (2 * v_r)) = q₁ ^ (c_fn r)` ;
-- identités exactes `∏ S_v = q₁ ^ D` et `∏ W_v = q₁ ^ t * q₀ ^ (2 * e₀ - 1)` avec `D + t = 2 * e₁`
-  et `1 ≤ W_v.card ≤ 2 * e₀ - 1`. -/
+/-- **[Block 1 — Thm 1]** Canonical partition of `P.v` for the survivors `S1` (`e₀ = 1`) and
+`S2` (`e₀ = 2`) of `P.α = 1 ∧ omega P.index = 2`:
+- `¬ (q₁ ∣ P.v) ∧ ¬ (q₀ ∣ P.v)` and `∀ r ∈ P.v.primeFactors, P.m.factorization r = P.v.factorization r`;
+- canonical partition `P.v.primeFactors = W_v ⊔ S_v`, `P.v = v₀ * w`, `Nat.Coprime v₀ w`;
+- on `S_v`, every `c_fn r` is odd `≥ 1` with `σ 1 (r ^ (2 * v_r)) = q₁ ^ (c_fn r)`;
+- exact identities `∏ S_v = q₁ ^ D` and `∏ W_v = q₁ ^ t * q₀ ^ (2 * e₀ - 1)` with `D + t = 2 * e₁`
+  and `1 ≤ W_v.card ≤ 2 * e₀ - 1`. -/
 theorem alpha_one_omega_two_survivor_v_partition
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hω2 : omega P.index = 2)
@@ -368,7 +368,7 @@ theorem alpha_one_omega_two_survivor_v_partition
     have hr₂_p := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hr₂).1
     have hne : r₁ ≠ r₂ := fun heq ↦ Finset.disjoint_right.mp hdisj hr₁ (heq ▸ hr₂)
     exact ((Nat.coprime_primes hr₁_p hr₂_p).mpr hne).pow _ _
-  -- Produit global sur P.v.primeFactors
+  -- Global product over P.v.primeFactors
   have hp_lt : P.p < P.m := (alpha_one_omega_index_eq_two_tight n hodd hperf P hα1 hω2).1.1
   have hlg := alpha_one_large_m_cofactor_one_structure n hodd hperf P hα1 hp_lt q₀ hq₀_m hp_dvd hg1
   have hm₀_spec := alpha_one_non_generator_part_spec n hodd hperf P hα1 q₀ hq₀_m hp_dvd
@@ -417,7 +417,7 @@ theorem alpha_one_omega_two_survivor_v_partition
       (∏ r ∈ S_v, σ 1 (r ^ (2 * P.v.factorization r))) =
         q₁ ^ (2 * e₁) * q₀ ^ (2 * e₀ - 1) := by
     rw [← Finset.prod_union hdisj, hunion, hprod_v]
-  -- Spécification complète sur S_v
+  -- Complete specification on S_v
   have hS_spec : ∀ r ∈ S_v, r.Prime ∧ Odd r ∧ 1 ≤ P.v.factorization r ∧
       Odd (c_fn r) ∧ 1 ≤ c_fn r ∧ σ 1 (r ^ (2 * P.v.factorization r)) = q₁ ^ c_fn r := by
     intro r hr_S
@@ -527,9 +527,9 @@ theorem alpha_one_omega_two_survivor_v_partition
     hnv1, hnv0, hm_v_fact, hdisj, hunion, hv₀_pos, hw_pos, hv₀_odd, hw_odd, hv_eq_mul, hcop_v₀w,
     hW_ge1, hW_le, hDt_eq, hS_card_le_D, hS_spec, hS_prod, hW_prod⟩
 
-/-- **[Bloc 1 — Thm 2]** Équation de Goormaghtigh à 3 termes (`ε = 1 / 24`, Sonde B) :
-si `r₁, r₂ ≥ 3` sont premiers, `7 ≤ n₂ < n₁`, `11 ≤ n₁`, `σ(r₁^(n₁-1)) = q₁` et
-`σ(r₂^(n₂-1)) = q₁`, alors `r₁ < r₂` et `q₁ ^ 13 < K (1 / 24) ^ 48`. -/
+/-- **[Block 1 — Thm 2]** 3-term Goormaghtigh equation (`ε = 1 / 24`, Probe B):
+if `r₁, r₂ ≥ 3` are prime, `7 ≤ n₂ < n₁`, `11 ≤ n₁`, `σ(r₁^(n₁-1)) = q₁`, and
+`σ(r₂^(n₂-1)) = q₁`, then `r₁ < r₂` and `q₁ ^ 13 < K (1 / 24) ^ 48`. -/
 theorem goormaghtigh_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {r₁ r₂ n₁ n₂ q₁ : ℕ} (hr₁ : r₁.Prime) (hr₂ : r₂.Prime)
     (hr₁_ge3 : 3 ≤ r₁) (hr₂_ge3 : 3 ≤ r₂)
@@ -543,7 +543,7 @@ theorem goormaghtigh_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConje
     have hs : 0 < ∑ i ∈ Finset.range k, r ^ i :=
       Finset.sum_pos (fun i _ ↦ pow_pos hr.pos i) ⟨0, Finset.mem_range.mpr hk⟩
     omega
-  -- 1. Monotonie stricte : n₂ < n₁ et σ(r₁^(n₁-1)) = σ(r₂^(n₂-1)) ⟹ r₁ < r₂
+  -- 1. Strict monotonicity: n₂ < n₁ and σ(r₁^(n₁-1)) = σ(r₂^(n₂-1)) ⟹ r₁ < r₂
   have hr_lt : r₁ < r₂ := by
     by_contra hlt
     have hge : r₂ ≤ r₁ := Nat.le_of_not_lt hlt
@@ -559,14 +559,14 @@ theorem goormaghtigh_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConje
     have h2 : σ 1 (r₂ ^ (n₂ - 1)) = ∑ i ∈ Finset.range n₂, r₂ ^ i := by
       rw [sigma_one_prime_pow hr₂, Nat.sub_add_cancel (by omega : 1 ≤ n₂)]
     omega
-  -- 2. Sommes géométriques
+  -- 2. Geometric sums
   have hgeom₁ : 1 + (r₁ - 1) * q₁ = r₁ ^ n₁ := by
     have h := one_add_pred_mul_sigma_one_prime_pow hr₁ (n₁ - 1)
     rwa [hσ₁, Nat.sub_add_cancel (by omega : 1 ≤ n₁)] at h
   have hgeom₂ : 1 + (r₂ - 1) * q₁ = r₂ ^ n₂ := by
     have h := one_add_pred_mul_sigma_one_prime_pow hr₂ (n₂ - 1)
     rwa [hσ₂, Nat.sub_add_cancel (by omega : 1 ≤ n₂)] at h
-  -- 3. Identité de Goormaghtigh à 3 termes : A + B = C
+  -- 3. 3-term Goormaghtigh identity: A + B = C
   set A : ℕ := r₂ ^ n₂ * (r₁ - 1)
   set B : ℕ := r₂ - r₁
   set C : ℕ := r₁ ^ n₁ * (r₂ - 1)
@@ -582,7 +582,7 @@ theorem goormaghtigh_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConje
   have hA_pos : 0 < A := Nat.mul_pos (pow_pos hr₂.pos n₂) (by omega)
   have hB_pos : 0 < B := by dsimp only [B]; omega
   have hC_pos : 0 < C := by omega
-  -- 4. Réduction copremière par G = gcd(A, B)
+  -- 4. Coprime reduction by G = gcd(A, B)
   set G : ℕ := Nat.gcd A B
   have hG_pos : 0 < G := Nat.gcd_pos_of_pos_left B hA_pos
   have hG_dvd_A : G ∣ A := Nat.gcd_dvd_left A B
@@ -600,7 +600,7 @@ theorem goormaghtigh_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConje
     apply Nat.mul_left_cancel hG_pos
     rw [mul_add, ha_mul, hb_mul, hc_mul, hABC_eq]
   have hcop : Nat.Coprime a b := Nat.coprime_div_gcd_div_gcd hG_pos
-  -- 5. Minoration q₁ < c
+  -- 5. Lower bound q₁ < c
   have hG_le : G ≤ r₂ - r₁ := Nat.le_of_dvd hB_pos hG_dvd_B
   have hG_lt : G < r₂ - 1 := by omega
   have hq₁_pos : 0 < q₁ := by
@@ -620,7 +620,7 @@ theorem goormaghtigh_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConje
         exact Nat.mul_lt_mul_of_pos_right h2 (by omega)
       exact lt_trans h1 h3
     exact Nat.lt_of_mul_lt_mul_left hGq_lt_C
-  -- 6. Majoration du radical : rad(a * b * c) < r₁ ^ 2 * r₂ ^ 3
+  -- 6. Upper bound on the radical: rad(a * b * c) < r₁ ^ 2 * r₂ ^ 3
   have habc_dvd_ABC : a * b * c ∣ A * B * C := by
     have ha_dvd : a ∣ A := ⟨G, by rw [mul_comm, ha_mul]⟩
     have hb_dvd : b ∣ B := ⟨G, by rw [mul_comm, hb_mul]⟩
@@ -666,7 +666,7 @@ theorem goormaghtigh_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConje
             Nat.mul_lt_mul_of_pos_left h5 (Nat.mul_pos hr₁.pos hr₂.pos)
         _ = r₁ ^ 2 * r₂ ^ 3 := by ring
     exact lt_of_le_of_lt hrad_le_Rbnd hRbnd_lt
-  -- 7. Majoration rad^10 < q₁^7 (car r₁^10 < q₁ et r₂^6 < q₁)
+  -- 7. Upper bound rad^10 < q₁^7 (since r₁^10 < q₁ and r₂^6 < q₁)
   have hr₁_10 : r₁ ^ 10 < q₁ :=
     lt_of_le_of_lt (Nat.pow_le_pow_right hr₁.pos (by omega)) (hσ₁ ▸ hpow_lt_sigma hr₁ (by omega))
   have hr₂_6 : r₂ ^ 6 < q₁ :=
@@ -680,7 +680,7 @@ theorem goormaghtigh_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConje
           Nat.mul_lt_mul'' (Nat.pow_lt_pow_left hr₁_10 (by decide : 2 ≠ 0))
             (Nat.pow_lt_pow_left hr₂_6 (by decide : 5 ≠ 0))
       _ = q₁ ^ 7 := by rw [← pow_add]
-  -- 8. Application d'abc à ε = 1 / 24 ==> q₁^13 < K(1/24)^48
+  -- 8. Application of abc at ε = 1 / 24 ==> q₁^13 < K(1/24)^48
   obtain ⟨hK_pos, hABC_bound⟩ := hABC (1 / 24) (by norm_num)
   have habc := hABC_bound a b c ha_pos hb_pos hab_eq hcop
   have h25 : (1 : ℝ) + 1 / 24 = 25 / 24 := by norm_num
@@ -715,10 +715,10 @@ theorem goormaghtigh_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConje
     simpa [← pow_add] using h48_lt
   exact ⟨hr_lt, lt_of_mul_lt_mul_right h48_split hq₁_35_pos.le⟩
 
-/-- **[Bloc 1 — Thm 3]** Bornes uniformes sur `(q₁, v₀, D)` dès que `S_v` possède un cube
-`3 ≤ c r` ou au moins `4` premiers distincts (`4 ≤ S_v.card`) :
+/-- **[Block 1 — Thm 3]** Uniform bounds on `(q₁, v₀, D)` whenever `S_v` contains a cube
+`3 ≤ c r` or at least `4` distinct primes (`4 ≤ S_v.card`):
 `4 ≤ M₀`, `q₁ < M₀ ^ 9`, `r ^ (2 * e r) < M₀ ^ 14`, `c r < M₀ ^ 14`,
-`S_v.card ≤ M₀ ^ 14`, `v₀ ≤ (M₀ ^ 14) ^ (M₀ ^ 14)` et `D ≤ M₀ ^ 28`. -/
+`S_v.card ≤ M₀ ^ 14`, `v₀ ≤ (M₀ ^ 14) ^ (M₀ ^ 14)`, and `D ≤ M₀ ^ 28`. -/
 theorem sv_large_or_cube_bounds_q1_v0_D (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (M₀ : ℕ) (hM₀ : K (1 / 24) < (M₀ : ℝ))
     {q₁ : ℕ} (hq₁ : q₁.Prime) (hq₁_ge3 : 3 ≤ q₁)
@@ -915,7 +915,7 @@ theorem sv_large_or_cube_bounds_q1_v0_D (K : ℝ → ℝ) (hABC : EffectiveABCCo
       _ = M₀ ^ 28 := by rw [← pow_add]
   exact ⟨hM₀_ge4, hq₁_lt_M9, hpointwise, hS_card_le, hv₀_le, hD_le⟩
 
-/-! ### Bloc 2 — Fermeture complète du survivant `S1` (`e₀ = 1`) -/
+/-! ### Block 2 — Complete closure of survivor `S1` (`e₀ = 1`) -/
 
 private theorem s1_e_star_eq_one_nat_bound_lc2c
     {q₀ q₁ v₀ rstar D t : ℕ} (hq₁ : q₁.Prime) (hv₀ : 0 < v₀)
@@ -1169,9 +1169,9 @@ private theorem s1_e_star_ge_two_abc_bound_lc2c (K : ℝ → ℝ) (hABC : Effect
     lt_of_pow_lt_pow_left₀ 42 (Nat.cast_nonneg _) h42_lt
   exact Nat.cast_lt.mp hq₀_r
 
-/-- **[Bloc 2 — Thm 4]** Fermeture complète 100 % sous *abc* (`ε = 1 / 24`) du survivant `S1`
-(`P.m.factorization q₀ = 1`) :
-pour `B_v₀ := (M₀ ^ 14) ^ (M₀ ^ 14)`, on obtient `q₀ < M₀ ^ 9 * (14 * B_v₀) ^ 3 ∧ n < 2 * q₀ ^ 7`. -/
+/-- **[Block 2 — Thm 4]** Complete 100% closure under *abc* (`ε = 1 / 24`) of survivor `S1`
+(`P.m.factorization q₀ = 1`):
+for `B_v₀ := (M₀ ^ 14) ^ (M₀ ^ 14)`, we obtain `q₀ < M₀ ^ 9 * (14 * B_v₀) ^ 3 ∧ n < 2 * q₀ ^ 7`. -/
 theorem s1_effective_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (M₀ : ℕ) (hM₀ : K (1 / 24) < (M₀ : ℝ))
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1335,7 +1335,7 @@ theorem s1_effective_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureS
       _ = 2 * q₀ ^ 7 := by ring
   exact ⟨hq₀_lt_bnd, hn_lt⟩
 
-/-! ### Bloc 3 — Fermeture complète du survivant `S2` (`e₀ = 2`) -/
+/-! ### Block 3 — Complete closure of survivor `S2` (`e₀ = 2`) -/
 
 private theorem prod_lt_prod_pos_lc2c {s : Finset ℕ} (hs : s.Nonempty) (f g : ℕ → ℕ)
     (hf_pos : ∀ r ∈ s, 0 < f r) (hlt : ∀ r ∈ s, f r < g r) :
@@ -1351,8 +1351,8 @@ private theorem prod_lt_prod_pos_lc2c {s : Finset ℕ} (hs : s.Nonempty) (f g : 
         (fun r hr ↦ hlt r (Finset.mem_cons_of_mem hr))
       exact Nat.mul_lt_mul'' (hlt a ha_mem) ih'
 
-/-- **[Bloc 3 — Thm 5]** Borne *abc* (`ε = 1 / 24`, Sonde C) pour le Cas 1 de `S2` :
-si un premier `r ∈ W_v` vérifie `r ^ 4 < q₀`, alors
+/-- **[Block 3 — Thm 5]** *abc* bound (`ε = 1 / 24`, Probe C) for Case 1 of `S2`:
+if a prime `r ∈ W_v` satisfies `r ^ 4 < q₀`, then
 `q₀ ^ 5 < (9 / 4) ^ 25 * K (1 / 24) ^ 96 < 3 ^ 25 * K (1 / 24) ^ 96`. -/
 theorem s2_small_w_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q₀ v r f : ℕ} (hq₀_odd : Odd q₀) (hq₀_ge3 : 3 ≤ q₀)
@@ -1361,7 +1361,7 @@ theorem s2_small_w_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConject
     (hq₀_dvd : q₀ ∣ σ 1 (r ^ (2 * f))) (hr4_lt : r ^ 4 < q₀) :
     ((q₀ : ℝ) ^ 5 < ((9 : ℝ) / 4) ^ 25 * K (1 / 24) ^ 96) ∧
     ((q₀ : ℝ) ^ 5 < (3 : ℝ) ^ 25 * K (1 / 24) ^ 96) := by
-  -- 1. 2 * σ(r^(2f)) < 3 * r^(2f) (car r ≥ 3)
+  -- 1. 2 * σ(r^(2f)) < 3 * r^(2f) (since r ≥ 3)
   have h2σ_lt : 2 * σ 1 (r ^ (2 * f)) < 3 * r ^ (2 * f) := by
     have hgeom := one_add_pred_mul_sigma_one_prime_pow hr (2 * f)
     have hstep : 2 * ((r - 1) * σ 1 (r ^ (2 * f))) < 3 * ((r - 1) * r ^ (2 * f)) := by
@@ -1383,7 +1383,7 @@ theorem s2_small_w_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConject
     exact Finset.sum_pos (fun i _ ↦ pow_pos hr.pos i) ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩
   have hq₀_le_σ : q₀ ≤ σ 1 (r ^ (2 * f)) := Nat.le_of_dvd hσ_pos hq₀_dvd
   have h2q₀_lt : 2 * q₀ < 3 * r ^ (2 * f) := lt_of_le_of_lt (Nat.mul_le_mul_left 2 hq₀_le_σ) h2σ_lt
-  -- 2. r^4 < q₀ force 2 ≤ f, puis 4 * q₀ < 9 * (r^(f - 1))^4
+  -- 2. r^4 < q₀ forces 2 ≤ f, then 4 * q₀ < 9 * (r^(f - 1))^4
   have hf_ge2 : 2 ≤ f := by
     by_contra hlt2
     have hf_cases : f = 0 ∨ f = 1 := by omega
@@ -1411,7 +1411,7 @@ theorem s2_small_w_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConject
       _ = 6 * r ^ (2 * f) := by ring
       _ ≤ 9 * r ^ (2 * f) := Nat.mul_le_mul_right _ (by decide)
       _ ≤ 9 * (r ^ (f - 1)) ^ 4 := Nat.mul_le_mul_left 9 hpow
-  -- 3. v < q₀^2 (pour q₀ ≥ 3) et rad(v) * r^(f - 1) ≤ v ==> 4 * rad(v)^4 < 9 * q₀^7
+  -- 3. v < q₀^2 (for q₀ ≥ 3) and rad(v) * r^(f - 1) ≤ v ==> 4 * rad(v)^4 < 9 * q₀^7
   have hv_lt_q₀2 : v < q₀ ^ 2 := by
     have hsq : v ^ 2 < (q₀ ^ 2) ^ 2 := by
       have hq3 : 3 ≤ q₀ := hq₀_ge3
@@ -1460,7 +1460,7 @@ theorem s2_small_w_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConject
         _ < (9 * (r ^ (f - 1)) ^ 4) * q₀ ^ 8 := Nat.mul_lt_mul'' h4q₀_lt hrv4
         _ = (9 * q₀ ^ 7) * (q₀ * (r ^ (f - 1)) ^ 4) := by ring
     exact Nat.lt_of_mul_lt_mul_right hmul
-  -- 4. Triplet abc copremier : q₀^5 + (q₀ - 2) = 2 * (q₀ - 1) * v^2
+  -- 4. Coprime abc triple: q₀^5 + (q₀ - 2) = 2 * (q₀ - 1) * v^2
   set a_abc : ℕ := q₀ ^ 5
   set b_abc : ℕ := q₀ - 2
   set c_abc : ℕ := 2 * (q₀ - 1) * v ^ 2
@@ -1531,7 +1531,7 @@ theorem s2_small_w_prime_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConject
       _ = q₀ ^ 12 * (4 * radical v ^ 4) := by ring
       _ < q₀ ^ 12 * (9 * q₀ ^ 7) := Nat.mul_lt_mul_of_pos_left h4rad_v4 (pow_pos (by omega) 12)
       _ = 9 * q₀ ^ 19 := by ring
-  -- 6. Application d'abc à ε = 1 / 24 ==> q₀^5 < (9/4)^25 * K(1/24)^96 < 3^25 * K(1/24)^96
+  -- 6. Application of abc at ε = 1 / 24 ==> q₀^5 < (9/4)^25 * K(1/24)^96 < 3^25 * K(1/24)^96
   obtain ⟨hK_pos, hABC_bound⟩ := hABC (1 / 24) (by norm_num)
   have habc := hABC_bound a_abc b_abc c_abc ha_pos hb_pos hab_eq hcop
   have h25 : (1 : ℝ) + 1 / 24 = 25 / 24 := by norm_num
@@ -1980,9 +1980,9 @@ private theorem s2_case2b_three_in_sv_abc_bound_lc2c (K : ℝ → ℝ) (hABC : E
             rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, Nat.cast_ofNat]
     exact lt_of_lt_of_le (Nat.cast_lt.mp hq₀_lt_M_r) (le_max_right _ _)
 
-/-- **[Bloc 3 — Thm 6]** Fermeture complète 100 % sous *abc* (`ε = 1 / 24` et `ε = 1 / 239`)
-du survivant `S2` (`P.m.factorization q₀ = 2`) :
-`q₀ < max (2 ^ 16 * (M₀ ^ 9) ^ (4 * M₀ ^ 28 + 4)) (3 ^ 240 * M₂₃₉ ^ 239)` et `n < 2 * q₀ ^ 13`. -/
+/-- **[Block 3 — Thm 6]** Complete 100% closure under *abc* (`ε = 1 / 24` and `ε = 1 / 239`)
+of survivor `S2` (`P.m.factorization q₀ = 2`):
+`q₀ < max (2 ^ 16 * (M₀ ^ 9) ^ (4 * M₀ ^ 28 + 4)) (3 ^ 240 * M₂₃₉ ^ 239)` and `n < 2 * q₀ ^ 13`. -/
 theorem s2_effective_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (M₀ M₂₃₉ : ℕ) (hM₀ : K (1 / 24) < (M₀ : ℝ)) (hM₂₃₉ : K (1 / 239) < (M₂₃₉ : ℝ))
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -2302,10 +2302,10 @@ theorem s2_effective_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureS
       _ = 2 * q₀ ^ 13 := by ring
   exact ⟨hq₀_lt_max, hn_lt⟩
 
-/-! ### Bloc 4 — Borne unifiée `S1 + S2`, finitude 4-variantes, réductions anti-`IMP-12` & filtre anti-*spoof* -/
+/-! ### Block 4 — Unified `S1 + S2` bound, 4-variant finiteness, anti-`IMP-12` reductions & anti-*spoof* filter -/
 
-/-- **[Bloc 4 — Thm 7]** Borne effective unifiée sur `S1` et `S2` (`IsLockCOmegaTwoSurvivorS1S2`) :
-pour tout `M₀ > K (1 / 24)` et `M₂₃₉ > K (1 / 239)`,
+/-- **[Block 4 — Thm 7]** Unified effective bound on `S1` and `S2` (`IsLockCOmegaTwoSurvivorS1S2`):
+for all `M₀ > K (1 / 24)` and `M₂₃₉ > K (1 / 239)`,
 `n < 2 * (max (2 ^ 16 * (M₀ ^ 9) ^ (4 * M₀ ^ 28 + 4)) (3 ^ 240 * M₂₃₉ ^ 239)) ^ 13`. -/
 theorem s1_s2_unified_effective_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (M₀ M₂₃₉ : ℕ) (hM₀ : K (1 / 24) < (M₀ : ℝ)) (hM₂₃₉ : K (1 / 239) < (M₂₃₉ : ℝ))
@@ -2374,9 +2374,9 @@ theorem s1_s2_unified_effective_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABC
       n < 2 * q₀ ^ 13 := hn_s2
       _ < 2 * Q_bnd ^ 13 := Nat.mul_lt_mul_of_pos_left hq13_lt_Q13 (by decide)
 
-/-- **[Bloc 4 — Thm 8]** Borne effective et finitude complète de **toute** la strate
-`P.α = 1 ∧ omega P.index = 2` sous les 4 variantes *abc*
-(`EffectiveABC`, `ABC`, `NTermABC` et `BakerExplicitABC`). -/
+/-- **[Block 4 — Thm 8]** Effective bound and complete finiteness of the **entire** stratum
+`P.α = 1 ∧ omega P.index = 2` under all 4 *abc* variants
+(`EffectiveABC`, `ABC`, `NTermABC`, and `BakerExplicitABC`). -/
 theorem alpha_one_omega_two_complete_finite_of_abc :
     (∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K →
       (∃ B : ℕ, ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
@@ -2431,9 +2431,9 @@ theorem alpha_one_omega_two_complete_finite_of_abc :
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact heff K hEff
 
-/-- **[Bloc 4 — Thm 9 (Réduction anti-`IMP-12` pour `T8 → T10`)]** :
-sous `EffectiveABCConjectureStmt K` et une **unique** borne finie `GoalNoOddPerfectBelowStmt B`,
-élimine **100 %** de `hResC_omega2_s1` et `hResC_omega2_s2` de `LockCOmegaTwoDeep.lean`. -/
+/-- **[Block 4 — Thm 9 (Anti-`IMP-12` reduction for `T8 → T10`)]**:
+under `EffectiveABCConjectureStmt K` and a **single** finite bound `GoalNoOddPerfectBelowStmt B`,
+eliminates **100%** of `hResC_omega2_s1` and `hResC_omega2_s2` from `LockCOmegaTwoDeep.lean`. -/
 theorem no_odd_perfect_of_effective_abc_and_lock_c_omega2_complete (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
     (R S B₁ B_p B₂ M₀ M₂₃₉ B : ℕ)
@@ -2484,13 +2484,13 @@ theorem no_odd_perfect_of_effective_abc_and_lock_c_omega2_complete (K : ℝ → 
       n hodd hperf P hα1 hω2 hsurv
     exact hBelow n (lt_of_lt_of_le hn_lt hB_s1s2) hodd hperf
 
-/-- **[Bloc 4 — Thm 11 (Filtre anti-*spoof* et témoins de bord 100 % symbolique `IMP-04`)]** :
-vérifie symboliquement sur `descartesSpoof` et les témoins critiques de T10 :
-- `descartesSpoof` (`198585576189`, `omega 819 = 3 ≠ 2`, `¬ Nat.Prime 22021`, `¬(22021 ∣ σ 1 (q^2))`) ;
-- Goormaghtigh `31` et `90 ^ 2 + 90 + 1 = 8191 ∧ σ 1 (2 ^ 12) = 8191 ∧ Nat.Prime 8191 ∧ ¬ Nat.Prime 90` ;
-- frontière `c_r = 2` (`σ 1 (3 ^ 4) = 11 ^ 2 ∧ 11 < 13`) ;
-- bords `q₀ = 2` (`2 * 2^2 = 2^2 + 2 + 2`, `2 * (2^2)^2 = 2^4 + 2^3 + 2^2 + 2 + 2`) ;
-- seuil exact `R = 3` (échec) vs `R = 17` (`3 * R^3 ≤ 4 * (R - 1)^3` et `2 * R^3 ≤ 3 * (R - 1)^3`). -/
+/-- **[Block 4 — Thm 11 (Anti-*spoof* filter and 100% symbolic boundary witnesses `IMP-04`)]**:
+symbolically verifies on `descartesSpoof` and the critical witnesses of T10:
+- `descartesSpoof` (`198585576189`, `omega 819 = 3 ≠ 2`, `¬ Nat.Prime 22021`, `¬(22021 ∣ σ 1 (q^2))`);
+- Goormaghtigh `31` and `90 ^ 2 + 90 + 1 = 8191 ∧ σ 1 (2 ^ 12) = 8191 ∧ Nat.Prime 8191 ∧ ¬ Nat.Prime 90`;
+- boundary `c_r = 2` (`σ 1 (3 ^ 4) = 11 ^ 2 ∧ 11 < 13`);
+- edge cases `q₀ = 2` (`2 * 2^2 = 2^2 + 2 + 2`, `2 * (2^2)^2 = 2^4 + 2^3 + 2^2 + 2 + 2`);
+- exact threshold `R = 3` (failure) vs `R = 17` (`3 * R^3 ≤ 4 * (R - 1)^3` and `2 * R^3 ≤ 3 * (R - 1)^3`). -/
 theorem descartesSpoof_lock_c_omega_two_complete_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     (omega 819 = 3 ∧ omega 819 ≠ 2) ∧

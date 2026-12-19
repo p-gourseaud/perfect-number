@@ -7,21 +7,21 @@ public import Strategy.Proofs.NagellLjunggren
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
-# Caractérisation complète de la bande étroite de Dris (`α = 1`, `m < p`), corollaires `p < m` et finitude sous *abc*
+# Complete Characterization of the Dris Narrow Band (`α = 1`, `m < p`), `p < m` Corollaries, and Finiteness under *abc*
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`) :
-1. **Bloc 1** : équivalence exacte `P.m < P.p ↔ P.u < 2 * P.v` (pour `α = 1`), obstruction
-   `¬ (q ∣ P.s * P.v ^ 2)` sur l'unique premier générateur `q`, et identités exactes
+Proves completely in Lean 4 (zero `sorry`, zero `axiom`):
+1. **Block 1**: exact equivalence `P.m < P.p ↔ P.u < 2 * P.v` (for `α = 1`), obstruction
+   `¬ (q ∣ P.s * P.v ^ 2)` on the unique generating prime `q`, and exact identities
    `P.index = q ^ (2 * e)`, `P.p = σ 1 (q ^ (2 * e))`, `P.s = 1`, `P.u = q ^ e`,
-   `2 * P.v ^ 2 = P.p + 1`, `Nat.Coprime q P.v` et `σ 1 (P.v ^ 2) = q ^ (2 * e)` ;
-2. **Bloc 2** : structure fine (`(2 * e + 1).Prime`, `7 ≤ q`, `2 ≤ e`, `Even (omega P.v)`,
-   `4 ≤ omega P.v`, `6 ≤ omega n`, composantes impaires de `σ 1 (P.v ^ 2)`), borne radicale
-   `(radical n) ^ 12 < 4 * n ^ 7` et caractérisation principale `dris_narrow_band_characterization` ;
-3. **Bloc 3** : corollaires inconditionnels `P.p < P.m` lorsque `5 ≤ P.α ∨ P.s ≠ 1`, implication
-   `P.m < P.p → P.α = 1 ∧ P.s = 1`, et test anti-*spoof* sur `descartesSpoof` ;
-4. **Bloc 4** : triplet *abc* dédié `(q - 2) + q ^ (2 * e + 1) = 2 * (q - 1) * v ^ 2`, bornes
-   effectives `(q : ℝ) ^ (2 * e) < K (1 / 12) ^ 12`, `(n : ℝ) < K (1 / 12) ^ 36` et finitude
-   effective et non effective de l'ensemble des nombres parfaits impairs vérifiant `P.m < P.p`.
+   `2 * P.v ^ 2 = P.p + 1`, `Nat.Coprime q P.v`, and `σ 1 (P.v ^ 2) = q ^ (2 * e)`;
+2. **Block 2**: fine structure (`(2 * e + 1).Prime`, `7 ≤ q`, `2 ≤ e`, `Even (omega P.v)`,
+   `4 ≤ omega P.v`, `6 ≤ omega n`, odd components of `σ 1 (P.v ^ 2)`), radical bound
+   `(radical n) ^ 12 < 4 * n ^ 7`, and main characterization `dris_narrow_band_characterization`;
+3. **Block 3**: unconditional corollaries `P.p < P.m` whenever `5 ≤ P.α ∨ P.s ≠ 1`, implication
+   `P.m < P.p → P.α = 1 ∧ P.s = 1`, and anti-spoof test on `descartesSpoof`;
+4. **Block 4**: dedicated *abc* triple `(q - 2) + q ^ (2 * e + 1) = 2 * (q - 1) * v ^ 2`, effective
+   bounds `(q : ℝ) ^ (2 * e) < K (1 / 12) ^ 12`, `(n : ℝ) < K (1 / 12) ^ 36`, and effective and
+   ineffective finiteness of the set of odd perfect numbers satisfying `P.m < P.p`.
 -/
 
 public section
@@ -31,7 +31,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Polynomial
 open scoped sigma
 
-/-! ### Auxiliaires communs -/
+/-! ### Common helpers -/
 
 private theorem odd_of_dvd_odd_nb {a b : ℕ} (hb : Odd b) (hab : a ∣ b) : Odd a := by
   rcases Nat.even_or_odd a with ha_ev | ha_od
@@ -72,10 +72,10 @@ private theorem alpha_one_sigma_m_sq_eq {n : ℕ} (P : OddPerfectParams n) (hα1
   dsimp only [OddPerfectParams.index]
   ring
 
-/-! ### Bloc 1 — Équivalence de bande, `¬ (q ∣ P.s * P.v ^ 2)` et exactitude `d = q ^ (2 * e)` -/
+/-! ### Block 1 — Band equivalence, `¬ (q ∣ P.s * P.v ^ 2)`, and exactness `d = q ^ (2 * e)` -/
 
-/-- **[Bloc 1 — Théorème 1]** Pour tout nombre parfait impair avec `P.α = 1`, la condition de
-petitesse `P.m < P.p` est exactement équivalente à la bande étroite `P.u < 2 * P.v`. -/
+/-- **[Block 1 — Theorem 1]** For every odd perfect number with `P.α = 1`, the smallness
+condition `P.m < P.p` is exactly equivalent to the narrow band `P.u < 2 * P.v`. -/
 theorem dris_narrow_band_iff_u_lt_two_v (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) :
     P.m < P.p ↔ P.u < 2 * P.v := by
@@ -605,7 +605,7 @@ private theorem generator_exact_index_and_euler_prime {n q : ℕ} (hodd : Odd n)
     exact Nat.mul_left_cancel P.hp_prime.pos hmul
   exact ⟨hd_eq, hp_eq_σq, hs_eq1, hu_eq, h2v2, hcop_qv, hσv2⟩
 
-/-! ### Bloc 2 — Structure fine, borne radicale `12/7` et caractérisation principale -/
+/-! ### Block 2 — Fine structure, `12/7` radical bound, and main characterization -/
 
 private theorem prime_two_mul_add_one_of_sigma_prime {q e : ℕ} (hq : q.Prime) (he : 1 ≤ e)
     (hσp : (σ 1 (q ^ (2 * e))).Prime) : (2 * e + 1).Prime := by
@@ -975,13 +975,13 @@ private theorem narrow_band_radical_pow_twelve_lt_four_pow_seven {n q : ℕ}
       _ ≤ 81 * n ^ 7 := Nat.mul_le_mul_right _ (by decide)
   exact ⟨hmain, h81⟩
 
-/-- **[Bloc 2 — Théorème principal (Caractérisation complète de la bande étroite de Dris)]** :
-Tout nombre parfait impair vérifiant `P.α = 1` et `P.m < P.p` satisfait `P.s = 1`, `P.v < P.u < 2 * P.v`,
-`Even (omega P.v)`, `4 ≤ omega P.v`, `6 ≤ omega n`, `(radical n) ^ 12 < 4 * n ^ 7`, et possède un
-premier générateur `q ∈ P.m.primeFactors` (`7 ≤ q`, `2 ≤ e`, `(2 * e + 1).Prime`) tel que
+/-- **[Block 2 — Main Theorem (Complete characterization of the Dris narrow band)]**:
+Every odd perfect number satisfying `P.α = 1` and `P.m < P.p` satisfies `P.s = 1`, `P.v < P.u < 2 * P.v`,
+`Even (omega P.v)`, `4 ≤ omega P.v`, `6 ≤ omega n`, `(radical n) ^ 12 < 4 * n ^ 7`, and has a
+generating prime `q ∈ P.m.primeFactors` (`7 ≤ q`, `2 ≤ e`, `(2 * e + 1).Prime`) such that
 `P.u = q ^ e`, `P.index = q ^ (2 * e)`, `P.p = σ 1 (q ^ (2 * e))`, `2 * P.v ^ 2 = P.p + 1`,
-`Nat.Coprime q P.v`, `σ 1 (P.v ^ 2) = q ^ (2 * e)` et toutes les composantes primaires de
-`σ 1 (P.v ^ 2)` sont des puissances impaires de `q`. -/
+`Nat.Coprime q P.v`, `σ 1 (P.v ^ 2) = q ^ (2 * e)`, and all primary components of
+`σ 1 (P.v ^ 2)` are odd powers of `q`. -/
 theorem dris_narrow_band_characterization
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hm_lt : P.m < P.p) :
@@ -1010,11 +1010,11 @@ theorem dris_narrow_band_characterization
   exact ⟨hs1, hvu, hu2v, hωv_even, hωv_ge4, hωn_ge6, hrad12, hrad81,
     q, hq_mem, hq7, he2, h2e1_prime, hu_eq, hd_eq, hp_eq, h2v2, hcop_qv, hσv2, hcomp_odd⟩
 
-/-! ### Bloc 3 — Corollaires inconditionnels `P.p < P.m` et test anti-*spoof* -/
+/-! ### Block 3 — Unconditional `P.p < P.m` corollaries and anti-spoof test -/
 
-/-- **[Bloc 3 — Corollaire 1]** Pour tout nombre parfait impair avec `5 ≤ P.α`, la borne de Dris
-inconditionnelle (`3 * p ^ α < 2 * m ^ 2`) entraîne `P.p ^ ((P.α - 1) / 2) < P.m`,
-`P.p ^ 2 < P.m` et `P.p < P.m`. -/
+/-- **[Block 3 — Corollary 1]** For every odd perfect number with `5 ≤ P.α`, the unconditional
+Dris bound (`3 * p ^ α < 2 * m ^ 2`) implies `P.p ^ ((P.α - 1) / 2) < P.m`,
+`P.p ^ 2 < P.m`, and `P.p < P.m`. -/
 theorem euler_prime_lt_m_of_alpha_ge_five (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
     P.p ^ ((P.α - 1) / 2) < P.m ∧ P.p ^ 2 < P.m ∧ P.p < P.m := by
@@ -1049,7 +1049,7 @@ theorem euler_prime_lt_m_of_alpha_ge_five (n : ℕ) (hodd : Odd n) (hperf : Nat.
     exact lt_of_le_of_lt h1 hp2_lt
   exact ⟨hpk_lt, hp2_lt, hp_lt⟩
 
-/-- **[Bloc 3 — Corollaire 2]** Dès que `5 ≤ P.α` ou `P.s ≠ 1`, on a inconditionnellement
+/-- **[Block 3 — Corollary 2]** Whenever `5 ≤ P.α` or `P.s ≠ 1`, we unconditionally have
 `P.p < P.m`. -/
 theorem euler_prime_lt_m_of_alpha_ge_five_or_s_ne_one (n : ℕ) (hodd : Odd n)
     (hperf : Nat.Perfect n) (P : OddPerfectParams n) (h : 5 ≤ P.α ∨ P.s ≠ 1) :
@@ -1067,8 +1067,8 @@ theorem euler_prime_lt_m_of_alpha_ge_five_or_s_ne_one (n : ℕ) (hodd : Odd n)
       exact hs_ne1 hs1
     · exact (euler_prime_lt_m_of_alpha_ge_five n hodd hperf P hα5).2.2
 
-/-- **[Bloc 3 — Corollaire 3]** La condition `P.m < P.p` force inconditionnellement
-`P.α = 1` et `P.s = 1`. -/
+/-- **[Block 3 — Corollary 3]** The condition `P.m < P.p` unconditionally forces
+`P.α = 1` and `P.s = 1`. -/
 theorem small_m_forces_alpha_one_and_s_eq_one (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hm_lt : P.m < P.p) :
     P.α = 1 ∧ P.s = 1 := by

@@ -11,7 +11,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Bloc 0 — Moteur générique Kanold–Fermat zéro-branchement (`100 % ℕ`) -/
+/-! ### Block 0 — Generic zero-branching Kanold–Fermat engine (`100% ℕ`) -/
 
 private lemma pr_3_k2 : Nat.Prime 3 := by norm_num
 private lemma pr_5_k2 : Nat.Prime 5 := by norm_num
@@ -337,10 +337,10 @@ private lemma step_or_m_mod_k2 {n q d r : ℕ} (P : OddPerfectParams n)
   exact prime_dvd_two_mul_n_mem_or_eq_p_k2 P hr hr_ne2
     (dvd_trans (dvd_trans hr_dvd_σq hσq_dvd) (sigma_m_sq_dvd_two_mul_k2 P))
 
-/-! ### Bloc 1 — Trois classes infinies de congruences (`mod 21`, `mod 33`, `mod 35`) -/
+/-! ### Block 1 — Three infinite congruence classes (`mod 21`, `mod 33`, `mod 35`) -/
 
-/-- **Thm 1 (Classe infinie `e_q ≡ 10 [MOD 21]`)** :
-Si `∀ q ∈ P.m.primeFactors, P.m.factorization q % 21 = 10`, alors `3 ∈ P.m.primeFactors ∧ 7 ∈ P.m.primeFactors`. -/
+/-- **Thm 1 (Infinite class `e_q ≡ 10 [MOD 21]`)**:
+If `∀ q ∈ P.m.primeFactors, P.m.factorization q % 21 = 10`, then `3 ∈ P.m.primeFactors ∧ 7 ∈ P.m.primeFactors`. -/
 theorem three_and_seven_mem_m_of_all_mod_twentyone_eq_ten
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 21 = 10) :
@@ -371,8 +371,8 @@ theorem three_and_seven_mem_m_of_all_mod_twentyone_eq_ten
     · exact hget 1093 h1 (by decide)
   exact ⟨h3_m, h7_m⟩
 
-/-- **Thm 2 (Classe infinie `e_q ≡ 16 [MOD 33]`)** :
-Si `∀ q ∈ P.m.primeFactors, P.m.factorization q % 33 = 16`, alors `(3, 7, 11, 23) ⊆ P.m.primeFactors`. -/
+/-- **Thm 2 (Infinite class `e_q ≡ 16 [MOD 33]`)**:
+If `∀ q ∈ P.m.primeFactors, P.m.factorization q % 33 = 16`, then `(3, 7, 11, 23) ⊆ P.m.primeFactors`. -/
 theorem three_seven_eleven_twentythree_mem_m_of_all_mod_thirtythree_eq_sixteen
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 33 = 16) :
@@ -402,8 +402,8 @@ theorem three_seven_eleven_twentythree_mem_m_of_all_mod_thirtythree_eq_sixteen
     · exact h
   exact ⟨h3_m, h7_m, h11_m, h23_m⟩
 
-/-- **Thm 3 (Classe infinie `e_q ≡ 17 [MOD 35]` — séparation `P.p ≠ 5` via Sylvester `105 ∤ n`)** :
-Si `∀ q ∈ P.m.primeFactors, P.m.factorization q % 35 = 17`, alors `5 ∈ P.m.primeFactors ∧ P.p ≠ 5`. -/
+/-- **Thm 3 (Infinite class `e_q ≡ 17 [MOD 35]` — separation `P.p ≠ 5` via Sylvester `105 ∤ n`)**:
+If `∀ q ∈ P.m.primeFactors, P.m.factorization q % 35 = 17`, then `5 ∈ P.m.primeFactors ∧ P.p ≠ 5`. -/
 theorem five_mem_m_and_p_ne_five_of_all_mod_thirtyfive_eq_seventeen
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 35 = 17) :
@@ -444,10 +444,10 @@ theorem five_mem_m_and_p_ne_five_of_all_mod_thirtyfive_eq_seventeen
       exact P.hp_prime.not_dvd_one (P.hcop.gcd_eq_one ▸ Nat.dvd_gcd dvd_rfl h5_m')
     exact ⟨h5m, h5_nep⟩
 
-/-! ### Bloc 2 — Quatre contradictions inconditionnelles complètes (`e_q ∈ {10, 12, 16, 17}`, ZERO branchement) -/
+/-! ### Block 2 — Four complete unconditional contradictions (`e_q ∈ {10, 12, 16, 17}`, ZERO branching) -/
 
-/-- **Thm 4 (Contradiction complète `e_q = 10`, `M^{20}`, 0 branchement, `max_p = 307189`)** :
-Aucun nombre parfait impair ne vérifie `∀ q ∈ P.m.primeFactors, P.m.factorization q = 10`. -/
+/-- **Thm 4 (Complete contradiction `e_q = 10`, `M^{20}`, 0 branching, `max_p = 307189`)**:
+No odd perfect number satisfies `∀ q ∈ P.m.primeFactors, P.m.factorization q = 10`. -/
 theorem no_odd_perfect_all_m_factorization_eq_ten
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 10) : False := by
@@ -523,8 +523,8 @@ theorem no_odd_perfect_all_m_factorization_eq_ten
     exact le_trans (by omega) (Finset.card_le_card hL_sub)
   omega
 
-/-- **Thm 5 (Contradiction complète `e_q = 12`, `M^{24}`, 0 branchement, `max_p = 292661`)** :
-Aucun nombre parfait impair ne vérifie `∀ q ∈ P.m.primeFactors, P.m.factorization q = 12`. -/
+/-- **Thm 5 (Complete contradiction `e_q = 12`, `M^{24}`, 0 branching, `max_p = 292661`)**:
+No odd perfect number satisfies `∀ q ∈ P.m.primeFactors, P.m.factorization q = 12`. -/
 theorem no_odd_perfect_all_m_factorization_eq_twelve
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 12) : False := by
@@ -578,8 +578,8 @@ theorem no_odd_perfect_all_m_factorization_eq_twelve
     exact le_trans (by omega) (Finset.card_le_card hL_sub)
   omega
 
-/-- **Thm 6 (Contradiction complète `e_q = 16`, `M^{32}`, 0 branchement, `max_p = 293459`)** :
-Aucun nombre parfait impair ne vérifie `∀ q ∈ P.m.primeFactors, P.m.factorization q = 16`. -/
+/-- **Thm 6 (Complete contradiction `e_q = 16`, `M^{32}`, 0 branching, `max_p = 293459`)**:
+No odd perfect number satisfies `∀ q ∈ P.m.primeFactors, P.m.factorization q = 16`. -/
 theorem no_odd_perfect_all_m_factorization_eq_sixteen
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 16) : False := by
@@ -688,8 +688,8 @@ theorem no_odd_perfect_all_m_factorization_eq_sixteen
     exact le_trans (by omega) (Finset.card_le_card hL_sub)
   omega
 
-/-- **Thm 7 (Contradiction complète `e_q = 17`, `M^{34}`, 0 branchement, `max_p = 299861`)** :
-Aucun nombre parfait impair ne vérifie `∀ q ∈ P.m.primeFactors, P.m.factorization q = 17`. -/
+/-- **Thm 7 (Complete contradiction `e_q = 17`, `M^{34}`, 0 branching, `max_p = 299861`)**:
+No odd perfect number satisfies `∀ q ∈ P.m.primeFactors, P.m.factorization q = 17`. -/
 theorem no_odd_perfect_all_m_factorization_eq_seventeen
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 17) : False := by
@@ -807,9 +807,9 @@ theorem no_odd_perfect_all_m_factorization_eq_seventeen
     exact le_trans (by omega) (Finset.card_le_card hL_sub)
   omega
 
-/-! ### Bloc 3 — Filtre anti-*spoof* (`100 % ℕ`) -/
+/-! ### Block 3 — Anti-spoof filter (`100% ℕ`) -/
 
-/-- **Thm 8 (Filtre anti-*spoof* `descartesSpoof` & témoins exacts `T23`)** : -/
+/-- **Thm 8 (Anti-spoof filter `descartesSpoof` & exact witnesses `T23`)**: -/
 theorem descartesSpoof_kanold_uniform_exponents_v2_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     ¬ Nat.Perfect (spoofValue descartesSpoof).natAbs ∧

@@ -5,21 +5,21 @@ public import Strategy.Proofs.ZelinskyAndRoberts
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Obstructions sur les exposants pairs — Passe 1 (Kanold 1941 `v_q(m) = 3`)
+# Obstructions on Even Exponents — Pass 1 (Kanold 1941, `v_q(m) = 3`)
 
-Démontre intégralement en Lean 4 (**100 % sur `ℕ`**, zéro `ℝ`, zéro `sorry`, zéro `axiom`) :
+Completely proves in Lean 4 (**100% over `ℕ`**, zero `ℝ`, zero `sorry`, zero `axiom`):
 
-## Bloc 0 — Auxiliaires privés (`_ee`)
-- Auxiliaires arithmétiques, cyclotomiques (`Φ_3`, `Φ_7`, `σ(q^26)`), télescopage de Brauer et
-  factorisation de `contradiction_of_three_e1_and_mod3_e1_ee`.
+## Block 0 — Private helpers (`_ee`)
+- Arithmetic and cyclotomic helpers (`Φ_3`, `Φ_7`, `σ(q^26)`), Brauer telescoping, and
+  factorization of `contradiction_of_three_e1_and_mod3_e1_ee`.
 
-## Bloc 1 (Passe 1) — Théorème de Kanold (1941) cubique uniforme
-- `no_odd_perfect_all_m_factorization_eq_three` (`v_q(m) = 3` pour tout `q ∣ m`, soit
+## Block 1 (Pass 1) — Kanold's (1941) uniform cubic theorem
+- `no_odd_perfect_all_m_factorization_eq_three` (`v_q(m) = 3` for all `q ∣ m`, i.e.,
   `n = p ^ α * M ^ 6`).
-  (Passe 2 : `forty_le_m_factorization_three_of_all_mod_twentyseven_eq_thirteen`,
+  (Pass 2: `forty_le_m_factorization_three_of_all_mod_twentyseven_eq_thirteen`,
   `no_odd_perfect_all_m_factorization_eq_thirteen`, `hagis_mcdaniel_cubic_three_dvd_and_cases`,
-  fermeture complète de Brauer, `15 * rad(m) ≤ m`, bornes serrées sur `Ω(n)`, et filtre
-  anti-*spoof* — différés au cycle suivant.)
+  full Brauer closure, `15 * rad(m) ≤ m`, tight bounds on `Ω(n)`, and anti-*spoof*
+  filter — deferred to the next cycle.)
 -/
 
 public section
@@ -29,7 +29,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Polynomial
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_ee`) -/
+/-! ### Block 0 — Private helpers (`_ee`) -/
 
 private theorem m_pos_ee {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -721,11 +721,11 @@ private theorem contradiction_of_three_e1_and_mod3_e1_ee
             rcases hx with rfl | rfl | rfl <;> assumption
         omega
 
-/-! ### Bloc 1 — Familles uniformes / congrues et Hagis–McDaniel cubique -/
+/-! ### Block 1 — Uniform / congruent families and cubic Hagis–McDaniel -/
 
-/-- **[Bloc 1 — Théorème 1 (Kanold 1941, cas uniforme `e_q = 3`, soit `n = p ^ α * M ^ 6`)]** :
-Il n'existe aucun nombre parfait impair `n = p ^ α * m ^ 2` dont tous les facteurs premiers
-de `m` apparaissent avec exposant exact `3`. -/
+/-- **[Block 1 — Theorem 1 (Kanold 1941, uniform case `e_q = 3`, i.e., `n = p ^ α * M ^ 6`)]**:
+There exists no odd perfect number `n = p ^ α * m ^ 2` for which every prime factor
+of `m` appears with exact exponent `3`. -/
 theorem no_odd_perfect_all_m_factorization_eq_three (n : ℕ) (hodd : Odd n)
     (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm3 : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 3) : False := by
@@ -967,9 +967,9 @@ private theorem prod_abundancy_mod6_ge17_five_ee {B : Finset ℕ}
     _ ≤ 20 * ((17 * 23 * 29 * 35 * 41) * ∏ q ∈ B', (q - 1)) := Nat.mul_le_mul_left 20 hB'_bound
     _ = (5 * 17 * 23 * 29 * 35 * 41) * (4 * ∏ q ∈ B', (q - 1)) := by ring
 
-/-- **[Bloc 1 — Théorème 2 (McDaniel 1970, obstruction `e_q ≡ 13 (mod 27)`)]** :
-Si tous les exposants `P.m.factorization q` vérifient `e_q ≡ 13 (mod 27)`, alors
-`3 ∈ P.m.primeFactors`, `40 ≤ P.m.factorization 3` et `3 ^ 80 ∣ n`. -/
+/-- **[Block 1 — Theorem 2 (McDaniel 1970, `e_q ≡ 13 (mod 27)` obstruction)]**:
+If all exponents `P.m.factorization q` satisfy `e_q ≡ 13 (mod 27)`, then
+`3 ∈ P.m.primeFactors`, `40 ≤ P.m.factorization 3`, and `3 ^ 80 ∣ n`. -/
 theorem forty_le_m_factorization_three_of_all_mod_twentyseven_eq_thirteen
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 27 = 13) :
@@ -1123,9 +1123,9 @@ theorem forty_le_m_factorization_three_of_all_mod_twentyseven_eq_thirteen
     exact dvd_mul_of_dvd_right hpow _
   exact ⟨h3_mem, h40_le, h3_80_n⟩
 
-/-- **[Bloc 1 — Théorème 3 (Cas uniforme `e_q = 13`, soit `n = p ^ α * M ^ 26`)]** :
-Il n'existe aucun nombre parfait impair `n = p ^ α * m ^ 2` dont tous les facteurs premiers
-de `m` apparaissent avec exposant exact `13`. -/
+/-- **[Block 1 — Theorem 3 (Uniform case `e_q = 13`, i.e., `n = p ^ α * M ^ 26`)]**:
+There exists no odd perfect number `n = p ^ α * m ^ 2` for which every prime factor
+of `m` appears with exact exponent `13`. -/
 theorem no_odd_perfect_all_m_factorization_eq_thirteen
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 13) : False := by
@@ -1463,10 +1463,10 @@ private lemma hagis_mcdaniel_cubic_three_dvd_ee
         _ = 24440 * ((P.p - 1) * ((q₀ - 1) * ∏ q ∈ A, (q - 1))) := by ring
     exact contradiction_of_abundancy_le_ee hab hfinal (by norm_num)
 
-/-- **[Bloc 1 — Théorème 4 (Hagis–McDaniel cubique, `3 ∣ n`, `q₀ ≡ 1 (mod 3)`, `q₀ ≠ 7, 13`)]** :
-Si un nombre parfait impair `n = p ^ α * m ^ 2` vérifie `P.m.factorization q₀ = 3` pour un
-unique `q₀ ∈ P.m.primeFactors` et `P.m.factorization q = 1` pour tout autre `q ∈ P.m.primeFactors`,
-alors `3 ∣ n`, `q₀ % 3 = 1`, `q₀ ≠ 7` et `q₀ ≠ 13`. -/
+/-- **[Block 1 — Theorem 4 (Cubic Hagis–McDaniel, `3 ∣ n`, `q₀ ≡ 1 (mod 3)`, `q₀ ≠ 7, 13`)]**:
+If an odd perfect number `n = p ^ α * m ^ 2` satisfies `P.m.factorization q₀ = 3` for a
+unique `q₀ ∈ P.m.primeFactors` and `P.m.factorization q = 1` for every other `q ∈ P.m.primeFactors`,
+then `3 ∣ n`, `q₀ % 3 = 1`, `q₀ ≠ 7`, and `q₀ ≠ 13`. -/
 theorem hagis_mcdaniel_cubic_three_dvd_and_cases
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     {q₀ : ℕ} (hq₀_mem : q₀ ∈ P.m.primeFactors) (hq₀_e : P.m.factorization q₀ = 3)
@@ -2336,9 +2336,9 @@ private lemma brauer_branch_C3_ee
         rcases hx with rfl | rfl | rfl <;> assumption
     omega
 
-/-- **[Bloc 1 — Théorème 5 (Brauer 1943, cas `q₀ ≡ 1 (mod 3)`)]** :
-Il n'existe aucun nombre parfait impair `n = p ^ α * m ^ 2` possédant un unique facteur
-premier `q₀ ∈ P.m.primeFactors` d'exposant `2`, tous les autres d'exposant `1`, avec
+/-- **[Block 1 — Theorem 5 (Brauer 1943, case `q₀ ≡ 1 (mod 3)`)]**:
+There exists no odd perfect number `n = p ^ α * m ^ 2` having a unique prime
+factor `q₀ ∈ P.m.primeFactors` of exponent `2`, with all others of exponent `1`, and
 `q₀ % 3 = 1`. -/
 theorem no_odd_perfect_brauer_of_mod_three_eq_one
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -2415,9 +2415,9 @@ theorem no_odd_perfect_brauer_of_mod_three_eq_one
       exact brauer_branch_C2_ee hodd P hq₀_mem hq₀_e hrest h13_S' hS'_card
     · exact brauer_branch_C3_ee hodd P hq₀_mem hq₀_e hrest h13_S' h61_S' hS'_card
 
-/-- **[Bloc 1 — Théorème 6 (Théorème complet de Brauer, 1943)]** :
-Il n'existe aucun nombre parfait impair `n = p ^ α * m ^ 2` possédant un unique facteur
-premier `q₀ ∈ P.m.primeFactors` d'exposant `2` et tous les autres d'exposant `1`. -/
+/-- **[Block 1 — Theorem 6 (Full Brauer's theorem, 1943)]**:
+There exists no odd perfect number `n = p ^ α * m ^ 2` having a unique prime
+factor `q₀ ∈ P.m.primeFactors` of exponent `2` and all others of exponent `1`. -/
 theorem no_odd_perfect_brauer
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     {q₀ : ℕ} (hq₀_mem : q₀ ∈ P.m.primeFactors) (hq₀_e : P.m.factorization q₀ = 2)
@@ -2458,10 +2458,10 @@ private theorem bigOmega_ge_of_prime_pow_dvd_ee {k q e : ℕ} (hq : q.Prime) (hk
   rw [ht, bigOmega_mul_ee (pow_ne_zero e hq.ne_zero) ht0, bigOmega_prime_pow_ee hq e]
   omega
 
-/-- **[Bloc 1 — Théorème 7 (`15 * rad(m) ≤ m` et bornes quadratiques associées)]** :
-Pour tout nombre parfait impair `n = p ^ α * m ^ 2` et toute paramétrisation `P` :
-- `15 * radical P.m ≤ P.m` ;
-- `225 * (radical n) ^ 2 ≤ P.p ^ 2 * P.m ^ 2` ;
+/-- **[Block 1 — Theorem 7 (`15 * rad(m) ≤ m` and associated quadratic bounds)]**:
+For every odd perfect number `n = p ^ α * m ^ 2` and every parametrization `P`:
+- `15 * radical P.m ≤ P.m`;
+- `225 * (radical n) ^ 2 ≤ P.p ^ 2 * P.m ^ 2`;
 - `225 * P.p ^ (P.α - 1) * (radical n) ^ 2 ≤ P.p * n`. -/
 theorem fifteen_mul_radical_m_le (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) :
@@ -2573,15 +2573,15 @@ theorem fifteen_mul_radical_m_le (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n
       _ = P.p * n := congrArg (P.p * ·) P.hn_eq.symm
   exact ⟨h15rad, h225sq, h225n⟩
 
-/-- **[Bloc 1 — Théorème 8 (Bornes serrées sur `bigOmega n` via Brauer et McDaniel)]** :
-Pour tout nombre parfait impair `n` et toute paramétrisation `P : OddPerfectParams n` :
-- `2 ≤ bigOmega (P.m / radical P.m)` ;
-- `2 * omega n + 3 ≤ bigOmega n` et `13 ≤ bigOmega n` ;
-- si `5 ≤ P.α`, alors `2 * omega n + 7 ≤ bigOmega n` et `17 ≤ bigOmega n` ;
-- si `∀ q ∈ P.m.primeFactors, P.m.factorization q % 9 = 4`, alors `2 * omega n + 23 ≤ bigOmega n`
-  et `33 ≤ bigOmega n` ;
-- si `∀ q ∈ P.m.primeFactors, P.m.factorization q % 27 = 13`, alors `2 * omega n + 77 ≤ bigOmega n`
-  et `87 ≤ bigOmega n`. -/
+/-- **[Block 1 — Theorem 8 (Tight bounds on `bigOmega n` via Brauer and McDaniel)]**:
+For every odd perfect number `n` and every parametrization `P : OddPerfectParams n`:
+- `2 ≤ bigOmega (P.m / radical P.m)`;
+- `2 * omega n + 3 ≤ bigOmega n` and `13 ≤ bigOmega n`;
+- if `5 ≤ P.α`, then `2 * omega n + 7 ≤ bigOmega n` and `17 ≤ bigOmega n`;
+- if `∀ q ∈ P.m.primeFactors, P.m.factorization q % 9 = 4`, then `2 * omega n + 23 ≤ bigOmega n`
+  and `33 ≤ bigOmega n`;
+- if `∀ q ∈ P.m.primeFactors, P.m.factorization q % 27 = 13`, then `2 * omega n + 77 ≤ bigOmega n`
+  and `87 ≤ bigOmega n`. -/
 theorem odd_perfect_bigOmega_lower_bounds_tight
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
     2 ≤ bigOmega (P.m / radical P.m) ∧
@@ -2646,10 +2646,10 @@ theorem odd_perfect_bigOmega_lower_bounds_tight
     exact ⟨by linarith, by linarith⟩
   exact ⟨hk_ge2, h_base, h_13, h_α5, h_mod9, h_mod27⟩
 
-/-- **[Bloc 1 — Théorème 9 (Filtre anti-*spoof* de Descartes)]** :
-Le *spoof* de Descartes `198585576189 = 3² · 7² · 11² · 13² · 22021¹` viole simultanément
-la perfection, la primalité de `22021`, la borne `13 ≤ bigOmega n` (`Ω = 11 < 13`, et
-`< 2 * 6 + 3`), la borne `15 * rad(m) ≤ m` (`k = 1 < 15`) et `225 * rad(n)² ≤ p² * m²`. -/
+/-- **[Block 1 — Theorem 9 (Descartes anti-*spoof* filter)]**:
+Descartes' *spoof* `198585576189 = 3² · 7² · 11² · 13² · 22021¹` simultaneously violates
+perfection, primality of `22021`, the bound `13 ≤ bigOmega n` (`Ω = 11 < 13`, and
+`< 2 * 6 + 3`), the bound `15 * rad(m) ≤ m` (`k = 1 < 15`), and `225 * rad(n)² ≤ p² * m²`. -/
 theorem descartesSpoof_even_exponents_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     ¬ Nat.Perfect (spoofValue descartesSpoof).natAbs ∧

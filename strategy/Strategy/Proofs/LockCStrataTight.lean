@@ -9,20 +9,20 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Verrou C (`α = 1`, strate `ω(d) = 2` & `g = 1`) — Obstructions renforcées (`T3`)
+# Lock C (`α = 1`, stratum `ω(d) = 2` & `g = 1`) — Strengthened obstructions (`T3`)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`, zéro `native_decide`, zéro `instance`) :
+Proves completely in Lean 4 (zero `sorry`, zero `axiom`, zero `native_decide`, zero `instance`):
 
-## Bloc 0 — Auxiliaires privés (`_lct`)
-- Positivité/parité (`m_pos_lct`, `index_pos_lct`, `odd_of_dvd_odd_lct`, `index_odd_lct`,
-  `m_odd_lct`, `u_odd_lct`, `v_odd_lct`, `s_odd_lct`) et `exists_effective_abc_of_abc_lct` ;
-- `phi5_not_square_lct` et `phi5_not_three_dvd_lct` ;
-- `odd_pow_mod_ne_one_lct` pour `(3, {7, 17, 19, 29, 31})` et `(5, {7, 13, 17, 23, 29})` ;
-- `sigma_five_even_not_pow_eleven_or_nineteen_lct` ;
-- `sigma_prime_pow_not_prime_of_mod_dvd_lct` et `sigma_prime_pow_four_and_two_mod_lct`.
+## Block 0 — Private helpers (`_lct`)
+- Positivity/parity (`m_pos_lct`, `index_pos_lct`, `odd_of_dvd_odd_lct`, `index_odd_lct`,
+  `m_odd_lct`, `u_odd_lct`, `v_odd_lct`, `s_odd_lct`) and `exists_effective_abc_of_abc_lct`;
+- `phi5_not_square_lct` and `phi5_not_three_dvd_lct`;
+- `odd_pow_mod_ne_one_lct` for `(3, {7, 17, 19, 29, 31})` and `(5, {7, 13, 17, 23, 29})`;
+- `sigma_five_even_not_pow_eleven_or_nineteen_lct`;
+- `sigma_prime_pow_not_prime_of_mod_dvd_lct` and `sigma_prime_pow_four_and_two_mod_lct`.
 
-## Bloc 1 — Obstructions inconditionnelles sur `α = 1 ∧ ω(d) = 2` (`100 % ℕ`)
-- `alpha_one_omega_index_eq_two_tight` ;
+## Block 1 — Unconditional obstructions on `α = 1 ∧ ω(d) = 2` (`100% ℕ`)
+- `alpha_one_omega_index_eq_two_tight`;
 - `alpha_one_omega_two_cofactor_one_structure`.
 -/
 
@@ -33,7 +33,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_lct`) -/
+/-! ### Block 0 — Private helpers (`_lct`) -/
 
 private theorem m_pos_lct {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -667,16 +667,16 @@ private theorem omega_two_q1_eq_three_ne_eleven_lct
       rw [← hσ4_eq, hk_eq, show j + j = 2 * j by ring, mul_comm 2 j, pow_mul]
     exact phi5_not_square_lct hr_ge5 ⟨11 ^ j, hsq⟩
 
-/-! ### Bloc 1 — Obstructions inconditionnelles sur `α = 1 ∧ ω(d) = 2` (`100 % ℕ`) -/
+/-! ### Block 1 — Unconditional obstructions on `α = 1 ∧ ω(d) = 2` (`100% ℕ`) -/
 
-/-- **[Bloc 1 — Thm 1]** Renforcement inconditionnel de la strate `P.α = 1 ∧ omega P.index = 2` :
-- relèvement numérique `115831 ≤ P.index`, `19538715893697 ≤ n`, `13 ≤ bigOmega n`,
-  congruences de Roberts–Touchard et `P.s = 1 → 341 ≤ P.u ∧ 116281 ≤ P.index` ;
-- minoration `35 ≤ q₁ * q₂` (`q₁ = 3 → 13 ≤ q₂`, `q₁ = 5 → 31 ≤ q₂`) ;
-- sous `q₀ = q₁` : `7 ≤ q₁`, `11 ≤ q₂`, `σ 1 (q₂ ^ (2 * e₂)) = q₁ ^ b` (`Odd b`, `3 ≤ b ≤ a₁`)
-  et `q₁ % 4 = 1 ∨ q₂ % 4 = 1` ;
-- sous `q₁ < 7` : `q₀ = q₂`, `omega m₀ ≤ primeFactorInDegreeFromM P q₂ ≤ a₂`, `3 ≤ a₂` ;
-- congruences exactes de `P.p % 8` et `P.p % 24` selon `P.s ∈ {q₁, q₂, q₁ * q₂}`. -/
+/-- **[Block 1 — Thm 1]** Unconditional strengthening of the stratum `P.α = 1 ∧ omega P.index = 2`:
+- raised numerical bounds `115831 ≤ P.index`, `19538715893697 ≤ n`, `13 ≤ bigOmega n`,
+  Roberts–Touchard congruences, and `P.s = 1 → 341 ≤ P.u ∧ 116281 ≤ P.index`;
+- lower bound `35 ≤ q₁ * q₂` (`q₁ = 3 → 13 ≤ q₂`, `q₁ = 5 → 31 ≤ q₂`);
+- under `q₀ = q₁`: `7 ≤ q₁`, `11 ≤ q₂`, `σ 1 (q₂ ^ (2 * e₂)) = q₁ ^ b` (`Odd b`, `3 ≤ b ≤ a₁`),
+  and `q₁ % 4 = 1 ∨ q₂ % 4 = 1`;
+- under `q₁ < 7`: `q₀ = q₂`, `omega m₀ ≤ primeFactorInDegreeFromM P q₂ ≤ a₂`, `3 ≤ a₂`;
+- exact congruences for `P.p % 8` and `P.p % 24` according to `P.s ∈ {q₁, q₂, q₁ * q₂}`. -/
 theorem alpha_one_omega_index_eq_two_tight
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hω2 : omega P.index = 2) :
@@ -1134,7 +1134,7 @@ theorem alpha_one_omega_index_eq_two_tight
     hq₀_eq1_imp, hq1_lt7_imp, hq1_3_imp, hq1_5_imp, hmod_congr⟩
 
 
-/-! ### Bloc 2 — Structure serrée de `g = 1` & bornes *abc* / Baker / *N*-termes renforcées -/
+/-! ### Block 2 — Tight structure of `g = 1` & strengthened *abc* / Baker / *N*-term bounds -/
 
 private theorem radical_prod_ge_of_subset_avoiding_lct
     {m₀ : ℕ} (hm₀_pos : 0 < m₀) (A : Finset ℕ) (p_next : ℕ)
@@ -1261,14 +1261,14 @@ private theorem radical_m₀_ge_of_not_seven_dvd_lct {m₀ : ℕ} (hm₀_pos : 0
   exact hrad.1
 
 
-/-- **[Bloc 2 — Thm 1 (100 % `ℕ`)]** Structure arithmétique et minorations renforcées du régime
-charnière `α = 1 ∧ p < m ∧ g = 1` :
-- `115831 ≤ P.index`, `115831 * P.p < 2 * P.m ^ 2`, `241 ≤ m₀`, `19538715893697 ≤ n`, `13 ≤ P.p` ;
-- encadrements quadratiques/sextiques (`3 * q₀ ^ (2 * e₀) < 2 * m₀ ^ 2`, `3 * n < 2 * m₀ ^ 6`,
-  et facteur `9` / `27` sous `P.s = 1` + `27 * 10 ^ 1500 < 2 * m₀ ^ 6` sous `OchemRaoLowerBoundStmt`) ;
-- congruences exactes en `e₀ = 1` (`15 * radical m₀ ≤ m₀`, `2475 ≤ m₀`, `q₀ % 16 = 15`) et
-  `e₀ = 2` (`q₀ % 4 = 1 → P.s % 4 = 3 ∧ P.s ≠ 1`, `P.s = 1 → q₀ % 8 = 7`) ;
-- relèvements de Kühnel/Sylvester (`¬ (3 ∣ n) → 1616615 ≤ m₀`, `¬ (5 ∣ n) → 3003 ≤ m₀`). -/
+/-- **[Block 2 — Thm 1 (100% `ℕ`)]** Arithmetic structure and strengthened lower bounds for the
+pivotal regime `α = 1 ∧ p < m ∧ g = 1`:
+- `115831 ≤ P.index`, `115831 * P.p < 2 * P.m ^ 2`, `241 ≤ m₀`, `19538715893697 ≤ n`, `13 ≤ P.p`;
+- quadratic/sextic bounds (`3 * q₀ ^ (2 * e₀) < 2 * m₀ ^ 2`, `3 * n < 2 * m₀ ^ 6`,
+  and factor `9` / `27` under `P.s = 1` + `27 * 10 ^ 1500 < 2 * m₀ ^ 6` under `OchemRaoLowerBoundStmt`);
+- exact congruences at `e₀ = 1` (`15 * radical m₀ ≤ m₀`, `2475 ≤ m₀`, `q₀ % 16 = 15`) and
+  `e₀ = 2` (`q₀ % 4 = 1 → P.s % 4 = 3 ∧ P.s ≠ 1`, `P.s = 1 → q₀ % 8 = 7`);
+- Kühnel/Sylvester strengthened bounds (`¬ (3 ∣ n) → 1616615 ≤ m₀`, `¬ (5 ∣ n) → 3003 ≤ m₀`). -/
 theorem alpha_one_cofactor_one_tight_structure
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hp_lt : P.p < P.m) (q₀ : ℕ) (hq₀ : q₀ ∈ P.m.primeFactors)
@@ -1639,12 +1639,12 @@ theorem alpha_one_cofactor_one_tight_structure
     hs1_part, hmod_ne1, he1_part, he2_part, ⟨hnot3_part, hnot5_part⟩, hOR_part⟩
 
 
-/-- **[Bloc 3 — Thm 3 (Filtre anti-*spoof*, 100 % symbolique `IMP-04`)]** :
-vérifie symboliquement sur `descartesSpoof` (`198585576189 = 22021 * 3003 ^ 2`, `d = 819`)
-la séparation par rapport aux seuils resserrés de `T3` (`819 < 115831`, `3003 < 57915`,
-`¬ (15 * radical 3003 ≤ 3003)`, `omega 819 = 3 ≠ 2`, `¬ Nat.Prime 22021`, absence de
-générateur `22021 ∣ σ 1 (q ^ 2)`), ainsi que les valeurs exactes de `σ 1 (5 ^ 4)`, `σ 1 (7 ^ 2)`,
-`σ 1 (11 ^ 4)` et `σ 1 (3 ^ 4)` illustrant les obstructions `3 ^ 3 % 7 ≠ 1`, `5 ^ 3 % 7 ≠ 1`. -/
+/-- **[Block 3 — Thm 3 (Anti-*spoof* filter, 100% symbolic `IMP-04`)]**:
+symbolically verifies on `descartesSpoof` (`198585576189 = 22021 * 3003 ^ 2`, `d = 819`)
+the separation from the tightened thresholds of `T3` (`819 < 115831`, `3003 < 57915`,
+`¬ (15 * radical 3003 ≤ 3003)`, `omega 819 = 3 ≠ 2`, `¬ Nat.Prime 22021`, absence of any
+generator `22021 ∣ σ 1 (q ^ 2)`), as well as the exact values of `σ 1 (5 ^ 4)`, `σ 1 (7 ^ 2)`,
+`σ 1 (11 ^ 4)`, and `σ 1 (3 ^ 4)` illustrating the obstructions `3 ^ 3 % 7 ≠ 1`, `5 ^ 3 % 7 ≠ 1`. -/
 theorem descartesSpoof_lock_c_strata_tight_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     819 < 115831 ∧

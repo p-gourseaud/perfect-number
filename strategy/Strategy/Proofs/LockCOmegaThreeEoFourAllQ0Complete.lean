@@ -25,24 +25,24 @@ import Strategy.Proofs.LockCOmegaThreeEoFourComplete
 import Strategy.Proofs.LockCOmegaThreeEoThreeAndSector2
 
 /-!
-# Verrou C (`P.α = 1`, `ω(d) = 3`, `e₀ = 4`, TOUT `q₀`) — Clôture complète `100 %` (`T29a`)
+# Lock C (`P.α = 1`, `ω(d) = 3`, `e₀ = 4`, ALL `q₀`) — Complete `100%` closure (`T29a`)
 
-Complète `T28a` (`q₀ = q_max`) et `T12.1` (`2 ≤ e_max`) par la clôture totale du **Secteur 2**
-(`q₀ < q_max ∧ e_max = 1`) à `e₀ = 4`, sous `EffectiveABCConjectureStmt K` seul (`0 Poly = 0`,
-**coût strictement NUL** sur `hR_v10 := max (max (9^21 * M₀^33) (M₉₆^169)) (M₄₈₀^745)` et sur `B`
-dans `AssemblyStatusV10` / `V11`) :
-1. Socle pur `ℕ` Secteur 2 (`sector2_e0_four_caseB_q3_dvd_phi3_impossible_pure_nat`,
+Completes `T28a` (`q₀ = q_max`) and `T12.1` (`2 ≤ e_max`) with the complete closure of **Sector 2**
+(`q₀ < q_max ∧ e_max = 1`) at `e₀ = 4`, under `EffectiveABCConjectureStmt K` alone (`0 Poly = 0`,
+**strictly ZERO cost** on `hR_v10 := max (max (9^21 * M₀^33) (M₉₆^169)) (M₄₈₀^745)` and on `B`
+in `AssemblyStatusV10` / `V11`):
+1. Pure `ℕ` foundation for Sector 2 (`sector2_e0_four_caseB_q3_dvd_phi3_impossible_pure_nat`,
    `sector2_v1_eb1_ab1_a0_ne_u_add_three_pure_nat`,
-   `sector2_v1_eb1_ab1_e0_four_impossible_pure_nat`) ;
-2. Les `5` moteurs *abc* (`sector2_phi3_prime_pow_n24_abc`, `sector2_e3_threshold_n96_abc`,
+   `sector2_v1_eb1_ab1_e0_four_impossible_pure_nat`);
+2. The `5` *abc* engines (`sector2_phi3_prime_pow_n24_abc`, `sector2_e3_threshold_n96_abc`,
    `sector2_e0_four_caseA_branchA1_n96_abc`, `sector2_v1_eb_ge_two_e0_four_caseB_k1_n96_abc`,
-   `sector2_v1_eb_ge_two_e0_four_caseA_branchA3_n96_abc`) ;
-3. **`alpha_one_omega_three_e0_four_all_q0_complete_abc`** : clôture `100 %` de `e₀ = 4` sur TOUT
-   `ω(P.index) = 3` (tous `q₀`, tous `g ≥ 1`), à coût nul sur `hR_v10` ;
-4. **`assembly_v10_e0_four_all_q0_bridge`** : pont exact à coût nul éliminant `e₀ = 4` de
-   `ResLockCOmegaGe3G1V10` et `ResLockCOmegaGe3GGt1V10` **sans** `q₀ = q_max` ;
-5. Finitude 4-variantes *abc* (`alpha_one_omega_three_e0_four_all_q0_finite_of_abc`) et
-   filtre anti-*spoof* (`descartesSpoof_and_t29a_filter`).
+   `sector2_v1_eb_ge_two_e0_four_caseA_branchA3_n96_abc`);
+3. **`alpha_one_omega_three_e0_four_all_q0_complete_abc`**: `100%` closure of `e₀ = 4` across ALL
+   `ω(P.index) = 3` (all `q₀`, all `g ≥ 1`), at zero cost on `hR_v10`;
+4. **`assembly_v10_e0_four_all_q0_bridge`**: exact zero-cost bridge eliminating `e₀ = 4` from
+   `ResLockCOmegaGe3G1V10` and `ResLockCOmegaGe3GGt1V10` **without** `q₀ = q_max`;
+5. 4-variant *abc* finiteness (`alpha_one_omega_three_e0_four_all_q0_finite_of_abc`) and
+   anti-*spoof* filter (`descartesSpoof_and_t29a_filter`).
 -/
 
 public section
@@ -52,7 +52,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Auxiliaires privés (`_t29a`) -/
+/-! ### Private helpers (`_t29a`) -/
 
 private theorem m_pos_t29a {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -200,10 +200,10 @@ private theorem q0_mem_index_pf_t29a {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.
   have hd := (alpha_one_index_dvd_nonGeneratorPart_sq_mul_sigma n hodd hperf P hα1 q₀ hq₀ hp_dvd).2.2.1
   exact Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hq₀, hd, (index_pos_t29a P).ne'⟩
 
-/-! ### Tranche 1 — Socle pur `ℕ` Secteur 2 `e₀ = 4` (`3` théorèmes `100 % ℕ`) -/
+/-! ### Section 1 — Pure `ℕ` foundation for Sector 2, `e₀ = 4` (`3` theorems, `100% ℕ`) -/
 
-/-- **[T29a — Thm 1 (`100 % ℕ`)]** : En Secteur 2 (`q₀ < q₃`, `q_b < q₃`), Cas B (`Φ₃(q₀) ∣ q_b^gb * q₃^g₃`
-avec `g₃ ≤ 2`), le diviseur maximal `q₃` ne peut jamais diviser `q₀^2 + q₀ + 1`. -/
+/-- **[T29a — Thm 1 (`100% ℕ`)]**: In Sector 2 (`q₀ < q₃`, `q_b < q₃`), Case B (`Φ₃(q₀) ∣ q_b^gb * q₃^g₃`
+with `g₃ ≤ 2`), the maximal divisor `q₃` can never divide `q₀^2 + q₀ + 1`. -/
 theorem sector2_e0_four_caseB_q3_dvd_phi3_impossible_pure_nat
     {q₀ q_b q₃ a₀ ab gb g₃ : ℕ}
     (hq₀ : q₀.Prime) (hqb : q_b.Prime) (hq₃ : q₃.Prime)
@@ -312,8 +312,8 @@ theorem sector2_e0_four_caseB_q3_dvd_phi3_impossible_pure_nat
           ((by norm_num : Nat.Prime 97).dvd_of_dvd_pow h3)
         omega
 
-/-- **[T29a — Thm 2 (`100 % ℕ`)]** : Cube-squeeze pur `ℕ` en Secteur 2 (`v = 1, u ≥ 1, eb = 1, ab = 1`) :
-`a₀ = u + 3` est impossible. -/
+/-- **[T29a — Thm 2 (`100% ℕ`)]**: Pure `ℕ` cube-squeeze in Sector 2 (`v = 1, u ≥ 1, eb = 1, ab = 1`):
+`a₀ = u + 3` is impossible. -/
 theorem sector2_v1_eb1_ab1_a0_ne_u_add_three_pure_nat
     {q₀ q_b q₃ u : ℕ}
     (hq₀ : q₀.Prime) (hq₀3 : 3 ≤ q₀) (hqb_lt : q_b < q₃) (hu : 1 ≤ u)
@@ -386,8 +386,8 @@ theorem sector2_v1_eb1_ab1_a0_ne_u_add_three_pure_nat
     nlinarith
   omega
 
-/-- **[T29a — Thm 3 (`100 % ℕ`)]** : En Secteur 2 (`v = 1, u ≥ 1, eb = 1, ab = 1`),
-`e₀ = 4` (Cas A : `Φ₉(q₀) ∣ q_b * q₃`, ou Cas B : `Φ₃(q₀) ∣ q_b * q₃`) est `100 %` impossible en pur `ℕ`. -/
+/-- **[T29a — Thm 3 (`100% ℕ`)]**: In Sector 2 (`v = 1, u ≥ 1, eb = 1, ab = 1`),
+`e₀ = 4` (Case A: `Φ₉(q₀) ∣ q_b * q₃`, or Case B: `Φ₃(q₀) ∣ q_b * q₃`) is `100%` impossible in pure `ℕ`. -/
 theorem sector2_v1_eb1_ab1_e0_four_impossible_pure_nat
     {q₀ q_b q₃ u a₀ : ℕ}
     (hq₀ : q₀.Prime) (hqb : q_b.Prime) (hq₃ : q₃.Prime)
@@ -513,9 +513,9 @@ theorem sector2_v1_eb1_ab1_e0_four_impossible_pure_nat
       nlinarith
     omega
 
-/-! ### Tranche 2 — Les `5` moteurs *abc* de `T29a` (`N = 24, 96`) -/
+/-! ### Section 2 — The `5` *abc* engines of `T29a` (`N = 24, 96`) -/
 
-/-- **[T29a — Thm 4]** : `q₃^2 + q₃ + 1 = r^c` (`r < q₃` premiers) ⇒ `q₃ < max (K (1/24)) 1 ^ 5`. -/
+/-- **[T29a — Thm 4]**: `q₃^2 + q₃ + 1 = r^c` (`r < q₃` primes) ⇒ `q₃ < max (K (1/24)) 1 ^ 5`. -/
 theorem sector2_phi3_prime_pow_n24_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q₃ r c : ℕ} (hq₃ : q₃.Prime) (hr : r.Prime) (hr_lt : r < q₃)
@@ -595,7 +595,7 @@ theorem sector2_phi3_prime_pow_n24_abc
       _ = M₀ ^ 80 := by ring
   exact lt_pow_of_pow_lt_pow_e1o3 hM1 (by decide) hq16 (by decide)
 
-/-- **[T29a — Thm 5]** : Seuil `ABC(E_3)` à `N = 96` (`(q₀ * q_b)^13 < q₃^12` ⇒ `q₃ < M₉₆^22`). -/
+/-- **[T29a — Thm 5]**: `ABC(E_3)` threshold at `N = 96` (`(q₀ * q_b)^13 < q₃^12` ⇒ `q₃ < M₉₆^22`). -/
 theorem sector2_e3_threshold_n96_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q₀ q_b q₃ a₀ ab : ℕ} (hq₀ : q₀.Prime) (hqb : q_b.Prime) (hq₃ : q₃.Prime)
@@ -661,7 +661,7 @@ theorem sector2_e3_threshold_n96_abc
     exact lt_of_mul_lt_mul_right hstep (by positivity)
   exact lt_pow_of_pow_lt_pow_e1o3 hM1 (by decide) h58 (by decide)
 
-/-- **[T29a — Thm 6]** : Secteur 2 `e₀ = 4` Cas A Branche A1 (`(q_b * q₃)^2 < q₀^9`) ⇒
+/-- **[T29a — Thm 6]**: Sector 2, `e₀ = 4`, Case A, Branch A1 (`(q_b * q₃)^2 < q₀^9`) ⇒
 `q₀ < M₉₆^4 ∧ q₀ * q_b * q₃ < M₉₆^22`. -/
 theorem sector2_e0_four_caseA_branchA1_n96_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -827,7 +827,7 @@ private theorem abc_eb_n96_t29a
   rw [hL, hR] at hpow
   exact lt_of_mul_lt_mul_right hpow (by positivity)
 
-/-- **[T29a — Thm 7]** : Secteur 2 `e₀ = 4` Cas B `k = 1` (`q_b = q₀^2 + q₀ + 1, 2 ≤ eb,
+/-- **[T29a — Thm 7]**: Sector 2, `e₀ = 4`, Case B, `k = 1` (`q_b = q₀^2 + q₀ + 1, 2 ≤ eb,
 q₃^12 ≤ (q₀ q_b)^13`) ⇒ `q₀ < M₉₆ ∧ q₀ * q_b * q₃ < M₉₆^8`. -/
 theorem sector2_v1_eb_ge_two_e0_four_caseB_k1_n96_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -932,7 +932,7 @@ theorem sector2_v1_eb_ge_two_e0_four_caseB_k1_n96_abc
     _ < M₉₆ * M₉₆ ^ 7 := mul_lt_mul'' h8 (pow_lt_pow_left₀ hq0_lt (by positivity) (by decide)) (by positivity) (by positivity)
     _ = M₉₆ ^ 8 := by ring
 
-/-- **[T29a — Thm 8]** : Secteur 2 `e₀ = 4` Cas A Branche A3 (`q₀^9 ≤ (q_b q₃)^2`,
+/-- **[T29a — Thm 8]**: Sector 2, `e₀ = 4`, Case A, Branch A3 (`q₀^9 ≤ (q_b q₃)^2`,
 `q₃^12 ≤ (q₀ q_b)^13`, `u + a₀ ≤ 8`, `2 ≤ eb`) ⇒ `4 ≤ u ∧ q₀ < M₉₆^9 ∧ q₀ * q_b * q₃ < M₉₆^72`. -/
 theorem sector2_v1_eb_ge_two_e0_four_caseA_branchA3_n96_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1201,7 +1201,7 @@ theorem sector2_v1_eb_ge_two_e0_four_caseA_branchA3_n96_abc
         _ = (M₉₆ ^ 72) ^ 48 := by rw [← pow_mul, ← pow_mul]
     exact lt_of_pow_lt_pow_left₀ 48 (by positivity) hrad48
 
-/-! ### Tranche 3 — Helpers Secteur 2 (`v = 0, 2 ≤ u` & `v = 1, u = 0`) & Assemblage `T29a` -/
+/-! ### Section 3 — Sector 2 helpers (`v = 0, 2 ≤ u` & `v = 1, u = 0`) & `T29a` assembly -/
 
 private theorem rad_bound_from_q0_qb_lt_t29a
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1713,9 +1713,9 @@ private theorem sector2_e0_four_v1_u_ge1_t29a
               _ ≤ (9 ^ 21 : ℝ) * M₀ ^ 33 := le_mul_of_one_le_left (by positivity) (by norm_num)
           exact lt_of_lt_of_le hbd (max_le_max hM21 le_rfl)
 
-/-- **[T29a — Thm 9 : Clôture `100 %` de `e₀ = 4` sur TOUT `ω(P.index) = 3` (tous `q₀`, tous `g ≥ 1`)]** :
-Sous `EffectiveABCConjectureStmt K` seul (`0 Poly = 0`, coût NUL sur `hR_v10`), si `P.α = 1`,
-`omega P.index = 3` et `P.m.factorization q₀ = 4`, alors
+/-- **[T29a — Thm 9: `100%` closure of `e₀ = 4` across ALL `ω(P.index) = 3` (all `q₀`, all `g ≥ 1`)]**:
+Under `EffectiveABCConjectureStmt K` alone (`0 Poly = 0`, ZERO cost on `hR_v10`), if `P.α = 1`,
+`omega P.index = 3`, and `P.m.factorization q₀ = 4`, then
 `(radical P.index : ℝ) < max (9 ^ 21 * max (K (1/24)) 1 ^ 33) (max (K (1/96)) 1 ^ 169)`. -/
 theorem alpha_one_omega_three_e0_four_all_q0_complete_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1740,7 +1740,7 @@ theorem alpha_one_omega_three_e0_four_all_q0_complete_abc
   have hq₃_d : q₃ ∈ P.index.primeFactors := Finset.max'_mem _ hpf_ne
   have hq₃_max : ∀ q ∈ P.index.primeFactors, q ≤ q₃ := fun q hq ↦ Finset.le_max' _ q hq
   by_cases hq0_eq3 : q₀ = q₃
-  · -- Branche 1 (`q₀ = q_max`) : `T28a` (`< 9 ^ 21 * M₀ ^ 29`)
+  · -- Branch 1 (`q₀ = q_max`): `T28a` (`< 9 ^ 21 * M₀ ^ 29`)
     have hcard_er : (P.index.primeFactors.erase q₀).card = 2 := by
       rw [Finset.card_erase_of_mem hq₀_d]; unfold omega at hω3; omega
     obtain ⟨a, b, hab_ne, hpair⟩ := Finset.card_eq_two.mp hcard_er
@@ -1768,7 +1768,7 @@ theorem alpha_one_omega_three_e0_four_all_q0_complete_abc
     have hq₀_lt3 : q₀ < q₃ := lt_of_le_of_ne (hq₃_max q₀ hq₀_d) hq0_eq3
     obtain ⟨hq₃_m, he₃_pos⟩ := prime_dvd_m_of_dvd_index_t29a P hq₃_d
     by_cases he3_ge2 : 2 ≤ P.m.factorization q₃
-    · -- Branche 2 (`q₀ < q_max ∧ 2 ≤ e_max`) : `T12.1` (`rad < M₀^4`)
+    · -- Branch 2 (`q₀ < q_max ∧ 2 ≤ e_max`): `T12.1` (`rad < M₀^4`)
       have h12 := (alpha_one_non_max_prime_large_exp_effective_abc K hABC n 3 hodd hperf P hα1
         (by decide) hω3 q₀ hq₀ hp_dvd q₃ hq₃_d hq₃_max (Ne.symm hq0_eq3) (by omega)).2 rfl
       have hq3_lt : (q₃ : ℝ) < M₀ ^ 2 := by
@@ -1809,7 +1809,7 @@ theorem alpha_one_omega_three_e0_four_all_q0_complete_abc
         calc M₀ ^ 6 ≤ M₀ ^ 33 := pow_le_pow_right₀ hM0_1 (by decide)
           _ ≤ (9 ^ 21 : ℝ) * M₀ ^ 33 := le_mul_of_one_le_left (by positivity) (by norm_num)
       exact lt_of_lt_of_le (lt_of_lt_of_le hrad6 hle33) (le_max_left _ _)
-    · -- Branche 3 (Secteur 2 : `q₀ < q₃ ∧ e₃ = 1`)
+    · -- Branch 3 (Sector 2: `q₀ < q₃ ∧ e₃ = 1`)
       have he₃_eq1 : P.m.factorization q₃ = 1 := by omega
       have hcard_er : ((P.index.primeFactors.erase q₃).erase q₀).card = 1 := by
         have hq0_er : q₀ ∈ P.index.primeFactors.erase q₃ := Finset.mem_erase.mpr ⟨hq0_eq3, hq₀_d⟩
@@ -1973,7 +1973,7 @@ theorem alpha_one_omega_three_e0_four_all_q0_complete_abc
             rw [← (coprime_prime_sigma_one_prime_pow hq₃_p 2).gcd_eq_one]
             exact Nat.dvd_gcd dvd_rfl hr_σ)
       rw [hrad_eq]
-      -- Sous-cas 3.0 : `a₀ = 0 ∨ ab = 0`
+      -- Subcase 3.0: `a₀ = 0 ∨ ab = 0`
       by_cases ha0_zero : a₀ = 0 ∨ ab = 0
       · have hq3_lt5 : (q₃ : ℝ) < M₀ ^ 5 := by
           rcases ha0_zero with ha0z | habz
@@ -1996,7 +1996,7 @@ theorem alpha_one_omega_three_e0_four_all_q0_complete_abc
         exact lt_of_lt_of_le (lt_of_lt_of_le hrad15 hle33) (le_max_left _ _)
       have ha₀_pos : 1 ≤ a₀ := by omega
       have hab_pos : 1 ≤ ab := by omega
-      -- Sous-cas 3.1 : `2 ≤ v` (`T28a` Master)
+      -- Subcase 3.1: `2 ≤ v` (`T28a` Master)
       by_cases hv2 : 2 ≤ v
       · have hm := master_sigma_max_val_ge_two_abc K hABC hqb_p hq₀_p hq₃_p hqb_ge3 hqb_lt3 hq₀_lt3
           heb_pos hv2 hσb_eq
@@ -2014,7 +2014,7 @@ theorem alpha_one_omega_three_e0_four_all_q0_complete_abc
         · exact Or.inr ⟨h1, h2⟩
       -- `v = 0 ∨ v = 1`
       rcases (by omega : v = 0 ∨ v = 1) with hv0 | hv1
-      · -- Sous-cas 3.3 : `v = 0` (`σ(q_b^(2eb)) = q₀^u`)
+      · -- Subcase 3.3: `v = 0` (`σ(q_b^(2eb)) = q₀^u`)
         rw [hv0, pow_zero, mul_one] at hσb_eq
         have hu_pos : 1 ≤ u := by
           by_contra hu0
@@ -2034,7 +2034,7 @@ theorem alpha_one_omega_three_e0_four_all_q0_complete_abc
         · -- `v = 0 ∧ 2 ≤ u`
           exact sector2_v0_u_ge_two_t29a K hABC hq₀_p hqb_p hq₃_p hq₀_ge3 hqb_ge3 hq₀_lt3 hqb_lt3
             heb_pos hu2 hσb_eq hσ3_eq
-      · -- Sous-cas 3.2 / 3.4 / 3.5 : `v = 1` (`σ(q_b^(2eb)) = q₀^u * q₃`)
+      · -- Subcase 3.2 / 3.4 / 3.5: `v = 1` (`σ(q_b^(2eb)) = q₀^u * q₃`)
         rw [hv1, pow_one] at hσb_eq
         rcases (by omega : u = 0 ∨ 1 ≤ u) with hu0 | hu_pos
         · -- `v = 1 ∧ u = 0` (`σ(q_b^(2eb)) = q₃`)
@@ -2049,7 +2049,7 @@ theorem alpha_one_omega_three_e0_four_all_q0_complete_abc
             heb_pos hu_pos ha₀_pos hab_pos hg_pos (by omega) hgbab hua
             hσb_eq hσ3_eq hpg hdich.1 hdich_pair hg_supp hg_eq
 
-/-! ### Tranche 4 — Finitude 4-variantes & Anti-*spoof* -/
+/-! ### Section 4 — 4-variant finiteness & anti-*spoof* -/
 
 private theorem exists_effective_abc_of_abc_t29a (hABC : ABCConjectureStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by
@@ -2078,10 +2078,10 @@ private theorem bound_n_of_rad_bound_t29a
     n hodd hperf P hrad
   exact lt_of_le_of_lt hle (Nat.lt_succ_self _)
 
-/-- **[T29a — Thm 11 : Finitude 4-variantes *abc* (`e₀ = 4` sur TOUT `ω(d) = 3`, tous `q₀`, tous `g ≥ 1`)]** :
-Sous chacune des 4 variantes (`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`, `0 Poly = 0`),
-l'ensemble des nombres parfaits impairs vérifiant `P.α = 1`, `omega P.index = 3` et
-`P.m.factorization q₀ = 4` est fini (et explicitement borné). -/
+/-- **[T29a — Thm 11: 4-variant *abc* finiteness (`e₀ = 4` across ALL `ω(d) = 3`, all `q₀`, all `g ≥ 1`)]**:
+Under each of the 4 variants (`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`, `0 Poly = 0`),
+the set of odd perfect numbers satisfying `P.α = 1`, `omega P.index = 3`, and
+`P.m.factorization q₀ = 4` is finite (and explicitly bounded). -/
 theorem alpha_one_omega_three_e0_four_all_q0_finite_of_abc :
     let S_e04 : Set ℕ :=
       {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n, P.α = 1 ∧
@@ -2121,9 +2121,9 @@ theorem alpha_one_omega_three_e0_four_all_q0_finite_of_abc :
     fun K hNT ↦ heff (K 3) (effective_abc_of_nterm_abc K hNT),
     fun hBaker ↦ by obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker; exact heff K hEff⟩
 
-/-- **[T29a — Thm 12 : Filtre anti-*spoof* & témoins `T29a` (`100 % ℕ`)]** :
-Certifie `descartesSpoof`, les témoins `Φ₃(13) = 3 * 61` (`97 ∣ Φ₃(61)`), `Φ₃(3) = 13`
-(`61 ∣ Φ₃(13)`), et la factorisation exacte `σ(q₀⁸) = Φ₃(q₀) * Φ₉(q₀)` en `q₀ = 3, 5`. -/
+/-- **[T29a — Thm 12: Anti-*spoof* filter & `T29a` witnesses (`100% ℕ`)]**:
+Certifies `descartesSpoof`, the witnesses `Φ₃(13) = 3 * 61` (`97 ∣ Φ₃(61)`), `Φ₃(3) = 13`
+(`61 ∣ Φ₃(13)`), and the exact factorization `σ(q₀⁸) = Φ₃(q₀) * Φ₉(q₀)` at `q₀ = 3, 5`. -/
 theorem descartesSpoof_and_t29a_filter :
     ((spoofValue descartesSpoof).natAbs = 198585576189 ∧
       ¬ Nat.Prime 22021 ∧ ¬ Nat.Perfect (spoofValue descartesSpoof).natAbs) ∧

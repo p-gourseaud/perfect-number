@@ -21,18 +21,18 @@ import Strategy.Proofs.LockCEoOneOmegaThreeMod3Eq2
 import Strategy.Proofs.LockCEoOneOmegaThreeCompleteV10
 
 /-!
-# Verrou C (`P.α = 1`, `e₀ = 1`, `ω(d) = 3`) — Clôture complète `100 %` de `B5` & tous `g ≥ 1` (`T27`)
+# Lock C (`P.α = 1`, `e₀ = 1`, `ω(d) = 3`) — Complete `100%` closure of `B5` and all `g ≥ 1` (`T27`)
 
-Sous `EffectiveABCConjectureStmt K` seul (`N = 480`, `0 Poly = 0`, zéro coût sur `R` et `B`) :
-1. **`alpha_one_omega_three_e0_one_b5_complete_n480_abc`** : ferme `100 %` de la 5e scission `B5`
-   (`q₀ % 3 = 1`, `d.pf = {q₀, q₁, 3}`, `c₀ = 0, d₀ = 1, f₀ = 1`) avec `rad(d) < K(1/480)^317` ;
-2. **`alpha_one_omega_three_e0_one_complete_all_g_n480_abc`** : clôture unifiée `100 %` de
-   `P.α = 1 ∧ ω(P.index) = 3 ∧ P.m.factorization q₀ = 1` pour tout `g ≥ 1` (`rad(d) < K(1/480)^317`) ;
-3. **`assembly_v10_e0_one_omega_three_complete_bridge`** : supprime `100 %` de `ω(d) = 3 ∧ e₀ = 1`
-   des deux verrous `ResLockCOmegaGe3G1V10` et `ResLockCOmegaGe3GGt1V10` à coût nul (`M₄₈₀^745 ≤ R`) ;
-4. **`alpha_one_omega_three_e0_one_complete_finite_of_abc`** : finitude 4-variantes *abc*
-   (`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`) ;
-5. **`descartesSpoof_and_b5_complete_filter`** : filtre anti-*spoof* & témoins exacts `100 % ℕ`.
+Under `EffectiveABCConjectureStmt K` alone (`N = 480`, `0 Poly = 0`, zero cost on `R` and `B`):
+1. **`alpha_one_omega_three_e0_one_b5_complete_n480_abc`**: closes `100%` of the 5th split `B5`
+   (`q₀ % 3 = 1`, `d.pf = {q₀, q₁, 3}`, `c₀ = 0, d₀ = 1, f₀ = 1`) with `rad(d) < K(1/480)^317`;
+2. **`alpha_one_omega_three_e0_one_complete_all_g_n480_abc`**: unified `100%` closure of
+   `P.α = 1 ∧ ω(P.index) = 3 ∧ P.m.factorization q₀ = 1` for all `g ≥ 1` (`rad(d) < K(1/480)^317`);
+3. **`assembly_v10_e0_one_omega_three_complete_bridge`**: removes `100%` of `ω(d) = 3 ∧ e₀ = 1`
+   from both locks `ResLockCOmegaGe3G1V10` and `ResLockCOmegaGe3GGt1V10` at zero cost (`M₄₈₀^745 ≤ R`);
+4. **`alpha_one_omega_three_e0_one_complete_finite_of_abc`**: 4-variant *abc* finiteness
+   (`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`);
+5. **`descartesSpoof_and_b5_complete_filter`**: anti-*spoof* filter and exact `100% ℕ` witnesses.
 -/
 
 public section
@@ -42,7 +42,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Auxiliaires locaux (`_b5c`) -/
+/-! ### Local helpers (`_b5c`) -/
 
 private theorem exists_effective_abc_of_abc_b5c (hABC : ABCConjectureStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by
@@ -82,7 +82,7 @@ private theorem er1_alg3_b5c (k q y1 y2 : ℝ) : (k * q * (y1 * y2)) = k * q * y
 private theorem er1_alg4_b5c (k1 q1 k2 q2 y : ℝ) :
     k1 * q1 * (k2 * q2) * y = (k1 * k2) * ((q1 * q2) * y) := by ring
 
-/-! ### Branche `e_r = 1` : `(radical P.index : ℝ) < K(1/480)^271` -/
+/-! ### Branch `e_r = 1`: `(radical P.index : ℝ) < K(1/480)^271` -/
 
 private theorem b5_er_eq_one_n480_b5
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -392,7 +392,7 @@ private theorem b5_er_eq_one_n480_b5
           gcongr
       _ = K0 ^ 271 := by rw [← pow_succ', pow_add_eq_b5 (by decide : 260 + 11 = 271)]
 
-/-! ### Branche `e_r = 2` : `(radical P.index : ℝ) < K(1/480)^317` -/
+/-! ### Branch `e_r = 2`: `(radical P.index : ℝ) < K(1/480)^317` -/
 
 private theorem er2_alg1_b5c (a b c : ℝ) : a * (b * c) = a * b * c := by ring
 
@@ -690,7 +690,7 @@ private theorem b5_er_eq_two_n480_b5
           gcongr
       _ = K0 ^ 317 := by rw [← pow_succ', pow_add_eq_b5 (by decide : 306 + 11 = 317)]
 
-/-! ### Branche `e_r ≥ 3` : `(radical P.index : ℝ) < K(1/480)^256` -/
+/-! ### Branch `e_r ≥ 3`: `(radical P.index : ℝ) < K(1/480)^256` -/
 
 private theorem er3_alg2_b5c
     (k1 k2 k3 f1 f2 r1 r2 y1 y2 : ℝ) :
@@ -967,11 +967,11 @@ private theorem b5_er_ge_three_n480_b5
         gcongr
     _ = K0 ^ 256 := by rw [← pow_succ', pow_add_eq_b5 (by decide : 245 + 11 = 256)]
 
-/-! ### Théorèmes Maîtres `T27` : Clôture `100 %` `B5` & `ω(P.index) = 3 ∧ e₀ = 1` (tous `g ≥ 1`) -/
+/-! ### Master Theorems `T27`: `100%` closure of `B5` & `ω(P.index) = 3 ∧ e₀ = 1` (all `g ≥ 1`) -/
 
-/-- **Théorème Maître `B5`** : Fermeture `100 %` de la 5e scission résiduelle `B5`
-(`q₀ % 3 = 1`, `d.pf = {q₀, q₁, 3}`, `c₀ = 0`, `d₀ = 1`, `f₀ = 1`) sous `EffectiveABC` seul à
-`N = 480` (`0 Poly = 0`) : `(radical P.index : ℝ) < K (1 / 480) ^ 317`. -/
+/-- **Master Theorem `B5`**: `100%` closure of the 5th residual split `B5`
+(`q₀ % 3 = 1`, `d.pf = {q₀, q₁, 3}`, `c₀ = 0`, `d₀ = 1`, `f₀ = 1`) under `EffectiveABC` alone at
+`N = 480` (`0 Poly = 0`): `(radical P.index : ℝ) < K (1 / 480) ^ 317`. -/
 theorem alpha_one_omega_three_e0_one_b5_complete_n480_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n q₀ q₁ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1216,8 +1216,8 @@ theorem alpha_one_omega_three_e0_one_b5_complete_n480_abc
       exact lt_of_lt_of_le (b5_er_ge_three_n480_b5 K hABC hq₁_p hq₁_ge5 hr_p hr_ge5 hr_ne_q1 hr_ne3
         he₁_ge1 her3 hσq1 hσr hσr_lt_q02 hq₁_lt h3d₂_lt h3f₂_lt) (pow_le_pow_right₀ hK1 (by decide))
 
-/-- **Clôture unifiée `100 %` Volet A (`P.α = 1, ω(P.index) = 3, e₀ = 1`, tous `g ≥ 1`)** :
-sous `EffectiveABC` seul à `N = 480` (`0 Poly = 0`), `(radical P.index : ℝ) < K (1 / 480) ^ 317`. -/
+/-- **Unified `100%` closure of Part A (`P.α = 1, ω(P.index) = 3, e₀ = 1`, all `g ≥ 1`)**:
+under `EffectiveABC` alone at `N = 480` (`0 Poly = 0`), `(radical P.index : ℝ) < K (1 / 480) ^ 317`. -/
 theorem alpha_one_omega_three_e0_one_complete_all_g_n480_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1294,8 +1294,8 @@ theorem alpha_one_omega_three_e0_one_complete_all_g_n480_abc
           hα1 hq₀_m hp_dvd he0 hpf hne10.symm hne3 hne13 hB5)
         (pow_le_pow_right₀ hK1 (by decide))
 
-/-- **Finitude 4-variantes *abc*** (`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`, `0 Poly = 0`)
-de `P.α = 1 ∧ omega P.index = 3 ∧ P.m.factorization q₀ = 1` pour TOUT `g ≥ 1`. -/
+/-- **4-variant *abc* finiteness** (`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`, `0 Poly = 0`)
+of `P.α = 1 ∧ omega P.index = 3 ∧ P.m.factorization q₀ = 1` for ALL `g ≥ 1`. -/
 theorem alpha_one_omega_three_e0_one_complete_finite_of_abc :
     let S_cap : Set ℕ :=
       {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n, P.α = 1 ∧
@@ -1333,9 +1333,9 @@ theorem alpha_one_omega_three_e0_one_complete_finite_of_abc :
     fun K hNT ↦ heff (K 3) (effective_abc_of_nterm_abc K hNT),
     fun hBaker ↦ by obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker; exact heff K hEff⟩
 
-/-- **Filtre anti-*spoof* & témoins `T27` (`100 % ℕ`)** :
-Certifie `descartesSpoof`, l'obstruction pure `ℕ` du Lemme Nucléaire sur `σ(t^2)` / `σ(t^4)`,
-et l'élimination des anciennes familles `B5.a` (`q₁ = 11`) et `B5.b` (`q₁ = 13, q₀ = 61`). -/
+/-- **Anti-*spoof* filter & `T27` witnesses (`100% ℕ`)**:
+Certifies `descartesSpoof`, the pure `ℕ` obstruction of the Nuclear Lemma on `σ(t^2)` / `σ(t^4)`,
+and the elimination of the former families `B5.a` (`q₁ = 11`) and `B5.b` (`q₁ = 13, q₀ = 61`). -/
 theorem descartesSpoof_and_b5_complete_filter :
     ((spoofValue descartesSpoof).natAbs = 198585576189 ∧
       ¬ Nat.Prime 22021 ∧ ¬ Nat.Perfect (spoofValue descartesSpoof).natAbs) ∧

@@ -15,29 +15,29 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Verrou C (`P.α = 1`, `3 ≤ e₀` & bonus `e₀ = 2`) — Percée 3E+ universelle sous `JointRadicalBoundStmt` seul
+# Lock C (`P.α = 1`, `3 ≤ e₀` & bonus `e₀ = 2`) — Universal 3E+ breakthrough under `JointRadicalBoundStmt` alone
 
-Formalisation intégrale en Lean 4 (`v4.37.0`, zéro `sorry`, zéro `axiom`, zéro `native_decide`,
-zéro `instance` [`IMP-06`], strictement anti-`IMP-12`) des percées `T14a.2` :
+Full formalization in Lean 4 (`v4.37.0`, zero `sorry`, zero `axiom`, zero `native_decide`,
+zero `instance` [`IMP-06`], strictly anti-`IMP-12`) of the `T14a.2` breakthroughs:
 
-- **Bloc 1 (`alpha_one_eq1_cofactor_abc_bound`, `lock_c_mixed_eq2_jrb_pow2N_master`)** :
-  système mixte `Fin k` remplaçant l'équation de `q₀` par l'équation réduite `Eq2 / G`
-  (`a₀' + b₀' = c₀'`), couplé à `Eq1` pour tout entier `N ≥ 2` en exposants **100 % entiers**.
-- **Bloc 2 — Percée 3E+ (`N = 44`)** :
-  - `lock_c_any_k_e0_ge_three_effective_abc_and_joint_radical` et
-    `lock_c_any_k_e0_ge_three_of_joint_radical` (**sous `JointRadicalBoundStmt` SEUL**, via
-    `exists_effective_abc_of_jointRadicalBound`) : pour **TOUT `k`, TOUT `q₀` (même `q₀ < q_max`),
-    TOUT `3 ≤ e₀`, TOUS `e_j ≥ 1`, TOUT `g ≥ 1` (y compris `g = 1` et `1 < g_unram`)** :
-    **`(radical P.index : ℝ) < M ^ 6`**, **`q₀ ^ (2 * e₀ + 1) < M ^ 42`**, **`B < M ^ 6`** et `n < B_fin` ;
-  - `lock_c_bounded_omega_d_e0_ge_three_uniform_bound` : enveloppe uniforme `k ≤ K_d` abaissant
-    le plafond Volet B de `e₀ ≤ 4` (V5) / `e₀ ≤ 3` (`T13b`) à **`e₀ ≤ 2`** !
-- **Bloc 3 — Bonus `e₀ = 2` sous `JointRadicalBoundStmt` SEUL** :
-  - `lock_c_any_k_e0_two_sigma_or_gt_ge_two_of_joint_radical` (`N = 150`, tout `g ≥ 1`,
-    `∃ j ≠ i₀, 2 ≤ e_j ∧ (q₀ < q_j ∨ q₀ ∣ σ(q_j ^ (2 * e_j)))` ⇒ `rad(d) < 2 ^ 13 * M ^ 30 ∧ n < B_fin`) ;
-  - `lock_c_any_k_e0_two_g1_non_max_or_sigma_of_joint_radical` (`N = 26`, `g = 1`, sans `Eq1`,
-    `∃ j ≠ i₀, q₀ < q_j ∨ q₀ ∣ σ(q_j ^ (2 * e_j))` [même `e_j = 1` !] ⇒ `rad(d) < 8 * M ^ 7 ∧ n < B_fin`).
-- **Bloc 4 — Fermeture pure `ℕ` (Volet A, 0 `abc`, 0 `Poly = 0`) & filtre anti-*spoof*** :
-  `alpha_one_omega_three_e1_one_e2_two_b1_phi3_impossible` et `descartesSpoof_and_eo_ge_three_complete_filter`.
+- **Block 1 (`alpha_one_eq1_cofactor_abc_bound`, `lock_c_mixed_eq2_jrb_pow2N_master`)**:
+  mixed `Fin k` system replacing the equation for `q₀` by the reduced equation `Eq2 / G`
+  (`a₀' + b₀' = c₀'`), coupled with `Eq1` for every integer `N ≥ 2` with **100% integer** exponents.
+- **Block 2 — 3E+ breakthrough (`N = 44`)**:
+  - `lock_c_any_k_e0_ge_three_effective_abc_and_joint_radical` and
+    `lock_c_any_k_e0_ge_three_of_joint_radical` (**under `JointRadicalBoundStmt` ALONE**, via
+    `exists_effective_abc_of_jointRadicalBound`): for **ALL `k`, ALL `q₀` (even `q₀ < q_max`),
+    ALL `3 ≤ e₀`, ALL `e_j ≥ 1`, ALL `g ≥ 1` (including `g = 1` and `1 < g_unram`)**:
+    **`(radical P.index : ℝ) < M ^ 6`**, **`q₀ ^ (2 * e₀ + 1) < M ^ 42`**, **`B < M ^ 6`**, and `n < B_fin`;
+  - `lock_c_bounded_omega_d_e0_ge_three_uniform_bound`: uniform envelope `k ≤ K_d` lowering
+    the Part B ceiling from `e₀ ≤ 4` (V5) / `e₀ ≤ 3` (`T13b`) to **`e₀ ≤ 2`**!
+- **Block 3 — Bonus `e₀ = 2` under `JointRadicalBoundStmt` ALONE**:
+  - `lock_c_any_k_e0_two_sigma_or_gt_ge_two_of_joint_radical` (`N = 150`, all `g ≥ 1`,
+    `∃ j ≠ i₀, 2 ≤ e_j ∧ (q₀ < q_j ∨ q₀ ∣ σ(q_j ^ (2 * e_j)))` ⇒ `rad(d) < 2 ^ 13 * M ^ 30 ∧ n < B_fin`);
+  - `lock_c_any_k_e0_two_g1_non_max_or_sigma_of_joint_radical` (`N = 26`, `g = 1`, without `Eq1`,
+    `∃ j ≠ i₀, q₀ < q_j ∨ q₀ ∣ σ(q_j ^ (2 * e_j))` [even `e_j = 1`!] ⇒ `rad(d) < 8 * M ^ 7 ∧ n < B_fin`).
+- **Block 4 — Pure `ℕ` closure (Part A, 0 `abc`, 0 `Poly = 0`) & anti-*spoof* filter**:
+  `alpha_one_omega_three_e1_one_e2_two_b1_phi3_impossible` and `descartesSpoof_and_eo_ge_three_complete_filter`.
 -/
 
 public section
@@ -47,11 +47,11 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Point canonique `@[expose]` et auxiliaires privés (`_e3`) -/
+/-! ### Block 0 — Canonical `@[expose]` point and private helpers (`_e3`) -/
 
-/-- Point d'évaluation canonique `Fin k → ℚ` du système mixte `3E+` : coordonnée `i₀` égale au
-rapport `(g(q₀ - 1) - 1) / (2 g (q₀ - 1) s v²)` de `Eq2` (invariant par division par `G`), et
-coordonnées `i ≠ i₀` égales à `1 / q_i ^ (2 e_i + 1)`. -/
+/-- Canonical evaluation point `Fin k → ℚ` of the mixed `3E+` system: coordinate `i₀` equals the
+ratio `(g(q₀ - 1) - 1) / (2 g (q₀ - 1) s v²)` from `Eq2` (invariant under division by `G`), and
+coordinates `i ≠ i₀` equal `1 / q_i ^ (2 e_i + 1)`. -/
 @[expose] def mixedEq2EvalPoint {n k : ℕ} (P : OddPerfectParams n)
     (q : Fin k → ℕ) (i₀ : Fin k) : Fin k → ℚ :=
   fun i ↦
@@ -247,10 +247,10 @@ private theorem gr_sq_lt_e3
         rw [hB0_def, show q₀ ^ (2 * e₀ + 6) = q₀ ^ 3 * q₀ ^ 2 * q₀ ^ (2 * e₀ + 1) by
           rw [← pow_add, ← pow_add]; congr 1; omega]; ring
 
-/-! ### Bloc 1 — Borne paramétrique `Eq1` & maître mixte `Eq2` (`Fin k`, exposants entiers) -/
+/-! ### Block 1 — Parametric `Eq1` bound & mixed `Eq2` master inequality (`Fin k`, integer exponents) -/
 
-/-- **[Bloc 1 — Thm 1 : Borne paramétrique `Eq1` à `ε = 1 / N` (`1 ≤ N`)]** :
-Pour tout `1 ≤ N`, `(g : ℝ) ^ N < K (1 / N) ^ N * (R' : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (2 * e₀ + N + 2)`. -/
+/-- **[Block 1 — Thm 1: Parametric `Eq1` bound at `ε = 1 / N` (`1 ≤ N`)]**:
+For every `1 ≤ N`, `(g : ℝ) ^ N < K (1 / N) ^ N * (R' : ℝ) ^ (N + 1) * (q₀ : ℝ) ^ (2 * e₀ + N + 2)`. -/
 theorem alpha_one_eq1_cofactor_abc_bound
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (N : ℕ) (hN : 1 ≤ N)
     {n q₀ e₀ g R' : ℕ} (P : OddPerfectParams n)
@@ -328,8 +328,8 @@ theorem alpha_one_eq1_cofactor_abc_bound
   have hg1 : (1 : ℝ) ≤ (g : ℝ) := Nat.one_le_cast.mpr hg_pos
   exact lt_of_le_of_lt (pow_le_pow_right₀ hg1 (Nat.le_succ N)) hgN1
 
-/-- **[Bloc 1 — Thm 2 : Inégalité maître mixte `★_JRB` (`Fin k`, exposants `2 * N` entiers)]** :
-Sous `hJ : JointRadicalBoundStmt` à `η = 1 / N` (`2 ≤ N`), hors `Poly (mixedEq2EvalPoint P q i₀) = 0` :
+/-- **[Block 1 — Thm 2: Mixed master inequality `★_JRB` (`Fin k`, integer `2 * N` exponents)]**:
+Under `hJ : JointRadicalBoundStmt` at `η = 1 / N` (`2 ≤ N`), outside `Poly (mixedEq2EvalPoint P q i₀) = 0`:
 `(q₀ : ℝ) ^ ((2 * N - 2) * (2 * e₀ + 1)) * P_rest ^ (2 * N - 2) < C ^ (2 * N) * g ^ N * R' ^ (4 * N) * q₀ ^ (N * (2 * e₀ + 6))`. -/
 theorem lock_c_mixed_eq2_jrb_pow2N_master
     (hJ : JointRadicalBoundStmt) (k N : ℕ) (hN : 2 ≤ N) :
@@ -548,14 +548,14 @@ theorem lock_c_mixed_eq2_jrb_pow2N_master
     _ = C ^ (2 * N) * (g : ℝ) ^ N * (R' : ℝ) ^ (4 * N) * (q₀ : ℝ) ^ (N * (2 * e₀ + 6)) := by
         rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, mul_comm (2 * e₀ + 6) N]; ring
 
-/-! ### Bloc 2 — Percée 3E+ : Fermeture UNIVERSELLE `3 ≤ e₀` (tout `k, q₀, e_j, g`) -/
+/-! ### Block 2 — 3E+ breakthrough: UNIVERSAL closure for `3 ≤ e₀` (all `k, q₀, e_j, g`) -/
 
-/-- **[Bloc 2 — Thm 3 : Percée 3E+ sous `JointRadicalBoundStmt` + `EffectiveABC` (`N = 44`)]** :
-Pour tout `k : ℕ`, il existe un unique polynôme non nul `Poly ∈ ℚ[X₀,…,X_{k-1}]`, `M ≥ 1` et
-`B_fin : ℕ` tels que pour tout nombre parfait impair à `P.α = 1`, `ω(d) = k`, **tout** `i₀ : Fin k`
-avec `P.p ∣ σ 1 ((q i₀) ^ (2 * e i₀))`, **`3 ≤ e i₀`**, **tous `e_j ≥ 1`** et **tout `g ≥ 1`**
-(hors `Poly (mixedEq2EvalPoint P q i₀) = 0`) :
-`radical P.index < M ^ 6`, `q₀ ^ (2 * e₀ + 1) < M ^ 42`, `B < M ^ 6` et `n < B_fin`. -/
+/-- **[Block 2 — Thm 3: 3E+ breakthrough under `JointRadicalBoundStmt` + `EffectiveABC` (`N = 44`)]**:
+For every `k : ℕ`, there exist a single nonzero polynomial `Poly ∈ ℚ[X₀,…,X_{k-1}]`, `M ≥ 1`, and
+`B_fin : ℕ` such that for every odd perfect number with `P.α = 1`, `ω(d) = k`, **every** `i₀ : Fin k`
+with `P.p ∣ σ 1 ((q i₀) ^ (2 * e i₀))`, **`3 ≤ e i₀`**, **all `e_j ≥ 1`**, and **all `g ≥ 1`**
+(outside `Poly (mixedEq2EvalPoint P q i₀) = 0`):
+`radical P.index < M ^ 6`, `q₀ ^ (2 * e₀ + 1) < M ^ 42`, `B < M ^ 6`, and `n < B_fin`. -/
 theorem lock_c_any_k_e0_ge_three_effective_abc_and_joint_radical
     (hJ : JointRadicalBoundStmt) (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (k : ℕ) :
     ∃ (Poly : MvPolynomial (Fin k) ℚ) (M : ℝ) (B_fin : ℕ), Poly ≠ 0 ∧ 1 ≤ M ∧
@@ -739,8 +739,8 @@ theorem lock_c_any_k_e0_ge_three_effective_abc_and_joint_radical
     Nat.cast_le.mp (le_trans hrad_lt.le (Nat.le_ceil _))
   exact ⟨hrad_lt, hq0_pow_lt, hB_lt, hB_fin n hodd hperf P hrad_ceil⟩
 
-/-- **[Bloc 2 — Thm 4 : Percée 3E+ sous `JointRadicalBoundStmt` SEUL (zéro `(K, hABC)` séparé)]** :
-Spécialise Thm 3 via `exists_effective_abc_of_jointRadicalBound` (`LockCJointRadicalV2`). -/
+/-- **[Block 2 — Thm 4: 3E+ breakthrough under `JointRadicalBoundStmt` ALONE (no separate `(K, hABC)`)]**:
+Specializes Thm 3 via `exists_effective_abc_of_jointRadicalBound` (`LockCJointRadicalV2`). -/
 theorem lock_c_any_k_e0_ge_three_of_joint_radical
     (hJ : JointRadicalBoundStmt) (k : ℕ) :
     ∃ (Poly : MvPolynomial (Fin k) ℚ) (M : ℝ) (B_fin : ℕ), Poly ≠ 0 ∧ 1 ≤ M ∧
@@ -759,8 +759,8 @@ theorem lock_c_any_k_e0_ge_three_of_joint_radical
   obtain ⟨K, hABC⟩ := exists_effective_abc_of_jointRadicalBound hJ
   exact lock_c_any_k_e0_ge_three_effective_abc_and_joint_radical hJ K hABC k
 
-/-- **[Bloc 2 — Thm 5 : Enveloppe uniforme `ω(d) ≤ K_d ∧ 3 ≤ e₀` sous `hJ` SEUL]** :
-Abaisse définitivement le plafond Volet B à **`e₀ ≤ 2`** pour tout `k ≤ K_d` (prêt pour
+/-- **[Block 2 — Thm 5: Uniform envelope `ω(d) ≤ K_d ∧ 3 ≤ e₀` under `hJ` ALONE]**:
+Definitively lowers the Part B ceiling to **`e₀ ≤ 2`** for all `k ≤ K_d` (ready for
 `AssemblyStatusV6.lean`). -/
 theorem lock_c_bounded_omega_d_e0_ge_three_uniform_bound
     (hJ : JointRadicalBoundStmt) (K_d : ℕ) :
@@ -795,7 +795,7 @@ theorem lock_c_bounded_omega_d_e0_ge_three_uniform_bound
   have hlt := (hspec k).2 n ho hp P q i₀ hα1 hq_inj hq_img hp_dvd he3 hne
   exact lt_of_lt_of_le hlt (Finset.le_sup (f := B_fn) (Finset.mem_range.mpr (by omega)))
 
-/-! ### Bloc 3 — Bonus `e₀ = 2` sous `JointRadicalBoundStmt` SEUL -/
+/-! ### Block 3 — Bonus `e₀ = 2` under `JointRadicalBoundStmt` ALONE -/
 
 private theorem q0_lt_two_mul_qj_pow_e3 {q₀ qj ej : ℕ} (hqj : qj.Prime) (hej : 1 ≤ ej)
     (hcond : q₀ < qj ∨ q₀ ∣ σ 1 (qj ^ (2 * ej))) :
@@ -818,8 +818,8 @@ private theorem q0_lt_two_mul_qj_pow_e3 {q₀ qj ej : ℕ} (hqj : qj.Prime) (hej
       exact Nat.lt_of_mul_lt_mul_left hmul
     exact lt_of_le_of_lt (Nat.le_of_dvd (sigma_pp_pos_e3 hqj (2 * ej)) hdvd) hσ_lt
 
-/-- **[Bloc 3 — Thm 6 : Bonus `e₀ = 2` (tout `g ≥ 1`, `N = 150`) sous `hJ` SEUL]** :
-Si `e₀ = 2` et `∃ j ≠ i₀, 2 ≤ e j ∧ (q₀ < q j ∨ q₀ ∣ σ 1 ((q j) ^ (2 * e j)))`, alors
+/-- **[Block 3 — Thm 6: Bonus `e₀ = 2` (all `g ≥ 1`, `N = 150`) under `hJ` ALONE]**:
+If `e₀ = 2` and `∃ j ≠ i₀, 2 ≤ e j ∧ (q₀ < q j ∨ q₀ ∣ σ 1 ((q j) ^ (2 * e j)))`, then
 `(radical P.index : ℝ) < 2 ^ 13 * M ^ 30 ∧ n < B_fin`. -/
 theorem lock_c_any_k_e0_two_sigma_or_gt_ge_two_of_joint_radical
     (hJ : JointRadicalBoundStmt) (k : ℕ) :
@@ -987,9 +987,9 @@ theorem lock_c_any_k_e0_two_sigma_or_gt_ge_two_of_joint_radical
     Nat.cast_le.mp (le_trans hrad_lt.le (Nat.le_ceil _))
   exact ⟨hrad_lt, hB_fin n hodd hperf P hrad_ceil⟩
 
-/-- **[Bloc 3 — Thm 7 : Bonus `e₀ = 2, g = 1` (sans `Eq1`, `N = 26`) sous `hJ` SEUL]** :
-Si `e₀ = 2`, `eulerGeneratorCofactor P (q i₀) = 1` et `∃ j ≠ i₀, q₀ < q j ∨ q₀ ∣ σ(q_j ^ (2 e_j))`
-(même avec `e_j = 1` !), alors `(radical P.index : ℝ) < 8 * M ^ 7 ∧ n < B_fin`. -/
+/-- **[Block 3 — Thm 7: Bonus `e₀ = 2, g = 1` (without `Eq1`, `N = 26`) under `hJ` ALONE]**:
+If `e₀ = 2`, `eulerGeneratorCofactor P (q i₀) = 1`, and `∃ j ≠ i₀, q₀ < q j ∨ q₀ ∣ σ(q_j ^ (2 e_j))`
+(even with `e_j = 1`!), then `(radical P.index : ℝ) < 8 * M ^ 7 ∧ n < B_fin`. -/
 theorem lock_c_any_k_e0_two_g1_non_max_or_sigma_of_joint_radical
     (hJ : JointRadicalBoundStmt) (k : ℕ) :
     ∃ (Poly : MvPolynomial (Fin k) ℚ) (M : ℝ) (B_fin : ℕ), Poly ≠ 0 ∧ 1 ≤ M ∧
@@ -1111,12 +1111,12 @@ theorem lock_c_any_k_e0_two_g1_non_max_or_sigma_of_joint_radical
     Nat.cast_le.mp (le_trans hrad_lt.le (Nat.le_ceil _))
   exact ⟨hrad_lt, hB_fin n hodd hperf P hrad_ceil⟩
 
-/-! ### Bloc 4 — Fermeture pure `ℕ` (`e₀ = 3, e₂ = 2, e₁ = 1, b = 1, q₂ = Φ₃(q₁)`) & anti-*spoof* -/
+/-! ### Block 4 — Pure `ℕ` closure (`e₀ = 3, e₂ = 2, e₁ = 1, b = 1, q₂ = Φ₃(q₁)`) & anti-*spoof* -/
 
-/-- **[Bloc 4 — Thm 8 : Fermeture pure `ℕ` (zéro `abc`, zéro `Poly = 0`)]** :
-Dans le cas `e₀ = 3, e₂ = 2, e₁ = 1, b = 1, q₂ = Φ₃(q₁)` avec un diviseur non ramifié
-`r ∈ {q₁, q₂}` de `σ(q₀⁶)` (`r ≡ 1 [MOD 7]`), contradiction pure `ℕ` (via `σ(5⁶) = 19531` premier
-et `3 ∣ Φ₃(19531)`). -/
+/-- **[Block 4 — Thm 8: Pure `ℕ` closure (zero `abc`, zero `Poly = 0`)]**:
+In the case `e₀ = 3, e₂ = 2, e₁ = 1, b = 1, q₂ = Φ₃(q₁)` with an unramified divisor
+`r ∈ {q₁, q₂}` of `σ(q₀⁶)` (`r ≡ 1 [MOD 7]`), pure `ℕ` contradiction (via `σ(5⁶) = 19531` prime
+and `3 ∣ Φ₃(19531)`). -/
 theorem alpha_one_omega_three_e1_one_e2_two_b1_phi3_impossible
     {q₁ q₂ q₀ c : ℕ}
     (hq₁ : q₁.Prime) (hq₁_odd : Odd q₁)
@@ -1185,9 +1185,9 @@ theorem alpha_one_omega_three_e1_one_e2_two_b1_phi3_impossible
     have hq₂_eq31 : q₂ = 31 := by rw [hq₂_eq, hq₁_eq5]; decide
     rcases hunram with ⟨h1, _⟩ | ⟨h2, _⟩ <;> omega
 
-/-- **[Bloc 4 — Thm 9 : Filtre anti-*spoof* & témoins `3E+` (`100 % ℕ`)]** :
-Certifie `descartesSpoof` (tous les exposants `e_q = 1 < 3`), `σ(31⁴) = 5 · 11 · 17351`,
-`Nat.Prime 19531`, `3 ∣ Φ₃(19531)` et la séparation exacte `N = 397` vs `N = 444`. -/
+/-- **[Block 4 — Thm 9: Anti-*spoof* filter & `3E+` witnesses (`100% ℕ`)]**:
+Certifies `descartesSpoof` (all exponents `e_q = 1 < 3`), `σ(31⁴) = 5 · 11 · 17351`,
+`Nat.Prime 19531`, `3 ∣ Φ₃(19531)`, and the exact separation `N = 397` vs. `N = 444`. -/
 theorem descartesSpoof_and_eo_ge_three_complete_filter :
     ((spoofValue descartesSpoof).natAbs = 22021 * 3003 ^ 2 ∧
       ¬ Nat.Prime 22021 ∧

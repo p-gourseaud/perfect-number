@@ -8,32 +8,32 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Régime de Dris (`p ^ α < m`) : structure inconditionnelle, indice, *abc* / Baker et finitude (Verrou C)
+# Dris Regime (`p ^ α < m`): Unconditional Structure, Index, *abc* / Baker, and Finiteness (Lock C)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`) :
-- **Bloc 0** : auxiliaires privés (`_sep`) sur la parité, les identités canoniques de `σ 1`,
-  les congruences de `σ 1 (q ^ e) % q` et le lemme de majoration combinatoire
-  `le_pow_self_of_prime_pow_lt_sep` ;
-- **Bloc 1** (T1–T9, 100 % inconditionnels sur `ℕ`, zéro `ℝ`) :
-  1. `dris_ratio_equivalences_and_scaling` ;
-  2. `small_euler_power_unconditional_structure` ;
-  3. `small_euler_power_parametric_radical_bound` ;
-  4. `m_div_radical_dvd_uv_and_lower_bounds` ;
-  5. `alpha_one_small_euler_power_characterization` ;
-  6. `alpha_one_index_dvd_nonGeneratorPart_sq_mul_sigma` ;
-  7. `small_euler_power_unconditional_finiteness` ;
-  8. `no_odd_perfect_small_euler_power_of_index_bound` ;
-  9. `small_euler_power_ochem_rao_bounds` ;
-- **Bloc 2** (T10–T15, sous `EffectiveABCConjectureStmt`, `ABCConjectureStmt`, `NTermABCConjectureStmt`) :
-  10. `per_component_abc_radical_index_bounds` ;
-  11. `bounded_radical_index_odd_perfect_effective_bound` ;
-  12. `bounded_radical_index_and_primeFactors_finite_of_abc` ;
-  13. `small_euler_power_alpha_ge_five_abc_coupling` ;
-  14. `no_odd_perfect_of_bounded_radical_index_and_abc` ;
-  15. `no_odd_perfect_small_euler_power_of_bounded_radical_index_and_abc` ;
-- **Bloc 3** (T16–T18, sous `BakerExplicitABCStmt` & filtre anti-*spoof*) :
-  16. `baker_per_component_elim_omega_bound` ;
-  17. `bounded_radical_index_odd_perfect_finite_of_baker_abc` ;
+Proves completely in Lean 4 (zero `sorry`, zero `axiom`):
+- **Block 0**: private helpers (`_sep`) on parity, canonical identities for `σ 1`,
+  congruences for `σ 1 (q ^ e) % q`, and the combinatorial upper bound lemma
+  `le_pow_self_of_prime_pow_lt_sep`;
+- **Block 1** (T1–T9, 100% unconditional over `ℕ`, zero `ℝ`):
+  1. `dris_ratio_equivalences_and_scaling`;
+  2. `small_euler_power_unconditional_structure`;
+  3. `small_euler_power_parametric_radical_bound`;
+  4. `m_div_radical_dvd_uv_and_lower_bounds`;
+  5. `alpha_one_small_euler_power_characterization`;
+  6. `alpha_one_index_dvd_nonGeneratorPart_sq_mul_sigma`;
+  7. `small_euler_power_unconditional_finiteness`;
+  8. `no_odd_perfect_small_euler_power_of_index_bound`;
+  9. `small_euler_power_ochem_rao_bounds`;
+- **Block 2** (T10–T15, under `EffectiveABCConjectureStmt`, `ABCConjectureStmt`, `NTermABCConjectureStmt`):
+  10. `per_component_abc_radical_index_bounds`;
+  11. `bounded_radical_index_odd_perfect_effective_bound`;
+  12. `bounded_radical_index_and_primeFactors_finite_of_abc`;
+  13. `small_euler_power_alpha_ge_five_abc_coupling`;
+  14. `no_odd_perfect_of_bounded_radical_index_and_abc`;
+  15. `no_odd_perfect_small_euler_power_of_bounded_radical_index_and_abc`;
+- **Block 3** (T16–T18, under `BakerExplicitABCStmt` & anti-*spoof* filter):
+  16. `baker_per_component_elim_omega_bound`;
+  17. `bounded_radical_index_odd_perfect_finite_of_baker_abc`;
   18. `descartesSpoof_small_euler_power_filter`.
 -/
 
@@ -44,7 +44,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_sep`) -/
+/-! ### Block 0 — Private Helpers (`_sep`) -/
 
 private theorem m_pos_sep {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -152,10 +152,10 @@ private theorem le_pow_self_of_prime_pow_lt_sep {M B : ℕ} (hM : 0 < M) (hB : 1
     _ = B ^ M.primeFactors.card := Finset.prod_const B
     _ ≤ B ^ B := Nat.pow_le_pow_right hB hcard
 
-/-! ### Bloc 1 — Théorèmes inconditionnels (`100 % ℕ`) -/
+/-! ### Block 1 — Unconditional Theorems (`100% ℕ`) -/
 
-/-- **[Bloc 1 — T1]** Équivalences exactes entre les rapports `(P.m, P.index)` et `(P.v, P.u)` et
-lois d'échelle avec `P.p ^ P.α`. -/
+/-- **[Block 1 — T1]** Exact equivalences between the ratios `(P.m, P.index)` and `(P.v, P.u)` and
+scaling laws with `P.p ^ P.α`. -/
 theorem dris_ratio_equivalences_and_scaling (n : ℕ) (P : OddPerfectParams n) (k : ℕ) :
     (P.m < P.index ↔ P.v < P.u) ∧
     (2 * P.m ≤ P.index ↔ 2 * P.v ≤ P.u) ∧
@@ -233,10 +233,10 @@ theorem dris_ratio_equivalences_and_scaling (n : ℕ) (P : OddPerfectParams n) (
     simpa only [mul_one, one_mul] using h7_gen 1 (by simpa only [mul_one] using h)
   exact ⟨h1, h2, h3, h4, h5, h6, h7_gen k, h8, h9⟩
 
-/-- **[Bloc 1 — T2]** Structure arithmétique inconditionnelle dans le régime de Dris
-`P.p ^ P.α < P.m` : minorations `30889 ≤ P.index`, `30889 * P.p ^ P.α < 2 * P.m ^ 2`, majorations
-de `n` par `P.m ^ 3` et `P.index ^ 3`, borne radicale `343 * (radical n) ^ 3 < n ^ 2` et
-conséquences de `P.m ∣ P.index`. -/
+/-- **[Block 1 — T2]** Unconditional arithmetic structure in the Dris regime
+`P.p ^ P.α < P.m`: lower bounds `30889 ≤ P.index`, `30889 * P.p ^ P.α < 2 * P.m ^ 2`, upper bounds
+on `n` by `P.m ^ 3` and `P.index ^ 3`, radical bound `343 * (radical n) ^ 3 < n ^ 2`, and
+consequences of `P.m ∣ P.index`. -/
 theorem small_euler_power_unconditional_structure
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hlt : P.p ^ P.α < P.m) :
@@ -349,9 +349,9 @@ theorem small_euler_power_unconditional_structure
   exact ⟨h8v, hvu, h8m, hmd, hd_ndvd_m, hd_ge, hprod_lt, hn_lt_m3, hp3α_lt_n, hp3_lt_n,
     h512n, h4n, hn_lt_d3, hrad_lt, hdvd_branch⟩
 
-/-- **[Bloc 1 — T3]** Famille paramétrique de bornes radicales déduites de Brauer (`7 * rad(m) ≤ m`)
-et d'une majoration `(P.p ^ P.α) ^ a < P.m ^ b`, plus la borne directe `6125 * (radical n) ^ 2 ≤ n`
-pour `5 ≤ P.α`. -/
+/-- **[Block 1 — T3]** Parametric family of radical bounds deduced from Brauer (`7 * rad(m) ≤ m`)
+and an upper bound `(P.p ^ P.α) ^ a < P.m ^ b`, together with the direct bound `6125 * (radical n) ^ 2 ≤ n`
+for `5 ≤ P.α`. -/
 theorem small_euler_power_parametric_radical_bound
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
     (∀ a b : ℕ, (P.p ^ P.α) ^ a < P.m ^ b →
@@ -436,8 +436,8 @@ theorem small_euler_power_parametric_radical_bound
     exact Nat.le_of_mul_le_mul_left hmul P.hp_prime.pos
   exact ⟨hparam, h21, h31, hα5_bound⟩
 
-/-- **[Bloc 1 — T4]** Divisibilités des radicaux (`P.s ∣ rad(d) ∣ rad(m)`, `m / rad(m) ∣ u * v`,
-`d / rad(d) ∣ u ^ 2`) et minorations inconditionnelles sur `P.u * P.v` et `P.u`. -/
+/-- **[Block 1 — T4]** Radical divisibilities (`P.s ∣ rad(d) ∣ rad(m)`, `m / rad(m) ∣ u * v`,
+`d / rad(d) ∣ u ^ 2`) and unconditional lower bounds on `P.u * P.v` and `P.u`. -/
 theorem m_div_radical_dvd_uv_and_lower_bounds
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
     P.s ∣ radical P.index ∧
@@ -695,10 +695,10 @@ private theorem alpha_one_m_lt_p_of_omega_index_eq_one_sep
   have hu2v : P.u < 2 * P.v := lt_of_pow_lt_pow_left₀ 2 (Nat.zero_le _) hu2_lt
   exact (dris_narrow_band_iff_u_lt_two_v n hodd hperf P hα1).mpr hu2v
 
-/-- **[Bloc 1 — T5]** Caractérisation complète du régime de Dris (`P.p < P.m`) lorsque `P.α = 1` :
-équivalences avec `2 * P.v ≤ P.u`, `2 * P.m ≤ P.index`, `2 ≤ omega P.index`, borne renforcée
-`38611 ≤ P.index`, `8 * n < P.index ^ 3`, spécialisation `P.s = 1` (`197 ≤ P.u`, `2 ≤ omega P.u`)
-et corollaire `P.v = 1 → P.p < P.m`. -/
+/-- **[Block 1 — T5]** Complete characterization of the Dris regime (`P.p < P.m`) when `P.α = 1`:
+equivalences with `2 * P.v ≤ P.u`, `2 * P.m ≤ P.index`, `2 ≤ omega P.index`, strengthened bound
+`38611 ≤ P.index`, `8 * n < P.index ^ 3`, specialization `P.s = 1` (`197 ≤ P.u`, `2 ≤ omega P.u`),
+and corollary `P.v = 1 → P.p < P.m`. -/
 theorem alpha_one_small_euler_power_characterization
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1) :
     (P.p < P.m ↔ 2 * P.v ≤ P.u) ∧
@@ -820,8 +820,8 @@ theorem alpha_one_small_euler_power_characterization
     exact h1.mpr (by omega)
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
-/-- **[Bloc 1 — T6]** Contrôle exact de l'indice `P.index` et de `n` par la partie hors générateur
-`m₀ = nonGeneratorPart P q₀` lorsque `P.α = 1` et `P.p ∣ σ 1 (q₀ ^ (2 * v_{q₀}(m)))`. -/
+/-- **[Block 1 — T6]** Exact control of the index `P.index` and of `n` by the non-generator part
+`m₀ = nonGeneratorPart P q₀` when `P.α = 1` and `P.p ∣ σ 1 (q₀ ^ (2 * v_{q₀}(m)))`. -/
 theorem alpha_one_index_dvd_nonGeneratorPart_sq_mul_sigma
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (q₀ : ℕ) (hq₀ : q₀ ∈ P.m.primeFactors)
@@ -944,9 +944,9 @@ theorem alpha_one_index_dvd_nonGeneratorPart_sq_mul_sigma
   exact ⟨hfact_q₀, hdvd_iff, hq₀_dvd_d, hq₀_dvd_σm₀, hd_dvd_prod, hm₀_sq_lt_d, hd_lt_2m₀4,
     hn_lt_10, hpq_lt_10, hsmall_branch⟩
 
-/-- **[Bloc 1 — T7]** Finitude inconditionnelle des nombres parfaits impairs vérifiant
-`P.p ^ P.α < P.m ∧ P.index ≤ D`, vacuité pour `D ≤ 30888`, et finitude inconditionnelle pour
-`P.α = 1` à `nonGeneratorPart P q₀ ≤ M` bornée. -/
+/-- **[Block 1 — T7]** Unconditional finiteness of odd perfect numbers satisfying
+`P.p ^ P.α < P.m ∧ P.index ≤ D`, emptiness for `D ≤ 30888`, and unconditional finiteness for
+`P.α = 1` with bounded `nonGeneratorPart P q₀ ≤ M`. -/
 theorem small_euler_power_unconditional_finiteness (D M : ℕ) :
     {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
       P.p ^ P.α < P.m ∧ P.index ≤ D}.Finite ∧
@@ -975,9 +975,9 @@ theorem small_euler_power_unconditional_finiteness (D M : ℕ) :
         hp_dvd).2.2.2.2.2.2.2.1
     exact lt_of_lt_of_le hn_lt (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_left hm₀_le 12))
 
-/-- **[Bloc 1 — T8]** Réduction directe vers `GoalNoOddPerfectSmallEulerPowerStmt` (Verrou C) :
-toute borne uniforme `P.index ≤ D` dans le régime `P.p ^ P.α < P.m` couplée à une élimination
-finie sous `D ^ 3` ferme intégralement le Verrou C. -/
+/-- **[Block 1 — T8]** Direct reduction to `GoalNoOddPerfectSmallEulerPowerStmt` (Lock C):
+any uniform bound `P.index ≤ D` in the regime `P.p ^ P.α < P.m` coupled with finite elimination
+below `D ^ 3` completely closes Lock C. -/
 theorem no_odd_perfect_small_euler_power_of_index_bound (D : ℕ)
     (hBound : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
       P.p ^ P.α < P.m → P.index ≤ D)
@@ -989,8 +989,8 @@ theorem no_odd_perfect_small_euler_power_of_index_bound (D : ℕ)
     (small_euler_power_unconditional_structure n hodd hperf P hlt).2.2.2.2.2.2.2.2.2.2.2.2.1
   exact hBelow n (lt_of_lt_of_le hn_lt (Nat.pow_le_pow_left hd_le 3)) hodd hperf
 
-/-- **[Bloc 1 — T9]** Couplage symbolique avec `OchemRaoLowerBoundStmt` (`10 ^ 1500 < n`) dans le
-régime `P.p ^ P.α < P.m` : `10 ^ 500 < P.m`, `10 ^ 500 < P.index` et, pour `P.α = 1`,
+/-- **[Block 1 — T9]** Symbolic coupling with `OchemRaoLowerBoundStmt` (`10 ^ 1500 < n`) in the
+regime `P.p ^ P.α < P.m`: `10 ^ 500 < P.m`, `10 ^ 500 < P.index`, and, for `P.α = 1`,
 `2 * 10 ^ 500 < P.index`. -/
 theorem small_euler_power_ochem_rao_bounds (hOR : OchemRaoLowerBoundStmt)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1012,7 +1012,7 @@ theorem small_euler_power_ochem_rao_bounds (hOR : OchemRaoLowerBoundStmt)
     (alpha_one_small_euler_power_characterization n hodd hperf P hα1).2.1.mp hp_lt
   exact lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_left hm_gt (by decide : 0 < 2)) h2m_le
 
-/-! ### Auxiliaires privés pour Blocs 2–3 (`_sep`) -/
+/-! ### Private Helpers for Blocks 2–3 (`_sep`) -/
 
 private theorem exists_effective_abc_of_abc_sep (hABC : ABCConjectureStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by
@@ -1188,10 +1188,10 @@ private theorem bounded_radical_index_bound_core_sep (R B₁ B_p B₂ : ℕ)
       exact Nat.mul_le_mul (le_of_lt hpα_lt) (Nat.pow_le_pow_left hm_le 2)
     exact le_trans hn_le (le_max_right _ _)
 
-/-! ### Bloc 2 — Bornes *abc* (`EffectiveABC`, `ABC`, `NTermABC`) et finitude -/
+/-! ### Block 2 — *abc* Bounds (`EffectiveABC`, `ABC`, `NTermABC`) and Finiteness -/
 
-/-- **[Bloc 2 — T10]** Bornes *abc* par composante primaire `q ∈ P.m.primeFactors` contrôlées
-uniquement par `radical P.index` (et `P.p * radical P.index` pour le générateur). -/
+/-- **[Block 2 — T10]** Primary-component *abc* bounds for `q ∈ P.m.primeFactors` controlled
+solely by `radical P.index` (and `P.p * radical P.index` for the generator). -/
 theorem per_component_abc_radical_index_bounds (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (q : ℕ) (hq : q ∈ P.m.primeFactors) :
@@ -1281,8 +1281,8 @@ private theorem bounded_radical_index_abc_explicit_sep (K : ℝ → ℝ)
         hB₂
     exact Nat.cast_lt.mp hlt
 
-/-- **[Bloc 2 — T11]** Borne effective explicite `n < B` sous `EffectiveABCConjectureStmt K`
-dès que seul le **radical** de l'indice `radical P.index ≤ R` est borné (tous `α`). -/
+/-- **[Block 2 — T11]** Explicit effective bound `n < B` under `EffectiveABCConjectureStmt K`
+as soon as only the **radical** of the index `radical P.index ≤ R` is bounded (for all `α`). -/
 theorem bounded_radical_index_odd_perfect_effective_bound (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (R : ℕ) :
     ∃ B : ℕ, ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
@@ -1304,9 +1304,9 @@ theorem bounded_radical_index_odd_perfect_effective_bound (K : ℝ → ℝ)
     (bounded_radical_index_abc_explicit_sep K hABC R B₁ B_p B₂ (le_max_right _ _) hB₁_gt hB_p_gt
       (le_max_right _ _) hB₂_gt n hodd hperf P hrad)
 
-/-- **[Bloc 2 — T12]** Finitude (sous `EffectiveABC`, `ABC` et `NTermABC`) des nombres parfaits
-impairs dont le radical de l'indice `radical P.index ≤ R` est borné ou dont le support premier de
-l'indice `P.index.primeFactors ⊆ S` est fixé (tous `α`). -/
+/-- **[Block 2 — T12]** Finiteness (under `EffectiveABC`, `ABC`, and `NTermABC`) of odd perfect
+numbers whose index radical `radical P.index ≤ R` is bounded or whose index prime support
+`P.index.primeFactors ⊆ S` is fixed (for all `α`). -/
 theorem bounded_radical_index_and_primeFactors_finite_of_abc (R : ℕ) (S : Finset ℕ) :
     (∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K →
       {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n, radical P.index ≤ R}.Finite ∧
@@ -1330,8 +1330,8 @@ theorem bounded_radical_index_and_primeFactors_finite_of_abc (R : ℕ) (S : Fins
   · have hEff := effective_abc_of_nterm_abc K hNT
     exact ⟨bounded_radical_index_odd_perfect_effective_bound (K 3) hEff R, heff (K 3) hEff⟩
 
-/-- **[Bloc 2 — T13]** Couplage dans le régime `5 ≤ P.α` et `P.p ^ P.α < P.m` sous *abc* effectif,
-incluant la borne absolue `128 ^ 20 * P.p ^ P.α < K (1 / 6) ^ 240` dès que `P.s ^ 4 ≤ P.p ^ P.α`. -/
+/-- **[Block 2 — T13]** Coupling in the regime `5 ≤ P.α` and `P.p ^ P.α < P.m` under effective *abc*,
+including the absolute bound `128 ^ 20 * P.p ^ P.α < K (1 / 6) ^ 240` whenever `P.s ^ 4 ≤ P.p ^ P.α`. -/
 theorem small_euler_power_alpha_ge_five_abc_coupling (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) (hlt : P.p ^ P.α < P.m) :
@@ -1365,8 +1365,8 @@ theorem small_euler_power_alpha_ge_five_abc_coupling (K : ℝ → ℝ)
     Nat.cast_pos.mpr (pow_pos P.hp_prime.pos P.α)
   exact lt_of_mul_lt_mul_right hcomb (pow_pos hpα_pos 35).le
 
-/-- **[Bloc 2 — T14]** Réduction globale vers `OddPerfectTarget` sous *abc* effectif, une unique
-borne d'élimination finie `GoalNoOddPerfectBelowStmt B` et une borne uniforme sur
+/-- **[Block 2 — T14]** Global reduction to `OddPerfectTarget` under effective *abc*, a single
+finite-elimination bound `GoalNoOddPerfectBelowStmt B`, and a uniform bound on
 `radical P.index`. -/
 theorem no_odd_perfect_of_bounded_radical_index_and_abc (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (R B₁ B_p B₂ B : ℕ)
@@ -1386,9 +1386,9 @@ theorem no_odd_perfect_of_bounded_radical_index_and_abc (K : ℝ → ℝ)
     hB₂_pos hB₂ n hodd hperf P (hRad n hodd hperf P)
   exact hBelow n (lt_of_le_of_lt hn_le hB) hodd hperf
 
-/-- **[Bloc 2 — T15]** Réduction ciblée vers `GoalNoOddPerfectSmallEulerPowerStmt` (Verrou C)
-sous *abc* effectif, une unique borne d'élimination finie `GoalNoOddPerfectBelowStmt B` et une
-borne uniforme sur `radical P.index` dans le régime `P.p ^ P.α < P.m`. -/
+/-- **[Block 2 — T15]** Targeted reduction to `GoalNoOddPerfectSmallEulerPowerStmt` (Lock C)
+under effective *abc*, a single finite-elimination bound `GoalNoOddPerfectBelowStmt B`, and a
+uniform bound on `radical P.index` in the regime `P.p ^ P.α < P.m`. -/
 theorem no_odd_perfect_small_euler_power_of_bounded_radical_index_and_abc (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (R B₁ B_p B₂ B : ℕ)
     (hB₁_pos : 1 ≤ B₁)
@@ -1406,11 +1406,11 @@ theorem no_odd_perfect_small_euler_power_of_bounded_radical_index_and_abc (K : �
     hB₂_pos hB₂ n hodd hperf P (hRad n hodd hperf P hlt)
   exact hBelow n (lt_of_le_of_lt hn_le hB) hodd hperf
 
-/-! ### Bloc 3 — `BakerExplicitABCStmt` et filtre anti-*spoof* -/
+/-! ### Block 3 — `BakerExplicitABCStmt` and Anti-*spoof* Filter -/
 
-/-- **[Bloc 3 — T16]** Borne par composante primaire sous `BakerExplicitABCStmt` avec élimination
-complète de `omega` via `pow_omega_le_pow_self_mul_radical` à `ε = 1 / 6` (`B = 46656 = 6 ^ 6`,
-constante `C₁` 100 % symbolique). -/
+/-- **[Block 3 — T16]** Primary-component bound under `BakerExplicitABCStmt` with complete
+elimination of `omega` via `pow_omega_le_pow_self_mul_radical` at `ε = 1 / 6` (`B = 46656 = 6 ^ 6`,
+100% symbolic constant `C₁`). -/
 theorem baker_per_component_elim_omega_bound (hBaker : BakerExplicitABCStmt) :
     ∃ C₁ : ℝ, 0 < C₁ ∧
       ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
@@ -1532,8 +1532,8 @@ theorem baker_per_component_elim_omega_bound (hBaker : BakerExplicitABCStmt) :
   exact ⟨hpd.1, hpd.2.1, fun hndvd ↦
     hcore n hodd hperf P q hq (radical P.index) (Nat.le_of_dvd hrad_d_pos (hno_p hndvd).2)⟩
 
-/-- **[Bloc 3 — T17]** Borne effective `n < B` et finitude sous `BakerExplicitABCStmt` seul
-lorsque `radical P.index ≤ R` ou `P.index.primeFactors ⊆ S` (tous `α`). -/
+/-- **[Block 3 — T17]** Effective bound `n < B` and finiteness under `BakerExplicitABCStmt` alone
+when `radical P.index ≤ R` or `P.index.primeFactors ⊆ S` (for all `α`). -/
 theorem bounded_radical_index_odd_perfect_finite_of_baker_abc
     (hBaker : BakerExplicitABCStmt) (R : ℕ) (S : Finset ℕ) :
     (∃ B : ℕ, ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
@@ -1599,13 +1599,13 @@ theorem bounded_radical_index_odd_perfect_finite_of_baker_abc
       exact Nat.cast_lt.mp hlt
   exact ⟨hAll R, finite_of_bounded_radical_index_bound_sep hAll R S⟩
 
-/-- **[Bloc 3 — T18 (Filtre anti-*spoof*)]** Le *spoof* de Descartes (`p = 22021`, `m = 3003`,
-`s = 91`, `u = 3`, `v = 11`, `d = 819`) vérifie `m < p`, `u < v`, `d < 2 * m`, `d < 30889`,
-`u < 5`, `ω(819) = 3` (contredisant T5 pour un vrai nombre parfait avec `m < p`), viole les
-majorations de T2 (`512 * n < 125 * d ^ 3` et `343 * rad_formel(n) ^ 3 < n ^ 2` avec radical
-formel `22021 * 3003`, puisque `22021 ^ 2 * 3003 ^ 4 < 343 * (22021 * 3003) ^ 3`) ainsi que
-l'existence d'un générateur `p ∣ σ 1 (q ^ 2)` et la divisibilité de T6, et illustre la division
-exacte `3003 / 3003 = 1 < 7` (échec de Brauer `7 * rad(m) ≤ m` alors que `7 ≤ u * v = 33`). -/
+/-- **[Block 3 — T18 (Anti-*spoof* filter)]** Descartes' *spoof* (`p = 22021`, `m = 3003`,
+`s = 91`, `u = 3`, `v = 11`, `d = 819`) satisfies `m < p`, `u < v`, `d < 2 * m`, `d < 30889`,
+`u < 5`, `ω(819) = 3` (contradicting T5 for a genuine perfect number with `m < p`), violates the
+upper bounds of T2 (`512 * n < 125 * d ^ 3` and `343 * rad_formal(n) ^ 3 < n ^ 2` with formal
+radical `22021 * 3003`, since `22021 ^ 2 * 3003 ^ 4 < 343 * (22021 * 3003) ^ 3`) as well as
+the existence of a generator `p ∣ σ 1 (q ^ 2)` and the divisibility of T6, and illustrates the exact
+division `3003 / 3003 = 1 < 7` (failure of Brauer `7 * rad(m) ≤ m` whereas `7 ≤ u * v = 33`). -/
 theorem descartesSpoof_small_euler_power_filter :
     ¬ Nat.Prime 22021 ∧
     (3003 < 22021 ∧ 3 < 11 ∧ 819 < 2 * 3003 ∧ 819 < 30889 ∧ 3 < 5) ∧
@@ -1650,8 +1650,8 @@ theorem descartesSpoof_small_euler_power_filter :
   · rw [hσ3, hσ7, hσ11]
     decide
 
-/-- Borne ponctuelle explicite sous `EffectiveABCConjectureStmt K` lorsque
-`radical P.index ≤ R` (tous `α`), exprimée directement en termes de `(B₁, B_p, B₂)`. -/
+/-- Explicit pointwise bound under `EffectiveABCConjectureStmt K` when
+`radical P.index ≤ R` (for all `α`), expressed directly in terms of `(B₁, B_p, B₂)`. -/
 theorem bounded_radical_index_pointwise_explicit_abc_bound (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (R B₁ B_p B₂ : ℕ)
     (hB₁_pos : 1 ≤ B₁)

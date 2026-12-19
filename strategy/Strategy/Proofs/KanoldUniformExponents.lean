@@ -6,21 +6,21 @@ import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Obstructions uniformes de Kanold–Fermat (`T13a` Passe 2)
+# Kanold–Fermat Uniform Obstructions (`T13a` Pass 2)
 
-Démontre intégralement en Lean 4 (**100 % sur `ℕ` / `ℤ` / `ZMod`**, zéro `ℝ`, zéro `sorry`,
-zéro `axiom`, zéro `native_decide`, zéro `instance` globale) :
+Proves completely in Lean 4 (**100% over `ℕ` / `ℤ` / `ZMod`**, zero `ℝ`, zero `sorry`,
+zero `axiom`, zero `native_decide`, zero global `instance`):
 
-- **Bloc 0** : Moteur Pocklington (`powModFuelK6 40`) certifiant `1806113`, `52009301` et
-  `211677855071` sans `IMP-14`, lemme modulaire `prime_dvd_sigma_ten_of_powMod_kue` et
-  auxiliaires `_kue` ;
-- **Bloc 1** : Théorèmes maîtres de Kanold–Fermat (`not_prime_dvd_sigma_of_coprime_pred`,
+- **Block 0**: Pocklington engine (`powModFuelK6 40`) certifying `1806113`, `52009301`, and
+  `211677855071` without `IMP-14`, modular lemma `prime_dvd_sigma_ten_of_powMod_kue`, and
+  `_kue` helpers;
+- **Block 1**: Master Kanold–Fermat theorems (`not_prime_dvd_sigma_of_coprime_pred`,
   `dvd_n_of_all_two_mul_e_add_one_eq_prime_pow`,
-  `mem_m_primeFactors_of_all_two_mul_e_add_one_eq_prime_pow_of_mod_four_eq_three`) et séparation
-  explicite `P.p ≠ ℓ` pour `ℓ ∈ {5, 17, 29}` ;
-- **Bloc 2** : Conséquences uniformes pour `e_q ∈ {6, 8, 9, 10, 11, 12, 14, 15}` ;
-- **Bloc 3** : Contradiction complète `no_odd_perfect_all_m_factorization_eq_five` (`M^{10}`) ;
-- **Bloc 4** : Filtre anti-*spoof* `descartesSpoof_kanold_uniform_exponents_filter`.
+  `mem_m_primeFactors_of_all_two_mul_e_add_one_eq_prime_pow_of_mod_four_eq_three`) and explicit
+  separation `P.p ≠ ℓ` for `ℓ ∈ {5, 17, 29}`;
+- **Block 2**: Uniform-exponent consequences for `e_q ∈ {6, 8, 9, 10, 11, 12, 14, 15}`;
+- **Block 3**: Complete contradiction `no_odd_perfect_all_m_factorization_eq_five` (`M^{10}`);
+- **Block 4**: Anti-spoof filter `descartesSpoof_kanold_uniform_exponents_filter`.
 -/
 
 public section
@@ -30,7 +30,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Polynomial
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_kue`) & moteur Pocklington -/
+/-! ### Block 0 — Private helpers (`_kue`) & Pocklington engine -/
 
 private lemma coprime_list_prod_kue {q : ℕ} :
     ∀ {L : List ℕ}, (∀ r ∈ L, Nat.Coprime q r) → Nat.Coprime q L.prod
@@ -340,7 +340,7 @@ private theorem card_ge_of_list_subset_kue {S : Finset ℕ} {L : List ℕ} {k : 
   rw [← hlen, ← List.toFinset_card_of_nodup hnd]
   exact Finset.card_le_card hsub'
 
-/-! ### Bloc 1 — Théorèmes maîtres de Kanold–Fermat & séparation `P.p ≠ ℓ` -/
+/-! ### Block 1 — Master Kanold–Fermat theorems & separation `P.p ≠ ℓ` -/
 
 private lemma int_prime_dvd_finset_prod_exists_kue {ι : Type*} (s : Finset ι) (f : ι → ℤ)
     {r : ℕ} (hr : r.Prime) (hdvd : (r : ℤ) ∣ ∏ i ∈ s, f i) : ∃ i ∈ s, (r : ℤ) ∣ f i := by
@@ -355,8 +355,8 @@ private lemma int_prime_dvd_finset_prod_exists_kue {ι : Type*} (s : Finset ι) 
     · obtain ⟨i, hi, hri⟩ := ih h2
       exact ⟨i, Finset.mem_insert_of_mem hi, hri⟩
 
-/-- **[Bloc 1 — Lemme général de non-divisibilité Fermat / `ZMod`]** :
-Si `s` et `q` sont premiers, `¬ s ∣ 2 * e + 1` et `Nat.Coprime (2 * e + 1) (s - 1)`, alors
+/-- **[Block 1 — General Fermat / `ZMod` non-divisibility lemma]**:
+If `s` and `q` are prime, `¬ s ∣ 2 * e + 1`, and `Nat.Coprime (2 * e + 1) (s - 1)`, then
 `¬ s ∣ σ 1 (q ^ (2 * e))`. -/
 theorem not_prime_dvd_sigma_of_coprime_pred {s q e : ℕ}
     (hs : s.Prime) (hq : q.Prime)
@@ -418,9 +418,9 @@ private lemma not_five_dvd_sigma_of_not_five_dvd_kue {q e : ℕ} (hq : q.Prime)
   not_prime_dvd_sigma_of_coprime_pred (by norm_num : Nat.Prime 5) hq hndvd
     (((Nat.odd_iff.mpr (by omega) : Odd (2 * e + 1)).coprime_two_right).pow_right 2)
 
-/-- **[Bloc 1 — Théorème maître de Kanold–Fermat]** :
-Si `ℓ ≠ 2` est premier et si pour tout facteur premier `q ∣ P.m`, `2 * P.m.factorization q + 1`
-est une puissance non triviale `ℓ ^ w` (`1 ≤ w`), alors `ℓ ∣ n`. -/
+/-- **[Block 1 — Master Kanold–Fermat theorem]**:
+If `ℓ ≠ 2` is prime and, for every prime factor `q ∣ P.m`, `2 * P.m.factorization q + 1`
+is a nontrivial power `ℓ ^ w` (`1 ≤ w`), then `ℓ ∣ n`. -/
 theorem dvd_n_of_all_two_mul_e_add_one_eq_prime_pow
     (n ℓ : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hℓ : ℓ.Prime) (hℓ_ne2 : ℓ ≠ 2)
@@ -496,8 +496,8 @@ theorem dvd_n_of_all_two_mul_e_add_one_eq_prime_pow
     conv_rhs => rw [P.hn_eq]
     exact dvd_mul_of_dvd_right (dvd_pow hr_dvd_m (by decide)) _
 
-/-- **[Bloc 1 — Corollaire maître `ℓ % 4 = 3`]** :
-Sous les hypothèses du théorème maître, si de plus `ℓ % 4 = 3`, alors `ℓ ∈ P.m.primeFactors`. -/
+/-- **[Block 1 — Master corollary `ℓ % 4 = 3`]**:
+Under the hypotheses of the master theorem, if in addition `ℓ % 4 = 3`, then `ℓ ∈ P.m.primeFactors`. -/
 theorem mem_m_primeFactors_of_all_two_mul_e_add_one_eq_prime_pow_of_mod_four_eq_three
     (n ℓ : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hℓ : ℓ.Prime) (hℓ4 : ℓ % 4 = 3)
@@ -572,9 +572,9 @@ private lemma ten_dvd_of_twenty_nine_pow_mod_25_kue {k : ℕ} (hk : 29 ^ k % 25 
   · rw [hr] at hk; omega
   · rw [hr] at hk; omega
 
-/-- **[Bloc 1 — Séparation `P.p ≠ 5`]** :
-Si `2 * e_q + 1 = 5 ^ w_q` (`w_q ≥ 1`) pour tout `q ∈ P.m.primeFactors`, alors `5 ∣ n`,
-`5 ∈ P.m.primeFactors` et `P.p ≠ 5`. -/
+/-- **[Block 1 — Separation `P.p ≠ 5`]**:
+If `2 * e_q + 1 = 5 ^ w_q` (`w_q ≥ 1`) for all `q ∈ P.m.primeFactors`, then `5 ∣ n`,
+`5 ∈ P.m.primeFactors`, and `P.p ≠ 5`. -/
 theorem mem_m_primeFactors_of_all_two_mul_e_add_one_eq_five_pow
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, ∃ w : ℕ, 1 ≤ w ∧ 2 * P.m.factorization q + 1 = 5 ^ w) :
@@ -643,9 +643,9 @@ theorem mem_m_primeFactors_of_all_two_mul_e_add_one_eq_five_pow
       (dvd_mul_of_dvd_right h5_dvd 2)).resolve_left hp_ne5.symm
   exact ⟨h5_dvd, h5_mem, hp_ne5⟩
 
-/-- **[Bloc 1 — Séparation `P.p ≠ 17`]** :
-Si `2 * e_q + 1 = 17 ^ w_q` (`w_q ≥ 1`) pour tout `q ∈ P.m.primeFactors`, alors `17 ∣ n`,
-`17 ∈ P.m.primeFactors` et `P.p ≠ 17`. -/
+/-- **[Block 1 — Separation `P.p ≠ 17`]**:
+If `2 * e_q + 1 = 17 ^ w_q` (`w_q ≥ 1`) for all `q ∈ P.m.primeFactors`, then `17 ∣ n`,
+`17 ∈ P.m.primeFactors`, and `P.p ≠ 17`. -/
 theorem mem_m_primeFactors_of_all_two_mul_e_add_one_eq_seventeen_pow
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, ∃ w : ℕ, 1 ≤ w ∧ 2 * P.m.factorization q + 1 = 17 ^ w) :
@@ -760,9 +760,9 @@ theorem mem_m_primeFactors_of_all_two_mul_e_add_one_eq_seventeen_pow
       (dvd_mul_of_dvd_right h17_dvd 2)).resolve_left hp_ne17.symm
   exact ⟨h17_dvd, h17_mem, hp_ne17⟩
 
-/-- **[Bloc 1 — Séparation `P.p ≠ 29`]** :
-Si `2 * e_q + 1 = 29 ^ w_q` (`w_q ≥ 1`) pour tout `q ∈ P.m.primeFactors`, alors `29 ∣ n`,
-`29 ∈ P.m.primeFactors` et `P.p ≠ 29`. -/
+/-- **[Block 1 — Separation `P.p ≠ 29`]**:
+If `2 * e_q + 1 = 29 ^ w_q` (`w_q ≥ 1`) for all `q ∈ P.m.primeFactors`, then `29 ∣ n`,
+`29 ∈ P.m.primeFactors`, and `P.p ≠ 29`. -/
 theorem mem_m_primeFactors_of_all_two_mul_e_add_one_eq_twenty_nine_pow
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, ∃ w : ℕ, 1 ≤ w ∧ 2 * P.m.factorization q + 1 = 29 ^ w) :
@@ -876,14 +876,14 @@ theorem mem_m_primeFactors_of_all_two_mul_e_add_one_eq_twenty_nine_pow
       (dvd_mul_of_dvd_right h29_dvd 2)).resolve_left hp_ne29.symm
   exact ⟨h29_dvd, h29_mem, hp_ne29⟩
 
-/-! ### Bloc 2 — Conséquences uniformes pour `e_q ∈ {6, 8, 9, 10, 11, 12, 14, 15}` -/
+/-! ### Block 2 — Uniform-exponent consequences for `e_q ∈ {6, 8, 9, 10, 11, 12, 14, 15}` -/
 
 private lemma dvd_n_of_mem_m_primeFactors_kue {n q : ℕ} (P : OddPerfectParams n)
     (hq : q ∈ P.m.primeFactors) : q ∣ n := by
   conv_rhs => rw [P.hn_eq]
   exact dvd_mul_of_dvd_right (dvd_pow (Nat.dvd_of_mem_primeFactors hq) (by decide)) _
 
-/-- **[Bloc 2 — `e_q = 6`]** : Si `∀ q ∈ P.m.primeFactors, P.m.factorization q = 6`, alors
+/-- **[Block 2 — `e_q = 6`]**: If `∀ q ∈ P.m.primeFactors, P.m.factorization q = 6`, then
 `13 ∣ n`. -/
 theorem thirteen_dvd_of_all_m_factorization_eq_six
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -891,8 +891,8 @@ theorem thirteen_dvd_of_all_m_factorization_eq_six
   dvd_n_of_all_two_mul_e_add_one_eq_prime_pow n 13 hodd hperf P (by norm_num) (by decide)
     fun q hq ↦ ⟨1, le_refl 1, by rw [hm q hq]; norm_num⟩
 
-/-- **[Bloc 2 — `e_q = 8`]** : Si `∀ q ∈ P.m.primeFactors, P.m.factorization q = 8`, alors
-`17 ∣ n`, `17 ∈ P.m.primeFactors` et `P.p ≠ 17`. -/
+/-- **[Block 2 — `e_q = 8`]**: If `∀ q ∈ P.m.primeFactors, P.m.factorization q = 8`, then
+`17 ∣ n`, `17 ∈ P.m.primeFactors`, and `P.p ≠ 17`. -/
 theorem seventeen_mem_m_of_all_m_factorization_eq_eight
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 8) :
@@ -900,8 +900,8 @@ theorem seventeen_mem_m_of_all_m_factorization_eq_eight
   mem_m_primeFactors_of_all_two_mul_e_add_one_eq_seventeen_pow n hodd hperf P
     fun q hq ↦ ⟨1, le_refl 1, by rw [hm q hq]; norm_num⟩
 
-/-- **[Bloc 2 — `e_q = 9`]** : Si `∀ q ∈ P.m.primeFactors, P.m.factorization q = 9`, alors
-`19 ∣ n` et `19 ∈ P.m.primeFactors`. -/
+/-- **[Block 2 — `e_q = 9`]**: If `∀ q ∈ P.m.primeFactors, P.m.factorization q = 9`, then
+`19 ∣ n` and `19 ∈ P.m.primeFactors`. -/
 theorem nineteen_mem_m_of_all_m_factorization_eq_nine
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 9) :
@@ -911,8 +911,8 @@ theorem nineteen_mem_m_of_all_m_factorization_eq_nine
       n 19 hodd hperf P (by norm_num) (by decide) fun q hq ↦ ⟨1, le_refl 1, by rw [hm q hq]; norm_num⟩
   exact ⟨dvd_n_of_mem_m_primeFactors_kue P h19, h19⟩
 
-/-- **[Bloc 2 — `e_q = 10`]** : Si `∀ q ∈ P.m.primeFactors, P.m.factorization q = 10`, alors
-`3 ∣ n`, `3 ∈ P.m.primeFactors` et `3 ^ 20 ∣ n`. -/
+/-- **[Block 2 — `e_q = 10`]**: If `∀ q ∈ P.m.primeFactors, P.m.factorization q = 10`, then
+`3 ∣ n`, `3 ∈ P.m.primeFactors`, and `3 ^ 20 ∣ n`. -/
 theorem three_mem_m_pow_twenty_dvd_of_all_m_factorization_eq_ten
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 10) :
@@ -931,8 +931,8 @@ theorem three_mem_m_pow_twenty_dvd_of_all_m_factorization_eq_ten
     exact dvd_mul_of_dvd_right h320_m2 _
   exact ⟨dvd_n_of_mem_m_primeFactors_kue P h3_mem, h3_mem, h320_n⟩
 
-/-- **[Bloc 2 — `e_q = 11`]** : Si `∀ q ∈ P.m.primeFactors, P.m.factorization q = 11`, alors
-`23 ∣ n` et `23 ∈ P.m.primeFactors`. -/
+/-- **[Block 2 — `e_q = 11`]**: If `∀ q ∈ P.m.primeFactors, P.m.factorization q = 11`, then
+`23 ∣ n` and `23 ∈ P.m.primeFactors`. -/
 theorem twenty_three_mem_m_of_all_m_factorization_eq_eleven
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 11) :
@@ -942,8 +942,8 @@ theorem twenty_three_mem_m_of_all_m_factorization_eq_eleven
       n 23 hodd hperf P (by norm_num) (by decide) fun q hq ↦ ⟨1, le_refl 1, by rw [hm q hq]; norm_num⟩
   exact ⟨dvd_n_of_mem_m_primeFactors_kue P h23, h23⟩
 
-/-- **[Bloc 2 — `e_q = 12`]** : Si `∀ q ∈ P.m.primeFactors, P.m.factorization q = 12`, alors
-`5 ∣ n`, `5 ∈ P.m.primeFactors` et `P.p ≠ 5`. -/
+/-- **[Block 2 — `e_q = 12`]**: If `∀ q ∈ P.m.primeFactors, P.m.factorization q = 12`, then
+`5 ∣ n`, `5 ∈ P.m.primeFactors`, and `P.p ≠ 5`. -/
 theorem five_mem_m_of_all_m_factorization_eq_twelve
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 12) :
@@ -951,8 +951,8 @@ theorem five_mem_m_of_all_m_factorization_eq_twelve
   mem_m_primeFactors_of_all_two_mul_e_add_one_eq_five_pow n hodd hperf P
     fun q hq ↦ ⟨2, by decide, by rw [hm q hq]; norm_num⟩
 
-/-- **[Bloc 2 — `e_q = 14`]** : Si `∀ q ∈ P.m.primeFactors, P.m.factorization q = 14`, alors
-`29 ∣ n`, `29 ∈ P.m.primeFactors` et `P.p ≠ 29`. -/
+/-- **[Block 2 — `e_q = 14`]**: If `∀ q ∈ P.m.primeFactors, P.m.factorization q = 14`, then
+`29 ∣ n`, `29 ∈ P.m.primeFactors`, and `P.p ≠ 29`. -/
 theorem twenty_nine_mem_m_of_all_m_factorization_eq_fourteen
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 14) :
@@ -960,8 +960,8 @@ theorem twenty_nine_mem_m_of_all_m_factorization_eq_fourteen
   mem_m_primeFactors_of_all_two_mul_e_add_one_eq_twenty_nine_pow n hodd hperf P
     fun q hq ↦ ⟨1, le_refl 1, by rw [hm q hq]; norm_num⟩
 
-/-- **[Bloc 2 — `e_q = 15`]** : Si `∀ q ∈ P.m.primeFactors, P.m.factorization q = 15`, alors
-`31 ∣ n` et `31 ∈ P.m.primeFactors`. -/
+/-- **[Block 2 — `e_q = 15`]**: If `∀ q ∈ P.m.primeFactors, P.m.factorization q = 15`, then
+`31 ∣ n` and `31 ∈ P.m.primeFactors`. -/
 theorem thirty_one_mem_m_of_all_m_factorization_eq_fifteen
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 15) :
@@ -971,7 +971,7 @@ theorem thirty_one_mem_m_of_all_m_factorization_eq_fifteen
       n 31 hodd hperf P (by norm_num) (by decide) fun q hq ↦ ⟨1, le_refl 1, by rw [hm q hq]; norm_num⟩
   exact ⟨dvd_n_of_mem_m_primeFactors_kue P h31, h31⟩
 
-/-! ### Bloc 3 — Contradiction complète pour `e_q = 5` (`M^{10}`) -/
+/-! ### Block 3 — Complete contradiction for `e_q = 5` (`M^{10}`) -/
 
 private lemma sigma_m_sq_ne_zero_kue {n : ℕ} (P : OddPerfectParams n) : σ 1 (P.m ^ 2) ≠ 0 := by
   rw [P.hsigma_m]
@@ -1237,8 +1237,8 @@ private lemma e5_branch2_contra_kue {n : ℕ} (hperf : Nat.Perfect n) (P : OddPe
     · exact h5479_S
   omega
 
-/-- **[Bloc 3 — Contradiction complète pour `e_q = 5` (`M^{10}`)]** :
-Aucun nombre parfait impair ne vérifie `P.m.factorization q = 5` pour tout facteur premier
+/-- **[Block 3 — Complete contradiction for `e_q = 5` (`M^{10}`)]**:
+No odd perfect number satisfies `P.m.factorization q = 5` for every prime factor
 `q ∈ P.m.primeFactors`. -/
 theorem no_odd_perfect_all_m_factorization_eq_five
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1276,13 +1276,13 @@ theorem no_odd_perfect_all_m_factorization_eq_five
   · exact e5_branch2_contra_kue hperf P hm5 h11_mem hp15797.symm
   · exact e5_branch1_contra_kue hperf P hm5 h11_mem h15797_S h1806113_or
 
-/-! ### Bloc 4 — Filtre anti-*spoof* -/
+/-! ### Block 4 — Anti-spoof filter -/
 
-/-- **[Bloc 4 — Filtre anti-*spoof* sur `descartesSpoof`]** :
-Le *spoof* de Descartes `198585576189 = 3² · 7² · 11² · 13² · 19² · 61¹` viole la perfection,
-la primalité de `22021`, et la divisibilité par `5, 17, 23, 29, 31` tout en exhibant ses exposants
-pairs (`= 2`), et vérifie les certificats Pocklington `1806113` et `211677855071 ≡ 3 (mod 4)` de
-`σ(11^10) = 15797 * 1806113`. -/
+/-- **[Block 4 — Anti-spoof filter on `descartesSpoof`]**:
+Descartes' spoof `198585576189 = 3² · 7² · 11² · 13² · 19² · 61¹` violates perfection,
+the primality of `22021`, and divisibility by `5, 17, 23, 29, 31` while exhibiting its even
+exponents (`= 2`), and verifies the Pocklington certificates `1806113` and `211677855071 ≡ 3 (mod 4)`
+for `σ(11^10) = 15797 * 1806113`. -/
 theorem descartesSpoof_kanold_uniform_exponents_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     ¬ Nat.Perfect (spoofValue descartesSpoof).natAbs ∧

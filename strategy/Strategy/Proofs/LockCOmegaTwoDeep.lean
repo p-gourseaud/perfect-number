@@ -9,39 +9,39 @@ import Mathlib.NumberTheory.Multiplicity
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Verrou C profond (`α = 1`, strate `ω(d) = 2`) — Collapse, kills S3/S4, survivants S1/S2 & *abc* (`T8`)
+# Deep Lock C (`α = 1`, stratum `ω(d) = 2`) — Collapse, S3/S4 elimination, S1/S2 survivors & *abc* (`T8`)
 
-Formalisation intégrale en Lean 4 (`0` trou, `0` primitive non standard, `0` instance) :
+Complete formalization in Lean 4 (`0` gaps, `0` non-standard primitives, `0` instances):
 
-## Auxiliaires privés (`_lc2`)
-- Positivité/parité (`m_pos_lc2`, `index_pos_lc2`, `index_odd_lc2`, `v_odd_lc2`, `s_pos_lc2`,
-  `u_pos_lc2`, `v_pos_lc2`) ;
-- `not_dvd_pow_add_one_of_eq_sigma_even_lc2` (`Int.ModEq`, zéro import `ZMod`) ;
-- `prime_of_sigma_prime_pow_prime_lc2` ;
-- `a2_eq_two_mul_e0_lc2` ;
+## Private helpers (`_lc2`)
+- Positivity/parity (`m_pos_lc2`, `index_pos_lc2`, `index_odd_lc2`, `v_odd_lc2`, `s_pos_lc2`,
+  `u_pos_lc2`, `v_pos_lc2`);
+- `not_dvd_pow_add_one_of_eq_sigma_even_lc2` (`Int.ModEq`, zero `ZMod` imports);
+- `prime_of_sigma_prime_pow_prime_lc2`;
+- `a2_eq_two_mul_e0_lc2`;
 - `omega_n_eq_three_add_omega_v_lc2`, `card_v_primes_sigma_eq_q1_pow_lc2`,
-  `sigma_even_strictMono_base_lc2`, `odd_primes_le_88_card_lc2` ;
+  `sigma_even_strictMono_base_lc2`, `odd_primes_le_88_card_lc2`;
 - `three_lt_K_one_twentyfourth_lc2`, `two_mul_add_one_le_seven_mul_pow_two_lc2`,
   `exists_effective_abc_of_abc_lc2`.
 
-## Bloc 1 — LTE exact & effondrement structurel de `α = 1 ∧ ω(d) = 2`
-- `factorization_sigma_prime_pow_eq_of_mod_one` ;
+## Block 1 — Exact LTE & structural collapse of `α = 1 ∧ ω(d) = 2`
+- `factorization_sigma_prime_pow_eq_of_mod_one`;
 - `alpha_one_omega_two_generator_collapse`.
 
-## Bloc 2 — Élimination inconditionnelle S3/S4 & survivants hyper-rigides S1/S2
-- `alpha_one_omega_two_kill_s3_s4` ;
-- `alpha_one_omega_two_survivor_s1_structure` ;
+## Block 2 — Unconditional S3/S4 elimination & hyper-rigid S1/S2 survivors
+- `alpha_one_omega_two_kill_s3_s4`;
+- `alpha_one_omega_two_survivor_s1_structure`;
 - `alpha_one_omega_two_survivor_s2_structure`.
 
-## Bloc 3 — *abc* à `ε = 1 / 24`, `IsLockCOmegaTwoSurvivorS1S2` & dichotomie `rad(d) < M₀ ^ 9`
-- `IsLockCOmegaTwoSurvivorS1S2` (`@[expose]`) ;
-- `nagell_ljunggren_sigma_abc_bound` ;
-- `omega_two_branch2b_ge_three_abc_bound` ;
+## Block 3 — *abc* at `ε = 1 / 24`, `IsLockCOmegaTwoSurvivorS1S2` & dichotomy `rad(d) < M₀ ^ 9`
+- `IsLockCOmegaTwoSurvivorS1S2` (`@[expose]`);
+- `nagell_ljunggren_sigma_abc_bound`;
+- `omega_two_branch2b_ge_three_abc_bound`;
 - `alpha_one_omega_two_radical_bound_or_s1_s2`.
 
-## Bloc 4 — Finitude 4-variantes, réduction anti-`IMP-12` & filtre anti-*spoof*
-- `alpha_one_omega_two_non_s1_s2_finite_of_abc` ;
-- `no_odd_perfect_of_effective_abc_and_lock_c_omega2_deep` ;
+## Block 4 — 4-variant finiteness, anti-`IMP-12` reduction & anti-*spoof* filter
+- `alpha_one_omega_two_non_s1_s2_finite_of_abc`;
+- `no_odd_perfect_of_effective_abc_and_lock_c_omega2_deep`;
 - `descartesSpoof_lock_c_omega_two_deep_filter`.
 -/
 
@@ -52,7 +52,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Auxiliaires privés (`_lc2`) -/
+/-! ### Private helpers (`_lc2`) -/
 
 private theorem m_pos_lc2 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -454,10 +454,10 @@ private theorem pair_eq_of_lt_lc2 {a b c d : ℕ} (hab : a < b) (hcd : c < d)
   simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb hc
   omega
 
-/-! ### Bloc 1 — LTE exact & effondrement structurel de `α = 1 ∧ ω(d) = 2` -/
+/-! ### Block 1 — Exact LTE & structural collapse of `α = 1 ∧ ω(d) = 2` -/
 
-/-- **[Bloc 1 — Thm 1]** Lifting The Exponent (LTE) exact sur `σ 1 (q ^ (m - 1))` :
-si `p` est premier impair, `q` est premier avec `p ∣ q - 1` et `1 ≤ m`, alors
+/-- **[Block 1 — Thm 1]** Exact Lifting The Exponent (LTE) lemma for `σ 1 (q ^ (m - 1))`:
+if `p` is an odd prime, `q` is prime with `p ∣ q - 1`, and `1 ≤ m`, then
 `v_p(σ 1 (q ^ (m - 1))) = v_p(m)`. -/
 theorem factorization_sigma_prime_pow_eq_of_mod_one
     {p q m : ℕ} (hp : p.Prime) (hp_odd : Odd p) (hq : q.Prime)
@@ -485,11 +485,11 @@ theorem factorization_sigma_prime_pow_eq_of_mod_one
       (sigma_prime_pow_pos_lc2 hq (m - 1)).ne', add_apply]
   omega
 
-/-- **[Bloc 1 — Thm 2]** Effondrement structurel complet de la strate `P.α = 1 ∧ omega P.index = 2` :
-- caractérisation des deux cas `q₀ = q₁` et `q₀ = q₂` ;
-- sous `q₀ = q₂` : `g = q₁ ^ b`, `σ 1 (q₁ ^ (2 * e₁)) = q₂ ^ c₁` avec `Odd c₁` (fermant le piège `c₁ = 2`) ;
-- lemme universel `c₁ = 1` : `(2 * e₁ + 1).Prime`, `13 ≤ q₀`, `q₁ ∣ q₀ - 1`, `g ∣ 2 * e₀ + 1`,
-  `¬ (q₀ ∣ g + 1)`, `¬ (q₀ ∣ P.s)`, `¬ (q₀ ∣ P.v)`, `P.s ∈ {1, q₁}`, `a₂ = 2 * e₀` et
+/-- **[Block 1 — Thm 2]** Complete structural collapse of the stratum `P.α = 1 ∧ omega P.index = 2`:
+- characterization of the two cases `q₀ = q₁` and `q₀ = q₂`;
+- under `q₀ = q₂`: `g = q₁ ^ b`, `σ 1 (q₁ ^ (2 * e₁)) = q₂ ^ c₁` with `Odd c₁` (closing the `c₁ = 2` trap);
+- universal `c₁ = 1` lemma: `(2 * e₁ + 1).Prime`, `13 ≤ q₀`, `q₁ ∣ q₀ - 1`, `g ∣ 2 * e₀ + 1`,
+  `¬ (q₀ ∣ g + 1)`, `¬ (q₀ ∣ P.s)`, `¬ (q₀ ∣ P.v)`, `P.s ∈ {1, q₁}`, `a₂ = 2 * e₀`, and
   `Nat.Coprime (g * (q₀ - 1) - 1) (q₀ ^ (2 * e₀ + 1))`. -/
 theorem alpha_one_omega_two_generator_collapse
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -690,10 +690,10 @@ theorem alpha_one_omega_two_generator_collapse
   exact ⟨q₁, q₂, q₀, hq₁_prime, hq₂_prime, hq₁_odd, hq₂_odd, hq₁_lt_q₂, hpf_d, hrad_d,
     hq₀_mem, hp_dvd, hq₀_cases, hq₀_eq1_t, hq₀_eq2_imp⟩
 
-/-! ### Bloc 2 — Élimination inconditionnelle S3/S4 & survivants hyper-rigides S1/S2 -/
+/-! ### Block 2 — Unconditional S3/S4 elimination & hyper-rigid S1/S2 survivors -/
 
-/-- **[Bloc 2 — Thm 3]** Élimination inconditionnelle des cas `S3` (`g = 3, e₀ = 1`) et `S4`
-(`g = 5, e₀ = 2`), et réduction à `g = 1 ∧ P.s = 1` dès que `c₁ = 1` et `e₀ ≤ 2`. -/
+/-- **[Block 2 — Thm 3]** Unconditional elimination of cases `S3` (`g = 3, e₀ = 1`) and `S4`
+(`g = 5, e₀ = 2`), and reduction to `g = 1 ∧ P.s = 1` whenever `c₁ = 1` and `e₀ ≤ 2`. -/
 theorem alpha_one_omega_two_kill_s3_s4
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hω2 : omega P.index = 2)
@@ -940,10 +940,10 @@ theorem alpha_one_omega_two_kill_s3_s4
           exact hno (P.v % 81) (Nat.mod_lt P.v (by decide)) hv_mod81
   exact ⟨hg1, hs1, he₀_cases⟩
 
-/-- **[Bloc 2 — Thm 4]** Structure hyper-rigide du survivant `S1` (`g = 1, e₀ = 1`) :
+/-- **[Block 2 — Thm 4]** Hyper-rigid structure of survivor `S1` (`g = 1, e₀ = 1`):
 `P.s = 1`, `3, 5, 7 ∤ n`, `27 ≤ omega n`, `24 ≤ omega P.v`, `q₀ % 16 = 15`, `q₀ % 3 = 2`,
 `q₁ % 12 = 1`, `13 ≤ q₁`, `(2 * e₁ + 1).Prime`, `(2 * e₁ + 1) % 12 = 11`, `47 ≤ 2 * e₁ + 1`,
-`13 ^ 46 < q₀`, `13 ^ 92 < P.p`, et dichotomie `c_r ≥ 3` vs `11 ^ 88 < q₁ ∧ 11 ^ 4048 < q₀`. -/
+`13 ^ 46 < q₀`, `13 ^ 92 < P.p`, and dichotomy `c_r ≥ 3` vs. `11 ^ 88 < q₁ ∧ 11 ^ 4048 < q₀`. -/
 theorem alpha_one_omega_two_survivor_s1_structure
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hω2 : omega P.index = 2)
@@ -1277,9 +1277,9 @@ theorem alpha_one_omega_two_survivor_s1_structure
     hωn27, hωv24, hq₀_mod16, hq₀_mod3, hq₁_mod12, hq₁_ge13, h2e1_prime, h2e1_mod12,
     h47, he₁_ge23, hq₀_gt, hp_gt, hdich⟩
 
-/-- **[Bloc 2 — Thm 5]** Structure hyper-rigide du survivant `S2` (`g = 1, e₀ = 2`) :
+/-- **[Block 2 — Thm 5]** Hyper-rigid structure of survivor `S2` (`g = 1, e₀ = 2`):
 `P.s = 1`, `q₀ % 8 = 7`, `q₀ % 5 ≠ 1`, `q₁ % 4 = 1`, `13 ≤ q₁`, `(2 * e₁ + 1).Prime`, `Odd e₁`,
-`5, 7, 11 ∤ n`, `13 ∤ P.v`, `6 ≤ omega n`, `3 ≤ omega P.v`, et disjonction `¬ (3 ∣ n)` vs `3 ∣ P.v`. -/
+`5, 7, 11 ∤ n`, `13 ∤ P.v`, `6 ≤ omega n`, `3 ≤ omega P.v`, and disjunction `¬ (3 ∣ n)` vs. `3 ∣ P.v`. -/
 theorem alpha_one_omega_two_survivor_s2_structure
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hω2 : omega P.index = 2)
@@ -1522,7 +1522,7 @@ theorem alpha_one_omega_two_survivor_s2_structure
     hq₁_ge13, h2e1_prime, he₁_odd, h5_ndvd_n, h7_ndvd_n, h11_ndvd_n, h13_ndvd_v,
     hωn6, hωv3, h3_branch⟩
 
-/-! ### Bloc 3 — *abc* à `ε = 1 / 24`, `IsLockCOmegaTwoSurvivorS1S2` & dichotomie `rad(d) < M₀ ^ 9` -/
+/-! ### Block 3 — *abc* at `ε = 1 / 24`, `IsLockCOmegaTwoSurvivorS1S2` & dichotomy `rad(d) < M₀ ^ 9` -/
 
 private theorem three_lt_K_one_twentyfourth_lc2 (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) : (3 : ℝ) < K (1 / 24) := by
@@ -1593,9 +1593,9 @@ private theorem two_mul_add_one_le_seven_mul_pow_two_lc2 (e : ℕ) (he : 3 ≤ e
       rw [show k + 1 - 3 = k - 3 + 1 by omega, pow_succ']
     omega
 
-/-- Survivants hyper-rigides `S1` (`e₀ = 1`) et `S2` (`e₀ = 2`) du Verrou C profond `ω(d) = 2` :
-`P.index.primeFactors = {q₁, q₀}`, `q₁ < q₀`, `q₀` est le générateur d'Euler, `σ(q₁^(2e₁)) = q₀`,
-`g = 1`, `P.s = 1`, et `e₀ ∈ {1, 2}`. -/
+/-- Hyper-rigid survivors `S1` (`e₀ = 1`) and `S2` (`e₀ = 2`) of deep Lock C `ω(d) = 2`:
+`P.index.primeFactors = {q₁, q₀}`, `q₁ < q₀`, `q₀` is the Euler generator, `σ(q₁^(2e₁)) = q₀`,
+`g = 1`, `P.s = 1`, and `e₀ ∈ {1, 2}`. -/
 @[expose] def IsLockCOmegaTwoSurvivorS1S2 {n : ℕ} (P : OddPerfectParams n) : Prop :=
   ∃ q₁ q₀ : ℕ,
     P.index.primeFactors = {q₁, q₀} ∧ q₁ < q₀ ∧
@@ -1604,9 +1604,9 @@ private theorem two_mul_add_one_le_seven_mul_pow_two_lc2 (e : ℕ) (he : 3 ≤ e
     eulerGeneratorCofactor P q₀ = 1 ∧ P.s = 1 ∧
     (P.m.factorization q₀ = 1 ∨ P.m.factorization q₀ = 2)
 
-/-- **[Bloc 3 — Thm 6]** Borne *abc* 3-termes de Nagell–Ljunggren (`ε = 1 / 24`, Branches 1 & 2a) :
-si `q, r ≥ 3` sont premiers, `1 ≤ e`, `3 ≤ c` et `σ 1 (q ^ (2 * e)) = r ^ c`, alors
-`(q ^ (2 * e + 1)) ^ 2 < K (1 / 24) ^ 27` et `q * r < K (1 / 24) ^ 9`. -/
+/-- **[Block 3 — Thm 6]** Nagell–Ljunggren 3-term *abc* bound (`ε = 1 / 24`, Branches 1 & 2a):
+if `q, r ≥ 3` are primes, `1 ≤ e`, `3 ≤ c`, and `σ 1 (q ^ (2 * e)) = r ^ c`, then
+`(q ^ (2 * e + 1)) ^ 2 < K (1 / 24) ^ 27` and `q * r < K (1 / 24) ^ 9`. -/
 theorem nagell_ljunggren_sigma_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q r e c : ℕ} (hq : q.Prime) (hq3 : 3 ≤ q) (hr : r.Prime) (hr3 : 3 ≤ r)
     (he : 1 ≤ e) (hc : 3 ≤ c) (hσ : σ 1 (q ^ (2 * e)) = r ^ c) :
@@ -1714,9 +1714,9 @@ theorem nagell_ljunggren_sigma_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCC
     lt_of_pow_lt_pow_left₀ 3 (pow_nonneg hK_pos.le 9) hqr_cube
   exact ⟨hpart1, hpart2⟩
 
-/-- **[Bloc 3 — Thm 7]** Borne *abc* 3-termes unifiée de Branche 2b (`q₀ = q₂`, `c₁ = 1`, `3 ≤ e₀`,
-couvrant simultanément `g = 1` et `1 < g` via le Modèle 1) :
-`q₀ ^ 18 < K (1 / 24) ^ 24 * 7 ^ 25` et, dès `K (1 / 24) < M₀`, `radical P.index < M₀ ^ 9`. -/
+/-- **[Block 3 — Thm 7]** Unified 3-term *abc* bound for Branch 2b (`q₀ = q₂`, `c₁ = 1`, `3 ≤ e₀`,
+simultaneously covering `g = 1` and `1 < g` via Model 1):
+`q₀ ^ 18 < K (1 / 24) ^ 24 * 7 ^ 25` and, whenever `K (1 / 24) < M₀`, `radical P.index < M₀ ^ 9`. -/
 theorem omega_two_branch2b_ge_three_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hω2 : omega P.index = 2)
@@ -1946,9 +1946,9 @@ theorem omega_two_branch2b_ge_three_abc_bound (K : ℝ → ℝ) (hABC : Effectiv
     exact lt_trans h1 hq₀18_lt
   exact Nat.cast_lt.mp (lt_of_pow_lt_pow_left₀ 9 (Nat.cast_nonneg _) hrad9_lt)
 
-/-- **[Bloc 3 — Thm 8]** Dichotomie globale sur toute la strate `α = 1 ∧ ω(d) = 2` :
-sous `EffectiveABCConjectureStmt K` et `K (1 / 24) < M₀`, soit `radical P.index < M₀ ^ 9`,
-soit `P` appartient à l'un des deux survivants hyper-rigides `IsLockCOmegaTwoSurvivorS1S2 P`. -/
+/-- **[Block 3 — Thm 8]** Global dichotomy over the entire stratum `α = 1 ∧ ω(d) = 2`:
+under `EffectiveABCConjectureStmt K` and `K (1 / 24) < M₀`, either `radical P.index < M₀ ^ 9`,
+or `P` belongs to one of the two hyper-rigid survivors `IsLockCOmegaTwoSurvivorS1S2 P`. -/
 theorem alpha_one_omega_two_radical_bound_or_s1_s2 (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (M₀ : ℕ) (hM₀ : K (1 / 24) < (M₀ : ℝ))
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -2007,7 +2007,7 @@ theorem alpha_one_omega_two_radical_bound_or_s1_s2 (K : ℝ → ℝ)
       rw [← hrad] at hnl
       exact Or.inl (Nat.cast_lt.mp (lt_trans hnl hM₀_pow9))
 
-/-! ### Bloc 4 — Finitude 4-variantes, réduction anti-`IMP-12` & filtre anti-*spoof* -/
+/-! ### Block 4 — 4-variant finiteness, anti-`IMP-12` reduction & anti-*spoof* filter -/
 
 private theorem exists_effective_abc_of_abc_lc2 (hABC : ABCConjectureStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by
@@ -2016,9 +2016,9 @@ private theorem exists_effective_abc_of_abc_lc2 (hABC : ABCConjectureStmt) :
   simp only [dite_eq_left, hε]
   exact (hABC ε hε).choose_spec
 
-/-- **[Bloc 4 — Thm 9]** Borne effective et finitude sous les 4 variantes *abc* (`EffectiveABC`,
-`ABC`, `NTermABC` et `BakerExplicitABC`) de toute la strate `α = 1 ∧ ω(d) = 2` hors des deux
-survivants `{S1, S2}` (et donc en particulier de tout `1 < g` et tout `P.s ≠ 1`). -/
+/-- **[Block 4 — Thm 9]** Effective bound and finiteness under the 4 *abc* variants (`EffectiveABC`,
+`ABC`, `NTermABC`, and `BakerExplicitABC`) of the entire stratum `α = 1 ∧ ω(d) = 2` outside the two
+survivors `{S1, S2}` (and hence in particular for all `1 < g` and all `P.s ≠ 1`). -/
 theorem alpha_one_omega_two_non_s1_s2_finite_of_abc :
     (∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K →
       (∃ B : ℕ, ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
@@ -2092,10 +2092,10 @@ theorem alpha_one_omega_two_non_s1_s2_finite_of_abc :
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact ⟨(heff K hEff).1, (heff K hEff).2.1⟩
 
-/-- **[Bloc 4 — Thm 10 (Réduction globale anti-`IMP-12` pour `T8`)]** :
-sous `EffectiveABCConjectureStmt K` et une **unique** borne finie `GoalNoOddPerfectBelowStmt B`,
-réduit intégralement la strate `α = 1 ∧ ω(d) = 2` (sans aucune hypothèse `B₀, Q₁, Q, R, S, M`)
-aux seuls deux survivants hyper-rigides `S1` et `S2`. -/
+/-- **[Block 4 — Thm 10 (Global anti-`IMP-12` reduction for `T8`)]**:
+under `EffectiveABCConjectureStmt K` and a **single** finite bound `GoalNoOddPerfectBelowStmt B`,
+completely reduces the stratum `α = 1 ∧ ω(d) = 2` (without any `B₀, Q₁, Q, R, S, M` hypothesis)
+to only the two hyper-rigid survivors `S1` and `S2`. -/
 theorem no_odd_perfect_of_effective_abc_and_lock_c_omega2_deep (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
     (R S B₁ B_p B₂ M₀ B : ℕ)
@@ -2167,10 +2167,10 @@ theorem no_odd_perfect_of_effective_abc_and_lock_c_omega2_deep (K : ℝ → ℝ)
       exact hResC_omega2_s2 n hodd hperf P hα1 hp_lt hrad hω2 q₁ q₀ hpf hlt hq₀_m hp_dvd
         hc₁ hg1 hs1 he2 hq₀_mod8 hq₁_mod4 hq₁_ge13 he₁_odd h5 h7 h11 h13 hωn6 hωv3
 
-/-- **[Bloc 4 — Thm 11 (Filtre anti-*spoof*, 100 % symbolique `IMP-04`)]** :
-vérifie symboliquement sur `descartesSpoof` (`198585576189 = 22021 * 3003 ^ 2`, `d = 819`)
-et les témoins numériques des théorèmes 1–5 (`σ 1 (3 ^ 2) = 13`, `v₃(σ 1 (13 ^ 2)) = 1 = v₃(3)`,
-`σ 1 (5 ^ 2) = 31`, `σ 1 (31 ^ 4) = 5 * 190861`, et encadrement `71 ^ 2 < 5157 < 72 ^ 2`). -/
+/-- **[Block 4 — Thm 11 (Anti-*spoof* filter, 100% symbolic `IMP-04`)]**:
+symbolically verifies on `descartesSpoof` (`198585576189 = 22021 * 3003 ^ 2`, `d = 819`)
+and the numerical witnesses of Theorems 1–5 (`σ 1 (3 ^ 2) = 13`, `v₃(σ 1 (13 ^ 2)) = 1 = v₃(3)`,
+`σ 1 (5 ^ 2) = 31`, `σ 1 (31 ^ 4) = 5 * 190861`, and the bracket `71 ^ 2 < 5157 < 72 ^ 2`). -/
 theorem descartesSpoof_lock_c_omega_two_deep_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     (omega 819 = 3 ∧ omega 819 ≠ 2) ∧

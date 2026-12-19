@@ -14,12 +14,12 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Axe 4 — Socle radical (`even_perfect_radical_sq_lt_eight_mul`, `radical_m_quotient_and_alpha_ge_five_tight` & briques Hagis–McDaniel / `5/8`)
+# Track 4 — Radical foundation (`even_perfect_radical_sq_lt_eight_mul`, `radical_m_quotient_and_alpha_ge_five_tight` & Hagis–McDaniel / `5/8` building blocks)
 
-Regroupe le socle minimal réutilisé par `RadicalRegimeTight.lean` :
-1. `even_perfect_radical_sq_lt_eight_mul` (`(radical n)^2 < 8 * n` pour tout nombre parfait pair) ;
-2. `radical_m_quotient_and_alpha_ge_five_tight` (quotient `m / radical m` et `5 ≤ P.α`) ;
-3. Les 5 briques de descente cubique Hagis–McDaniel et sous-branches `H₂` / `p² ≤ m` / `2 ≤ e₀`.
+Gathers the minimal foundation reused by `RadicalRegimeTight.lean`:
+1. `even_perfect_radical_sq_lt_eight_mul` (`(radical n)^2 < 8 * n` for every even perfect number);
+2. `radical_m_quotient_and_alpha_ge_five_tight` (quotient `m / radical m` and `5 ≤ P.α`);
+3. The 5 Hagis–McDaniel cubic descent building blocks and `H₂` / `p² ≤ m` / `2 ≤ e₀` subbranches.
 -/
 
 public section
@@ -29,10 +29,10 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 1 — Borne radicale des nombres parfaits pairs -/
+/-! ### Block 1 — Radical bound for even perfect numbers -/
 
-/-- **[Bloc 3 — Théorème 2 (Borne sur le radical des nombres parfaits pairs)]** :
-Tout nombre parfait pair `n` vérifie `(radical n) ^ 2 < 8 * n`. -/
+/-- **[Block 3 — Theorem 2 (Radical bound for even perfect numbers)]**:
+Every even perfect number `n` satisfies `(radical n) ^ 2 < 8 * n`. -/
 theorem even_perfect_radical_sq_lt_eight_mul (n : ℕ) (heven : Even n) (hperf : Nat.Perfect n) :
     (radical n) ^ 2 < 8 * n := by
   have hn_pos : 0 < n := hperf.2
@@ -134,7 +134,7 @@ theorem even_perfect_radical_sq_lt_eight_mul (n : ℕ) (heven : Even n) (hperf :
     _ = 8 * (2 ^ k * m) := by rw [pow_succ']; ring
     _ = 8 * n := by rw [← hn_eq]
 
-/-! ### Bloc 2 — Quotient `m / rad(m)` et régime `5 ≤ P.α` -/
+/-! ### Block 2 — Quotient `m / rad(m)` and regime `5 ≤ P.α` -/
 
 private theorem m_pos_rrt {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -224,10 +224,10 @@ private theorem m_div_radical_properties_rrt {n : ℕ} (hodd : Odd n) (hperf : N
   exact ⟨hk_pos, hk_odd, hm_eq, hk_ge15, hfact, hk_not_prime, hk_sq⟩
 
 
-/-- **[Bloc 1 — `T1` (100 % `ℕ`)]** Minima exacts de `k = P.m / rad(P.m)` (`15`, `21` si `5 ∤ m`,
-`35` si `3 ∤ m`, `77` si `3 ∤ m ∧ 5 ∤ m`) et renforcement inconditionnel du régime `5 ≤ P.α` :
-`968877 * (radical n) ^ 2 ≤ n` (tous `5 ≤ α`), `34453125 * (radical n) ^ 2 ≤ n` (`9 ≤ α`),
-`¬ (3 ∣ n) → 9 ≤ P.α ∧ 463203125 * (radical n) ^ 2 ≤ n`, et `(radical n) ^ 8 < n ^ 5`. -/
+/-- **[Block 1 — `T1` (100% `ℕ`)]** Exact minima of `k = P.m / rad(P.m)` (`15`, `21` if `5 ∤ m`,
+`35` if `3 ∤ m`, `77` if `3 ∤ m ∧ 5 ∤ m`) and unconditional strengthening of the `5 ≤ P.α` regime:
+`968877 * (radical n) ^ 2 ≤ n` (all `5 ≤ α`), `34453125 * (radical n) ^ 2 ≤ n` (`9 ≤ α`),
+`¬ (3 ∣ n) → 9 ≤ P.α ∧ 463203125 * (radical n) ^ 2 ≤ n`, and `(radical n) ^ 8 < n ^ 5`. -/
 theorem radical_m_quotient_and_alpha_ge_five_tight
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
     (15 * radical P.m ≤ P.m) ∧
@@ -391,7 +391,7 @@ theorem radical_m_quotient_and_alpha_ge_five_tight
       _ ≤ n ^ 5 := hn4_le
   exact ⟨h968877, hα9_bd, hno3_part, hrad8⟩
 
-/-! ### Bloc 3 — Descente cubique Hagis–McDaniel et régimes `2 ≤ e₀`, `H₂ ≥ 3`, `p² ≤ m` -/
+/-! ### Block 3 — Hagis–McDaniel cubic descent and regimes `2 ≤ e₀`, `H₂ ≥ 3`, `p² ≤ m` -/
 
 private theorem m_pos_rrt3 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -520,7 +520,7 @@ private theorem q_dvd_h_contra_rrt3 {n q : ℕ} (hodd : Odd n)
     omega
   omega
 
-/-- **[Bloc 0]** : `3 * q ^ 2 * radical n ≤ P.p * P.m` pour `v_q(m) = 3` via `no_odd_perfect_hagis_mcdaniel_cubic`. -/
+/-- **[Block 0]**: `3 * q ^ 2 * radical n ≤ P.p * P.m` for `v_q(m) = 3` via `no_odd_perfect_hagis_mcdaniel_cubic`. -/
 theorem hagis_mcdaniel_cubic_three_mul_q_sq_rad_le {n q : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hq_mem : q ∈ P.m.primeFactors) (he3 : P.m.factorization q = 3) :
     P.m / radical P.m ≠ q ^ 2 ∧ 3 * q ^ 2 * radical n ≤ P.p * P.m := by
@@ -580,9 +580,9 @@ theorem hagis_mcdaniel_cubic_three_mul_q_sq_rad_le {n q : ℕ} (hodd : Odd n) (h
     _ ≤ P.p * (k * radical P.m) := Nat.mul_le_mul_left P.p (Nat.mul_le_mul_right _ h3q2_le)
     _ = P.p * P.m := by rw [hm_eq]
 
-/-! ### Bloc 1 — Lemme Maître `403 / 116467 / 1402843` (`v_q(m) = 1`) & contraposée `P.m ≤ 14 * P.p` -/
+/-! ### Block 1 — Master Lemma `403 / 116467 / 1402843` (`v_q(m) = 1`) & contrapositive `P.m ≤ 14 * P.p` -/
 
-/-- **[Bloc 1 — Thm 1]** : Chaîne unifiée `403 / 116467 / 1402843` pour `α = 1, v_q(m) = 1`
+/-- **[Block 1 — Thm 1]**: Unified chain `403 / 116467 / 1402843` for `α = 1, v_q(m) = 1`
 via `kuhnel_omega_ge_six`. -/
 theorem alpha_one_euler_gen_exp_one_index_and_ratio_bounds
     {n q : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -910,7 +910,7 @@ theorem alpha_one_euler_gen_exp_one_index_and_ratio_bounds
       _ = B * n := by rw [← hn1]
   exact ⟨hidx_ge, h403, hmul_p _ _ h403, h116467, hmul_p _ _ h116467, h1402843, hmul_p _ _ h1402843⟩
 
-/-- **[Bloc 1 — Thm 2]** : `P.m ≤ 14 * P.p` (et `2 * P.m ≤ 27 * P.p`) force `2 ≤ P.m.factorization q`. -/
+/-- **[Block 1 — Thm 2]**: `P.m ≤ 14 * P.p` (and `2 * P.m ≤ 27 * P.p`) forces `2 ≤ P.m.factorization q`. -/
 theorem alpha_one_euler_gen_exp_ge_two_of_m_le_fourteen_mul_p
     {n q : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hq_mem : q ∈ P.m.primeFactors)
@@ -936,7 +936,7 @@ theorem alpha_one_euler_gen_exp_ge_two_of_m_le_fourteen_mul_p
     omega
   exact ⟨h14, fun h27 ↦ h14 (by omega)⟩
 
-/-! ### Bloc 2 — Les 3 régimes sous-`5/8` inconditionnels en pur `ℕ` -/
+/-! ### Block 2 — The 3 unconditional sub-`5/8` regimes in pure `ℕ` -/
 
 private theorem pow_pred_mul_radical_le_rrt3 {m q : ℕ} (hm0 : m ≠ 0) (hq : q ∈ m.primeFactors) :
     q ^ (m.factorization q - 1) * radical m ≤ m := by
@@ -1035,7 +1035,7 @@ private theorem brauer_or_cubic_mul_rad_le_rrt3 {n q : ℕ} (hodd : Odd n) (hper
     _ ≤ P.p * (k * radical P.m) := Nat.mul_le_mul_left P.p (Nat.mul_le_mul_right _ h3q)
     _ = P.p * P.m := by rw [hm_eq]
 
-/-- **[Bloc 2 — Thm 3]** : Régime 1 (`2 ≤ v_q(m)`) : `52488 * rad(n)^12 < n^7` et `3 ≤ v_q(m) → rad(n)^9 < n^5`. -/
+/-- **[Block 2 — Thm 3]**: Regime 1 (`2 ≤ v_q(m)`): `52488 * rad(n)^12 < n^7` and `3 ≤ v_q(m) → rad(n)^9 < n^5`. -/
 theorem odd_perfect_radical_sub_five_eighths_of_euler_gen_exp_ge_two
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     {q : ℕ} (hq_mem : q ∈ P.m.primeFactors)
@@ -1196,7 +1196,7 @@ theorem odd_perfect_radical_sub_five_eighths_of_euler_gen_exp_ge_two
         exact lt_of_pow_lt_pow_left₀ 8 (Nat.zero_le _) h8
       exact ⟨h52488, fun _ ↦ h59⟩
 
-/-- **[Bloc 2 — Thm 4]** : Régime 2 (H2 `3 ≤ f`, ZÉRO `N_MIN`) : `1020 * (radical n) ^ 18 < n ^ 11`. -/
+/-- **[Block 2 — Thm 4]**: Regime 2 (H2 `3 ≤ f`, ZERO `N_MIN`): `1020 * (radical n) ^ 18 < n ^ 11`. -/
 theorem odd_perfect_radical_eleven_eighteenths_of_branch_H2_ge_three
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     {q r : ℕ} (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
@@ -1276,7 +1276,7 @@ theorem odd_perfect_radical_eleven_eighteenths_of_branch_H2_ge_three
     lt_of_le_of_lt (Nat.mul_le_mul_right _ (by norm_num : 469 ≤ 1020)) h1020,
     lt_of_le_of_lt (Nat.mul_le_mul_right _ (by norm_num : 161 ≤ 1020)) h1020⟩
 
-/-- **[Bloc 2 — Thm 5]** : Régime 3 (`P.p ^ 2 ≤ P.m`, tous `α`, ZÉRO `N_MIN`) : `759375 * (radical n) ^ 5 < n ^ 3`. -/
+/-- **[Block 2 — Thm 5]**: Regime 3 (`P.p ^ 2 ≤ P.m`, all `α`, ZERO `N_MIN`): `759375 * (radical n) ^ 5 < n ^ 3`. -/
 theorem odd_perfect_radical_three_fifths_of_p_sq_le_m
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hp2_le : P.p ^ 2 ≤ P.m) :

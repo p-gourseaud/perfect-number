@@ -37,48 +37,48 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Positivity
 
 /-!
-# Synthèse maîtresse unifiée — `AssemblyStatus` (Volets 0, A, B, C & D)
+# Unified Master Synthesis — `AssemblyStatus` (Parts 0, A, B, C & D)
 
-Point de convergence unique de la bibliothèque `Strategy` (zéro `sorry`, zéro `axiom`,
-zéro `native_decide`, zéro `instance` [`IMP-06`], anti-`IMP-12`) consolidant l'ensemble des
-résultats inconditionnels et conditionnels sur l'inexistence des nombres parfaits impairs :
+Single convergence point of the `Strategy` library (zero `sorry`, zero `axiom`,
+zero `native_decide`, zero `instance` [`IMP-06`], anti-`IMP-12`) consolidating all
+unconditional and conditional results on the nonexistence of odd perfect numbers:
 
-## Architecture des 6 verrous résiduels plats (`@[expose] structure`)
+## Architecture of the 6 flat residual locks (`@[expose] structure`)
 
-1. **`ResLockBNot3`** : `9 ≤ α`, `¬ (3 ∣ (α + 1) / 2)`, `m < p ^ α`, `p % 12 = 1` (`100 %` de
-   `p % 3 = 2` éliminé sous *abc*), `3 ≤ |S_p| ≤ α`, `PadicDualLTECriteria`, miracle produit et
-   exclusions uniformes de Kanold ;
-2. **`ResLockBAlpha5`** : `α = 5`, `m < p ^ 5`, paires `s₁·s₂`, `s₀·s₂`, `s₀·s₁ > S`, descente
-   d'Eisenstein, `PadicDualLTECriteria`, Candidat A (`3 ≤ |S_p| ≤ 5`, `v_p ≤ 2`, `v_p = 2 → e ≤ 2`),
-   score pondéré `≤ 24` et exclusions de Kanold ;
-3. **`ResLockBAlphaGe17`** : `17 ≤ α`, `3 ∣ (α + 1) / 2`, `m < p ^ α`, `p % 12 = 1`,
-   `4 ≤ |S_p| ≤ α`, facteurs individuels `s₀, s₁, s₂, sA, sB > S`, `sB = s₀ * s₁`, `3 ∣ s₂`,
-   descente d'Eisenstein, `PadicDualLTECriteria` et exclusions de Kanold ;
-4. **`ResLockCAlphaGe5`** : `5 ≤ α`, `p ^ α < m`, `2621440 * rad(n)^8 < n^5`, `rad(n)^50 < n^31`,
-   `759375 * rad(n)^5 < n^3`, réciprocité `Φ₃`, miracle produit et exclusions de Kanold ;
-5. **`ResLockCOmegaGe3G1`** : `α = 1`, `p < m`, `3 ≤ ω(d)`, `g = 1`, `¬ IsLockCOmegaThreeCapturedV3`,
-   clôture complète de `ω(d) = 3 ∧ e₀ ∈ {1, 4}` (`e₀ = 1 → 4 ≤ ω(d)`, unicité `e₀ = 2` lorsque
-   `ω(d) = 3 ∧ q₀ = q_max`), `P.s ≠ 1`, `q₀ = 3 ∨ q₀ % 12 = 11`, et `ω(n) + Ω(g) ≤ Ω(d) + 2` ;
-6. **`ResLockCOmegaGe3GGt1`** : `α = 1`, `p < m`, `3 ≤ ω(d)`, `1 < g`, `¬ IsLockCOmegaThreeCapturedV3`,
-   clôture complète de `ω(d) = 3 ∧ e₀ ∈ {1, 4}` (`e₀ = 1 → 4 ≤ ω(d)`, `ω(d) = 3 → g ≠ 3`,
-   dichotomie `e₀ ∈ {2, 3}` lorsque `ω(d) = 3 ∧ q₀ = q_max`), et `ω(n) + Ω(g) ≤ Ω(d) + 2`.
+1. **`ResLockBNot3`**: `9 ≤ α`, `¬ (3 ∣ (α + 1) / 2)`, `m < p ^ α`, `p % 12 = 1` (`100%` of
+   `p % 3 = 2` eliminated under *abc*), `3 ≤ |S_p| ≤ α`, `PadicDualLTECriteria`, product miracle, and
+   Kanold uniform-exponent exclusions;
+2. **`ResLockBAlpha5`**: `α = 5`, `m < p ^ 5`, pairs `s₁·s₂`, `s₀·s₂`, `s₀·s₁ > S`, Eisenstein
+   descent, `PadicDualLTECriteria`, Candidate A (`3 ≤ |S_p| ≤ 5`, `v_p ≤ 2`, `v_p = 2 → e ≤ 2`),
+   weighted score `≤ 24`, and Kanold exclusions;
+3. **`ResLockBAlphaGe17`**: `17 ≤ α`, `3 ∣ (α + 1) / 2`, `m < p ^ α`, `p % 12 = 1`,
+   `4 ≤ |S_p| ≤ α`, individual factors `s₀, s₁, s₂, sA, sB > S`, `sB = s₀ * s₁`, `3 ∣ s₂`,
+   Eisenstein descent, `PadicDualLTECriteria`, and Kanold exclusions;
+4. **`ResLockCAlphaGe5`**: `5 ≤ α`, `p ^ α < m`, `2621440 * rad(n)^8 < n^5`, `rad(n)^50 < n^31`,
+   `759375 * rad(n)^5 < n^3`, `Φ₃` reciprocity, product miracle, and Kanold exclusions;
+5. **`ResLockCOmegaGe3G1`**: `α = 1`, `p < m`, `3 ≤ ω(d)`, `g = 1`, `¬ IsLockCOmegaThreeCapturedV3`,
+   complete closure of `ω(d) = 3 ∧ e₀ ∈ {1, 4}` (`e₀ = 1 → 4 ≤ ω(d)`, uniqueness `e₀ = 2` when
+   `ω(d) = 3 ∧ q₀ = q_max`), `P.s ≠ 1`, `q₀ = 3 ∨ q₀ % 12 = 11`, and `ω(n) + Ω(g) ≤ Ω(d) + 2`;
+6. **`ResLockCOmegaGe3GGt1`**: `α = 1`, `p < m`, `3 ≤ ω(d)`, `1 < g`, `¬ IsLockCOmegaThreeCapturedV3`,
+   complete closure of `ω(d) = 3 ∧ e₀ ∈ {1, 4}` (`e₀ = 1 → 4 ≤ ω(d)`, `ω(d) = 3 → g ≠ 3`,
+   dichotomy `e₀ ∈ {2, 3}` when `ω(d) = 3 ∧ q₀ = q_max`), and `ω(n) + Ω(g) ≤ Ω(d) + 2`.
 
-## 8 théorèmes maîtres exportés
+## 8 exported master theorems
 
-- **Volet 0 (`odd_perfect_unconditional_master_summary`)** : synthèse 100 % inconditionnelle
+- **Part 0 (`odd_perfect_unconditional_master_summary`)**: 100% unconditional synthesis
   (`10^17 ≤ n`, `6 ≤ ω(n)`, `984555 ≤ m`, `2621440 * rad(n)^8 < n^5`, `2^21 * rad(n)^8 < n^5`
-  pour tout parfait `n > 33550336`, dichotomie `rad^50 < n^31 ∨ 327 * K^4`, Hagis–McDaniel cubique,
-  10 exposants uniformes de Kanold exclus, `T17-B`, `T27`, `T28a/b`, `T29a` purs `ℕ`) ;
-- **Volet A (*abc* seul, 6 verrous plats, 0 `Poly = 0`, anti-`IMP-12`)** :
+  for every perfect number `n > 33550336`, dichotomy `rad^50 < n^31 ∨ 327 * K^4`, cubic Hagis–McDaniel,
+  10 Kanold uniform exponents excluded, pure-`ℕ` `T17-B`, `T27`, `T28a/b`, `T29a`);
+- **Part A (*abc* alone, 6 flat locks, 0 `Poly = 0`, anti-`IMP-12`)**:
   `odd_perfect_lt_bound_of_effective_abc_and_locks`,
   `no_odd_perfect_of_effective_abc_and_locks`,
   `no_odd_perfect_of_nterm_abc_and_locks`,
-  `odd_perfect_bounded_and_finite_of_baker_abc_and_locks` ;
-- **Volet B (`JointRadicalBoundStmt` seul, 5 verrous plats, `4 ≤ ω(d)` & `K_d < ω(d)` sur 5/5, 0 `Poly_plane`)** :
-  `odd_perfect_bounded_of_joint_radical_and_five_locks` (`ResLockBAlpha5` 100 % éliminé !) ;
-- **Volet C (`global_captured_odd_perfect_finite_of_abc`)** : finitude globale sous les 4 variantes
-  d'*abc* (0 `Poly = 0`) ;
-- **Volet D (`descartesSpoof_assembly_status_filter`)** : filtre anti-*spoof* complet (`100 % ℕ`).
+  `odd_perfect_bounded_and_finite_of_baker_abc_and_locks`;
+- **Part B (`JointRadicalBoundStmt` alone, 5 flat locks, `4 ≤ ω(d)` & `K_d < ω(d)` on 5/5, 0 `Poly_plane`)**:
+  `odd_perfect_bounded_of_joint_radical_and_five_locks` (`ResLockBAlpha5` 100% eliminated!);
+- **Part C (`global_captured_odd_perfect_finite_of_abc`)**: global finiteness under all 4 variants
+  of *abc* (0 `Poly = 0`);
+- **Part D (`descartesSpoof_assembly_status_filter`)**: complete anti-*spoof* filter (`100% ℕ`).
 -/
 
 public section
@@ -88,9 +88,9 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Strategy Finset
 open scoped sigma
 
-/-! ### Prédicat partagé d'exclusions uniformes de Kanold (`10` exposants) -/
+/-! ### Shared predicate for Kanold uniform-exponent exclusions (`10` exponents) -/
 
-/-- Exclusions inconditionnelles des 10 exposants uniformes `e ∈ {5, 10, 12, 16, 17, 25, 31, 34, 49, 62}`
+/-- Unconditional exclusions of the 10 uniform exponents `e ∈ {5, 10, 12, 16, 17, 25, 31, 34, 49, 62}`
 (`KanoldUniformExponents`, `V2` & `V3`). -/
 @[expose] def KanoldUniformExclusions {n : ℕ} (P : OddPerfectParams n) : Prop :=
   ((∀ q ∈ P.m.primeFactors, P.m.factorization q = 5) → False) ∧
@@ -117,8 +117,8 @@ private theorem kanold_uniform_exclusions_as {n : ℕ} (hodd : Odd n) (hperf : N
    no_odd_perfect_all_m_factorization_eq_fortynine hodd hperf P,
    no_odd_perfect_all_m_factorization_eq_sixtytwo hodd hperf P⟩
 
-/-- Critère dual `Padic.log` LTE (`ℓ ∣ P.p - 1` et `ℓ ∣ P.p + 1`) sur les deux demi-équations
-`σ 1 (P.p ^ (k - 1)) = sA * x ^ 2` et `P.p ^ k + 1 = 2 * sB * y ^ 2` (`k = (P.α + 1) / 2`). -/
+/-- Dual `Padic.log` LTE criterion (`ℓ ∣ P.p - 1` and `ℓ ∣ P.p + 1`) on the two half-equations
+`σ 1 (P.p ^ (k - 1)) = sA * x ^ 2` and `P.p ^ k + 1 = 2 * sB * y ^ 2` (`k = (P.α + 1) / 2`). -/
 @[expose] def PadicDualLTECriteria {n : ℕ} (P : OddPerfectParams n) (sA sB x y : ℕ) : Prop :=
   (∀ ℓ : ℕ, ℓ.Prime → 2 < ℓ → ℓ ∣ P.p - 1 →
     ¬ ℓ ∣ sB ∧ ¬ ℓ ∣ y ∧
@@ -128,9 +128,9 @@ private theorem kanold_uniform_exclusions_as {n : ℕ} (hodd : Odd n) (hperf : N
     ¬ ℓ ∣ sA ∧ ¬ ℓ ∣ x ∧
     (ℓ ∣ sB ↔ Odd (multiplicity ℓ (P.p + 1) + multiplicity ℓ ((P.α + 1) / 2))))
 
-/-! ### Les 6 verrous résiduels plats (`@[expose] structure`) -/
+/-! ### The 6 flat residual locks (`@[expose] structure`) -/
 
-/-- **Verrou B1 (`9 ≤ α`, `¬ (3 ∣ (α + 1) / 2)`, `m < p ^ α`)** : structure plate consolidée. -/
+/-- **Lock B1 (`9 ≤ α`, `¬ (3 ∣ (α + 1) / 2)`, `m < p ^ α`)**: consolidated flat structure. -/
 structure ResLockBNot3 (a b R S n : ℕ) (P : OddPerfectParams n) : Prop where
   hα9 : 9 ≤ P.α
   hnot3_k : ¬ (3 ∣ (P.α + 1) / 2)
@@ -188,7 +188,7 @@ structure ResLockBNot3 (a b R S n : ℕ) (P : OddPerfectParams n) : Prop where
     (21 ≤ P.α → 2 ≤ (eulerPreimagesSqfreeS P).card)
   hkanold : KanoldUniformExclusions P
 
-/-- **Verrou B2 (`α = 5`, `m < p ^ 5`)** : structure plate consolidée (100 % éliminé en Volet B). -/
+/-- **Lock B2 (`α = 5`, `m < p ^ 5`)**: consolidated flat structure (100% eliminated in Part B). -/
 structure ResLockBAlpha5 (a b R S n : ℕ) (P : OddPerfectParams n) : Prop where
   hα5 : P.α = 5
   hp13 : 13 ≤ P.p
@@ -259,7 +259,7 @@ structure ResLockBAlpha5 (a b R S n : ℕ) (P : OddPerfectParams n) : Prop where
         eulerPreimagesValSum P ((eulerPreimages P).filter (fun q ↦ q ∣ P.s ∧ P.m.factorization q = 2)) = 2))
   hkanold : KanoldUniformExclusions P
 
-/-- **Verrou B3 (`17 ≤ α`, `3 ∣ (α + 1) / 2`, `m < p ^ α`)** : structure plate consolidée. -/
+/-- **Lock B3 (`17 ≤ α`, `3 ∣ (α + 1) / 2`, `m < p ^ α`)**: consolidated flat structure. -/
 structure ResLockBAlphaGe17 (a b R S n : ℕ) (P : OddPerfectParams n) : Prop where
   hα17 : 17 ≤ P.α
   hk3 : 3 ∣ (P.α + 1) / 2
@@ -341,7 +341,7 @@ structure ResLockBAlphaGe17 (a b R S n : ℕ) (P : OddPerfectParams n) : Prop wh
     ¬ (3 ∣ s₀) ∧ ¬ (3 ∣ s₁) ∧ 3 ∣ s₂ ∧ ¬ (3 ∣ sB)
   hkanold : KanoldUniformExclusions P
 
-/-- **Verrou C1 (`5 ≤ α`, `p ^ α < m`)** : structure plate consolidée. -/
+/-- **Lock C1 (`5 ≤ α`, `p ^ α < m`)**: consolidated flat structure. -/
 structure ResLockCAlphaGe5 (a b R K_d S n : ℕ) (P : OddPerfectParams n) : Prop where
   hα5 : 5 ≤ P.α
   hp_lt : P.p ^ P.α < P.m
@@ -392,8 +392,8 @@ structure ResLockCAlphaGe5 (a b R K_d S n : ℕ) (P : OddPerfectParams n) : Prop
         (fun q ↦ P.m.factorization q = 1 ∧ q ∣ P.p ^ 2 + P.p + 1)).card ≤ 3)
   hkanold : KanoldUniformExclusions P
 
-/-- **Verrou C2 (`α = 1`, `p < m`, `3 ≤ ω(d)`, `g = 1`)** : structure plate consolidée,
-incluant la clôture complète de `ω(d) = 3 ∧ e₀ ∈ {1, 4}` (unicité `e₀ = 2` à `q₀ = q_max`). -/
+/-- **Lock C2 (`α = 1`, `p < m`, `3 ≤ ω(d)`, `g = 1`)**: consolidated flat structure,
+including complete closure of `ω(d) = 3 ∧ e₀ ∈ {1, 4}` (uniqueness `e₀ = 2` at `q₀ = q_max`). -/
 structure ResLockCOmegaGe3G1 (R K_d M n : ℕ) (P : OddPerfectParams n) (q₀ : ℕ) : Prop where
   hα1 : P.α = 1
   hp_lt : P.p < P.m
@@ -435,8 +435,8 @@ structure ResLockCOmegaGe3G1 (R K_d M n : ℕ) (P : OddPerfectParams n) (q₀ : 
     P.m.factorization q₀ = 2
   hkanold : KanoldUniformExclusions P
 
-/-- **Verrou C3 (`α = 1`, `p < m`, `3 ≤ ω(d)`, `1 < g`)** : structure plate consolidée,
-incluant la clôture complète de `ω(d) = 3 ∧ e₀ ∈ {1, 4}` (dichotomie `e₀ ∈ {2, 3}` à `q₀ = q_max`). -/
+/-- **Lock C3 (`α = 1`, `p < m`, `3 ≤ ω(d)`, `1 < g`)**: consolidated flat structure,
+including complete closure of `ω(d) = 3 ∧ e₀ ∈ {1, 4}` (dichotomy `e₀ ∈ {2, 3}` at `q₀ = q_max`). -/
 structure ResLockCOmegaGe3GGt1 (R K_d M n : ℕ) (P : OddPerfectParams n) (q₀ : ℕ) : Prop where
   hα1 : P.α = 1
   hp_lt : P.p < P.m
@@ -480,7 +480,7 @@ structure ResLockCOmegaGe3GGt1 (R K_d M n : ℕ) (P : OddPerfectParams n) (q₀ 
     P.m.factorization q₀ = 2 ∨ P.m.factorization q₀ = 3
   hkanold : KanoldUniformExclusions P
 
-/-! ### Auxiliaires privés (`_as`) -/
+/-! ### Private helpers (`_as`) -/
 
 private theorem exists_effective_abc_of_abc_as (hABC : ABCConjectureStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by
@@ -712,7 +712,7 @@ private theorem rad_bound_of_hR_v10_e0_four_as
     exact le_trans ha hb
   exact Nat.cast_le.mp (le_of_lt (lt_of_lt_of_le hrad (max_le h1 h2)))
 
-/-- Borne ponctuelle Verrou B (réutilisée en Volet A et en Volet B). -/
+/-- Pointwise Lock B bound (reused in Part A and Part B). -/
 private theorem lock_b_effective_bound_as
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
@@ -1078,7 +1078,7 @@ private theorem lock_b_effective_bound_as
                   hdom := ⟨h97W, h266a, (h9c hα9).1, (h9c hα9).2.1, fun h21 ↦ h21c h21 h375_le_n⟩,
                   hkanold := hkan }
 
-/-- Borne ponctuelle Verrou C (`ResLockCAlphaGe5` / `ResLockCOmegaGe3G1` / `ResLockCOmegaGe3GGt1`). -/
+/-- Pointwise Lock C bound (`ResLockCAlphaGe5` / `ResLockCOmegaGe3G1` / `ResLockCOmegaGe3GGt1`). -/
 private theorem lock_c_effective_bound_as
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
@@ -1330,38 +1330,38 @@ private theorem lock_c_effective_bound_as
                 he1_imp_ω4 := he1_imp_ω4, hω3_ge2 := hω3_ge2, hω3_ne4 := hω3_ne4,
                 hω3_g_ne3 := hω3_g_ne3, hω3_qmax_eq23 := hdich_qmax, hkanold := hkan }
 
-/-! ### Volet 0 — Synthèse inconditionnelle maîtresse (0 *abc*, 0 `Poly = 0`) -/
+/-! ### Part 0 — Unconditional master synthesis (0 *abc*, 0 `Poly = 0`) -/
 
-/-- **[Volet 0 — Thm 1 : Synthèse inconditionnelle maîtresse (0 *abc*, 0 `Poly = 0`)]** :
-Regroupe l'ensemble des bornes et obstructions **100 % inconditionnelles** prouvées en Lean 4 :
-1. `10^17 ≤ n`, `6 ≤ ω(n)` (Kühnel complet), `984555 ≤ P.m`, `15 * radical P.m ≤ P.m`,
-   `15 ≤ bigOmega n` (et `19 ≤ bigOmega n` si `5 ≤ α`), `¬ (3 ∣ n) → 8 ≤ ω(n)` ;
-2. Régime radical serré : `2621440 * (radical n)^8 < n^5`, dichotomie
+/-- **[Part 0 — Thm 1: Unconditional master synthesis (0 *abc*, 0 `Poly = 0`)]**:
+Consolidates all **100% unconditional** bounds and obstructions proved in Lean 4:
+1. `10^17 ≤ n`, `6 ≤ ω(n)` (full Kühnel), `984555 ≤ P.m`, `15 * radical P.m ≤ P.m`,
+   `15 ≤ bigOmega n` (and `19 ≤ bigOmega n` if `5 ≤ α`), `¬ (3 ∣ n) → 8 ≤ ω(n)`;
+2. Tight radical regime: `2621440 * (radical n)^8 < n^5`, dichotomy
    `(radical n)^50 < n^31 ∨ 327 * (P.m / radical P.m)^4 * (radical n)^8 < n^5`,
-   `5 ≤ α → (radical n)^50 < n^31`, et `2^21 * (radical n)^8 < n^5` pour **tout parfait `n > 33550336`** ;
-3. Exclusions uniformes de Kanold (`e ∉ {5, 10, 12, 16, 17, 25, 31, 34, 49, 62}`) ;
-4. Lemmes structuraux purs `ℕ` (`T17-B`, `T27` nucléaire `σ(t^(2e)) ≠ 3^a`, `T28a` miracle produit
-   sur `ω(d) = 3, q₀ = q_max`, `49 ∤ Φ₇`, et obstructions Secteur 2 `T28b` / `T29a`). -/
+   `5 ≤ α → (radical n)^50 < n^31`, and `2^21 * (radical n)^8 < n^5` for **every perfect number `n > 33550336`**;
+3. Kanold uniform-exponent exclusions (`e ∉ {5, 10, 12, 16, 17, 25, 31, 34, 49, 62}`);
+4. Pure-`ℕ` structural lemmas (`T17-B`, nuclear `T27` `σ(t^(2e)) ≠ 3^a`, `T28a` product miracle
+   on `ω(d) = 3, q₀ = q_max`, `49 ∤ Φ₇`, and Sector 2 obstructions `T28b` / `T29a`). -/
 theorem odd_perfect_unconditional_master_summary (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) :
-    -- 1. Minorations inconditionnelles (`10^17`, `ω(n) ≥ 6`, `m ≥ 984555`, `Ω(n) ≥ 15`)
+    -- 1. Unconditional lower bounds (`10^17`, `ω(n) ≥ 6`, `m ≥ 984555`, `Ω(n) ≥ 15`)
     (10 ^ 17 ≤ n ∧ 6 ≤ omega n ∧ 984555 ≤ P.m ∧
       15 * radical P.m ≤ P.m ∧ 15 ≤ bigOmega n ∧
       (5 ≤ P.α → 19 ≤ bigOmega n) ∧
       (¬ (3 ∣ n) → 8 ≤ omega n)) ∧
-    -- 2. Régime radical serré (impairs + tous parfaits > 33550336)
+    -- 2. Tight radical regime (odd perfect numbers + all perfect numbers > 33550336)
     (2621440 * (radical n) ^ 8 < n ^ 5 ∧
       ((radical n) ^ 50 < n ^ 31 ∨ 327 * (P.m / radical P.m) ^ 4 * (radical n) ^ 8 < n ^ 5) ∧
       (5 ≤ P.α → (radical n) ^ 50 < n ^ 31) ∧
       (∀ N : ℕ, Nat.Perfect N → 33550336 < N → 2097152 * (radical N) ^ 8 < N ^ 5)) ∧
-    -- 3. 10 exposants uniformes de Kanold exclus
+    -- 3. 10 Kanold uniform exponents excluded
     KanoldUniformExclusions P ∧
     -- 4. T17-B (`ω(n) + Ω(g) ≤ Ω(d) + 2`) & T27 (`σ(t^(2e)) ≠ 3^a`)
     (P.α = 1 → ∀ q₀ ∈ P.m.primeFactors, P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) →
       omega n + bigOmega (eulerGeneratorCofactor P q₀) ≤ bigOmega P.index + 2 ∧
       n < 2 ^ (4 ^ (bigOmega P.index + 2))) ∧
     (∀ {t e a : ℕ}, t.Prime → 1 ≤ e → σ 1 (t ^ (2 * e)) ≠ 3 ^ a) ∧
-    -- 5. T28a : Miracle produit universel sur `ω(d) = 3, q₀ = q_max`
+    -- 5. T28a: Universal product miracle on `ω(d) = 3, q₀ = q_max`
     (P.α = 1 → ∀ {q₁ q₂ q₀ : ℕ}, q₁ < q₂ → q₂ < q₀ →
       P.index.primeFactors = {q₁, q₂, q₀} →
       q₀ ∈ P.m.primeFactors → P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) →
@@ -1375,7 +1375,7 @@ theorem odd_perfect_unconditional_master_summary (n : ℕ) (hodd : Odd n) (hperf
       let g₁ := g.factorization q₁
       let g₂ := g.factorization q₂
       g * q₁ ^ (2 * e₁ - g₁ - b₁) * q₂ ^ (2 * e₂ - g₂ - a₂) < q₀ ^ (a₀ + b₀)) ∧
-    -- 6. T28b & T29a purs `ℕ` (`49 ∤ Φ₇`, `(1,1)/(2,2)/(3,3)`, Secteur 2)
+    -- 6. Pure-`ℕ` T28b & T29a (`49 ∤ Φ₇`, `(1,1)/(2,2)/(3,3)`, Sector 2)
     (∀ x : ℕ, ¬ (49 ∣ x ^ 6 + x ^ 5 + x ^ 4 + x ^ 3 + x ^ 2 + x + 1)) ∧
     (∀ {q₁ q₂ q₀ e a₂ b₁ : ℕ}, q₁.Prime → q₂.Prime → q₀.Prime → q₁ < q₂ → q₂ < q₀ →
       (e = 1 ∨ e = 2 ∨ e = 3) →
@@ -1411,11 +1411,11 @@ theorem odd_perfect_unconditional_master_summary (n : ℕ) (hodd : Odd n) (hperf
     fun hq₀ hqb hq3 h3 hlt hu h1 h2 hor ↦
       sector2_v1_eb1_ab1_e0_four_impossible_pure_nat hq₀ hqb hq3 h3 hlt hu h1 h2 hor⟩
 
-/-! ### Volet A — Réductions maîtresses sous *abc* seul (`6` verrous plats, 0 `Poly = 0`, anti-`IMP-12`) -/
+/-! ### Part A — Master reductions under *abc* alone (`6` flat locks, 0 `Poly = 0`, anti-`IMP-12`) -/
 
-/-- **[Volet A — Thm 2 : Majoration effective universelle sous `EffectiveABC` + 6 verrous plats (0 `Poly = 0`)]** :
-Sous `EffectiveABCConjectureStmt K` et l'absence des 6 verrous résiduels plats, tout nombre parfait
-impair vérifie `n < B` pour l'unique borne explicite `B`. -/
+/-- **[Part A — Thm 2: Universal effective upper bound under `EffectiveABC` + 6 flat locks (0 `Poly = 0`)]**:
+Under `EffectiveABCConjectureStmt K` and the absence of the 6 flat residual locks, every odd
+perfect number satisfies `n < B` for the single explicit bound `B`. -/
 theorem odd_perfect_lt_bound_of_effective_abc_and_locks
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
@@ -1490,9 +1490,9 @@ theorem odd_perfect_lt_bound_of_effective_abc_and_locks
         (hResB_not3 n hodd hperf P) (hResB_alpha5 n hodd hperf P) (hResB_alpha_ge17 n hodd hperf P)
         hα5 hm_lt
 
-/-- **[Volet A — Thm 3 : Réduction maîtresse sous `EffectiveABC` seul (anti-`IMP-12`, 0 `Poly = 0`)]** :
-Sous `EffectiveABCConjectureStmt K` et une **unique** vérification finie `GoalNoOddPerfectBelowStmt B`,
-réduit `OddPerfectTarget` aux 6 verrous résiduels plats. -/
+/-- **[Part A — Thm 3: Master reduction under `EffectiveABC` alone (anti-`IMP-12`, 0 `Poly = 0`)]**:
+Under `EffectiveABCConjectureStmt K` and a **single** finite verification `GoalNoOddPerfectBelowStmt B`,
+reduces `OddPerfectTarget` to the 6 flat residual locks. -/
 theorem no_odd_perfect_of_effective_abc_and_locks
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
@@ -1534,8 +1534,8 @@ theorem no_odd_perfect_of_effective_abc_and_locks
     hResB_not3 hResB_alpha5 hResB_alpha_ge17 hResC_alpha_ge5 hResC_g1 hResC_gt1 n hodd hperf)
     hodd hperf
 
-/-- **[Volet A — Thm 4 : Réduction maîtresse sous `NTermABC` (anti-`IMP-12`, 0 `Poly = 0`)]** :
-Spécialisation de `no_odd_perfect_of_effective_abc_and_locks` via `K 3`. -/
+/-- **[Part A — Thm 4: Master reduction under `NTermABC` (anti-`IMP-12`, 0 `Poly = 0`)]**:
+Specialization of `no_odd_perfect_of_effective_abc_and_locks` via `K 3`. -/
 theorem no_odd_perfect_of_nterm_abc_and_locks
     (K : ℕ → ℝ → ℝ) (hNT : NTermABCConjectureStmt K)
     (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
@@ -1576,9 +1576,9 @@ theorem no_odd_perfect_of_nterm_abc_and_locks
     hB_A hB_s hB_S hB_rad hB_niel hB_s1s2 hB_192 hBelow
     hResB_not3 hResB_alpha5 hResB_alpha_ge17 hResC_alpha_ge5 hResC_g1 hResC_gt1
 
-/-- **[Volet A — Thm 5 : Finitude & majoration sous `BakerExplicitABC` + 6 verrous plats (0 `Poly = 0`)]** :
-Sous `BakerExplicitABCStmt` et les 6 verrous résiduels plats (paramètre `R₀` arbitraire), l'ensemble
-des nombres parfaits impairs est majoré et fini. -/
+/-- **[Part A — Thm 5: Finiteness & upper bound under `BakerExplicitABC` + 6 flat locks (0 `Poly = 0`)]**:
+Under `BakerExplicitABCStmt` and the 6 flat residual locks (for an arbitrary parameter `R₀`), the set
+of odd perfect numbers is bounded and finite. -/
 theorem odd_perfect_bounded_and_finite_of_baker_abc_and_locks
     (hBaker : BakerExplicitABCStmt) (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
     (R₀ K_d S M : ℕ)
@@ -1646,14 +1646,14 @@ theorem odd_perfect_bounded_and_finite_of_baker_abc_and_locks
     (fun n ho hp P q₀ h ↦ hResC_gt1 n ho hp P q₀ { h with hrad_gt := lt_of_le_of_lt hR₀_le h.hrad_gt })
   exact ⟨⟨B, hbound⟩, (Set.finite_lt_nat B).subset fun n ⟨ho, hp⟩ ↦ hbound n ho hp⟩
 
-/-! ### Volet B — Assemblage maître sous `JointRadicalBoundStmt` SEUL (`5` verrous plats, 0 `Poly_plane`) -/
+/-! ### Part B — Master assembly under `JointRadicalBoundStmt` ALONE (`5` flat locks, 0 `Poly_plane`) -/
 
-/-- **[Volet B — Thm 6 : Réduction à 5 verrous plats sous `JointRadicalBoundStmt` SEUL (`0 Poly_plane`)]** :
-Sous `JointRadicalBoundStmt` seul (qui implique *abc* effectif via `exists_effective_abc_of_jointRadicalBound`) :
-- **`ResLockBAlpha5` est 100 % éliminé** (`6 → 5` verrous résiduels) ;
-- **100 % de `ω(d) ≤ max K_d 3`** est fermé (tous `α ≥ 1`, tous `e₀ ≥ 1`, tous `g ≥ 1`) ⇒
-  `4 ≤ omega P.index ∧ K_d < omega P.index` est garanti sur **5 / 5** verrous résiduels ;
-- `K_p < (eulerPreimages P).card` est garanti sur `ResLockBNot3` et `ResLockBAlphaGe17`. -/
+/-- **[Part B — Thm 6: Reduction to 5 flat locks under `JointRadicalBoundStmt` ALONE (`0 Poly_plane`)]**:
+Under `JointRadicalBoundStmt` alone (which implies effective *abc* via `exists_effective_abc_of_jointRadicalBound`):
+- **`ResLockBAlpha5` is 100% eliminated** (`6 → 5` residual locks);
+- **100% of `ω(d) ≤ max K_d 3`** is closed (all `α ≥ 1`, all `e₀ ≥ 1`, all `g ≥ 1`) ⇒
+  `4 ≤ omega P.index ∧ K_d < omega P.index` is guaranteed on **5/5** residual locks;
+- `K_p < (eulerPreimages P).card` is guaranteed on `ResLockBNot3` and `ResLockBAlphaGe17`. -/
 theorem odd_perfect_bounded_of_joint_radical_and_five_locks
     (hJ : JointRadicalBoundStmt)
     (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
@@ -1871,14 +1871,14 @@ theorem odd_perfect_bounded_of_joint_radical_and_five_locks
               hα5 hm_lt
             exact hlt (lt_of_lt_of_le hnB hB_volA_le)
 
-/-! ### Volet C — Finitude globale unifiée (4 variantes *abc*, 0 `Poly = 0`) & Volet D — Filtre anti-*spoof* -/
+/-! ### Part C — Unified global finiteness (4 *abc* variants, 0 `Poly = 0`) & Part D — Anti-*spoof* filter -/
 
-/-- Prédicat unifié des régimes capturés sans aucune hypersurface `Poly = 0` sous *abc*. -/
+/-- Unified predicate for the regimes captured without any `Poly = 0` hypersurface under *abc*. -/
 @[expose] def IsGloballyCaptured (a b M R K_d S : ℕ) (S_p : Finset ℕ)
     {n : ℕ} (P : OddPerfectParams n) : Prop :=
-  -- Dris bande étroite, radical borné, support premier fixé
+  -- Dris narrow band, bounded radical, fixed prime support
   P.m < P.p ∨ radical P.index ≤ R ∨ P.index.primeFactors ⊆ S_p ∨
-  -- Verrou B : `s^b ≤ (p^α)^a`, demi-équations `sA, sB ≤ S`, facteurs individuels `s₀, s₁, s₂ ≤ S`
+  -- Lock B: `s^b ≤ (p^α)^a`, half-equations `sA, sB ≤ S`, individual factors `s₀, s₁, s₂ ≤ S`
   (5 ≤ P.α ∧ P.m < P.p ^ P.α ∧
     (P.s ^ b ≤ (P.p ^ P.α) ^ a ∨
       (3 ∣ (P.α + 1) / 2 ∧ P.s ≤ S) ∨
@@ -1894,13 +1894,13 @@ theorem odd_perfect_bounded_of_joint_radical_and_five_locks
          (∃ s₂ z₂ : ℕ, 0 < s₂ ∧ 0 < z₂ ∧
             (P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 + P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₂ * z₂ ^ 2 ∧
             s₂ ≤ S))))) ∨
-  -- 100 % de `α = 1 ∧ ω(d) = 2`
+  -- 100% of `α = 1 ∧ ω(d) = 2`
   (P.α = 1 ∧ omega P.index = 2) ∨
-  -- `g = 1` avec `m₀ ≤ M`
+  -- `g = 1` with `m₀ ≤ M`
   (P.α = 1 ∧ P.p < P.m ∧ ∃ q₀ ∈ P.m.primeFactors,
     P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) ∧
     eulerGeneratorCofactor P q₀ = 1 ∧ nonGeneratorPart P q₀ ≤ M) ∨
-  -- Strates `LockCOmegaGeThreeDeep` (`ω(d) ≤ K_d`)
+  -- `LockCOmegaGeThreeDeep` strata (`ω(d) ≤ K_d`)
   (P.α = 1 ∧ 2 ≤ omega P.index ∧ omega P.index ≤ K_d ∧
     ∃ q₀ ∈ P.m.primeFactors,
       P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) ∧
@@ -1925,7 +1925,7 @@ theorem odd_perfect_bounded_of_joint_radical_and_five_locks
          (∃ s₂ z₂ : ℕ, 0 < s₂ ∧ 0 < z₂ ∧
             (P.p ^ ((P.α + 1) / 2 / 3)) ^ 2 + P.p ^ ((P.α + 1) / 2 / 3) + 1 = s₂ * z₂ ^ 2 ∧
             s₂ ≤ S))))) ∨
-  -- Paires `α = 5` (`s₁·s₂`, `s₀·s₂ ≤ S`) & Candidat A
+  -- `α = 5` pairs (`s₁·s₂`, `s₀·s₂ ≤ S`) & Candidate A
   (P.α = 5 ∧ (P.m < P.p ^ 5 ∨ omega P.index ≤ K_d) ∧
     ((∃ s₁ s₂ z₁ z₂ : ℕ, 0 < s₁ ∧ 0 < s₂ ∧ 0 < z₁ ∧ 0 < z₂ ∧
         P.p ^ 2 - P.p + 1 = s₁ * z₁ ^ 2 ∧ P.p ^ 2 + P.p + 1 = s₂ * z₂ ^ 2 ∧ s₁ * s₂ ≤ S) ∨
@@ -1935,7 +1935,7 @@ theorem odd_perfect_bounded_of_joint_radical_and_five_locks
     ∃ q ∈ eulerPreimages P,
       3 ≤ (σ 1 (q ^ (2 * P.m.factorization q))).factorization P.p ∨
       ((σ 1 (q ^ (2 * P.m.factorization q))).factorization P.p = 2 ∧ 4 ≤ P.m.factorization q)) ∨
-  -- `IsLockCOmegaThreeCapturedV3` & coupes paramétriques `k ≤ K_d`
+  -- `IsLockCOmegaThreeCapturedV3` & parametric cuts `k ≤ K_d`
   (∃ q₀ : ℕ, IsLockCOmegaThreeCapturedV3 P q₀) ∨
   (P.α = 1 ∧ 2 ≤ omega P.index ∧ omega P.index ≤ K_d ∧
     ∃ q₀ ∈ P.m.primeFactors, P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) ∧
@@ -1946,7 +1946,7 @@ theorem odd_perfect_bounded_of_joint_radical_and_five_locks
           3 * omega P.index + 3 ≤ 2 * P.m.factorization q₀) ∨
        (omega P.index ≤ 5 ∧ P.m.factorization q₀ = 4 ∧
           (∀ q ∈ P.index.primeFactors, q ≤ q₀) ∧ P.p ∣ q₀ ^ 2 + q₀ + 1))) ∨
-  -- Préimages Verrou B (`T19`) & puissance pure (`CyclotomicReciprocityAndPurePower`)
+  -- Lock B preimages (`T19`) & pure power (`CyclotomicReciprocityAndPurePower`)
   (5 ≤ P.α ∧ P.m < P.p ^ P.α ∧
     ((eulerPreimages P).card ≤ 2 ∨
      (17 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2 ∧ (eulerPreimages P).card = 3) ∨
@@ -1961,7 +1961,7 @@ theorem odd_perfect_bounded_of_joint_radical_and_five_locks
     ∀ r ∈ P.m.primeFactors \ P.index.primeFactors,
       ∃ q ∈ P.index.primeFactors, ∃ c : ℕ, 1 ≤ c ∧
         σ 1 (r ^ (2 * P.m.factorization r)) = q ^ c) ∨
-  -- Miracle produit & élimination 100 % de `9 ≤ α ∧ p % 3 = 2` (`T22`)
+  -- Product miracle & 100% elimination of `9 ≤ α ∧ p % 3 = 2` (`T22`)
   (P.m < P.p ^ P.α ∧
     ((9 ≤ P.α ∧ P.p % 3 = 2) ∨
      (5 ≤ P.α ∧ 25 * P.α + 2352 ≤ 97 * eulerPreimagesWeightedScore P) ∨
@@ -1969,7 +1969,7 @@ theorem odd_perfect_bounded_of_joint_radical_and_five_locks
                  5 ≤ eulerPreimagesValSum P (eulerPreimagesNotS P) ∨
                  25 ≤ eulerPreimagesWeightedScore P ∨
                  (∀ q ∈ eulerPreimages P, 6 ≤ P.m.factorization q))))) ∨
-  -- 100 % de `α = 1 ∧ ω(d) = 3 ∧ e₀ = 1` (`T27`) & 100 % de `α = 1 ∧ ω(d) = 3 ∧ e₀ = 4` (`T29a`)
+  -- 100% of `α = 1 ∧ ω(d) = 3 ∧ e₀ = 1` (`T27`) & 100% of `α = 1 ∧ ω(d) = 3 ∧ e₀ = 4` (`T29a`)
   (P.α = 1 ∧ omega P.index = 3 ∧
     ∃ q₀ ∈ P.m.primeFactors,
       P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) ∧ P.m.factorization q₀ = 1) ∨
@@ -1977,9 +1977,9 @@ theorem odd_perfect_bounded_of_joint_radical_and_five_locks
     ∃ q₀ ∈ P.m.primeFactors,
       P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)) ∧ P.m.factorization q₀ = 4)
 
-/-- **[Volet C — Thm 7 : Finitude globale unifiée sous les 4 variantes *abc* (zéro `Poly = 0`)]** :
-Démontre la finitude de l'ensemble de tous les nombres parfaits impairs capturés par
-`IsGloballyCaptured` sous `EffectiveABC`, `ABCConjecture`, `NTermABC` et `BakerExplicitABC`. -/
+/-- **[Part C — Thm 7: Unified global finiteness under all 4 *abc* variants (zero `Poly = 0`)]**:
+Proves the finiteness of the set of all odd perfect numbers captured by
+`IsGloballyCaptured` under `EffectiveABC`, `ABCConjecture`, `NTermABC`, and `BakerExplicitABC`. -/
 theorem global_captured_odd_perfect_finite_of_abc
     (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
     (M R K_d S : ℕ) (S_p : Finset ℕ) :
@@ -2090,10 +2090,10 @@ theorem global_captured_odd_perfect_finite_of_abc
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact heff K hEff
 
-/-- **[Volet D — Thm 8 : Filtre anti-*spoof* unifié (`100 % ℕ`)]** :
-Certifie symboliquement sur `descartesSpoof` (`198585576189 = 22021 * 3003^2`, `rad = 3480477`)
-et les témoins exacts de la synthèse (`T18`, `T27`, `T28a`, `T28b`, `T29a`) l'absence de toute
-contradiction avec le *spoof* de Descartes. -/
+/-- **[Part D — Thm 8: Unified anti-*spoof* filter (`100% ℕ`)]**:
+Symbolically certifies on `descartesSpoof` (`198585576189 = 22021 * 3003^2`, `rad = 3480477`)
+and the exact synthesis witnesses (`T18`, `T27`, `T28a`, `T28b`, `T29a`) the absence of any
+contradiction with Descartes's *spoof*. -/
 theorem descartesSpoof_assembly_status_filter :
     let N := (spoofValue descartesSpoof).natAbs
     (N = 198585576189 ∧ ¬ Nat.Prime 22021 ∧ ¬ Nat.Perfect N ∧ radical N = 3480477) ∧

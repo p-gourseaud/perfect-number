@@ -9,13 +9,13 @@ public import Strategy.Proofs.OmegaSixRegimes
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Kühnel (1949) complet (`ω(n) ≥ 6`) — Régime 4 (`P.p = q₅`) et assemblage
+# Complete Kühnel (1949) (`ω(n) ≥ 6`) — Regime 4 (`P.p = q₅`) and assembly
 
-Complète `OmegaSixRegimes.lean` (Régimes 1–3) en éliminant le **Régime 4** (`P.p = q₅`) sur les
-`181` paires survivantes de `five_primes_classification_k6` (**100 % sur `ℕ`**, zéro `ℝ`, zéro
-`sorry`, zéro `axiom`, zéro `instance`) :
-- **Slice 0** : témoins premiers, `non_euler_has_killer_with_dvd_k6c` (`q % r ≠ 1`), générateur
-  friable `smooth4UpToK6C`, extracteur `oddPrimeDivsK6C`, correction de `hasKillerEdgeK6C`.
+Completes `OmegaSixRegimes.lean` (Regimes 1–3) by eliminating **Regime 4** (`P.p = q₅`) across the
+`181` surviving pairs of `five_primes_classification_k6` (**100% over `ℕ`**, zero `ℝ`, zero
+`sorry`, zero `axiom`, zero `instance`):
+- **Slice 0**: prime witnesses, `non_euler_has_killer_with_dvd_k6c` (`q % r ≠ 1`), smooth-number
+  generator `smooth4UpToK6C`, extractor `oddPrimeDivsK6C`, correctness of `hasKillerEdgeK6C`.
 -/
 
 public section
@@ -25,7 +25,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Slice 0 — Socle killer (`q % r ≠ 1`), générateur friable, `oddPrimeDivsK6C` & témoins -/
+/-! ### Slice 0 — Killer foundation (`q % r ≠ 1`), smooth-number generator, `oddPrimeDivsK6C` & witnesses -/
 
 @[expose] def extendByPrimeK6C (p lim : ℕ) : ℕ → ℕ → List ℕ
   | 0, _ => []
@@ -528,7 +528,7 @@ private theorem hasKillerEdgeK6C_true_of_non_euler_k6c {n q₃ q₄ q₅ : ℕ}
   refine ⟨⟨?_, hxr_ne1⟩, htail⟩
   rw [beq_iff_eq, powModK6_eq hd_lt32, hpow_mod]
 
-/-! ### Slice 1 — Fermeture unifiée des `102` paires bornées + `(29, 31, 213)` -/
+/-! ### Slice 1 — Unified closure of the `102` bounded pairs + `(29, 31, 213)` -/
 
 @[expose] def checkBoundedPairK6C (t : ℕ × ℕ × ℕ) : Bool :=
   let q₃ := t.1
@@ -644,7 +644,7 @@ private theorem regime4_bounded_q13_contra_k6c {n q₄ q₅ m₅ : ℕ}
   exact contradiction_of_checkBoundedPairK6C hodd hperf P hpf (by decide) h34 h45 hp_eq
     (by omega) (by omega) hq5_le hchk
 
-/-! ### Slice 2 — Fermeture unifiée des `79` paires non bornées -/
+/-! ### Slice 2 — Unified closure of the `79` unbounded pairs -/
 
 @[expose] def checkUnbGe17K6C (p : ℕ × ℕ) : Bool :=
   2 * (3 ^ 8 * 5 ^ 6 * p.1 ^ 4 * p.2 ^ 2) <
@@ -946,7 +946,7 @@ private theorem regime4_unbounded_ge17_contra_k6c {n q₃ q₄ q₅ : ℕ}
       sigma_one_pow_four_k6 hq3_prime, sigma_one_pow_two_k6 hq4_prime]
     exact hchk
 
-/-! ### Slice 3 — Assemblage final `kuhnel_omega_ge_six` & filtre anti-*spoof* -/
+/-! ### Slice 3 — Final assembly `kuhnel_omega_ge_six` & anti-spoof filter -/
 
 private theorem pairwise_lt_sort_k6c (S : Finset ℕ) : (S.sort (· ≤ ·)).Pairwise (· < ·) := by
   have hle : (S.sort (· ≤ ·)).Pairwise (· ≤ ·) := Finset.pairwise_sort S (· ≤ ·)
@@ -989,8 +989,8 @@ private theorem eq_quintuple_lt_of_card_five_k6c {s : Finset ℕ} (hs : s.card =
     have h6 : (_ :: _ :: _ :: _ :: _ :: _ :: _ : List ℕ).length = 5 := hL ▸ hlen
     simp only [List.length_cons] at h6; omega
 
-/-- **[T1b — Régime 4 complet]** Aucun nombre parfait impair n'a `n.primeFactors = {3, 5, q₃, q₄, q₅}`
-avec `5 < q₃ < q₄ < q₅` et premier d'Euler `P.p = q₅`. -/
+/-- **[T1b — Complete Regime 4]** No odd perfect number has `n.primeFactors = {3, 5, q₃, q₄, q₅}`
+with `5 < q₃ < q₄ < q₅` and Euler prime `P.p = q₅`. -/
 theorem regime4_euler_eq_q5_contra_k6c {n q₃ q₄ q₅ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hpf : n.primeFactors = {3, 5, q₃, q₄, q₅})
@@ -1014,8 +1014,8 @@ theorem regime4_euler_eq_q5_contra_k6c {n q₃ q₄ q₅ : ℕ}
     · exact regime4_unbounded_ge17_contra_k6c hodd hperf P hpf h53 h34 h45 hp_eq hmem
     · exact regime4_bounded_ge17_contra_k6c hodd hperf P hpf h53 h34 h45 hp_eq hmem hq5_le
 
-/-- **[T1b — Version paramétrée compilable avant fusion T1a]** Élimination de `{3, 5, q₃, q₄, q₅}`
-dès que les Régimes 1–3 imposent `P.p = q₅`. -/
+/-- **[T1b — Parameterized version compilable prior to T1a merge]** Elimination of `{3, 5, q₃, q₄, q₅}`
+once Regimes 1–3 force `P.p = q₅`. -/
 theorem not_five_primes_three_five_of_euler_eq_q5_k6c {n q₃ q₄ q₅ : ℕ}
     (hreg123 : ∀ {m a b c : ℕ}, Odd m → Nat.Perfect m → ∀ Q : OddPerfectParams m,
       m.primeFactors = {3, 5, a, b, c} → 5 < a → a < b → b < c → Q.p = c)
@@ -1026,7 +1026,7 @@ theorem not_five_primes_three_five_of_euler_eq_q5_k6c {n q₃ q₄ q₅ : ℕ}
   exact regime4_euler_eq_q5_contra_k6c hodd hperf P hpf h53 h34 h45
     (hreg123 hodd hperf P hpf h53 h34 h45)
 
-/-- **[T1b — Kühnel (1949) paramétré par T1a]** `6 ≤ omega n` pour tout nombre parfait impair. -/
+/-- **[T1b — Kühnel (1949) parameterized by T1a]** `6 ≤ omega n` for every odd perfect number. -/
 theorem kuhnel_omega_ge_six_of_euler_eq_q5_k6c
     (hreg123 : ∀ {m a b c : ℕ}, Odd m → Nat.Perfect m → ∀ Q : OddPerfectParams m,
       m.primeFactors = {3, 5, a, b, c} → 5 < a → a < b → b < c → Q.p = c)
@@ -1066,7 +1066,7 @@ theorem kuhnel_omega_ge_six_of_euler_eq_q5_k6c
   have h53 : 5 < q₃ := by omega
   exact not_five_primes_three_five_of_euler_eq_q5_k6c hreg123 hodd hperf hpf' h53 h34 h45
 
-/-- Élimination de `{3, 5, q₃, q₄, q₅}` pour tout nombre parfait impair (`5 < q₃ < q₄ < q₅`). -/
+/-- Elimination of `{3, 5, q₃, q₄, q₅}` for every odd perfect number (`5 < q₃ < q₄ < q₅`). -/
 theorem not_five_primes_three_five_k6 {n q₃ q₄ q₅ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n)
     (hpf : n.primeFactors = {3, 5, q₃, q₄, q₅})
@@ -1074,16 +1074,16 @@ theorem not_five_primes_three_five_k6 {n q₃ q₄ q₅ : ℕ}
   not_five_primes_three_five_of_euler_eq_q5_k6c five_primes_forces_euler_eq_q5_k6r
     hodd hperf hpf h53 h34 h45
 
-/-- **Théorème complet de Kühnel (1949)** : tout nombre parfait impair possède au moins `6`
-facteurs premiers distincts (`6 ≤ omega n`). -/
+/-- **Complete theorem of Kühnel (1949)**: every odd perfect number has at least `6`
+distinct prime factors (`6 ≤ omega n`). -/
 theorem kuhnel_omega_ge_six (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
     6 ≤ omega n :=
   kuhnel_omega_ge_six_of_euler_eq_q5_k6c five_primes_forces_euler_eq_q5_k6r n hodd hperf
 
-/-- **[Filtre anti-*spoof* sur `descartesSpoof`]** : montre à la fois que `descartesSpoof`
-est hors champ de `kuhnel_omega_ge_six` (`5 ∤ N`, `ω(N) = 6`, `22021 = 19² · 61` non premier)
-et pourquoi ses `3` bases formelles `7, 11, 13` échouent `hasKillerEdgeK6C [3, 7, 11, 13]`
-tout en se partageant les facteurs propres `19, 61` de `22021`. -/
+/-- **[Anti-spoof filter on `descartesSpoof`]**: shows both that `descartesSpoof`
+lies outside the scope of `kuhnel_omega_ge_six` (`5 ∤ N`, `ω(N) = 6`, `22021 = 19² · 61` non-prime)
+and why its `3` formal bases `7, 11, 13` fail `hasKillerEdgeK6C [3, 7, 11, 13]`
+while sharing the proper factors `19, 61` of `22021`. -/
 theorem descartesSpoof_kuhnel_complete_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     ¬ Nat.Prime 22021 ∧

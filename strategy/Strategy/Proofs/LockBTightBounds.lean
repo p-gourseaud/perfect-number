@@ -10,18 +10,18 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.IntervalCases
 
 /-!
-# Verrou B (`5 ≤ α`) — Raffinement `α = 5` / `α ≡ 5 [MOD 6]` & `rad(d)` (`T4`)
+# Lock B (`5 ≤ α`) — Refinement `α = 5` / `α ≡ 5 [MOD 6]` & `rad(d)` (`T4`)
 
-Formalisation intégrale en Lean 4 (`v4.37.0`, zéro `sorry`, zéro `axiom`, zéro `native_decide`) :
-- **Bloc 0** : auxiliaires privés (`_lbt`), bornes cyclotomiques `mod 24` sharp et copremières ;
-- **Bloc 1 (`T1–T3`, 100 % `ℕ`)** : scission complète `p % 24 ∈ {1, 5, 13, 17}` et dichotomie
-  `mod 3` (`3 ∣ s₀` vs `¬(3 ∣ s₀)`), couplage Run #3 (`15 * P.s ≤ P.m`, `57915 ≤ P.m`,
-  `19538715893697 ≤ n`, `17 ≤ Ω(n)`, `P.p % 7 ≠ 1 → 6 ≤ ω(n)`), et branche `¬(3 ∣ k)` ;
-- **Bloc 2 (`T4–T7`)** : percée *abc* unifiée à `ε = 1 / 24` (Euler, demi-équations `sB`/`sA`,
-  facteurs individuels `s₀, s₁, s₂` pour `17 ≤ α ∧ 3 ∣ k`) et propagation vers `BakerExplicitABCStmt`
-  et `NTermABCConjectureStmt` ;
-- **Bloc 3 (`T8–T11`)** : finitude élargie sous les 4 variantes *abc*, réduction anti-`IMP-12` à
-  borne unifiée `hB_S`, finitude sous Baker, et filtre anti-*spoof* / témoins frontières `p = 5, 17, 41, 89, 313`.
+Full formalization in Lean 4 (`v4.37.0`, zero `sorry`, zero `axiom`, zero `native_decide`):
+- **Block 0**: private helpers (`_lbt`), sharp cyclotomic `mod 24` and coprimality bounds;
+- **Block 1 (`T1–T3`, 100% `ℕ`)**: complete case split `p % 24 ∈ {1, 5, 13, 17}` and `mod 3`
+  dichotomy (`3 ∣ s₀` vs. `¬(3 ∣ s₀)`), Run #3 coupling (`15 * P.s ≤ P.m`, `57915 ≤ P.m`,
+  `19538715893697 ≤ n`, `17 ≤ Ω(n)`, `P.p % 7 ≠ 1 → 6 ≤ ω(n)`), and branch `¬(3 ∣ k)`;
+- **Block 2 (`T4–T7`)**: unified *abc* breakthrough at `ε = 1 / 24` (Euler, half-equations `sB`/`sA`,
+  individual factors `s₀, s₁, s₂` for `17 ≤ α ∧ 3 ∣ k`) and propagation to `BakerExplicitABCStmt`
+  and `NTermABCConjectureStmt`;
+- **Block 3 (`T8–T11`)**: extended finiteness under the 4 *abc* variants, anti-`IMP-12` reduction to
+  a unified bound `hB_S`, finiteness under Baker, and anti-*spoof* filter / boundary witnesses `p = 5, 17, 41, 89, 313`.
 -/
 
 public section
@@ -31,7 +31,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_lbt`) -/
+/-! ### Block 0 — Private helpers (`_lbt`) -/
 
 private theorem m_pos_lbt {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -900,11 +900,11 @@ private theorem t1_p3_2_lbt {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
   have h3Pv : 3 ∣ P.v := by rw [hPv]; exact dvd_mul_of_dvd_right h3y x
   exact ⟨h3y, h3Pv, Nat.le_of_dvd hy_pos h3y, Nat.le_of_dvd P.hv_pos h3Pv, h651, h3s0_part, h3ns0_part⟩
 
-/-! ### Bloc 1 — Structure `100 % ℕ` : mod 24, mod 3, couplage Run #3 et branche `¬ (3 ∣ k)` -/
+/-! ### Block 1 — `100% ℕ` structure: mod 24, mod 3, Run #3 coupling, and branch `¬ (3 ∣ k)` -/
 
-/-- **[Bloc 1 — `T1` (100 % `ℕ`)]** Scission complète modulo `24` (`p % 24 ∈ {1, 5, 13, 17}`)
-et dichotomie modulo `3` (`3 ∣ y ∧ 3 ∣ P.v`, `3 ∣ s₀` vs `¬ (3 ∣ s₀)`) sur la 3-factorisation
-de `σ 1 (P.p ^ P.α) / 2` pour tout `5 ≤ P.α` avec `3 ∣ (P.α + 1) / 2`. -/
+/-- **[Block 1 — `T1` (100% `ℕ`)]** Complete modulo `24` split (`p % 24 ∈ {1, 5, 13, 17}`)
+and modulo `3` dichotomy (`3 ∣ y ∧ 3 ∣ P.v`, `3 ∣ s₀` vs. `¬ (3 ∣ s₀)`) on the 3-factorization
+of `σ 1 (P.p ^ P.α) / 2` for every `5 ≤ P.α` with `3 ∣ (P.α + 1) / 2`. -/
 theorem alpha_mod_six_eq_five_mod_twentyfour_and_mod_three_structure
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα5 : 5 ≤ P.α) (hk3 : 3 ∣ (P.α + 1) / 2) :
@@ -1216,9 +1216,9 @@ theorem alpha_mod_six_eq_five_mod_twentyfour_and_mod_three_structure
   exact ⟨⟨hz₁_ndvd3, hz₂_ndvd3, hz₁_sq24, hz₂_sq24⟩, hglobal_bounds,
     hcase1, hcase5, hcase13, hcase17, hp3_1_all, hp3_2_all⟩
 
-/-- **[Bloc 1 — `T2` (100 % `ℕ`)]** Couplage du Verrou B (`5 ≤ P.α`) avec les acquis Run #3 :
+/-- **[Block 1 — `T2` (100% `ℕ`)]** Coupling of Lock B (`5 ≤ P.α`) with the Run #3 results:
 `15 * P.s ≤ P.m`, `57915 ≤ P.m`, `19538715893697 ≤ n`, `2 * ω(n) + 7 ≤ Ω(n)`, `17 ≤ Ω(n)`,
-et renforcements sur `3 ∣ (P.α + 1) / 2` (`217 ≤ P.s`, `5 * (s₁ * s₂) ≤ P.m`, `P.p % 7 ≠ 1 → 6 ≤ ω`). -/
+and strengthenings on `3 ∣ (P.α + 1) / 2` (`217 ≤ P.s`, `5 * (s₁ * s₂) ≤ P.m`, `P.p % 7 ≠ 1 → 6 ≤ ω`). -/
 theorem alpha_ge_five_lock_b_run3_coupling
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
     15 * P.s ≤ P.m ∧ 57915 ≤ P.m ∧ 19538715893697 ≤ n ∧
@@ -1291,9 +1291,9 @@ theorem alpha_ge_five_lock_b_run3_coupling
     have h5b := h5_branch hsr.2
     exact ⟨hsr.1, hsr.2, h5b.1, h5b.2.1, h5b.2.2⟩
 
-/-- **[Bloc 1 — `T3` (100 % `ℕ`)]** Obstructions structurelles sur la branche `¬ (3 ∣ (P.α + 1) / 2)`
-(`9 ≤ P.α`, congruences `sA % 8`, minoration `k.minFac ≤ q` pour tout `q ∣ sA`, cas `¬ (5 ∣ k)`
-et `P.p % 24 = 13 → 7 ≤ sB ∧ 35 ≤ P.s ∧ (¬ (5 ∣ k) → 77 ≤ P.s)`). -/
+/-- **[Block 1 — `T3` (100% `ℕ`)]** Structural obstructions on the branch `¬ (3 ∣ (P.α + 1) / 2)`
+(`9 ≤ P.α`, congruences `sA % 8`, lower bound `k.minFac ≤ q` for every `q ∣ sA`, case `¬ (5 ∣ k)`,
+and `P.p % 24 = 13 → 7 ≤ sB ∧ 35 ≤ P.s ∧ (¬ (5 ∣ k) → 77 ≤ P.s)`). -/
 theorem alpha_ge_five_not_three_dvd_k_obstructions
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα5 : 5 ≤ P.α) (hk3 : ¬ (3 ∣ (P.α + 1) / 2)) :
@@ -1446,7 +1446,7 @@ theorem alpha_ge_five_not_three_dvd_k_obstructions
       exact le_trans (by decide : 77 ≤ 7 * 11) (Nat.mul_le_mul hsA_ge7 hsB_ge11)
   exact ⟨h3nsA, hsA_ge5, hsA_mod8_1, hsA_mod8_5, hmin_q, hmin_sA, h5_part, h3_part, h85_part, h2413_part⟩
 
-/-! ### Bloc 2 — Percée *abc* unifiée à `ε = 1 / 24`, facteurs individuels `s₀, s₁, s₂` & Baker/NTerm -/
+/-! ### Block 2 — Unified *abc* breakthrough at `ε = 1 / 24`, individual factors `s₀, s₁, s₂` & Baker/NTerm -/
 
 private theorem rpow_div24_pow24_lbt {x : ℝ} (hx : 0 ≤ x) (m : ℕ) :
     (x ^ ((m : ℝ) / 24)) ^ 24 = x ^ m := by
@@ -1462,10 +1462,10 @@ private theorem rpow_1_24_pow24_lbt {x : ℝ} (hx : 0 ≤ x) :
     (x ^ (1 / 24 : ℝ)) ^ 24 = x := by
   rw [show (1 : ℝ) / 24 = ((1 : ℕ) : ℝ) / 24 by norm_num, rpow_div24_pow24_lbt hx 1, pow_one]
 
-/-- **[Bloc 2 — `T4`]** Borne *abc* unifiée d'Euler à `ε = 1 / 24` :
-`2^25 * p^(23α - 52) < K(1/24)^48 * s^25`, propagation vers `rad(d)`, `rad(m)`, `m`, `p^α`, `v`,
-`n`, seuils `9 ≤ α`, `17 ≤ α`, majorations logarithmiques (`log 5` et `log 13` pour `3 ∣ k`) —
-sans aucune hypothèse `1 ≤ K(1/24)`. -/
+/-- **[Block 2 — `T4`]** Unified Euler *abc* bound at `ε = 1 / 24`:
+`2^25 * p^(23α - 52) < K(1/24)^48 * s^25`, propagation to `rad(d)`, `rad(m)`, `m`, `p^α`, `v`,
+`n`, thresholds `9 ≤ α`, `17 ≤ α`, logarithmic upper bounds (`log 5` and `log 13` for `3 ∣ k`) —
+without any hypothesis `1 ≤ K(1/24)`. -/
 theorem alpha_ge_five_euler_abc_one_twentyfourth_bounds (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
@@ -1682,9 +1682,9 @@ theorem alpha_ge_five_euler_abc_one_twentyfourth_bounds (K : ℝ → ℝ)
   exact ⟨h0, hrad_idx, hrad_m, hm_bd, hp50, hpa25, hv50, hn_idx, hm_lt_part, hα9_part, hα17_part,
     hlog5, hk3_part⟩
 
-/-- **[Bloc 2 — `T5`]** Spécialisation des demi-équations *abc* à `ε = 1 / 24` :
-bornes nettes sur `y`, `sB` (`p^(23k-50)`, `(p^α)^3`, `(p^α)^19`, `9 ≤ α → (p^α)^7`, `17 ≤ α → (p^α)^9`),
-et sur `x`, `sA` (`9 ≤ α → p^(23k-75)`, `(p^α)^4`, `17 ≤ α → (p^α)^7`). -/
+/-- **[Block 2 — `T5`]** Specialization of the *abc* half-equations at `ε = 1 / 24`:
+clean bounds on `y`, `sB` (`p^(23k-50)`, `(p^α)^3`, `(p^α)^19`, `9 ≤ α → (p^α)^7`, `17 ≤ α → (p^α)^9`),
+and on `x`, `sA` (`9 ≤ α → p^(23k-75)`, `(p^α)^4`, `17 ≤ α → (p^α)^7`). -/
 theorem alpha_ge_five_half_equations_abc_one_twentyfourth_bounds (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
     let k := (P.α + 1) / 2
@@ -1818,9 +1818,9 @@ theorem alpha_ge_five_half_equations_abc_one_twentyfourth_bounds (K : ℝ → �
       exact lt_trans (lt_of_lt_of_le hnr hle) hpa4
     exact ⟨hsA25, hpa4, hpa7, hn_lt⟩
 
-/-- **[Bloc 2 — `T6`]** Bornes *abc* individuelles pour les trois facteurs `s₀`, `s₁`, `s₂`
-dans le régime `17 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2` (`r = k / 3 ≥ 3`, `Q = P.p ^ r`),
-à la fois paramétriques pour tout `ε > 0` et spécialisées à `ε = 1 / 24`. -/
+/-- **[Block 2 — `T6`]** Individual *abc* bounds for the three factors `s₀`, `s₁`, `s₂`
+in the regime `17 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2` (`r = k / 3 ≥ 3`, `Q = P.p ^ r`),
+both parametric for all `ε > 0` and specialized at `ε = 1 / 24`. -/
 theorem alpha_ge_seventeen_mod_six_eq_five_individual_factor_abc_bounds (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (P : OddPerfectParams n)
     (hα17 : 17 ≤ P.α) (hk3 : 3 ∣ (P.α + 1) / 2) :
@@ -2315,8 +2315,8 @@ theorem alpha_ge_seventeen_mod_six_eq_five_individual_factor_abc_bounds (K : ℝ
       exact lt_trans (mul_lt_mul_of_pos_left (lt_of_lt_of_le hnr hle) (by positivity)) hpa4
     exact ⟨hparam2, hs2_25, hpa4, hn_lt⟩
 
-/-- **[Bloc 2 — `T7`]** Propagation des bornes phares de `T4–T6` vers `BakerExplicitABCStmt`
-(en conservant `effectiveABCConstOfBaker C (1 / 24)` symbolique, zéro `IMP-04`) et vers
+/-- **[Block 2 — `T7`]** Propagation of the main bounds of `T4–T6` to `BakerExplicitABCStmt`
+(keeping `effectiveABCConstOfBaker C (1 / 24)` symbolic, zero `IMP-04`) and to
 `NTermABCConjectureStmt K` (via `K 3`). -/
 theorem lock_b_tight_baker_and_nterm_abc_bounds :
     (∀ C : ℝ, 0 < C →
@@ -2394,7 +2394,7 @@ theorem lock_b_tight_baker_and_nterm_abc_bounds :
       (baker_explicit_abc_imp_effective_abc.1 C hC hBaker),
     fun K hNT ↦ hcore (K 3) (effective_abc_of_nterm_abc K hNT)⟩
 
-/-! ### Bloc 3 — Finitude élargie, réduction anti-`IMP-12`, Baker et filtre anti-*spoof* -/
+/-! ### Block 3 — Extended finiteness, anti-`IMP-12` reduction, Baker, and anti-*spoof* filter -/
 
 private theorem radical_le_prod_filter_prime_lbt {m : ℕ} {S_p : Finset ℕ}
     (hsub : m.primeFactors ⊆ S_p) :
@@ -2727,10 +2727,10 @@ private theorem individual_factors_captured_finite_core_lbt (K : ℝ → ℝ)
         · exact hn_of_M3 (((hsf.2.2 hα17 hk3).2.1 s₁ z₁ hs₁ hz₁ hF1 hs₁_le).2 hm_lt)
         · exact hn_of_M3 (((hsf.2.2 hα17 hk3).2.2 s₂ z₂ hs₂ hz₂ hF2 hs₂_le).2 hm_lt)
 
-/-- **[Bloc 3 — `T8`]** Finitude simultanée sous les quatre variantes *abc*
-(`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`) du 8-uplet
-`(P.p, P.α, s₀, s₁, s₂, sB, P.s, P.v)` et des parfaits impairs capturés dans le régime
-`5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2`, incluant les facteurs individuels `s₀, s₁, s₂ ≤ S` pour `17 ≤ P.α`. -/
+/-- **[Block 3 — `T8`]** Simultaneous finiteness under all four *abc* variants
+(`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`) of the 8-tuple
+`(P.p, P.α, s₀, s₁, s₂, sB, P.s, P.v)` and of the odd perfect numbers captured in the regime
+`5 ≤ P.α ∧ 3 ∣ (P.α + 1) / 2`, including the individual factors `s₀, s₁, s₂ ≤ S` for `17 ≤ P.α`. -/
 theorem alpha_mod_six_eq_five_individual_factors_captured_finite_of_abc
     (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b) (R S : ℕ) (S_p : Finset ℕ) :
     (∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K →
@@ -3074,10 +3074,10 @@ private theorem lock_b_tight_split_bound_core_lbt (K : ℝ → ℝ)
                     hT3_w.2.2.1, hT3_w.2.2.2.1, fun hk5 ↦ (hT3_w.2.2.2.2.2.2.1 hk5).2.2,
                     Nat.lt_of_not_ge hsA_le, Nat.lt_of_not_ge hsB_le⟩
 
-/-- **[Bloc 3 — `T9` (Réduction anti-`IMP-12` stricte vers `OddPerfectTarget`)]** :
-sous `EffectiveABCConjectureStmt K`, l'unique borne unifiée `hB_S` à `ε = 1 / 24` et l'unique
-vérification finie `GoalNoOddPerfectBelowStmt B`, réduit `OddPerfectTarget` aux trois strates
-enrichies du Verrou B (`¬(3 ∣ k)`, `α = 5`, `17 ≤ α ∧ 3 ∣ k`) et au Verrou C. -/
+/-- **[Block 3 — `T9` (Strict anti-`IMP-12` reduction to `OddPerfectTarget`)]**:
+under `EffectiveABCConjectureStmt K`, the single unified bound `hB_S` at `ε = 1 / 24`, and the single
+finite verification `GoalNoOddPerfectBelowStmt B`, reduces `OddPerfectTarget` to the three enriched
+strata of Lock B (`¬(3 ∣ k)`, `α = 5`, `17 ≤ α ∧ 3 ∣ k`) and to Lock C. -/
 theorem no_odd_perfect_of_effective_abc_and_lock_b_tight (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
     (R S B₁ B_p B₂ B : ℕ)
@@ -3141,8 +3141,8 @@ theorem no_odd_perfect_of_effective_abc_and_lock_b_tight (K : ℝ → ℝ)
     hB₁_pos hB₁ hBp hB₂_pos hB₂ hB_A hB_s hB_S hB_C
     hResB_not3 hResB_alpha5 hResB_alpha_ge17 hResC n hodd hperf) hodd hperf
 
-/-- **[Bloc 3 — `T10`]** Borne effective globale et finitude des nombres parfaits impairs sous
-`BakerExplicitABCStmt` dès que les trois strates enrichies du Verrou B et le Verrou C sont exclus. -/
+/-- **[Block 3 — `T10`]** Global effective bound and finiteness of odd perfect numbers under
+`BakerExplicitABCStmt` once the three enriched strata of Lock B and Lock C are ruled out. -/
 theorem two_tight_lock_b_split_bound_and_finite_of_baker_abc
     (hBaker : BakerExplicitABCStmt) (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b) (R S : ℕ)
     (hResB_not3 : ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
@@ -3228,12 +3228,12 @@ theorem two_tight_lock_b_split_bound_and_finite_of_baker_abc
   rw [Finset.mem_coe, Finset.mem_range]
   exact hbound n hodd hperf
 
-/-- **[Bloc 3 — `T11` (Filtre anti-*spoof* et témoins frontières `IMP-13`, 100 % symbolique)]** :
-certifie `descartesSpoof` (`198585576189 < 19538715893697`, `¬ (15 * rad(3003) ≤ 3003)`,
-`91 < 217`, `3003 < 57915`, `¬ (5 ≤ 1)`), ainsi que les témoins frontières sharp `p = 5`
+/-- **[Block 3 — `T11` (Anti-*spoof* filter and `IMP-13` boundary witnesses, 100% symbolic)]**:
+certifies `descartesSpoof` (`198585576189 < 19538715893697`, `¬ (15 * rad(3003) ≤ 3003)`,
+`91 < 217`, `3003 < 57915`, `¬ (5 ≤ 1)`), as well as the sharp boundary witnesses `p = 5`
 (`σ 1 (5^5) = 2 * 217 * 3^2`, `217^25 < 2^25 * 13^63`, `2^25 * 5^63 < 217^25`), `p = 313`
-(`313^2 + 313 + 1 = 3 * 181^2`), `p = 41` et `p = 89` (`p % 24 = 17`), `k = 5, p = 41` (`5 ∣ sA`)
-et `k = 5, p = 17` (`17 % 9 = 8`, `v₃ = 2`, `3 ∤ sB`). -/
+(`313^2 + 313 + 1 = 3 * 181^2`), `p = 41` and `p = 89` (`p % 24 = 17`), `k = 5, p = 41` (`5 ∣ sA`),
+and `k = 5, p = 17` (`17 % 9 = 8`, `v₃ = 2`, `3 ∤ sB`). -/
 theorem descartesSpoof_and_boundary_lock_b_tight_filter :
     ((spoofValue descartesSpoof).natAbs = 198585576189 ∧
       198585576189 < 19538715893697 ∧

@@ -4,29 +4,29 @@ public import Strategy.Proofs.DrisNarrowBandABC
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Bornes inconditionnelles sur l'indice `d`, minoration de `m` et degrés entrants dans `G(N)`
+# Unconditional Bounds on the Index `d`, Lower Bound on `m`, and In-Degrees in `G(N)`
 
-Démontre intégralement en Lean 4 (100 % sur `ℕ` / `ZMod`, **zéro `ℝ`**, zéro `sorry`, zéro `axiom`)
-les trois volets suivants :
+Proves completely in Lean 4 (100% over `ℕ` / `ZMod`, **zero `ℝ`**, zero `sorry`, zero `axiom`)
+the following three parts:
 
-1. **Bloc 1 — Théorème de Chen–Chen (2012) pour tous `α`** :
-   - `alpha_one_index_not_squarefree` (`α = 1 → ¬ Squarefree P.index`) ;
-   - `index_not_prime` (`¬ P.index.Prime`, couplant le cas `α = 1` et une descente de
-     Nagell–Ljunggren dans `ZMod r` pour `5 ≤ α`) ;
-   - `index_ne_prime_sq` (`P.index ≠ q ^ 2` pour tout premier `q`) ;
-   - `fifteen_le_index` (`15 ≤ P.index`, borne inconditionnelle de Chen–Chen) ;
+1. **Block 1 — Chen–Chen theorem (2012) for all `α`**:
+   - `alpha_one_index_not_squarefree` (`α = 1 → ¬ Squarefree P.index`);
+   - `index_not_prime` (`¬ P.index.Prime`, coupling the case `α = 1` with a Nagell–Ljunggren
+     descent in `ZMod r` for `5 ≤ α`);
+   - `index_ne_prime_sq` (`P.index ≠ q ^ 2` for every prime `q`);
+   - `fifteen_le_index` (`15 ≤ P.index`, unconditional Chen–Chen bound);
    - `fifteen_mul_euler_pow_lt_two_mul_m_sq` (`15 * P.p ^ P.α < 2 * P.m ^ 2`).
-2. **Bloc 2 — Régime `α = 1` & minoration de `m`** :
-   - `alpha_one_index_ne_prime_pow_odd` (`P.index ≠ q ^ (2 * b + 1)` pour `α = 1`) ;
-   - `alpha_one_n_lt_two_mul_index_cube` (`4 * n < 5 * P.index ^ 3` et `n < 2 * P.index ^ 3`) ;
-   - `m_ge_6435` (`6435 ≤ P.m`, couplant Sylvester `ω(n) ≥ 5`, `105 ∤ n` et Steuerwald) ;
-   - `alpha_one_index_ge_7431` (`7431 ≤ P.index` et `7431 * P.p < 2 * P.m ^ 2` pour `α = 1`).
-3. **Bloc 3 — Axe 5.1 : contrôle des degrés entrants dans `G(N)` pour tous `α`** :
-   - `primeFactorInDegreeFromM_le_factorization_sigma_m` ;
-   - `primeFactorInDegreeFromM_euler_prime_bounds` (`1 ≤ inDeg_m(p) ≤ α`) ;
-   - `alpha_one_primeFactorInDegreeFromM_euler_prime` (`α = 1 → inDeg_m(p) = 1`) ;
-   - `primeFactorInDegreeFromM_le_index_factorization` (`inDeg_m(r) ≤ v_r(d)` et
-     `1 ≤ inDeg_m(r) ↔ r ∣ d` pour `r ≠ p`) ;
+2. **Block 2 — Regime `α = 1` & lower bound on `m`**:
+   - `alpha_one_index_ne_prime_pow_odd` (`P.index ≠ q ^ (2 * b + 1)` for `α = 1`);
+   - `alpha_one_n_lt_two_mul_index_cube` (`4 * n < 5 * P.index ^ 3` and `n < 2 * P.index ^ 3`);
+   - `m_ge_6435` (`6435 ≤ P.m`, coupling Sylvester `ω(n) ≥ 5`, `105 ∤ n`, and Steuerwald);
+   - `alpha_one_index_ge_7431` (`7431 ≤ P.index` and `7431 * P.p < 2 * P.m ^ 2` for `α = 1`).
+3. **Block 3 — Track 5.1: control of in-degrees in `G(N)` for all `α`**:
+   - `primeFactorInDegreeFromM_le_factorization_sigma_m`;
+   - `primeFactorInDegreeFromM_euler_prime_bounds` (`1 ≤ inDeg_m(p) ≤ α`);
+   - `alpha_one_primeFactorInDegreeFromM_euler_prime` (`α = 1 → inDeg_m(p) = 1`);
+   - `primeFactorInDegreeFromM_le_index_factorization` (`inDeg_m(r) ≤ v_r(d)` and
+     `1 ≤ inDeg_m(r) ↔ r ∣ d` for `r ≠ p`);
    - `prod_primeFactorInDegreeFromM_dvd_index` (`∏_{r ∣ m} r ^ inDeg_m(r) ∣ d`).
 -/
 
@@ -37,7 +37,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés communs -/
+/-! ### Block 0 — Shared private helpers -/
 
 private theorem odd_of_dvd_odd_ib {a b : ℕ} (hb : Odd b) (hab : a ∣ b) : Odd a := by
   rcases Nat.even_or_odd a with ha_ev | ha_od
@@ -233,10 +233,10 @@ private theorem sigma_one_prime_pow_factor_half_ib {p k : ℕ} (hp : p.Prime) (h
     omega
   exact Nat.mul_left_cancel hp_gt1 hmul
 
-/-! ### Bloc 1 — Théorème de Chen–Chen (2012) pour tous `α` -/
+/-! ### Block 1 — Chen–Chen theorem (2012) for all `α` -/
 
-/-- **[Bloc 1 — Théorème 1]** Pour tout nombre parfait impair avec `P.α = 1`, l'indice `P.index`
-n'est jamais sans facteur carré (car `P.u ^ 2 ∣ P.index` et `1 ≤ P.v < P.u`). -/
+/-- **[Block 1 — Theorem 1]** For every odd perfect number with `P.α = 1`, the index `P.index`
+is never squarefree (since `P.u ^ 2 ∣ P.index` and `1 ≤ P.v < P.u`). -/
 theorem alpha_one_index_not_squarefree (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) : ¬ Squarefree P.index := by
   intro hsf
@@ -627,8 +627,8 @@ private theorem prime_index_alpha_ge_five_false {n : ℕ} (hodd : Odd n)
       exists_sq_of_coprime_mul_eq_sq_ib hcop_AB' hA_pos hB'_pos hAB'_eq
     exact no_sq_sigma_prime_pow_even_of_prime_ge_five P.hp_prime hp5 hk_odd hk3 hx
 
-/-- **[Bloc 1 — Théorème 2 (Chen–Chen 2012, cas premier)]** L'indice `P.index` d'un nombre
-parfait impair n'est jamais un nombre premier (pour tout `α`). -/
+/-- **[Block 1 — Theorem 2 (Chen–Chen 2012, prime case)]** The index `P.index` of an odd
+perfect number is never a prime number (for any `α`). -/
 theorem index_not_prime (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) : ¬ P.index.Prime := by
   intro hq
@@ -639,8 +639,8 @@ theorem index_not_prime (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
   · exact alpha_one_index_not_squarefree n hodd hperf P hα1 hq.squarefree
   · exact prime_index_alpha_ge_five_false hodd P hα5 hq
 
-/-- **[Bloc 1 — Théorème 3 (Chen–Chen 2012, cas carré premier)]** L'indice `P.index` d'un nombre
-parfait impair n'est jamais le carré d'un nombre premier `q ^ 2` (pour tout `α`). -/
+/-- **[Block 1 — Theorem 3 (Chen–Chen 2012, prime-square case)]** The index `P.index` of an odd
+perfect number is never the square `q ^ 2` of a prime number (for any `α`). -/
 theorem index_ne_prime_sq (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (q : ℕ) (hq : q.Prime) : P.index ≠ q ^ 2 := by
   intro hd_eq
@@ -740,8 +740,8 @@ theorem index_ne_prime_sq (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     omega
   · exact no_odd_perfect_alpha_ge_five_squarefree_one n P hα5 hs1
 
-/-- **[Bloc 1 — Théorème 4 (Chen–Chen 2012, minoration inconditionnelle)]** Pour tout nombre
-parfait impair `n`, l'indice fondamental vérifie `15 ≤ P.index`. -/
+/-- **[Block 1 — Theorem 4 (Chen–Chen 2012, unconditional lower bound)]** For every odd
+perfect number `n`, the fundamental index satisfies `15 ≤ P.index`. -/
 theorem fifteen_le_index (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) : 15 ≤ P.index := by
   have hd_odd : Odd P.index := index_odd hodd P
@@ -759,8 +759,8 @@ theorem fifteen_le_index (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
   · exact index_not_prime n hodd hperf P (by rw [h]; norm_num)
   · exact index_not_prime n hodd hperf P (by rw [h]; norm_num)
 
-/-- **[Bloc 1 — Théorème 5 (Renforcement de la borne de Dris par Chen–Chen)]** Pour tout nombre
-parfait impair `n`, on a inconditionnellement `15 * P.p ^ P.α < 2 * P.m ^ 2`. -/
+/-- **[Block 1 — Theorem 5 (Strengthening of Dris's bound via Chen–Chen)]** For every odd
+perfect number `n`, we unconditionally have `15 * P.p ^ P.α < 2 * P.m ^ 2`. -/
 theorem fifteen_mul_euler_pow_lt_two_mul_m_sq (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) : 15 * P.p ^ P.α < 2 * P.m ^ 2 := by
   have hd15 : 15 ≤ P.index := fifteen_le_index n hodd hperf P
@@ -771,10 +771,10 @@ theorem fifteen_mul_euler_pow_lt_two_mul_m_sq (n : ℕ) (hodd : Odd n) (hperf : 
     15 * P.p ^ P.α < 15 * σ 1 (P.p ^ P.α) := Nat.mul_lt_mul_of_pos_left hσ_gt (by decide)
     _ ≤ P.index * σ 1 (P.p ^ P.α) := Nat.mul_le_mul_right _ hd15
 
-/-! ### Bloc 2 — Régime `α = 1` & minoration de `m` -/
+/-! ### Block 2 — Regime `α = 1` & lower bound on `m` -/
 
-/-- **[Bloc 2 — Théorème 6]** Lorsque `P.α = 1`, l'indice `P.index` ne peut être une puissance
-impaire `q ^ (2 * b + 1)` d'un nombre premier `q`. -/
+/-- **[Block 2 — Theorem 6]** When `P.α = 1`, the index `P.index` cannot be an odd
+power `q ^ (2 * b + 1)` of a prime number `q`. -/
 theorem alpha_one_index_ne_prime_pow_odd (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) (q b : ℕ) (hq : q.Prime) :
     P.index ≠ q ^ (2 * b + 1) := by
@@ -865,8 +865,8 @@ theorem alpha_one_index_ne_prime_pow_odd (n : ℕ) (hodd : Odd n) (hperf : Nat.P
       _ = q ^ (2 * b + 2) := by rw [← pow_succ']
   exact lt_irrefl _ hchain
 
-/-- **[Bloc 2 — Théorème 7]** Pour tout nombre parfait impair avec `P.α = 1`, on a
-inconditionnellement `4 * n < 5 * P.index ^ 3` et `n < 2 * P.index ^ 3`. -/
+/-- **[Block 2 — Theorem 7]** For every odd perfect number with `P.α = 1`, we
+unconditionally have `4 * n < 5 * P.index ^ 3` and `n < 2 * P.index ^ 3`. -/
 theorem alpha_one_n_lt_two_mul_index_cube (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) :
     4 * n < 5 * P.index ^ 3 ∧ n < 2 * P.index ^ 3 := by
@@ -931,8 +931,8 @@ private theorem prime_ge_13_of_gt_11_ib {p : ℕ} (hp : p.Prime) (h : 11 < p) : 
   subst h12
   exact absurd hp (by norm_num)
 
-/-- **[Bloc 2 — Théorème 8 (Minoration inconditionnelle de `m`)]** Pour tout nombre parfait
-impair `n`, on a `6435 ≤ P.m` (couplant Sylvester `ω(n) ≥ 5`, `105 ∤ n` et Steuerwald
+/-- **[Block 2 — Theorem 8 (Unconditional lower bound on `m`)]** For every odd perfect
+number `n`, we have `6435 ≤ P.m` (coupling Sylvester `ω(n) ≥ 5`, `105 ∤ n`, and Steuerwald
 `3 * rad(m) ≤ m`). -/
 theorem m_ge_6435 (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) : 6435 ≤ P.m := by
@@ -1021,8 +1021,8 @@ theorem m_ge_6435 (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
       omega
   omega
 
-/-- **[Bloc 2 — Théorème 9 (Minoration forte de l'indice pour `α = 1`)]** Pour tout nombre
-parfait impair avec `P.α = 1`, on a inconditionnellement `7431 ≤ P.index` et
+/-- **[Block 2 — Theorem 9 (Strong lower bound on the index for `α = 1`)]** For every odd
+perfect number with `P.α = 1`, we unconditionally have `7431 ≤ P.index` and
 `7431 * P.p < 2 * P.m ^ 2`. -/
 theorem alpha_one_index_ge_7431 (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) :
@@ -1062,10 +1062,10 @@ theorem alpha_one_index_ge_7431 (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
       _ ≤ P.index * σ 1 (P.p ^ P.α) := Nat.mul_le_mul_right _ hd_ge
   exact ⟨hd_ge, hprod_lt⟩
 
-/-! ### Bloc 3 — Axe 5.1 : degrés entrants dans `G(N)`, tous `α` -/
+/-! ### Block 3 — Track 5.1: in-degrees in `G(N)`, all `α` -/
 
-/-- **[Bloc 3 — Théorème 10]** Pour tout premier `r`, le degré entrant `primeFactorInDegreeFromM P r`
-est majoré par la valuation `r`-adique de `σ 1 (P.m ^ 2)`. -/
+/-- **[Block 3 — Theorem 10]** For every prime `r`, the in-degree `primeFactorInDegreeFromM P r`
+is bounded above by the `r`-adic valuation of `σ 1 (P.m ^ 2)`. -/
 theorem primeFactorInDegreeFromM_le_factorization_sigma_m
     (n : ℕ) (P : OddPerfectParams n) (r : ℕ) (hr : r.Prime) :
     primeFactorInDegreeFromM P r ≤ (σ 1 (P.m ^ 2)).factorization r := by
@@ -1090,8 +1090,8 @@ theorem primeFactorInDegreeFromM_le_factorization_sigma_m
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ ↦ Nat.zero_le _
     _ = (σ 1 (P.m ^ 2)).factorization r := hfact_sum.symm
 
-/-- **[Bloc 3 — Théorème 11]** Le degré entrant issu de `m` vers le premier d'Euler `P.p` est
-toujours encadré par `1 ≤ primeFactorInDegreeFromM P P.p ≤ P.α`. -/
+/-- **[Block 3 — Theorem 11]** The in-degree from `m` to the Euler prime `P.p` always
+satisfies `1 ≤ primeFactorInDegreeFromM P P.p ≤ P.α`. -/
 theorem primeFactorInDegreeFromM_euler_prime_bounds
     (n : ℕ) (P : OddPerfectParams n) :
     1 ≤ primeFactorInDegreeFromM P P.p ∧ primeFactorInDegreeFromM P P.p ≤ P.α := by
@@ -1114,17 +1114,17 @@ theorem primeFactorInDegreeFromM_euler_prime_bounds
     exact Finset.card_pos.mpr ⟨q, Finset.mem_filter.mpr ⟨hq_mem, hp_dvd_q⟩⟩
   exact ⟨hge1, hle⟩
 
-/-- **[Bloc 3 — Théorème 12]** Lorsque `P.α = 1`, le premier d'Euler a exactement un antécédent
-dans `P.m.primeFactors` (`primeFactorInDegreeFromM P P.p = 1`). -/
+/-- **[Block 3 — Theorem 12]** When `P.α = 1`, the Euler prime has exactly one predecessor
+in `P.m.primeFactors` (`primeFactorInDegreeFromM P P.p = 1`). -/
 theorem alpha_one_primeFactorInDegreeFromM_euler_prime
     (n : ℕ) (P : OddPerfectParams n) (hα1 : P.α = 1) :
     primeFactorInDegreeFromM P P.p = 1 := by
   have ⟨h1, h2⟩ := primeFactorInDegreeFromM_euler_prime_bounds n P
   omega
 
-/-- **[Bloc 3 — Théorème 13]** Pour tout nombre premier `r ≠ P.p`, le degré entrant
-`primeFactorInDegreeFromM P r` est majoré par `P.index.factorization r`, et vaut `≥ 1` si et
-seulement si `r ∣ P.index`. -/
+/-- **[Block 3 — Theorem 13]** For every prime number `r ≠ P.p`, the in-degree
+`primeFactorInDegreeFromM P r` is bounded above by `P.index.factorization r`, and is `≥ 1` if and
+only if `r ∣ P.index`. -/
 theorem primeFactorInDegreeFromM_le_index_factorization
     (n : ℕ) (P : OddPerfectParams n) (r : ℕ) (hr : r.Prime) (hrp : r ≠ P.p) :
     primeFactorInDegreeFromM P r ≤ P.index.factorization r ∧
@@ -1149,8 +1149,8 @@ theorem primeFactorInDegreeFromM_le_index_factorization
     unfold primeFactorInDegreeFromM
     exact Finset.card_pos.mpr ⟨q, Finset.mem_filter.mpr ⟨hq_mem, hr_dvd_q⟩⟩
 
-/-- **[Bloc 3 — Théorème 14]** Le produit pondéré des degrés entrants sur `P.m.primeFactors`
-divise toujours l'indice fondamental `P.index` :
+/-- **[Block 3 — Theorem 14]** The in-degree-weighted product over `P.m.primeFactors`
+always divides the fundamental index `P.index`:
 `(∏ r ∈ P.m.primeFactors, r ^ primeFactorInDegreeFromM P r) ∣ P.index`. -/
 theorem prod_primeFactorInDegreeFromM_dvd_index
     (n : ℕ) (P : OddPerfectParams n) :

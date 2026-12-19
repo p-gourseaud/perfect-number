@@ -14,34 +14,34 @@ import Mathlib.Data.Nat.Log
 import Mathlib.Data.Rat.Lemmas
 
 /-!
-# Percée Verrou C via la borne de radical joint (`JointRadicalBoundStmt`)
+# Lock C Breakthrough via the Joint Radical Bound (`JointRadicalBoundStmt`)
 
-Exploite la spécialisation rationnelle `Assumptions.JointRadicalBoundStmt` du théorème
+Exploits the rational specialization `Assumptions.JointRadicalBoundStmt` of the theorem
 `OAI.NumberTheory.Vojta.Unbounded.LinearForms.jointRadicalBound` (`openai/math`, Family 383,
-prouvé sans `sorry` et vérifié dans `external/bridges/CheckHigherABC.lean`) pour résoudre le
-double-comptage de `rad(d)` qui bloquait *abc* mono-équation sur le Verrou C (`k = ω(d) ≥ 3`,
-mur `T12` / `e_max = 1`, témoins de Pell `(3, 181, 313)`).
+proved without `sorry` and verified in `external/bridges/CheckHigherABC.lean`) to resolve the
+double-counting of `rad(d)` that blocked single-equation *abc* on Lock C (`k = ω(d) ≥ 3`,
+`T12` / `e_max = 1` wall, Pell witnesses `(3, 181, 313)`).
 
-## Résultats principaux (zéro `sorry`, zéro `axiom`, zéro `native_decide`, zéro `instance`)
+## Main Results (zero `sorry`, zero `axiom`, zero `native_decide`, zero `instance`)
 
-1. **Bloc 1 — Système `d`-seul (`k = ω(d)` équations, 100 % indépendant de `ω(v)` et `ω(m)`)** :
-   - `lock_c_d_joint_radical_dvd` & `lock_c_d_joint_radical_le` :
+1. **Block 1 — `d`-only system (`k = ω(d)` equations, 100% independent of `ω(v)` and `ω(m)`)**:
+   - `lock_c_d_joint_radical_dvd` & `lock_c_d_joint_radical_le`:
      `rad(∏_{i : Fin k} (q_i - 1) * σ(q_i^(2e_i)) * q_i^(2e_i+1)) ≤ P.p * (rad(P.index)) ^ 2`.
-   - `lock_c_d_joint_radical_exponent_bound` & `lock_c_d_joint_radical_eliminating_p` :
-     pour `p ∣ σ(q_{i₀}^(2e_{i₀}))` et `0 < η < 1/3`,
-     `B ^ (1 - 3η) ≤ 2 * C * q_{i₀} ^ (1 + (2 e_{i₀} + 1) η)` où `B = ∏_{j ≠ i₀} q_j ^ (2 e_j - 1)`.
-   - `lock_c_d_joint_radical_bounded_of_excess` : fermeture paramétrique pour tout `(k, E₀, δ > 0)`
-     dès `e_{i₀} ≤ E₀` et `q_{i₀} ^ (1 + δ) ≤ B`, hors de l'hypersurface `Poly = 0` (indépendant
-     de `ω(v)` et `ω(m)`).
-   - `lock_c_omega_three_q0_min_or_high_exp_bounded` : fermeture explicite (`η = 1 / 26`, marge
-     `1 / 4`) du régime `k = 3, e_{i₀} ≤ 3` dès `q_{i₀} = q_min` (y compris **`e₁ = e₂ = 1`**)
-     ou dès qu'un autre facteur `q_j ≥ q_{i₀}` vérifie `2 ≤ e_j`.
-2. **Bloc 2 — Système complet `(K + 1)` équations (`p` et tous les `q ∣ m`, tout `α ≥ 1`)** :
-   - `lock_c_full_euler_joint_radical_bound` : borne polynomiale en `C` (`η = 1 / 14`) sur `n`
-     (`n ≤ max (512 * C^8) (C^4)`) pour **tout** `α ≡ 1 [MOD 4]` (`α = 1` et `α ≥ 5`) et **tout**
-     `e_i ≥ 1` (y compris tous `e_i = 1`), hors de `Poly = 0` (`Fin (K + 1)`), plus finitude
+   - `lock_c_d_joint_radical_exponent_bound` & `lock_c_d_joint_radical_eliminating_p`:
+     for `p ∣ σ(q_{i₀}^(2e_{i₀}))` and `0 < η < 1/3`,
+     `B ^ (1 - 3η) ≤ 2 * C * q_{i₀} ^ (1 + (2 e_{i₀} + 1) η)` where `B = ∏_{j ≠ i₀} q_j ^ (2 e_j - 1)`.
+   - `lock_c_d_joint_radical_bounded_of_excess`: parametric closure for any `(k, E₀, δ > 0)`
+     whenever `e_{i₀} ≤ E₀` and `q_{i₀} ^ (1 + δ) ≤ B`, outside the hypersurface `Poly = 0` (independent
+     of `ω(v)` and `ω(m)`).
+   - `lock_c_omega_three_q0_min_or_high_exp_bounded`: explicit closure (`η = 1 / 26`, margin
+     `1 / 4`) of the regime `k = 3, e_{i₀} ≤ 3` whenever `q_{i₀} = q_min` (including **`e₁ = e₂ = 1`**)
+     or whenever another factor `q_j ≥ q_{i₀}` satisfies `2 ≤ e_j`.
+2. **Block 2 — Full `(K + 1)`-equation system (`p` and all `q ∣ m`, all `α ≥ 1`)**:
+   - `lock_c_full_euler_joint_radical_bound`: polynomial bound in `C` (`η = 1 / 14`) on `n`
+     (`n ≤ max (512 * C^8) (C^4)`) for **all** `α ≡ 1 [MOD 4]` (`α = 1` and `α ≥ 5`) and **all**
+     `e_i ≥ 1` (including all `e_i = 1`), outside `Poly = 0` (`Fin (K + 1)`), plus finiteness
      `lock_c_full_euler_joint_radical_finite`.
-3. **Bloc 3 — Filtre anti-*spoof* & témoins Pell** (`descartesSpoof_and_pell_joint_radical_filter`).
+3. **Block 3 — Anti-spoof filter & Pell witnesses** (`descartesSpoof_and_pell_joint_radical_filter`).
 -/
 
 public section
@@ -51,7 +51,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Auxiliaires arithmétiques privés -/
+/-! ### Private arithmetic helpers -/
 
 private theorem m_pos_jrb {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -175,11 +175,11 @@ private theorem finset_prod_rpow_jrb {ι : Type*} (s : Finset ι) (f : ι → �
         (Finset.prod_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
       ih (fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))]
 
-/-! ### Bloc 1 — Système `d`-seul (`k = ω(d)` équations, indépendant de `ω(v)`) -/
+/-! ### Block 1 — `d`-only system (`k = ω(d)` equations, independent of `ω(v)`) -/
 
-/-- Pour toute famille injective `q : Fin k → ℕ` de facteurs premiers de `P.index` et `e i :=
-P.m.factorization (q i)`, les `k` triplets `(1, (q i - 1) * σ 1 (q i ^ (2 * e i)), q i ^ (2 * e i + 1))`
-sont primitifs, vérifient `a i + b i = c i`, et leur radical joint divise
+/-- For any injective family `q : Fin k → ℕ` of prime factors of `P.index` and `e i :=
+P.m.factorization (q i)`, the `k` triples `(1, (q i - 1) * σ 1 (q i ^ (2 * e i)), q i ^ (2 * e i + 1))`
+are primitive, satisfy `a i + b i = c i`, and their joint radical divides
 `radical (P.p * P.index * ∏ i, (q i - 1))`. -/
 theorem lock_c_d_joint_radical_dvd {n k : ℕ} (P : OddPerfectParams n) (q : Fin k → ℕ)
     (hq_mem : ∀ i, q i ∈ P.index.primeFactors) :
@@ -227,8 +227,8 @@ theorem lock_c_d_joint_radical_dvd {n k : ℕ} (P : OddPerfectParams n) (q : Fin
     have hqi_dvd : q i ∣ P.index := Nat.dvd_of_mem_primeFactors (hq_mem i)
     exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (dvd_trans hr_qi hqi_dvd) _) _
 
-/-- Majoration du radical joint sur `P.index.primeFactors` : si `q : Fin k → ℕ` énumère
-bijectivement `P.index.primeFactors`, alors le radical joint des `k` triplets est au plus
+/-- Upper bound on the joint radical over `P.index.primeFactors`: if `q : Fin k → ℕ` enumerates
+`P.index.primeFactors` bijectively, then the joint radical of the `k` triples is at most
 `P.p * (∏ i, q i) ^ 2 = P.p * (radical P.index) ^ 2`. -/
 theorem lock_c_d_joint_radical_le {n k : ℕ} (P : OddPerfectParams n) (q : Fin k → ℕ)
     (hq_inj : Function.Injective q)
@@ -276,8 +276,8 @@ theorem lock_c_d_joint_radical_le {n k : ℕ} (P : OddPerfectParams n) (q : Fin 
     _ ≤ P.p * radical P.index * ∏ i : Fin k, q i := Nat.mul_le_mul_left _ hpred_le
     _ = P.p * (∏ i : Fin k, q i) ^ 2 := by rw [← hprod_eq]; ring
 
-/-- Inégalité d'exposants jointe sur `P.index.primeFactors` sous `JointRadicalBoundStmt`,
-avec `Poly` et `C` ne dépendant que de `k = ω(d)` et `η > 0` (indépendants de `ω(v)` et `ω(m)`). -/
+/-- Joint exponent inequality over `P.index.primeFactors` under `JointRadicalBoundStmt`,
+with `Poly` and `C` depending only on `k = ω(d)` and `η > 0` (independent of `ω(v)` and `ω(m)`). -/
 theorem lock_c_d_joint_radical_exponent_bound (hJ : JointRadicalBoundStmt)
     (k : ℕ) {η : ℝ} (hη : 0 < η) :
     ∃ (Poly : MvPolynomial (Fin k) ℚ) (C : ℝ), Poly ≠ 0 ∧ 0 < C ∧
@@ -316,8 +316,8 @@ theorem lock_c_d_joint_radical_exponent_bound (hJ : JointRadicalBoundStmt)
       mul_le_mul_of_nonneg_left hrad_real hC_pos.le
     _ = C * (P.p : ℝ) * (∏ i : Fin k, (q i : ℝ)) ^ 2 := by ring
 
-/-- Élimination de `P.p` via `P.p ∣ σ 1 (q_{i₀} ^ (2 * e_{i₀}))` : pour tout `0 < η`,
-le produit résiduel `B = ∏_{j ≠ i₀} q_j ^ (2 * e_j - 1)` satisfait
+/-- Elimination of `P.p` via `P.p ∣ σ 1 (q_{i₀} ^ (2 * e_{i₀}))`: for all `0 < η`,
+the residual product `B = ∏_{j ≠ i₀} q_j ^ (2 * e_j - 1)` satisfies
 `B ^ (1 - 3 * η) ≤ 2 * C * q_{i₀} ^ (1 + (2 * e_{i₀} + 1) * η)`. -/
 theorem lock_c_d_joint_radical_eliminating_p {n k : ℕ} (P : OddPerfectParams n)
     (q : Fin k → ℕ) (hq_mem : ∀ i, q i ∈ P.index.primeFactors)
@@ -339,7 +339,7 @@ theorem lock_c_d_joint_radical_eliminating_p {n k : ℕ} (P : OddPerfectParams n
       Finsupp.mem_support_iff.mp (by rwa [Nat.support_factorization])
     have h1 : 1 ≤ P.m.factorization (q i) := by omega
     exact h1
-  -- Majoration `P.p < 2 * (q i₀) ^ (2 * e i₀)`.
+  -- Upper bound `P.p < 2 * (q i₀) ^ (2 * e i₀)`.
   have hp_le : (P.p : ℝ) ≤ 2 * (q i₀ : ℝ) ^ (2 * e i₀) := by
     have h1 : P.p ≤ σ 1 ((q i₀) ^ (2 * e i₀)) :=
       Nat.le_of_dvd (sigma_prime_pow_pos_jrb (hq_prime i₀) _) hp_dvd
@@ -347,7 +347,7 @@ theorem lock_c_d_joint_radical_eliminating_p {n k : ℕ} (P : OddPerfectParams n
       sigma_prime_pow_lt_two_mul_pow_jrb (hq_prime i₀) (2 * e i₀)
     have hnat : P.p ≤ 2 * (q i₀) ^ (2 * e i₀) := le_of_lt (lt_of_le_of_lt h1 h2)
     exact_mod_cast hnat
-  -- Réécriture des produits en isolant `i₀`.
+  -- Rewrite the products by isolating `i₀`.
   have hprod_lhs : ∏ i : Fin k, ((q i : ℝ) ^ (2 * e i + 1)) =
       (q i₀ : ℝ) ^ (2 * e i₀ + 1) *
         ∏ j ∈ Finset.univ.erase i₀, ((q j : ℝ) ^ (2 * e j + 1)) :=
@@ -361,7 +361,7 @@ theorem lock_c_d_joint_radical_eliminating_p {n k : ℕ} (P : OddPerfectParams n
     Finset.prod_pos fun j _ ↦ pow_pos (hq_pos j) _
   have hprod_q_rest_pos : 0 < ∏ j ∈ Finset.univ.erase i₀, (q j : ℝ) :=
     Finset.prod_pos fun j _ ↦ hq_pos j
-  -- Borne combinée : `q_{i₀}^((2e₀+1)(1-η)) * (∏_{j≠i₀} q_j^(2e_j+1))^(1-η) ≤ 2 C q_{i₀}^(2e₀+2) * (∏_{j≠i₀} q_j)^2`.
+  -- Combined bound: `q_{i₀}^((2e₀+1)(1-η)) * (∏_{j≠i₀} q_j^(2e_j+1))^(1-η) ≤ 2 C q_{i₀}^(2e₀+2) * (∏_{j≠i₀} q_j)^2`.
   have hstep1 :
       (q i₀ : ℝ) ^ (((2 * e i₀ + 1 : ℕ) : ℝ) * (1 - η)) *
         (∏ j ∈ Finset.univ.erase i₀, ((q j : ℝ) ^ (2 * e j + 1))) ^ (1 - η) ≤
@@ -389,7 +389,7 @@ theorem lock_c_d_joint_radical_eliminating_p {n k : ℕ} (P : OddPerfectParams n
               rw [← pow_add, ← Real.rpow_natCast]
     rw [← hlhs_eq]
     exact hineq.trans hrhs_le
-  -- Minoration du membre de gauche en comparant chaque facteur `j ≠ i₀` :
+  -- Lower bound on the left-hand side by comparing each factor `j ≠ i₀`:
   -- `(B : ℝ)^(1 - 3η) * (∏_{j≠i₀} q_j)^2 ≤ (∏_{j≠i₀} q_j^(2e_j+1))^(1-η)`.
   have hB_mul_sq :
       (B : ℝ) ^ (1 - 3 * η) * (∏ j ∈ Finset.univ.erase i₀, (q j : ℝ)) ^ 2 ≤
@@ -463,11 +463,11 @@ theorem lock_c_d_joint_radical_eliminating_p {n k : ℕ} (P : OddPerfectParams n
             (∏ j ∈ Finset.univ.erase i₀, (q j : ℝ)) ^ 2 := hstep1
   exact le_of_mul_le_mul_right hcombined hfactor_pos
 
-/-- **Fermeture paramétrique du Verrou C sur `d` (100 % indépendante de `ω(v)` et `ω(m)`)** :
-sous `JointRadicalBoundStmt`, pour tout `k = ω(d)`, tout plafond `E₀ ≥ 1` sur `e_{i₀}` et tout
-excès `δ > 0`, il existe `Poly ≠ 0` (`Fin k`) et `M > 0` tels que dès que
-`P.p ∣ σ 1 (q_{i₀} ^ (2 e_{i₀}))`, `e_{i₀} ≤ E₀` et `q_{i₀} ^ (1 + δ) ≤ B` (hors de `Poly = 0`),
-on obtient une borne uniforme sur `B`, `q_{i₀}`, `radical P.index` et `P.p`. -/
+/-- **Parametric closure of Lock C on `d` (100% independent of `ω(v)` and `ω(m)`)**:
+under `JointRadicalBoundStmt`, for every `k = ω(d)`, every ceiling `E₀ ≥ 1` on `e_{i₀}`, and every
+excess `δ > 0`, there exist `Poly ≠ 0` (`Fin k`) and `M > 0` such that whenever
+`P.p ∣ σ 1 (q_{i₀} ^ (2 e_{i₀}))`, `e_{i₀} ≤ E₀`, and `q_{i₀} ^ (1 + δ) ≤ B` (outside `Poly = 0`),
+we obtain a uniform bound on `B`, `q_{i₀}`, `radical P.index`, and `P.p`. -/
 theorem lock_c_d_joint_radical_bounded_of_excess (hJ : JointRadicalBoundStmt)
     (k E₀ : ℕ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ (Poly : MvPolynomial (Fin k) ℚ) (M : ℝ), Poly ≠ 0 ∧ 1 ≤ M ∧
@@ -505,14 +505,14 @@ theorem lock_c_d_joint_radical_bounded_of_excess (hJ : JointRadicalBoundStmt)
   have hB_pos : (0 : ℝ) < (B : ℝ) := by linarith
   have hineq := hExp n P q hq_inj hq_img hne
   have helim := lock_c_d_joint_radical_eliminating_p P q hq_mem i₀ hη0 hC_pos hp_dvd hineq
-  -- Majoration de `q_{i₀}` par `B ^ (1 / (1 + δ))`.
+  -- Upper bound on `q_{i₀}` by `B ^ (1 / (1 + δ))`.
   have hq0_le_Bpow : (q i₀ : ℝ) ≤ (B : ℝ) ^ ((1 + δ)⁻¹) := by
     have h1 : ((q i₀ : ℝ) ^ (1 + δ)) ^ ((1 + δ)⁻¹) ≤ (B : ℝ) ^ ((1 + δ)⁻¹) :=
       Real.rpow_le_rpow (Real.rpow_nonneg hq0_pos.le _) hexcess (by positivity)
     rw [← Real.rpow_mul hq0_pos.le, mul_inv_cancel₀ (by linarith : 1 + δ ≠ 0),
       Real.rpow_one] at h1
     exact h1
-  -- Passage à `e_{i₀} ≤ E₀` dans l'exposant de `q_{i₀}`.
+  -- Apply `e_{i₀} ≤ E₀` in the exponent of `q_{i₀}`.
   have hexp_e0 : 1 + ((2 * e i₀ + 1 : ℕ) : ℝ) * η ≤ 1 + ((2 * E₀ + 1 : ℕ) : ℝ) * η := by
     have he0' : e i₀ ≤ E₀ := he0
     have hnat : 2 * e i₀ + 1 ≤ 2 * E₀ + 1 := by omega
@@ -529,7 +529,7 @@ theorem lock_c_d_joint_radical_bounded_of_excess (hJ : JointRadicalBoundStmt)
             Real.rpow_le_rpow hq0_pos.le hq0_le_Bpow (by positivity)
       _ = (B : ℝ) ^ ((1 + ((2 * E₀ + 1 : ℕ) : ℝ) * η) / (1 + δ)) := by
             rw [← Real.rpow_mul hB_pos.le, inv_mul_eq_div]
-  -- Calcul exact de la marge `(1 - 3η) - (1 + (2E₀+1)η)/(1+δ) ≥ μ = δ / (2(1+δ))`.
+  -- Exact computation of the margin `(1 - 3η) - (1 + (2E₀+1)η)/(1+δ) ≥ μ = δ / (2(1+δ))`.
   have hmargin :
       μ + (1 + ((2 * E₀ + 1 : ℕ) : ℝ) * η) / (1 + δ) ≤ 1 - 3 * η := by
     have h1δ : (0 : ℝ) < 1 + δ := by linarith
@@ -552,7 +552,7 @@ theorem lock_c_d_joint_radical_bounded_of_excess (hJ : JointRadicalBoundStmt)
       rw [hLHS, hη_mul]
       linarith
     exact le_of_mul_le_mul_right hmul h1δ
-  -- Borne `B ^ μ ≤ 2 * C`, d'où `B ≤ (2 * C) ^ (μ⁻¹) ≤ M`.
+  -- Bound `B ^ μ ≤ 2 * C`, whence `B ≤ (2 * C) ^ (μ⁻¹) ≤ M`.
   have hB_mu_le : (B : ℝ) ^ μ ≤ 2 * C := by
     have hB_split : (B : ℝ) ^ μ * (B : ℝ) ^ ((1 + ((2 * E₀ + 1 : ℕ) : ℝ) * η) / (1 + δ)) ≤
         (B : ℝ) ^ (1 - 3 * η) := by
@@ -617,12 +617,12 @@ theorem lock_c_d_joint_radical_bounded_of_excess (hJ : JointRadicalBoundStmt)
       (pow_le_pow_left₀ hq0_pos.le hq0_le_M (2 * E₀)) (by norm_num))
   exact ⟨hB_le_M, hq0_le_M, hrad_le_M2, hp_le_M⟩
 
-/-- **Fermeture générique du mur résiduel `k = 3, e_{i₀} ≤ 3` (y compris `e₁ = e₂ = 1` !)** :
-sous `JointRadicalBoundStmt`, il existe `Poly ≠ 0` (`Fin 3`) et `M ≥ 1` tels que pour tout
-nombre parfait impair à `ω(d) = 3` avec `p ∣ σ 1 (q_{i₀}^(2e_{i₀}))`, `e_{i₀} ≤ 3`, et soit
-`q_{i₀} = q_min` (même avec `e₁ = e₂ = 1`, brisant le mur mono-équation `T12`), soit un facteur
-`q_j ≥ q_{i₀}` (`j ≠ i₀`) d'exposant `e_j ≥ 2`, on obtient `B ≤ M`, `q_{i₀} ≤ M`,
-`radical P.index ≤ M^2` et `P.p ≤ 2 * M^6` (indépendamment de `ω(v)` et `ω(m)`). -/
+/-- **Generic closure of the residual wall `k = 3, e_{i₀} ≤ 3` (including `e₁ = e₂ = 1`!)**:
+under `JointRadicalBoundStmt`, there exist `Poly ≠ 0` (`Fin 3`) and `M ≥ 1` such that for every
+odd perfect number with `ω(d) = 3`, `p ∣ σ 1 (q_{i₀}^(2e_{i₀}))`, `e_{i₀} ≤ 3`, and either
+`q_{i₀} = q_min` (even with `e₁ = e₂ = 1`, breaking the single-equation wall `T12`), or a factor
+`q_j ≥ q_{i₀}` (`j ≠ i₀`) of exponent `e_j ≥ 2`, we obtain `B ≤ M`, `q_{i₀} ≤ M`,
+`radical P.index ≤ M^2`, and `P.p ≤ 2 * M^6` (independently of `ω(v)` and `ω(m)`). -/
 theorem lock_c_omega_three_q0_min_or_high_exp_bounded (hJ : JointRadicalBoundStmt) :
     ∃ (Poly : MvPolynomial (Fin 3) ℚ) (M : ℝ), Poly ≠ 0 ∧ 1 ≤ M ∧
       ∀ (n : ℕ) (P : OddPerfectParams n) (q : Fin 3 → ℕ) (i₀ : Fin 3),
@@ -682,11 +682,11 @@ theorem lock_c_omega_three_q0_min_or_high_exp_bounded (hJ : JointRadicalBoundStm
     exact_mod_cast hq0_sq_le_B
   exact hmain n P q i₀ hq_inj hq_img hp_dvd he0 hexcess hne
 
-/-! ### Bloc 2 — Système complet `(K + 1)` équations (`(p, q₀, …, q_{K-1})`, tout `α ≥ 1`) -/
+/-! ### Block 2 — Full `(K + 1)`-equation system (`(p, q₀, …, q_{K-1})`, all `α ≥ 1`) -/
 
-/-- Pour `K = ω(P.m)` et une énumération `q : Fin K → ℕ` de `P.m.primeFactors`, le système complet
-de `K + 1` triplets (`0 ↦ (1, (p - 1) σ(p^α), p^(α+1))`, `succ i ↦ (1, (q_i - 1) σ(q_i^(2e_i)),
-q_i^(2e_i+1))`) a un produit `∏ c_j = p^(α+1) * m^2 * rad(m)` et un radical joint au plus
+/-- For `K = ω(P.m)` and an enumeration `q : Fin K → ℕ` of `P.m.primeFactors`, the full system
+of `K + 1` triples (`0 ↦ (1, (p - 1) σ(p^α), p^(α+1))`, `succ i ↦ (1, (q_i - 1) σ(q_i^(2e_i)),
+q_i^(2e_i+1))`) has product `∏ c_j = p^(α+1) * m^2 * rad(m)` and joint radical at most
 `p^2 * rad(m)^2`. -/
 theorem lock_c_full_euler_joint_radical_le {n K : ℕ} (P : OddPerfectParams n) (q : Fin K → ℕ)
     (hq_inj : Function.Injective q)
@@ -717,7 +717,7 @@ theorem lock_c_full_euler_joint_radical_le {n K : ℕ} (P : OddPerfectParams n) 
       · have hq2 : 2 ≤ q i := (hq_prime i).two_le
         exact Nat.mul_pos (by omega) (sigma_prime_pow_pos_jrb (hq_prime i) _)
       · exact one_add_pred_mul_sigma_one_prime_pow (hq_prime i) (2 * e i)
-  -- Produit des `c j`.
+  -- Product of the `c j`.
   have hprod_q : ∏ i : Fin K, q i = radical P.m := by
     unfold radical
     rw [← hq_img, Finset.prod_image (fun x _ y _ hxy ↦ hq_inj hxy)]
@@ -739,7 +739,7 @@ theorem lock_c_full_euler_joint_radical_le {n K : ℕ} (P : OddPerfectParams n) 
         _ = (∏ i : Fin K, (q i) ^ (e i)) ^ 2 * (∏ i : Fin K, q i) := by rw [Finset.prod_pow]
         _ = P.m ^ 2 * radical P.m := by rw [hprod_qe, hprod_q]
     rw [hrest, mul_assoc]
-  -- Borne du radical joint : chaque premier divise `M := P.p * (P.p - 1) * radical P.m * ∏ (q i - 1)`.
+  -- Joint radical bound: every prime divides `M := P.p * (P.p - 1) * radical P.m * ∏ (q i - 1)`.
   set M := P.p * (P.p - 1) * radical P.m * ∏ i : Fin K, (q i - 1)
   have hM_pos : 0 < M := by
     have hp2 : 2 ≤ P.p := P.hp_prime.two_le
@@ -808,13 +808,13 @@ theorem lock_c_full_euler_joint_radical_le {n K : ℕ} (P : OddPerfectParams n) 
       _ = P.p ^ 2 * (radical P.m) ^ 2 := by ring
   exact ⟨htriplets, hprod_c, hrad_le_M.trans hM_le⟩
 
-/-- **Borne polynomiale universelle en `C` (tout `α ≡ 1 [MOD 4]`, tout `e_i ≥ 1`, `η = 1 / 14`)** :
-sous `JointRadicalBoundStmt`, pour tout `K = ω(P.m)` fixé, il existe `Poly ≠ 0` (`Fin (K + 1)`)
-et `C > 0` tels que tout nombre parfait impair `n` à `ω(P.m) = K` hors de l'hypersurface `Poly = 0`
-vérifie :
-- si `P.α = 1` : `(P.m : ℝ) ≤ 4 * C ^ 2` et `(n : ℝ) ≤ 512 * C ^ 8` ;
-- si `5 ≤ P.α` : `(P.p ^ P.α * P.m : ℝ) ≤ C ^ 2` et `(n : ℝ) ≤ C ^ 4` ;
-- dans tous les cas : `(n : ℝ) ≤ max (512 * C ^ 8) (C ^ 4)`. -/
+/-- **Universal polynomial bound in `C` (all `α ≡ 1 [MOD 4]`, all `e_i ≥ 1`, `η = 1 / 14`)**:
+under `JointRadicalBoundStmt`, for any fixed `K = ω(P.m)`, there exist `Poly ≠ 0` (`Fin (K + 1)`)
+and `C > 0` such that every odd perfect number `n` with `ω(P.m) = K` outside the hypersurface `Poly = 0`
+satisfies:
+- if `P.α = 1`: `(P.m : ℝ) ≤ 4 * C ^ 2` and `(n : ℝ) ≤ 512 * C ^ 8`;
+- if `5 ≤ P.α`: `(P.p ^ P.α * P.m : ℝ) ≤ C ^ 2` and `(n : ℝ) ≤ C ^ 4`;
+- in all cases: `(n : ℝ) ≤ max (512 * C ^ 8) (C ^ 4)`. -/
 theorem lock_c_full_euler_joint_radical_bound (hJ : JointRadicalBoundStmt) (K : ℕ) :
     ∃ (Poly : MvPolynomial (Fin (K + 1)) ℚ) (C : ℝ), Poly ≠ 0 ∧ 0 < C ∧
       ∀ (n : ℕ) (P : OddPerfectParams n) (q : Fin K → ℕ),
@@ -856,7 +856,7 @@ theorem lock_c_full_euler_joint_radical_bound (hJ : JointRadicalBoundStmt) (K : 
   have hrad_pos : (0 : ℝ) < (radical P.m : ℝ) := by linarith
   have hrad_le_m : (radical P.m : ℝ) ≤ (P.m : ℝ) := by
     exact_mod_cast Nat.le_of_dvd (m_pos_jrb P) (radical_dvd_self_jrb (m_pos_jrb P).ne')
-  -- Inégalité pivot : `(p^(α+1) * m^2 * rad(m)) ^ (13/14) ≤ C * p^2 * rad(m)^2`.
+  -- Key inequality: `(p^(α+1) * m^2 * rad(m)) ^ (13/14) ≤ C * p^2 * rad(m)^2`.
   have hpivot :
       ((P.p : ℝ) ^ (P.α + 1) * (P.m : ℝ) ^ 2 * (radical P.m : ℝ)) ^ ((13 : ℝ) / 14) ≤
         C * (P.p : ℝ) ^ 2 * (radical P.m : ℝ) ^ 2 := by
@@ -878,7 +878,7 @@ theorem lock_c_full_euler_joint_radical_bound (hJ : JointRadicalBoundStmt) (K : 
       _ ≤ C * ((P.p : ℝ) ^ 2 * (radical P.m : ℝ) ^ 2) :=
           mul_le_mul_of_nonneg_left hrhs hC_pos.le
       _ = C * (P.p : ℝ) ^ 2 * (radical P.m : ℝ) ^ 2 := by ring
-  -- Simplification en `m ^ (11/14)` : `(m^2 * rad(m))^(13/14) ≥ m^(11/14) * rad(m)^2`.
+  -- Simplification to `m ^ (11/14)`: `(m^2 * rad(m))^(13/14) ≥ m^(11/14) * rad(m)^2`.
   have hm_rad_lower :
       (P.m : ℝ) ^ ((11 : ℝ) / 14) * (radical P.m : ℝ) ^ 2 ≤
         ((P.m : ℝ) ^ 2 * (radical P.m : ℝ)) ^ ((13 : ℝ) / 14) := by
@@ -904,7 +904,7 @@ theorem lock_c_full_euler_joint_radical_bound (hJ : JointRadicalBoundStmt) (K : 
               (radical P.m : ℝ) ^ ((13 : ℝ) / 14) := by rw [h2]; ring
       _ ≤ (P.m : ℝ) ^ ((2 : ℝ) * (13 / 14)) * (radical P.m : ℝ) ^ ((13 : ℝ) / 14) :=
           mul_le_mul_of_nonneg_right h1 (Real.rpow_nonneg hrad_pos.le _)
-  -- D'où `p^((α+1)*13/14) * m^(11/14) ≤ C * p^2`.
+  -- Hence `p^((α+1)*13/14) * m^(11/14) ≤ C * p^2`.
   have hcore :
       (P.p : ℝ) ^ (((P.α + 1 : ℕ) : ℝ) * (13 / 14)) * (P.m : ℝ) ^ ((11 : ℝ) / 14) ≤
         C * (P.p : ℝ) ^ 2 := by
@@ -927,10 +927,10 @@ theorem lock_c_full_euler_joint_radical_bound (hJ : JointRadicalBoundStmt) (K : 
             ring_nf
         _ ≤ C * (P.p : ℝ) ^ 2 * (radical P.m : ℝ) ^ 2 := hpivot
     exact le_of_mul_le_mul_right hmul (pow_pos hrad_pos 2)
-  -- Cas 1 : `P.α = 1`.
+  -- Case 1: `P.α = 1`.
   have hcase1 : P.α = 1 → (P.m : ℝ) ≤ 4 * C ^ 2 ∧ (n : ℝ) ≤ 512 * C ^ 8 := by
     intro hα1
-    -- `P.p < 2 * P.m ^ 2` car `P.p + 1 = σ 1 (P.p ^ 1) = 2 * P.s * P.v ^ 2 ≤ 2 * (P.s * P.u * P.v) ^ 2`.
+    -- `P.p < 2 * P.m ^ 2` since `P.p + 1 = σ 1 (P.p ^ 1) = 2 * P.s * P.v ^ 2 ≤ 2 * (P.s * P.u * P.v) ^ 2`.
     have hp_lt_2m2 : P.p < 2 * P.m ^ 2 := by
       have hsp : P.p + 1 = 2 * P.s * P.v ^ 2 := by
         have h1 := P.hsigma_p
@@ -949,7 +949,7 @@ theorem lock_c_full_euler_joint_radical_bound (hJ : JointRadicalBoundStmt) (K : 
       omega
     have hp_le_2m2 : (P.p : ℝ) ≤ 2 * (P.m : ℝ) ^ 2 := by
       exact_mod_cast le_of_lt hp_lt_2m2
-    -- De `hcore` à `α = 1` : `p^(13/7) * m^(11/14) ≤ C * p^2 ⟹ m^(11/14) ≤ C * p^(1/7)`.
+    -- From `hcore` at `α = 1`: `p^(13/7) * m^(11/14) ≤ C * p^2 ⟹ m^(11/14) ≤ C * p^(1/7)`.
     have hm11 : (P.m : ℝ) ^ ((11 : ℝ) / 14) ≤ C * (P.p : ℝ) ^ ((1 : ℝ) / 7) := by
       have h1 := hcore
       rw [hα1] at h1
@@ -965,7 +965,7 @@ theorem lock_c_full_euler_joint_radical_bound (hJ : JointRadicalBoundStmt) (K : 
           _ = (C * (P.p : ℝ) ^ ((1 : ℝ) / 7)) * (P.p : ℝ) ^ (((1 + 1 : ℕ) : ℝ) * (13 / 14)) := by
             rw [h2]; ring
       exact le_of_mul_le_mul_right hmul (Real.rpow_pos_of_pos hp_pos _)
-    -- Substitution `p^(1/7) ≤ (2 * m^2)^(1/7) ≤ 2 * m^(2/7)` ⟹ `m^(1/2) ≤ 2 * C`.
+    -- Substituting `p^(1/7) ≤ (2 * m^2)^(1/7) ≤ 2 * m^(2/7)` ⟹ `m^(1/2) ≤ 2 * C`.
     have hm_half : (P.m : ℝ) ^ ((1 : ℝ) / 2) ≤ 2 * C := by
       have hp17 : (P.p : ℝ) ^ ((1 : ℝ) / 7) ≤ 2 * (P.m : ℝ) ^ ((2 : ℝ) / 7) := by
         calc
@@ -1018,11 +1018,11 @@ theorem lock_c_full_euler_joint_radical_bound (hJ : JointRadicalBoundStmt) (K : 
           mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hm_pos.le hm_le 4) (by norm_num)
         _ = 512 * C ^ 8 := by ring
     exact ⟨hm_le, hn_le⟩
-  -- Cas 2 : `5 ≤ P.α`.
+  -- Case 2: `5 ≤ P.α`.
   have hcase2 : 5 ≤ P.α → ((P.p ^ P.α * P.m : ℕ) : ℝ) ≤ C ^ 2 ∧ (n : ℝ) ≤ C ^ 4 := by
     intro hα5
     have hα_real : (5 : ℝ) ≤ (P.α : ℝ) := by exact_mod_cast hα5
-    -- Exposant de `p` : `(α+1)*13/14 ≥ 2 + α/2`.
+    -- Exponent of `p`: `(α+1)*13/14 ≥ 2 + α/2`.
     have hp_exp_ge : 2 + (P.α : ℝ) / 2 ≤ ((P.α + 1 : ℕ) : ℝ) * (13 / 14) := by
       have hcast : ((P.α + 1 : ℕ) : ℝ) = (P.α : ℝ) + 1 := by push_cast; ring
       rw [hcast]
@@ -1082,9 +1082,9 @@ theorem lock_c_full_euler_joint_radical_bound (hJ : JointRadicalBoundStmt) (K : 
   · exact (hcase1 hα1).2.trans (le_max_left _ _)
   · exact (hcase2 hα5).2.trans (le_max_right _ _)
 
-/-- **Corollaire de finitude** : sous `JointRadicalBoundStmt`, pour tout `K : ℕ`, il existe un
-polynôme non nul `Poly ∈ ℚ[X₀,…,X_K]` tel que l'ensemble des nombres parfaits impairs à `ω(m) = K`
-échappant à l'hypersurface `Poly = 0` soit fini (avec borne polynomiale en `C`). -/
+/-- **Finiteness corollary**: under `JointRadicalBoundStmt`, for every `K : ℕ`, there exists a
+nonzero polynomial `Poly ∈ ℚ[X₀,…,X_K]` such that the set of odd perfect numbers with `ω(m) = K`
+escaping the hypersurface `Poly = 0` is finite (with a polynomial bound in `C`). -/
 theorem lock_c_full_euler_joint_radical_finite (hJ : JointRadicalBoundStmt) (K : ℕ) :
     ∃ Poly : MvPolynomial (Fin (K + 1)) ℚ, Poly ≠ 0 ∧
       {n : ℕ | ∃ (P : OddPerfectParams n) (q : Fin K → ℕ),
@@ -1101,18 +1101,18 @@ theorem lock_c_full_euler_joint_radical_finite (hJ : JointRadicalBoundStmt) (K :
   have hceil : (n : ℝ) ≤ (⌈max (512 * C ^ 8) (C ^ 4)⌉₊ : ℝ) := hle.trans (Nat.le_ceil _)
   exact Nat.cast_le.mp hceil
 
-/-! ### Bloc 3 — Filtre anti-*spoof* et témoins Pell (`100 % ℕ`) -/
+/-! ### Block 3 — Anti-spoof filter and Pell witnesses (`100% ℕ`) -/
 
-/-- Certification symbolique anti-*spoof* sur `descartesSpoof` (`198585576189 = 22021 * 3003^2`)
-et sur les témoins de Pell du mur `T12` (`k = 3, e_max = 1`).
-Montre la cohérence complète de `LockCJointRadical` avec le *spoof* de Descartes (un seul entier
-fini à `ω(d) = 3, ω(m) = 4`, qui satisfait les bornes de radical joint et reste sous la borne
-finie `M`) et l'excès `q₀² ≤ B` / `q₀⁵ < B⁴` sur le témoin Pell `(3, 181, 313)`. -/
+/-- Symbolic anti-spoof certification on `descartesSpoof` (`198585576189 = 22021 * 3003^2`)
+and on the Pell witnesses of the `T12` wall (`k = 3, e_max = 1`).
+Shows full consistency of `LockCJointRadical` with Descartes's spoof (a single finite
+integer with `ω(d) = 3, ω(m) = 4`, which satisfies the joint radical bounds and remains below the
+finite bound `M`) and the excess `q₀² ≤ B` / `q₀⁵ < B⁴` on the Pell witness `(3, 181, 313)`. -/
 theorem descartesSpoof_and_pell_joint_radical_filter :
-    -- 1. Identités exactes de `descartesSpoof` (`p_fake = 22021 = 19^2 * 61`, `d_spoof = 819`)
+    -- 1. Exact identities for `descartesSpoof` (`p_fake = 22021 = 19^2 * 61`, `d_spoof = 819`)
     (198585576189 = 22021 * 3003 ^ 2 ∧ 22021 = 19 ^ 2 * 61 ∧ ¬ Nat.Prime 22021 ∧
       819 = 3 ^ 2 * 7 * 13 ∧ 2 * 3 * 7 * 13 * 19 * 61 ≤ 22021 * (3 * 7 * 13) ^ 2) ∧
-    -- 2. Témoins Pell `T12` (`(3, 181, 313)` et `(3, 1321442641, 2288805793)`) et excès
+    -- 2. Pell witnesses `T12` (`(3, 181, 313)` and `(3, 1321442641, 2288805793)`) and excess
     (313 ^ 2 + 313 + 1 = 3 * 181 ^ 2 ∧
       2288805793 ^ 2 + 2288805793 + 1 = 3 * 1321442641 ^ 2 ∧
       3 ^ 2 ≤ 181 * 313 ∧ 181 ^ 5 < (3 * 313) ^ 4) := by
@@ -1122,7 +1122,7 @@ theorem descartesSpoof_and_pell_joint_radical_filter :
   have h19 : 19 ∣ 22021 := ⟨19 * 61, by norm_num⟩
   rcases hprime.eq_one_or_self_of_dvd 19 h19 with h | h <;> omega
 
-/-! ### Bloc 4 — Percée 3A : Fermeture 100 % de `5 ≤ P.α ∧ ω(d) ≤ K_d` sous `JointRadicalBoundStmt` SEUL -/
+/-! ### Block 4 — Breakthrough 3A: 100% closure of `5 ≤ P.α ∧ ω(d) ≤ K_d` under `JointRadicalBoundStmt` ALONE -/
 
 private theorem prime_mem_m_fact_jrb {n : ℕ} (P : OddPerfectParams n) {q : ℕ}
     (hq : q ∈ P.index.primeFactors) : q ∈ P.m.primeFactors ∧ 1 ≤ P.m.factorization q := by
@@ -1136,13 +1136,13 @@ private theorem rpow_to_nat_lt_jrb {n : ℕ} {B : ℝ} (hle : (n : ℝ) ≤ B) :
   have hnat : n ≤ ⌈B⌉₊ := Nat.cast_le.mp hceil
   omega
 
-/-- **[Bloc 4 — Thm 1 : Radical joint `(k + 1)` équations `{p} ∪ d.primeFactors` (`5 ≤ P.α`)]** :
-Pour toute énumération bijective `q : Fin k → ℕ` de `P.index.primeFactors`, le système de `k + 1`
-triplets `(1, (p - 1) σ(p^α), p^(α+1))` et `(1, (q_i - 1) σ(q_i^(2e_i)), q_i^(2e_i+1))` vérifie :
-1. tous les triplets sont primitifs (`a_j + b_j = c_j`, `Coprime a_j b_j`) ;
-2. `∏ c_j = P.p ^ (P.α + 1) * B_d * (radical P.index) ^ 2` où `B_d = ∏ q_i ^ (2e_i - 1)` ;
-3. `radical P.index ≤ B_d` ;
-4. `radical (∏ a_j b_j c_j) ≤ P.p ^ 2 * P.v * (radical P.index) ^ 2` (indépendant de `ω(v)`). -/
+/-- **[Block 4 — Thm 1: Joint radical of `(k + 1)` equations `{p} ∪ d.primeFactors` (`5 ≤ P.α`)]**:
+For any bijective enumeration `q : Fin k → ℕ` of `P.index.primeFactors`, the system of `k + 1`
+triples `(1, (p - 1) σ(p^α), p^(α+1))` and `(1, (q_i - 1) σ(q_i^(2e_i)), q_i^(2e_i+1))` satisfies:
+1. all triples are primitive (`a_j + b_j = c_j`, `Coprime a_j b_j`);
+2. `∏ c_j = P.p ^ (P.α + 1) * B_d * (radical P.index) ^ 2` where `B_d = ∏ q_i ^ (2e_i - 1)`;
+3. `radical P.index ≤ B_d`;
+4. `radical (∏ a_j b_j c_j) ≤ P.p ^ 2 * P.v * (radical P.index) ^ 2` (independent of `ω(v)`). -/
 theorem lock_c_alpha_ge_five_d_joint_radical_le {n k : ℕ} (P : OddPerfectParams n) (q : Fin k → ℕ)
     (hq_inj : Function.Injective q)
     (hq_img : Finset.image q Finset.univ = P.index.primeFactors) :
@@ -1261,10 +1261,10 @@ theorem lock_c_alpha_ge_five_d_joint_radical_le {n k : ℕ} (P : OddPerfectParam
       _ = P.p ^ 2 * P.v * (radical P.index) ^ 2 := by ring
   exact ⟨htriplets, hprod_c, hrad_le_Bd, hrad_le_M.trans hM_le⟩
 
-/-- **[Bloc 4 — Thm 2 : Percée 3A — Fermeture 100 % de `5 ≤ P.α ∧ ω(d) = k` sous `JointRadicalBoundStmt` SEUL]** :
-À `η = 1 / 12` (sans `EffectiveABC`, indépendant de `ω(v)` et `ω(m)`), pour tout `k : ℕ`,
-il existe `Poly ≠ 0` (`Fin (k + 1)`) et `C > 0` tels que tout nombre parfait impair à `5 ≤ P.α` et
-`ω(d) = k` hors de `Poly = 0` soit borné explicitement via le pont de Nielsen. -/
+/-- **[Block 4 — Thm 2: Breakthrough 3A — 100% closure of `5 ≤ P.α ∧ ω(d) = k` under `JointRadicalBoundStmt` ALONE]**:
+At `η = 1 / 12` (without `EffectiveABC`, independent of `ω(v)` and `ω(m)`), for every `k : ℕ`,
+there exist `Poly ≠ 0` (`Fin (k + 1)`) and `C > 0` such that every odd perfect number with `5 ≤ P.α` and
+`ω(d) = k` outside `Poly = 0` is explicitly bounded via the Nielsen bridge. -/
 theorem lock_c_alpha_ge_five_d_joint_radical_bound (hJ : JointRadicalBoundStmt) (k : ℕ) :
     ∃ (Poly : MvPolynomial (Fin (k + 1)) ℚ) (C : ℝ), Poly ≠ 0 ∧ 0 < C ∧
       ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n) (q : Fin k → ℕ),
@@ -1429,10 +1429,10 @@ theorem lock_c_alpha_ge_five_d_joint_radical_bound (hJ : JointRadicalBoundStmt) 
       k (⌈M ^ 5⌉₊ + 1) hω_eq.le hpα_nat).2
   exact ⟨hprod_le_C, hpα_le, hrad_le_M2, hn_lt⟩
 
-/-- **[Bloc 4 — Thm 3 : Enveloppe uniforme sur tout `5 ≤ P.α ∧ ω(d) ≤ K_d` (`JointRadicalBoundStmt` seul)]** :
-Pour tout plafond `K_d : ℕ`, il existe une famille de polynômes non nuls `Poly k ∈ ℚ[X₀,…,X_k]`
-et une unique borne `B_J : ℕ` majorant 100 % des nombres parfaits impairs à `5 ≤ P.α` et
-`omega P.index ≤ K_d`, hors `Poly k = 0`. -/
+/-- **[Block 4 — Thm 3: Uniform envelope over all `5 ≤ P.α ∧ ω(d) ≤ K_d` (`JointRadicalBoundStmt` alone)]**:
+For every ceiling `K_d : ℕ`, there exist a family of nonzero polynomials `Poly k ∈ ℚ[X₀,…,X_k]`
+and a single bound `B_J : ℕ` bounding 100% of odd perfect numbers with `5 ≤ P.α` and
+`omega P.index ≤ K_d`, outside `Poly k = 0`. -/
 theorem lock_c_alpha_ge_five_bounded_omega_d_bound (hJ : JointRadicalBoundStmt) (K_d : ℕ) :
     ∃ (Poly : ∀ k : ℕ, MvPolynomial (Fin (k + 1)) ℚ) (B_J : ℕ),
       (∀ k, Poly k ≠ 0) ∧
@@ -1467,7 +1467,7 @@ theorem lock_c_alpha_ge_five_bounded_omega_d_bound (hJ : JointRadicalBoundStmt) 
   have hmem : k ∈ Finset.range (K_d + 1) := Finset.mem_range.mpr (by omega)
   exact lt_of_lt_of_le hlt (Finset.le_sup (f := fB) hmem)
 
-/-! ### Bloc 5 — Spécialisation `k = 1` : `JointRadicalBoundStmt → EffectiveABC` -/
+/-! ### Block 5 — Specialization `k = 1`: `JointRadicalBoundStmt → EffectiveABC` -/
 
 private theorem eval_uniqueAlgEquiv_jrb (P : MvPolynomial (Fin 1) ℚ) (x : ℚ) :
     (MvPolynomial.uniqueAlgEquiv ℚ (Fin 1) P).eval x =
@@ -1481,8 +1481,8 @@ private theorem eval_uniqueAlgEquiv_jrb (P : MvPolynomial (Fin 1) ℚ) (x : ℚ)
     rw [map_mul, Polynomial.eval_mul, map_mul, hf]
     simp [MvPolynomial.uniqueAlgEquiv_apply, MvPolynomial.eval₂_X, Polynomial.eval_X]
 
-/-- **[Bloc 5 — Thm 1 : `JointRadicalBoundStmt → ABCConjectureStmt`]** :
-Spécialisation `k = 1` sans aucune hypersurface exceptionnelle résiduelle (pour tout `ε > 0`). -/
+/-- **[Block 5 — Thm 1: `JointRadicalBoundStmt → ABCConjectureStmt`]**:
+Specialization `k = 1` with no residual exceptional hypersurface (for all `ε > 0`). -/
 theorem abc_of_jointRadicalBound (hJ : JointRadicalBoundStmt) : ABCConjectureStmt := by
   intro ε hε
   set η : ℝ := ε / (1 + ε)
@@ -1543,8 +1543,8 @@ theorem abc_of_jointRadicalBound (hJ : JointRadicalBoundStmt) : ABCConjectureStm
     have hrad_rpow_pos : (0 : ℝ) < (radical (a * b * c) : ℝ) ^ (1 + ε) := by positivity
     exact lt_of_le_of_lt hrpow (mul_lt_mul_of_pos_right hC_lt hrad_rpow_pos)
 
-/-- **[Bloc 5 — Thm 2 : `JointRadicalBoundStmt → ∃ K, EffectiveABCConjectureStmt K`]** :
-Supprime `(K, hABC)` des prémisses de Volet B. -/
+/-- **[Block 5 — Thm 2: `JointRadicalBoundStmt → ∃ K, EffectiveABCConjectureStmt K`]**:
+Removes `(K, hABC)` from the premises of Part B. -/
 theorem exists_effective_abc_of_jointRadicalBound (hJ : JointRadicalBoundStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by
   classical
@@ -1553,10 +1553,10 @@ theorem exists_effective_abc_of_jointRadicalBound (hJ : JointRadicalBoundStmt) :
   simp only [dite_eq_left, hε]
   exact (hABC ε hε).choose_spec
 
-/-! ### Bloc 6 — Nécessité stricte et obstruction boîte noire sur `Poly = 0` (`k ≥ 2`) -/
+/-! ### Block 6 — Strict necessity and black-box obstruction on `Poly = 0` (`k ≥ 2`) -/
 
-/-- **[Bloc 6 — Thm 1 : Nécessité stricte d'une hypersurface `Poly = 0` pour `k ≥ 2`]** :
-À `k ≥ 2` et `η = 1 / 4`, la borne jointe est fausse sans exclusion polynomiale. -/
+/-- **[Block 6 — Thm 1: Strict necessity of a hypersurface `Poly = 0` for `k ≥ 2`]**:
+At `k ≥ 2` and `η = 1 / 4`, the joint bound fails without polynomial exclusion. -/
 theorem jointRadicalBound_requires_poly_for_k_ge_two (k : ℕ) (hk : 2 ≤ k) :
     ¬ ∃ C : ℝ, 0 < C ∧
       ∀ (a b c : Fin k → ℕ),
@@ -1628,9 +1628,9 @@ theorem jointRadicalBound_requires_poly_for_k_ge_two (k : ℕ) (hk : 2 ≤ k) :
     exact_mod_cast this
   linarith
 
-/-- **[Bloc 6 — Thm 2 : Obstruction boîte noire `P ↦ P * Q` sur `JointRadicalBoundStmt`]** :
-Tout témoin `(P, C)` de `JointRadicalBoundStmt` peut être multiplié par `Q := ∏ i, (27 * X_i - 1)`
-tout en restant valide, mais s'annule dès qu'une coordonnée vaut `1 / 27`. -/
+/-- **[Block 6 — Thm 2: Black-box obstruction `P ↦ P * Q` on `JointRadicalBoundStmt`]**:
+Any witness `(P, C)` of `JointRadicalBoundStmt` can be multiplied by `Q := ∏ i, (27 * X_i - 1)`
+while remaining valid, yet vanishes whenever any coordinate equals `1 / 27`. -/
 theorem jointRadicalBound_blackbox_adversarial_vanishing (hJ : JointRadicalBoundStmt)
     (k : ℕ) {η : ℝ} (hη : 0 < η) :
     ∃ (P_adv : MvPolynomial (Fin k) ℚ) (C : ℝ), P_adv ≠ 0 ∧ 0 < C ∧
@@ -1670,8 +1670,8 @@ theorem jointRadicalBound_blackbox_adversarial_vanishing (hJ : JointRadicalBound
       simp [hxi₀]
     rw [hQ0, mul_zero]
 
-/-- **[Bloc 6 — Thm 3 : Évitement constructif lorsque `P.coeff 0 ≠ 0`]** :
-Si `P.coeff 0 ≠ 0`, il existe `Q₀ ≥ 1` tel que `P` ne s'annule sur aucun `x ∈ [0, 1 / Q₀]^k`. -/
+/-- **[Block 6 — Thm 3: Constructive avoidance when `P.coeff 0 ≠ 0`]**:
+If `P.coeff 0 ≠ 0`, there exists `Q₀ ≥ 1` such that `P` does not vanish on any `x ∈ [0, 1 / Q₀]^k`. -/
 theorem mvPolynomial_aeval_ne_zero_of_constantCoeff_ne_zero {k : ℕ}
     (P : MvPolynomial (Fin k) ℚ) (h0 : P.coeff 0 ≠ 0) :
     ∃ Q₀ : ℕ, 1 ≤ Q₀ ∧

@@ -9,32 +9,32 @@ public import Strategy.Reductions
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Resserrage inconditionnel et bornes *abc* / Baker / `NTermABC` dans la bande étroite de Dris (`α = 1`, `m < p`)
+# Unconditional tightening and *abc* / Baker / `NTermABC` bounds in the Dris narrow band (`α = 1`, `m < p`)
 
-Démontre intégralement en Lean 4 (**100 % sur `ℕ` pour le Bloc 1**, zéro `sorry`, zéro `axiom`) :
-- **Bloc 0** : auxiliaires privés (`_nbt`) sur `σ 1 (q ^ (2 * e))`, congruences modulo `4`, `8`, `3`,
-  `7`, décomposition des facteurs premiers dans la bande étroite et triplet *abc* dédié ;
-- **Bloc 1** :
-  - `dris_narrow_band_euler_prime_mod_sixteen` (`P.p % 16 = 1 ∧ 16 ∣ P.p - 1 ∧ 17 ≤ P.p`) ;
-  - `dris_narrow_band_eight_dvd_e_of_q_mod_four_eq_one` (`q % 4 = 1 → 8 ∣ e ∧ 8 ≤ e ∧ 13 ≤ q`) ;
-  - `dris_narrow_band_mod_four_three_and_three_dvd_obstruction` (obstruction `r % 4 = 3` et `3 ∣ n`,
-    congruences `q % 12 = 1`, `(2 * e + 1) % 48 = 17`, `P.p % 144 = 17`) ;
-  - `dris_narrow_band_q_mod_four_eq_three_obstruction` (certificats d'abondance `gapFreeMod4One`,
-    `22 ≤ omega P.v`, `24 ≤ omega n`, `11 ≤ e`, et `33 ≤ e` pour `q = 7`) ;
-  - `dris_narrow_band_unconditional_tight` (bornes inconditionnelles `13 ^ 8 ≤ P.u`,
+Proves completely in Lean 4 (**100% over `ℕ` for Block 1**, zero `sorry`, zero `axiom`):
+- **Block 0**: private helpers (`_nbt`) on `σ 1 (q ^ (2 * e))`, congruences modulo `4`, `8`, `3`,
+  `7`, prime factor decomposition in the narrow band, and dedicated *abc* triple;
+- **Block 1**:
+  - `dris_narrow_band_euler_prime_mod_sixteen` (`P.p % 16 = 1 ∧ 16 ∣ P.p - 1 ∧ 17 ≤ P.p`);
+  - `dris_narrow_band_eight_dvd_e_of_q_mod_four_eq_one` (`q % 4 = 1 → 8 ∣ e ∧ 8 ≤ e ∧ 13 ≤ q`);
+  - `dris_narrow_band_mod_four_three_and_three_dvd_obstruction` (`r % 4 = 3` and `3 ∣ n` obstruction,
+    congruences `q % 12 = 1`, `(2 * e + 1) % 48 = 17`, `P.p % 144 = 17`);
+  - `dris_narrow_band_q_mod_four_eq_three_obstruction` (abundancy certificates `gapFreeMod4One`,
+    `22 ≤ omega P.v`, `24 ≤ omega n`, `11 ≤ e`, and `33 ≤ e` for `q = 7`);
+  - `dris_narrow_band_unconditional_tight` (unconditional bounds `13 ^ 8 ≤ P.u`,
     `13 ^ 16 ≤ P.index`, `13 ^ 16 < P.p`, `5 * 10 ^ 8 < P.v`, `4 * 10 ^ 17 < P.m`, `10 ^ 53 < n`,
-    `2 * (radical n) ^ 48 < 25 * n ^ 25`, `3 ^ (3 * omega P.v) < 9 ^ e * q`) ;
-- **Bloc 2** : bornes conditionnelles serrées sous `EffectiveABCConjectureStmt`,
-  `NTermABCConjectureStmt` et `BakerExplicitABCStmt` :
-  - `dris_narrow_band_effective_abc_tight` (famille continue `0 < ε < 6 / 11`, spécialisations
-    `K (2 / 11) ^ 12`, `K (4 / 11) ^ 24`, `K (1 / 2) ^ 96`, seuil `28561 < K (2 / 11)`) ;
-  - `effective_abc_of_nterm_abc` et `dris_narrow_band_nterm_abc_bounds` (`k = 3` et `k = 4`) ;
+    `2 * (radical n) ^ 48 < 25 * n ^ 25`, `3 ^ (3 * omega P.v) < 9 ^ e * q`);
+- **Block 2**: tight conditional bounds under `EffectiveABCConjectureStmt`,
+  `NTermABCConjectureStmt`, and `BakerExplicitABCStmt`:
+  - `dris_narrow_band_effective_abc_tight` (continuous family `0 < ε < 6 / 11`, specializations
+    `K (2 / 11) ^ 12`, `K (4 / 11) ^ 24`, `K (1 / 2) ^ 96`, threshold `28561 < K (2 / 11)`);
+  - `effective_abc_of_nterm_abc` and `dris_narrow_band_nterm_abc_bounds` (`k = 3` and `k = 4`);
   - `narrowBandBakerOmega`, `narrowBandBakerOmega_bounds`, `dris_narrow_band_baker_abc_bounds`
-    (élimination complète de `W` donnant `q ^ (2 * e) < 10 ^ 84 * (max C 1) ^ 18` et
-    `n < 10 ^ 252 * (max C 1) ^ 54`) et `small_m_odd_perfect_finite_of_baker_abc` ;
-- **Bloc 3** : ponts vers `Strategy.Reductions` (`GoalNoOddPerfectAlphaOneStmt`,
-  `GoalAlphaOneDrisNarrowBandImpossibleStmt`, couplages `48885890625`, seuil `28561`,
-  `OchemRaoLowerBoundStmt`) et filtre anti-*spoof* symbolique `descartesSpoof_narrow_band_tight_filter`.
+    (complete elimination of `W` yielding `q ^ (2 * e) < 10 ^ 84 * (max C 1) ^ 18` and
+    `n < 10 ^ 252 * (max C 1) ^ 54`) and `small_m_odd_perfect_finite_of_baker_abc`;
+- **Block 3**: bridges to `Strategy.Reductions` (`GoalNoOddPerfectAlphaOneStmt`,
+  `GoalAlphaOneDrisNarrowBandImpossibleStmt`, couplings `48885890625`, threshold `28561`,
+  `OchemRaoLowerBoundStmt`) and symbolic anti-*spoof* filter `descartesSpoof_narrow_band_tight_filter`.
 -/
 
 public section
@@ -44,7 +44,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_nbt`) -/
+/-! ### Block 0 — Private helpers (`_nbt`) -/
 
 private theorem odd_of_dvd_odd_nbt {a b : ℕ} (hb : Odd b) (hab : a ∣ b) : Odd a := by
   rcases Nat.even_or_odd a with ha_ev | ha_od
@@ -387,10 +387,10 @@ private theorem narrow_band_abc_triplet_nbt {n q : ℕ} (P : OddPerfectParams n)
       _ = q ^ (e + 3) := by rw [← pow_add, add_comm]
   exact ⟨hsum, hcop, hrad_lt, hrad_qe3⟩
 
-/-! ### Bloc 1 — Obstructions arithmétiques et resserrage inconditionnel (`100 % ℕ`) -/
+/-! ### Block 1 — Arithmetic obstructions and unconditional tightening (`100% ℕ`) -/
 
-/-- **[Bloc 1 — T1]** Dans la bande étroite de Dris (`P.α = 1`, `P.m < P.p`), le premier d'Euler
-satisfait `P.p % 16 = 1`, `16 ∣ P.p - 1` et `17 ≤ P.p`. -/
+/-- **[Block 1 — T1]** In the Dris narrow band (`P.α = 1`, `P.m < P.p`), the Euler prime
+satisfies `P.p % 16 = 1`, `16 ∣ P.p - 1`, and `17 ≤ P.p`. -/
 theorem dris_narrow_band_euler_prime_mod_sixteen
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hm_lt : P.m < P.p) :
@@ -416,9 +416,9 @@ theorem dris_narrow_band_euler_prime_mod_sixteen
     omega
   exact ⟨hp16, h16_dvd, hp17⟩
 
-/-- **[Bloc 1 — T2]** Dans la bande étroite de Dris, si le premier générateur `q` vérifie
-`q % 4 = 1`, alors `8 ∣ P.m.factorization q`, `8 ≤ P.m.factorization q`,
-`17 ≤ 2 * P.m.factorization q + 1` et `13 ≤ q`. -/
+/-- **[Block 1 — T2]** In the Dris narrow band, if the generating prime `q` satisfies
+`q % 4 = 1`, then `8 ∣ P.m.factorization q`, `8 ≤ P.m.factorization q`,
+`17 ≤ 2 * P.m.factorization q + 1`, and `13 ≤ q`. -/
 theorem dris_narrow_band_eight_dvd_e_of_q_mod_four_eq_one
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hm_lt : P.m < P.p) (q : ℕ)
@@ -469,10 +469,10 @@ theorem dris_narrow_band_eight_dvd_e_of_q_mod_four_eq_one
     omega
   exact ⟨h8_dvd_e, he8, h2e17, hq13⟩
 
-/-- **[Bloc 1 — T3]** Obstruction `r % 4 = 3` et `3 ∣ n` dans la bande étroite de Dris :
-- la présence d'un premier `r ∣ P.v` avec `r % 4 = 3` force `q % 4 = 1`, `8 ∣ e`, `13 ≤ q` ;
-- `3 ∣ n ↔ 3 ∈ P.v.primeFactors` ;
-- si `3 ∣ n`, alors `q % 12 = 1`, `13 ≤ q`, `8 ∣ e`, `(2 * e + 1) % 48 = 17` et `P.p % 144 = 17`. -/
+/-- **[Block 1 — T3]** Obstruction for `r % 4 = 3` and `3 ∣ n` in the Dris narrow band:
+- the presence of a prime `r ∣ P.v` with `r % 4 = 3` forces `q % 4 = 1`, `8 ∣ e`, `13 ≤ q`;
+- `3 ∣ n ↔ 3 ∈ P.v.primeFactors`;
+- if `3 ∣ n`, then `q % 12 = 1`, `13 ≤ q`, `8 ∣ e`, `(2 * e + 1) % 48 = 17`, and `P.p % 144 = 17`. -/
 theorem dris_narrow_band_mod_four_three_and_three_dvd_obstruction
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hm_lt : P.m < P.p) (q : ℕ)
@@ -590,7 +590,7 @@ theorem dris_narrow_band_mod_four_three_and_three_dvd_obstruction
     exact ⟨hq12, h13, h8d, h2e1_mod48, h17, hp144⟩
   exact ⟨hpart1, hpart2, hpart3⟩
 
-/-! #### Certificats d'abondance modulo `4` (`gapFreeMod4One`) pour T4 -/
+/-! #### Abundancy certificates modulo `4` (`gapFreeMod4One`) for T4 -/
 
 private theorem finset_prod_eq_sort_prod_nbt (S : Finset ℕ) (f : ℕ → ℕ) :
     ∏ q ∈ S, f q = ((S.sort (· ≤ ·)).map f).prod := by
@@ -801,10 +801,10 @@ private theorem prime_list_dom_of_gapFreeMod4One_nbt {L B : List ℕ}
     have hinfo := hL_info L[j + 1] (List.getElem_mem hi)
     exact gapFreeMod4One_spec_nbt B hgap j (lt_of_lt_of_le hi hlen) hinfo.1 hinfo.2 hBj_lt
 
-/-- **[Bloc 1 — T4]** Obstruction complète de la branche `q % 4 = 3` dans la bande étroite de
-Dris : `¬ (3 ∣ n)`, tout facteur premier `r ∣ P.v` vérifie `r % 4 = 1` et `Odd (P.v.factorization r)`,
-`22 ≤ omega P.v`, `24 ≤ omega n`, `11 ≤ e`, `23 ≤ 2 * e + 1`, et lorsque `q = 7`, `¬ (5 ∣ n)`,
-`13 ≤ r` pour tout `r ∣ P.v`, `3 * omega P.v ≤ 2 * e`, `33 ≤ e` et `67 ≤ 2 * e + 1`. -/
+/-- **[Block 1 — T4]** Complete obstruction for the branch `q % 4 = 3` in the Dris narrow
+band: `¬ (3 ∣ n)`, every prime factor `r ∣ P.v` satisfies `r % 4 = 1` and `Odd (P.v.factorization r)`,
+`22 ≤ omega P.v`, `24 ≤ omega n`, `11 ≤ e`, `23 ≤ 2 * e + 1`, and when `q = 7`, `¬ (5 ∣ n)`,
+`13 ≤ r` for all `r ∣ P.v`, `3 * omega P.v ≤ 2 * e`, `33 ≤ e`, and `67 ≤ 2 * e + 1`. -/
 theorem dris_narrow_band_q_mod_four_eq_three_obstruction
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hm_lt : P.m < P.p) (q : ℕ)
@@ -1048,7 +1048,7 @@ theorem dris_narrow_band_q_mod_four_eq_three_obstruction
     exact ⟨h3_le, by omega, by omega⟩
   exact ⟨hnot3, hr_mod4_and_odd, hq7_props, hωv_ge22, hωn_ge24, he11, h2e23, hq7_e⟩
 
-/-! #### Auxiliaires privés pour T5 (`3 ^ (3 * omega P.v)` et borne radicale `48/25`) -/
+/-! #### Private helpers for T5 (`3 ^ (3 * omega P.v)` and `48/25` radical bound) -/
 
 private theorem sigma_one_prime_pow_strictMono_nbt {r₁ r₂ k : ℕ} (hr₁ : r₁.Prime) (hr₂ : r₂.Prime)
     (hk : 1 ≤ k) (hlt : r₁ < r₂) :
@@ -1387,12 +1387,12 @@ private theorem ten_pow_chain_nbt {p m u v n B : ℕ}
       _ = n := hn.symm
   exact ⟨hv5, hm4, hn53⟩
 
-/-- **[Bloc 1 — T5 (Théorème inconditionnel serré dans la bande étroite de Dris)]** :
-Synthèse inconditionnelle sur `ℕ` des obstructions modulo `16` et modulo `4` :
+/-- **[Block 1 — T5 (Tight unconditional theorem in the Dris narrow band)]**:
+Unconditional synthesis over `ℕ` of the modulo `16` and modulo `4` obstructions:
 `P.p % 16 = 1`, `13 ^ 8 ≤ P.u`, `13 ^ 16 ≤ P.index`, `13 ^ 16 < P.p`, `5 * 10 ^ 8 < P.v`,
 `4 * 10 ^ 17 < P.m`, `10 ^ 53 < n`, `2 * (radical n) ^ 48 < 25 * n ^ 25`,
-`(radical n) ^ 48 < 13 * n ^ 25`, `¬ (3 ∣ n) → 6 ≤ omega P.v ∧ 8 ≤ omega n`, et existence du
-premier générateur `q` avec `8 ≤ e`, `3 ^ (3 * omega P.v) < 9 ^ e * q` et dichotomie modulo `4`. -/
+`(radical n) ^ 48 < 13 * n ^ 25`, `¬ (3 ∣ n) → 6 ≤ omega P.v ∧ 8 ≤ omega n`, and existence of the
+generating prime `q` with `8 ≤ e`, `3 ^ (3 * omega P.v) < 9 ^ e * q`, and modulo `4` dichotomy. -/
 theorem dris_narrow_band_unconditional_tight
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hm_lt : P.m < P.p) :
@@ -1497,13 +1497,13 @@ theorem dris_narrow_band_unconditional_tight
     q, hq_mem, hq7, he8, h2e17, h2e1_prime, hu_eq, hd_eq, hp_eq, h2v2, hcop_qv, hσv2,
     h3pow, hbranch1, hbranch3⟩
 
-/-! ### Bloc 2 — Bornes conditionnelles serrées (`EffectiveABC`, `NTermABC`, `BakerExplicitABC`) -/
+/-! ### Block 2 — Tight conditional bounds (`EffectiveABC`, `NTermABC`, `BakerExplicitABC`) -/
 
-/-- **[Bloc 2 — T1 (Bornes *abc* effectives serrées dans la bande étroite de Dris)]** :
-Grâce à `8 ≤ e` et `13 ^ 16 ≤ q ^ (2 * e)`, le triplet dédié
-`(q - 2) + q ^ (2 * e + 1) = 2 * (q - 1) * P.v ^ 2` donne une famille continue de bornes pour tout
-`0 < ε < 6 / 11`, les spécialisations `K (2 / 11) ^ 12`, `K (4 / 11) ^ 24`, `K (1 / 2) ^ 96`
-ainsi que le seuil critique `(28561 : ℝ) < K (2 / 11)`. -/
+/-- **[Block 2 — T1 (Tight effective *abc* bounds in the Dris narrow band)]**:
+Using `8 ≤ e` and `13 ^ 16 ≤ q ^ (2 * e)`, the dedicated triple
+`(q - 2) + q ^ (2 * e + 1) = 2 * (q - 1) * P.v ^ 2` yields a continuous family of bounds for every
+`0 < ε < 6 / 11`, the specializations `K (2 / 11) ^ 12`, `K (4 / 11) ^ 24`, `K (1 / 2) ^ 96`,
+and the critical threshold `(28561 : ℝ) < K (2 / 11)`. -/
 theorem dris_narrow_band_effective_abc_tight (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1720,8 +1720,8 @@ private theorem sublist_sum_ne_zero_of_pos_init_nbt (A : List ℤ)
     rw [List.sum_append, List.sum_singleton]
     omega
 
-/-- **[Bloc 2 — T2 (Spécialisation `k = 3` de `NTermABCConjectureStmt`)]** :
-`NTermABCConjectureStmt K` entraîne immédiatement `EffectiveABCConjectureStmt (K 3)` via la liste
+/-- **[Block 2 — T2 (`k = 3` specialization of `NTermABCConjectureStmt`)]**:
+`NTermABCConjectureStmt K` immediately implies `EffectiveABCConjectureStmt (K 3)` via the list
 `L = [(a : ℤ), (b : ℤ), -(c : ℤ)]`. -/
 theorem effective_abc_of_nterm_abc (K : ℕ → ℝ → ℝ)
     (hNT : NTermABCConjectureStmt K) :
@@ -1765,12 +1765,12 @@ theorem effective_abc_of_nterm_abc (K : ℕ → ℝ → ℝ)
   rw [Int.natAbs_neg, Int.natAbs_natCast, hprod, hexp] at hbound
   exact hbound
 
-/-- **[Bloc 2 — T3a (Bornes `EffectiveABC` + `FourTermABC` à `k = 3` et `k = 4` dans la bande
-étroite de Dris)]** :
-Sous `EffectiveABCConjectureStmt K3` et `FourTermABCConjectureStmt K4` (tous deux intégralement
-pontés depuis `openai/math` dans `external/bridges/CheckABC.lean` et
-`external/bridges/CheckHigherABC.lean`), tout nombre parfait impair de la bande étroite satisfait
-les bornes à `k = 3` (`K3 (2 / 11)`) et l'identité quadratique à `4` termes (`K4 (1 / 22)`). -/
+/-- **[Block 2 — T3a (`EffectiveABC` + `FourTermABC` bounds at `k = 3` and `k = 4` in the Dris
+narrow band)]**:
+Under `EffectiveABCConjectureStmt K3` and `FourTermABCConjectureStmt K4` (both completely
+bridged from `openai/math` in `external/bridges/CheckABC.lean` and
+`external/bridges/CheckHigherABC.lean`), every odd perfect number in the narrow band satisfies
+the `k = 3` bounds (`K3 (2 / 11)`) and the `4`-term quadratic identity (`K4 (1 / 22)`). -/
 theorem dris_narrow_band_four_term_abc_bounds (K3 K4 : ℝ → ℝ)
     (hABC3 : EffectiveABCConjectureStmt K3)
     (hABC4 : FourTermABCConjectureStmt K4)
@@ -1933,9 +1933,9 @@ theorem dris_narrow_band_four_term_abc_bounds (K3 K4 : ℝ → ℝ)
     exact lt_trans hn_lt_r hcube
   exact ⟨q, hq_mem, hu_eq, he8, hq3, hn3, hK28561, hq4, hn4⟩
 
-/-- **[Bloc 2 — T3 (Bornes `NTermABC` à `k = 3` et `k = 4` dans la bande étroite de Dris)]** :
-Sous `NTermABCConjectureStmt K`, tout nombre parfait impair de la bande étroite satisfait les bornes
-à `k = 3` (`K 3 (2 / 11)`) et l'identité quadratique à `4` termes (`K 4 (1 / 22)`). -/
+/-- **[Block 2 — T3 (`NTermABC` bounds at `k = 3` and `k = 4` in the Dris narrow band)]**:
+Under `NTermABCConjectureStmt K`, every odd perfect number in the narrow band satisfies the
+`k = 3` bounds (`K 3 (2 / 11)`) and the `4`-term quadratic identity (`K 4 (1 / 22)`). -/
 theorem dris_narrow_band_nterm_abc_bounds (K : ℕ → ℝ → ℝ)
     (hNT : NTermABCConjectureStmt K)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1951,14 +1951,14 @@ theorem dris_narrow_band_nterm_abc_bounds (K : ℕ → ℝ → ℝ)
     (effective_abc_of_nterm_abc K hNT) (fourTermABC_of_nTermABC K hNT)
     n hodd hperf P hα1 hm_lt
 
-/-- Nombre de facteurs premiers distincts intervenant dans l'exposant de `ε⁻¹` de la borne *abc*
-explicite de Baker sur le triplet dédié `(q - 2) + q ^ (2 * e + 1) = 2 * (q - 1) * v ^ 2`. -/
+/-- Number of distinct prime factors appearing in the exponent of `ε⁻¹` in Baker's explicit
+*abc* bound on the dedicated triple `(q - 2) + q ^ (2 * e + 1) = 2 * (q - 1) * v ^ 2`. -/
 @[expose] def narrowBandBakerOmega (q e v : ℕ) : ℕ :=
   omega ((q - 2) * q ^ (2 * e + 1) * (2 * (q - 1) * v ^ 2))
 
-/-- **[Bloc 2 — T4a (Encadrement de `narrowBandBakerOmega`)]** :
-Dans la bande étroite de Dris, l'exposant de Baker `W = narrowBandBakerOmega q e P.v` vérifie
-`6 ≤ W`, `2 + omega P.v ≤ W` et `W ≤ 1 + omega (q - 2) + omega (q - 1) + omega P.v`. -/
+/-- **[Block 2 — T4a (Two-sided bounds on `narrowBandBakerOmega`)]**:
+In the Dris narrow band, Baker's exponent `W = narrowBandBakerOmega q e P.v` satisfies
+`6 ≤ W`, `2 + omega P.v ≤ W`, and `W ≤ 1 + omega (q - 2) + omega (q - 1) + omega P.v`. -/
 theorem narrowBandBakerOmega_bounds
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hm_lt : P.m < P.p)
@@ -2237,10 +2237,10 @@ private theorem nine_pow_six_e_le_seven_pow_nbt {e : ℕ} (he : 33 ≤ e) :
       _ = 7 ^ 72 * 7 ^ (10 * e - 72) := by rw [← pow_add, hsplit]
   exact Nat.le_of_mul_le_mul_left hmul (pow_pos (by decide : 0 < 7) 72)
 
-/-- **[Bloc 2 — T4b (Bornes *abc* explicites de Baker et élimination complète de `W`)]** :
-Sous l'hypothèse explicite de Baker de constante `C > 0`, tout nombre parfait impair de la bande
-étroite satisfait la borne libre en `ε`, son optimisation logarithmique, ainsi que les bornes
-absolues sans `W` : `(q : ℝ) ^ (2 * e) < (10 : ℝ) ^ 84 * (max C 1) ^ 18` et
+/-- **[Block 2 — T4b (Baker's explicit *abc* bounds and complete elimination of `W`)]**:
+Under Baker's explicit hypothesis with constant `C > 0`, every odd perfect number in the narrow
+band satisfies the bound for arbitrary `ε`, its logarithmic optimization, as well as the absolute
+`W`-free bounds: `(q : ℝ) ^ (2 * e) < (10 : ℝ) ^ 84 * (max C 1) ^ 18` and
 `(n : ℝ) < (10 : ℝ) ^ 252 * (max C 1) ^ 54`. -/
 theorem dris_narrow_band_baker_abc_bounds (C : ℝ) (hC : 0 < C)
     (hBaker : ∀ ε : ℝ, 0 < ε →
@@ -2530,8 +2530,8 @@ theorem dris_narrow_band_baker_abc_bounds (C : ℝ) (hC : 0 < C)
     exact lt_trans hn_lt_r hcube
   exact ⟨q, hq_mem, hu_eq, he8, hfree, hopt, hq2e_lt, hn_lt⟩
 
-/-- **[Bloc 2 — T4c (Finitude des nombres parfaits impairs avec `m < p` sous `BakerExplicitABCStmt`)]** :
-Sous `BakerExplicitABCStmt`, l'ensemble des nombres parfaits impairs vérifiant `P.m < P.p` est fini. -/
+/-- **[Block 2 — T4c (Finiteness of odd perfect numbers with `m < p` under `BakerExplicitABCStmt`)]**:
+Under `BakerExplicitABCStmt`, the set of odd perfect numbers satisfying `P.m < P.p` is finite. -/
 theorem small_m_odd_perfect_finite_of_baker_abc
     (hBaker : BakerExplicitABCStmt) :
     {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n, P.m < P.p}.Finite := by
@@ -2544,11 +2544,11 @@ theorem small_m_odd_perfect_finite_of_baker_abc
     dris_narrow_band_baker_abc_bounds C hC hBaker_all n hodd hperf P hα1 hm_lt
   exact Nat.cast_lt.mp (lt_trans hn_lt hB)
 
-/-! ### Bloc 3 — Ponts vers `Strategy.Reductions` & filtre anti-*spoof* -/
+/-! ### Block 3 — Bridges to `Strategy.Reductions` & anti-*spoof* filter -/
 
-/-- **[Bloc 3 — T1 (Fermeture de `α = 1` via *abc* effectif serré et borne inférieure `B`)]** :
-Dès que `K (2 / 11) ^ 12 ≤ B`, la combinaison de `EffectiveABCConjectureStmt K`,
-`GoalNoOddPerfectBelowStmt B` et `GoalNoOddPerfectSmallEulerPowerStmt` ferme
+/-- **[Block 3 — T1 (Closing `α = 1` via tight effective *abc* and lower bound `B`)]**:
+Whenever `K (2 / 11) ^ 12 ≤ B`, the combination of `EffectiveABCConjectureStmt K`,
+`GoalNoOddPerfectBelowStmt B`, and `GoalNoOddPerfectSmallEulerPowerStmt` closes
 `GoalNoOddPerfectAlphaOneStmt`. -/
 theorem no_odd_perfect_alpha_one_of_effective_abc_and_below
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -2564,11 +2564,11 @@ theorem no_odd_perfect_alpha_one_of_effective_abc_and_below
     dris_narrow_band_effective_abc_tight K hABC n hodd hperf P hα1 hm_lt
   exact Nat.cast_lt.mp (lt_of_lt_of_le hn_lt hB)
 
-/-- **[Bloc 3 — T2a (Fermeture de `α = 1` via `EffectiveABC` + `FourTermABC` et borne `B`)]** :
-Dès que `K3 (2 / 11) ^ 12 ≤ B` ou `K4 (1 / 22) ^ 96 ≤ B`, la combinaison de
-`EffectiveABCConjectureStmt K3`, `FourTermABCConjectureStmt K4`, `GoalNoOddPerfectBelowStmt B` et
-`GoalNoOddPerfectSmallEulerPowerStmt` ferme `GoalNoOddPerfectAlphaOneStmt` (n'utilise que les cas
-`k ∈ {3, 4}` intégralement pontés dans `external/bridges/{CheckABC,CheckHigherABC}.lean`). -/
+/-- **[Block 3 — T2a (Closing `α = 1` via `EffectiveABC` + `FourTermABC` and bound `B`)]**:
+Whenever `K3 (2 / 11) ^ 12 ≤ B` or `K4 (1 / 22) ^ 96 ≤ B`, the combination of
+`EffectiveABCConjectureStmt K3`, `FourTermABCConjectureStmt K4`, `GoalNoOddPerfectBelowStmt B`, and
+`GoalNoOddPerfectSmallEulerPowerStmt` closes `GoalNoOddPerfectAlphaOneStmt` (uses only the cases
+`k ∈ {3, 4}` completely bridged in `external/bridges/{CheckABC,CheckHigherABC}.lean`). -/
 theorem no_odd_perfect_alpha_one_of_four_term_abc_and_below
     (K3 K4 : ℝ → ℝ)
     (hABC3 : EffectiveABCConjectureStmt K3)
@@ -2587,10 +2587,10 @@ theorem no_odd_perfect_alpha_one_of_four_term_abc_and_below
   · exact Nat.cast_lt.mp (lt_of_lt_of_le hn3 hB3)
   · exact Nat.cast_lt.mp (lt_of_lt_of_le hn4 hB4)
 
-/-- **[Bloc 3 — T2 (Fermeture de `α = 1` via `NTermABC` et borne inférieure `B`)]** :
-Dès que `K 3 (2 / 11) ^ 12 ≤ B` ou `K 4 (1 / 22) ^ 96 ≤ B`, la combinaison de
-`NTermABCConjectureStmt K`, `GoalNoOddPerfectBelowStmt B` et
-`GoalNoOddPerfectSmallEulerPowerStmt` ferme `GoalNoOddPerfectAlphaOneStmt`. -/
+/-- **[Block 3 — T2 (Closing `α = 1` via `NTermABC` and lower bound `B`)]**:
+Whenever `K 3 (2 / 11) ^ 12 ≤ B` or `K 4 (1 / 22) ^ 96 ≤ B`, the combination of
+`NTermABCConjectureStmt K`, `GoalNoOddPerfectBelowStmt B`, and
+`GoalNoOddPerfectSmallEulerPowerStmt` closes `GoalNoOddPerfectAlphaOneStmt`. -/
 theorem no_odd_perfect_alpha_one_of_nterm_abc_and_below
     (K : ℕ → ℝ → ℝ) (hNT : NTermABCConjectureStmt K)
     (B : ℕ) (hB : K 3 (2 / 11) ^ 12 ≤ (B : ℝ) ∨ K 4 (1 / 22) ^ 96 ≤ (B : ℝ))
@@ -2600,9 +2600,9 @@ theorem no_odd_perfect_alpha_one_of_nterm_abc_and_below
   no_odd_perfect_alpha_one_of_four_term_abc_and_below (K 3) (K 4)
     (effective_abc_of_nterm_abc K hNT) (fourTermABC_of_nTermABC K hNT) B hB hBelow hSmall
 
-/-- **[Bloc 3 — T3 (Fermeture de `α = 1` via Baker explicite et borne inférieure `B`)]** :
-Dès que `(10 : ℝ) ^ 252 * (max C 1) ^ 54 ≤ B`, la combinaison de l'hypothèse explicite de Baker,
-`GoalNoOddPerfectBelowStmt B` et `GoalNoOddPerfectSmallEulerPowerStmt` ferme
+/-- **[Block 3 — T3 (Closing `α = 1` via explicit Baker and lower bound `B`)]**:
+Whenever `(10 : ℝ) ^ 252 * (max C 1) ^ 54 ≤ B`, the combination of Baker's explicit hypothesis,
+`GoalNoOddPerfectBelowStmt B`, and `GoalNoOddPerfectSmallEulerPowerStmt` closes
 `GoalNoOddPerfectAlphaOneStmt`. -/
 theorem no_odd_perfect_alpha_one_of_baker_abc_and_below
     (C : ℝ) (hC : 0 < C)
@@ -2621,9 +2621,9 @@ theorem no_odd_perfect_alpha_one_of_baker_abc_and_below
     dris_narrow_band_baker_abc_bounds C hC hBaker n hodd hperf P hα1 hm_lt
   exact Nat.cast_lt.mp (lt_of_lt_of_le hn_lt hB)
 
-/-- **[Bloc 3 — T5 (Élimination inconditionnelle de la bande étroite sous seuil `K (2 / 11) ≤ 28561`)]** :
-Sous `EffectiveABCConjectureStmt K` avec `K (2 / 11) ≤ 28561`, la bande étroite de Dris est vide
-(`GoalAlphaOneDrisNarrowBandImpossibleStmt`), sans aucune hypothèse de borne inférieure sur `n`. -/
+/-- **[Block 3 — T5 (Unconditional elimination of the narrow band under threshold `K (2 / 11) ≤ 28561`)]**:
+Under `EffectiveABCConjectureStmt K` with `K (2 / 11) ≤ 28561`, the Dris narrow band is empty
+(`GoalAlphaOneDrisNarrowBandImpossibleStmt`), with no lower bound assumption on `n`. -/
 theorem dris_narrow_band_impossible_of_abc_threshold
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (hK : K (2 / 11) ≤ 28561) :
@@ -2634,9 +2634,9 @@ theorem dris_narrow_band_impossible_of_abc_threshold
     dris_narrow_band_effective_abc_tight K hABC n hodd hperf P hα1 hm_lt
   linarith
 
-/-- **[Bloc 3 — T6 (Élimination de la bande étroite via Ochem–Rao + *abc* ou Baker)]** :
-Sous `OchemRaoLowerBoundStmt` (`10 ^ 1500 < n`), dès que soit `K (2 / 11) ≤ 10 ^ 125` sous *abc*
-effectif, soit `C ≤ 10 ^ 23` sous *abc* explicite de Baker, la bande étroite de Dris est vide
+/-- **[Block 3 — T6 (Elimination of the narrow band via Ochem–Rao + *abc* or Baker)]**:
+Under `OchemRaoLowerBoundStmt` (`10 ^ 1500 < n`), whenever either `K (2 / 11) ≤ 10 ^ 125` under
+effective *abc*, or `C ≤ 10 ^ 23` under Baker's explicit *abc*, the Dris narrow band is empty
 (`GoalAlphaOneDrisNarrowBandImpossibleStmt`). -/
 theorem dris_narrow_band_impossible_of_ochem_rao_and_abc_or_baker
     (hOR : OchemRaoLowerBoundStmt)
@@ -2686,13 +2686,13 @@ theorem dris_narrow_band_impossible_of_ochem_rao_and_abc_or_baker
         _ ≤ (10 : ℝ) ^ 1500 := pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 10) (by decide)
     exact not_lt_of_ge hle (lt_trans hn_gt hn_lt)
 
-/-- **[Bloc 3 — T7 (Filtre anti-*spoof* symbolique sur `descartesSpoof`)]** :
-Le *spoof* de Descartes (`22021 * 3003 ^ 2 = 198585576189`) appartient à la bande étroite formelle
-(`3003 < 22021`), mais viole simultanément :
-- la congruence modulo `16` (`22021 % 16 = 5 ≠ 1`) ;
-- l'identité `2 * v ^ 2 = p + 1` (`11011 = 7 * 11 ^ 2 * 13` n'est pas un carré) ;
-- les minorations inconditionnelles `4 * 10 ^ 17 < P.m` et `10 ^ 53 < n` ;
-- la primalité de sa base d'Euler (`22021 = 19 ^ 2 * 61`). -/
+/-- **[Block 3 — T7 (Symbolic anti-*spoof* filter on `descartesSpoof`)]**:
+Descartes's *spoof* (`22021 * 3003 ^ 2 = 198585576189`) lies in the formal narrow band
+(`3003 < 22021`), yet simultaneously violates:
+- the congruence modulo `16` (`22021 % 16 = 5 ≠ 1`);
+- the identity `2 * v ^ 2 = p + 1` (`11011 = 7 * 11 ^ 2 * 13` is not a square);
+- the unconditional lower bounds `4 * 10 ^ 17 < P.m` and `10 ^ 53 < n`;
+- the primality of its Euler base (`22021 = 19 ^ 2 * 61`). -/
 theorem descartesSpoof_narrow_band_tight_filter :
     3003 < 22021 ∧
     22021 % 16 = 5 ∧

@@ -8,18 +8,18 @@ import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Obstructions serrées sur les exposants pairs (`T13a`)
+# Tight Obstructions on Even Exponents (`T13a`)
 
-Démontre intégralement en Lean 4 (**100 % sur `ℕ` / `ℤ` / `ZMod`**, zéro `ℝ`, zéro `sorry`,
-zéro `axiom`, zéro `native_decide`, zéro `instance` globale) :
+Completely proves in Lean 4 (**100% over `ℕ` / `ℤ` / `ZMod`**, zero `ℝ`, zero `sorry`,
+zero `axiom`, zero `native_decide`, zero global `instance`):
 
-- **Bloc 0** : Moteur de certificats de primalité Pocklington sans facteur carré (`powModFuelK6`)
-  certifiant `917087137` et `52379047267` sans `IMP-14`, et auxiliaires `_eet` ;
-- **Bloc 1** : `no_odd_perfect_hagis_mcdaniel_cubic` (Hagis–McDaniel cubique complet, 10 feuilles,
-  fermant `B2` avec `t5_cubic_eisenstein_descent` et `prime_52379047267_eet`) ;
-- **Bloc 2** : Congruences de Kanold (`e_q % 11 = 5 → 11 ∣ n`, `e_q % 13 = 6 → 13 ∣ n`,
-  `e_q % 5 = 2 → 5 ∣ n`) ;
-- **Bloc 3** : Filtre anti-*spoof* `descartesSpoof_even_exponents_tight_filter`.
+- **Block 0**: Squarefree Pocklington primality certificate engine (`powModFuelK6`)
+  certifying `917087137` and `52379047267` without `IMP-14`, and `_eet` helpers;
+- **Block 1**: `no_odd_perfect_hagis_mcdaniel_cubic` (full cubic Hagis–McDaniel, 10 leaves,
+  closing `B2` with `t5_cubic_eisenstein_descent` and `prime_52379047267_eet`);
+- **Block 2**: Kanold congruences (`e_q % 11 = 5 → 11 ∣ n`, `e_q % 13 = 6 → 13 ∣ n`,
+  `e_q % 5 = 2 → 5 ∣ n`);
+- **Block 3**: Anti-*spoof* filter `descartesSpoof_even_exponents_tight_filter`.
 -/
 
 public section
@@ -29,7 +29,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Polynomial
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_eet`) & moteur Pocklington -/
+/-! ### Block 0 — Private helpers (`_eet`) & Pocklington engine -/
 
 private lemma coprime_list_prod_eet {q : ℕ} :
     ∀ {L : List ℕ}, (∀ r ∈ L, Nat.Coprime q r) → Nat.Coprime q L.prod
@@ -489,12 +489,12 @@ private lemma sigma_331_6_dvd_2180921_eet : 2180921 ∣ σ 1 (331 ^ 6) := by
   rw [sigma_one_prime_pow (by norm_num : Nat.Prime 331) 6]
   norm_num
 
-/-! ### Bloc 1 — Hagis–McDaniel cubique complet (10 feuilles) -/
+/-! ### Block 1 — Full cubic Hagis–McDaniel (10 leaves) -/
 
-/-- **[Bloc 1 — Hagis–McDaniel cubique complet]** :
-Il n'existe aucun nombre parfait impair `n = p ^ α * m ^ 2` possédant un unique facteur
-premier `q₀ ∈ P.m.primeFactors` d'exposant `3` (`m`-factorisation) et tous les autres
-d'exposant `1`. -/
+/-- **[Block 1 — Full cubic Hagis–McDaniel]**:
+There exists no odd perfect number `n = p ^ α * m ^ 2` having a unique prime
+factor `q₀ ∈ P.m.primeFactors` of exponent `3` (`m`-factorization) and all others
+of exponent `1`. -/
 theorem no_odd_perfect_hagis_mcdaniel_cubic
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (q₀ : ℕ)
     (hq₀_mem : q₀ ∈ P.m.primeFactors) (hq₀_e : P.m.factorization q₀ = 3)
@@ -606,7 +606,7 @@ theorem no_odd_perfect_hagis_mcdaniel_cubic
     · exact Or.inl hp_eq
     · exact Or.inr (Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hq₀_ne13.symm, hmem⟩, by norm_num⟩)
   rcases h13 with hp13 | h13_S'
-  · -- Branche A : `13 = P.p` (Feuilles 01–03)
+  · -- Branch A: `13 = P.p` (Leaves 01–03)
     have h7_S' : 7 ∈ S' :=
       hstep_p1 7 (by norm_num) (by norm_num) (by decide) hq₀_ne7.symm (by rw [← hp13]; norm_num)
     have h7_ne : 7 ≠ q₀ := (Finset.mem_erase.mp (Finset.mem_filter.mp h7_S').1).1
@@ -617,7 +617,7 @@ theorem no_odd_perfect_hagis_mcdaniel_cubic
       · exact Or.inl hq
       · exact Or.inr hmem
     rcases h19 with hq₀19 | h19_S'
-    · -- Feuille 01 A1 (`13 = P.p`, `q₀ = 19`) : `70841 -> 39103 -> 7561`
+    · -- Leaf 01 A1 (`13 = P.p`, `q₀ = 19`): `70841 -> 39103 -> 7561`
       subst hq₀19
       have h70841_m : 70841 ∈ P.m.primeFactors := by
         have h70841_dvd : 70841 ∣ σ 1 (19 ^ 6) := by
@@ -656,7 +656,7 @@ theorem no_odd_perfect_hagis_mcdaniel_cubic
         · exact Or.inl hq
         · exact Or.inr hmem
       rcases h127 with hq₀127 | h127_S'
-      · -- Feuille 02 A2a (`13 = P.p`, `19 ∈ S'`, `q₀ = 127`)
+      · -- Leaf 02 A2a (`13 = P.p`, `19 ∈ S'`, `q₀ = 127`)
         subst hq₀127
         have h43_S' : 43 ∈ S' := by
           rcases hstep_q0 43 (by norm_num) (by norm_num) (by decide) sigma_127_6_dvd_43_eet
@@ -668,19 +668,19 @@ theorem no_odd_perfect_hagis_mcdaniel_cubic
             simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
             rcases hx with rfl | rfl | rfl <;> assumption
         omega
-      · -- Feuille 03 A2b (`13 = P.p`, `19, 127 ∈ S'`)
+      · -- Leaf 03 A2b (`13 = P.p`, `19, 127 ∈ S'`)
         have h3le : 3 ≤ S'.card :=
           card_ge_of_list_subset_eet (L := [7, 19, 127]) rfl (by decide) fun x hx ↦ by
             simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
             rcases hx with rfl | rfl | rfl <;> assumption
         omega
-  · -- Branche B : `13 ∈ S'` (Feuilles 04–10)
+  · -- Branch B: `13 ∈ S'` (Leaves 04–10)
     have h13_ne : 13 ≠ q₀ := (Finset.mem_erase.mp (Finset.mem_filter.mp h13_S').1).1
     have h13_m : 13 ∈ P.m.primeFactors := (Finset.mem_erase.mp (Finset.mem_filter.mp h13_S').1).2
     have h61 : 61 = P.p ∨ 61 = q₀ ∨ 61 ∈ S' :=
       hstep_S' 13 h13_m h13_ne 61 (by norm_num) (by norm_num) (by norm_num)
     rcases h61 with hp61 | hq₀61 | h61_S'
-    · -- Branche B1 (`13 ∈ S'`, `61 = P.p`, Feuilles 04–06)
+    · -- Branch B1 (`13 ∈ S'`, `61 = P.p`, Leaves 04–06)
       have h31 : 31 = q₀ ∨ 31 ∈ S' := by
         have h31_m : 31 ∈ P.m.primeFactors :=
           prime_dvd_p_add_one_mem_m_eet P (by norm_num) (by decide) (by rw [← hp61]; norm_num)
@@ -688,7 +688,7 @@ theorem no_odd_perfect_hagis_mcdaniel_cubic
         · exact Or.inl h31q
         · exact Or.inr (Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨h31q, h31_m⟩, by norm_num⟩)
       rcases h31 with hq₀31 | h31_S'
-      · -- Feuille 04 B1a (`13 ∈ S'`, `61 = P.p`, `q₀ = 31`) : Pocklington `917087137`
+      · -- Leaf 04 B1a (`13 ∈ S'`, `61 = P.p`, `q₀ = 31`): Pocklington `917087137`
         subst hq₀31
         have h917_S' : 917087137 ∈ S' := by
           have h917_dvd : 917087137 ∣ σ 1 (31 ^ 6) := by
@@ -714,7 +714,7 @@ theorem no_odd_perfect_hagis_mcdaniel_cubic
           · exact Or.inl hq
           · exact Or.inr hmem
         rcases h331 with hq₀331 | h331_S'
-        · -- Feuille 05 B1b (`13, 31 ∈ S'`, `61 = P.p`, `q₀ = 331`)
+        · -- Leaf 05 B1b (`13, 31 ∈ S'`, `61 = P.p`, `q₀ = 331`)
           subst hq₀331
           have h2180921_m : 2180921 ∈ P.m.primeFactors := by
             rcases hstep_q0_m 2180921 (by norm_num) (by decide)
@@ -733,13 +733,13 @@ theorem no_odd_perfect_hagis_mcdaniel_cubic
               simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
               rcases hx with rfl | rfl | rfl <;> assumption
           exact absurd (le_trans h3le hS'_card) (by decide)
-        · -- Feuille 06 B1c (`13, 31, 331 ∈ S'`, `61 = P.p`)
+        · -- Leaf 06 B1c (`13, 31, 331 ∈ S'`, `61 = P.p`)
           have h3le : 3 ≤ S'.card :=
             card_ge_of_list_subset_eet (L := [13, 31, 331]) rfl (by decide) fun x hx ↦ by
               simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
               rcases hx with rfl | rfl | rfl <;> assumption
           exact absurd (le_trans h3le hS'_card) (by decide)
-    · -- Feuille 07 B2 (`13 ∈ S'`, `q₀ = 61`) : Pocklington `52379047267` + `t5_cubic_eisenstein_descent`
+    · -- Leaf 07 B2 (`13 ∈ S'`, `q₀ = 61`): Pocklington `52379047267` + `t5_cubic_eisenstein_descent`
       subst hq₀61
       set r : ℕ := 52379047267
       have hr_prime : r.Prime := prime_52379047267_eet
@@ -814,13 +814,13 @@ theorem no_odd_perfect_hagis_mcdaniel_cubic
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
           rcases hx with rfl | rfl | rfl <;> assumption
       exact absurd (le_trans h3le hS'_card) (by decide)
-    · -- Branche B3 (`13, 61 ∈ S'`, Feuilles 08–10)
+    · -- Branch B3 (`13, 61 ∈ S'`, Leaves 08–10)
       have h61_ne : 61 ≠ q₀ := (Finset.mem_erase.mp (Finset.mem_filter.mp h61_S').1).1
       have h61_m : 61 ∈ P.m.primeFactors := (Finset.mem_erase.mp (Finset.mem_filter.mp h61_S').1).2
       have h97 : 97 = P.p ∨ 97 = q₀ ∨ 97 ∈ S' :=
         hstep_S' 61 h61_m h61_ne 97 (by norm_num) (by norm_num) (by norm_num)
       rcases h97 with hp97 | hq₀97 | h97_S'
-      · -- Feuille 08 B3a (`13, 61 ∈ S'`, `97 = P.p`)
+      · -- Leaf 08 B3a (`13, 61 ∈ S'`, `97 = P.p`)
         have h7_S' : 7 ∈ S' :=
           hstep_p1 7 (by norm_num) (by norm_num) (by decide) hq₀_ne7.symm (by rw [← hp97]; norm_num)
         have h3le : 3 ≤ S'.card :=
@@ -828,7 +828,7 @@ theorem no_odd_perfect_hagis_mcdaniel_cubic
             simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
             rcases hx with rfl | rfl | rfl <;> assumption
         omega
-      · -- Feuille 09 B3b (`13, 61 ∈ S'`, `q₀ = 97`)
+      · -- Leaf 09 B3b (`13, 61 ∈ S'`, `q₀ = 97`)
         subst hq₀97
         have h43_S' : 43 ∈ S' := by
           rcases hstep_q0 43 (by norm_num) (by norm_num) (by decide) sigma_97_6_dvd_43_eet
@@ -840,14 +840,14 @@ theorem no_odd_perfect_hagis_mcdaniel_cubic
             simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
             rcases hx with rfl | rfl | rfl <;> assumption
         omega
-      · -- Feuille 10 B3c (`13, 61, 97 ∈ S'`)
+      · -- Leaf 10 B3c (`13, 61, 97 ∈ S'`)
         have h3le : 3 ≤ S'.card :=
           card_ge_of_list_subset_eet (L := [13, 61, 97]) rfl (by decide) fun x hx ↦ by
             simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
             rcases hx with rfl | rfl | rfl <;> assumption
         omega
 
-/-! ### Bloc 2 — Congruences de Kanold (`e_q % 11 = 5`, `e_q % 13 = 6`, `e_q % 5 = 2`) -/
+/-! ### Block 2 — Kanold congruences (`e_q % 11 = 5`, `e_q % 13 = 6`, `e_q % 5 = 2`) -/
 
 private lemma sum_range_strictMono_eet {ℓ a b : ℕ} (hℓ : 2 ≤ ℓ) (hab : a < b) :
     ∑ i ∈ Finset.range ℓ, a ^ i < ∑ i ∈ Finset.range ℓ, b ^ i :=
@@ -1432,8 +1432,8 @@ private lemma eleven_dvd_of_all_m_factorization_mod_eleven_eq_five_aux_eet
             (∏ j ∈ Finset.Ico 6 (max 6 L.length), (L.getD j 1 - 1)))) := by ring
   exact contradiction_of_abundancy_le_eet hab hfinal (by norm_num)
 
-/-- **[Bloc 2 — Congruence de Kanold `e_q ≡ 5 (mod 11) → 11 ∣ n`]** :
-Si tous les exposants `P.m.factorization q` vérifient `e_q % 11 = 5`, alors `11 ∣ n`. -/
+/-- **[Block 2 — Kanold congruence `e_q ≡ 5 (mod 11) → 11 ∣ n`]**:
+If all exponents `P.m.factorization q` satisfy `e_q % 11 = 5`, then `11 ∣ n`. -/
 theorem eleven_dvd_of_all_m_factorization_mod_eleven_eq_five
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 11 = 5) : 11 ∣ n := by
@@ -2063,8 +2063,8 @@ private lemma thirteen_ge11_contra_eet
               (∏ j ∈ Finset.Ico 12 (max 12 L.length), (L.getD j 1 - 1)))) := by ring
   exact contradiction_of_abundancy_le_eet hab hfinal (by decide)
 
-/-- **[Bloc 2 — Congruence de Kanold `e_q ≡ 6 (mod 13) → 13 ∣ n`]** :
-Si tous les exposants `P.m.factorization q` vérifient `e_q % 13 = 6`, alors `13 ∣ n`. -/
+/-- **[Block 2 — Kanold congruence `e_q ≡ 6 (mod 13) → 13 ∣ n`]**:
+If all exponents `P.m.factorization q` satisfy `e_q % 13 = 6`, then `13 ∣ n`. -/
 theorem thirteen_dvd_of_all_m_factorization_mod_thirteen_eq_six
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 13 = 6) : 13 ∣ n := by
@@ -2377,20 +2377,20 @@ private lemma five_dvd_of_all_m_factorization_mod_five_eq_two_aux_eet
             (∏ j ∈ Finset.Ico 2 (max 2 L.length), (L.getD j 1 - 1)))) := by ring
   exact contradiction_of_abundancy_le_eet hab hfinal (by norm_num)
 
-/-- **[Bloc 2 — Congruence de Kanold `e_q ≡ 2 (mod 5) → 5 ∣ n`]** :
-Si tous les exposants `P.m.factorization q` vérifient `e_q % 5 = 2`, alors `5 ∣ n`. -/
+/-- **[Block 2 — Kanold congruence `e_q ≡ 2 (mod 5) → 5 ∣ n`]**:
+If all exponents `P.m.factorization q` satisfy `e_q % 5 = 2`, then `5 ∣ n`. -/
 theorem five_dvd_of_all_m_factorization_mod_five_eq_two
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 5 = 2) : 5 ∣ n := by
   by_contra hndvd5
   exact five_dvd_of_all_m_factorization_mod_five_eq_two_aux_eet hodd hperf P hndvd5 hm
 
-/-! ### Bloc 3 — Filtre anti-*spoof* -/
+/-! ### Block 3 — Anti-*spoof* filter -/
 
-/-- **[Bloc 3 — Filtre anti-*spoof* sur `descartesSpoof`]** :
-Le *spoof* de Descartes `198585576189 = 3² · 7² · 11² · 13² · 19² · 61¹` viole la perfection,
-la primalité de `22021` et la divisibilité par `5`, tout en exhibant ses exposants pairs (`= 2`
-dans `factorization`) et le témoin Pocklington cubique `σ(61^6) = 52379047267 ≡ 3 (mod 4)`. -/
+/-- **[Block 3 — Anti-*spoof* filter on `descartesSpoof`]**:
+Descartes' *spoof* `198585576189 = 3² · 7² · 11² · 13² · 19² · 61¹` violates perfection,
+the primality of `22021`, and divisibility by `5`, while exhibiting its even exponents (`= 2`
+in `factorization`) and the cubic Pocklington witness `σ(61^6) = 52379047267 ≡ 3 (mod 4)`. -/
 theorem descartesSpoof_even_exponents_tight_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     ¬ Nat.Perfect (spoofValue descartesSpoof).natAbs ∧

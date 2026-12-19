@@ -5,13 +5,13 @@ public import Assumptions.Proofs.Euler
 public import Strategy.CanonicalForm
 
 /-!
-# Preuves des jalons fondateurs (`Strategy.CanonicalForm`)
+# Proofs of the Founding Milestones (`Strategy.CanonicalForm`)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`) les trois jalons fondateurs :
-- `canonical_decomposition` (`GoalCanonicalDecompositionStmt`) ;
-- `euler_abc_equation` (`GoalEulerABCEquationStmt`) ;
-- `euler_power_ne_square_root` (`GoalEulerPowerNeSquareRootStmt`) ;
-et décharge automatiquement leurs trois typeclasses par `instance`.
+Fully proves in Lean 4 (zero `sorry`, zero `axiom`) the three founding milestones:
+- `canonical_decomposition` (`GoalCanonicalDecompositionStmt`);
+- `euler_abc_equation` (`GoalEulerABCEquationStmt`);
+- `euler_power_ne_square_root` (`GoalEulerPowerNeSquareRootStmt`);
+and automatically discharges their three typeclasses via `instance`.
 -/
 
 public section
@@ -21,7 +21,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions.Proofs Finset
 open scoped sigma
 
-/-- Identité géométrique exacte sur `ℕ` pour `1 ≤ p` :
+/-- Exact geometric identity over `ℕ` for `1 ≤ p`:
 `1 + (p - 1) * ∑_{i=0}^α p ^ i = p ^ (α + 1)`. -/
 theorem one_add_pred_mul_geom_sum {p : ℕ} (hp : 1 ≤ p) (α : ℕ) :
     1 + (p - 1) * ∑ i ∈ range (α + 1), p ^ i = p ^ (α + 1) := by
@@ -35,13 +35,13 @@ theorem one_add_pred_mul_geom_sum {p : ℕ} (hp : 1 ≤ p) (α : ℕ) :
       rw [← add_one_mul, Nat.sub_add_cancel hp]
     rw [add_comm (p ^ (α + 1)), hmul, ← pow_succ']
 
-/-- Pour tout nombre premier `p` et tout `α`, `1 + (p - 1) * σ 1 (p ^ α) = p ^ (α + 1)`. -/
+/-- For every prime `p` and every `α`, `1 + (p - 1) * σ 1 (p ^ α) = p ^ (α + 1)`. -/
 theorem one_add_pred_mul_sigma_one_prime_pow {p : ℕ} (hp : p.Prime) (α : ℕ) :
     1 + (p - 1) * σ 1 (p ^ α) = p ^ (α + 1) := by
   rw [sigma_one_prime_pow hp]
   exact one_add_pred_mul_geom_sum hp.one_le α
 
-/-- Pour tout nombre premier `p` et tout `α`, `Nat.Coprime p (σ 1 (p ^ α))`. -/
+/-- For every prime `p` and every `α`, `Nat.Coprime p (σ 1 (p ^ α))`. -/
 theorem coprime_prime_sigma_one_prime_pow {p : ℕ} (hp : p.Prime) (α : ℕ) :
     Nat.Coprime p (σ 1 (p ^ α)) := by
   refine Nat.coprime_of_dvd fun q hq hqp hqσ ↦ ?_
@@ -93,7 +93,7 @@ private theorem eq_of_squarefree_mul_sq_eq_sq {s₁ s₂ w m : ℕ}
   rw [← Nat.prod_factorization_pow_eq_self hs₁_ne, ← Nat.prod_factorization_pow_eq_self hs₂_ne,
     hfact]
 
-/-- **[Jalon fondateur 1]** Tout nombre parfait impair admet une paramétrisation canonique
+/-- **[Founding Milestone 1]** Every odd perfect number admits a canonical parameterization
 `OddPerfectParams n`. -/
 theorem canonical_decomposition : GoalCanonicalDecompositionStmt := by
   intro n hodd hperf
@@ -194,8 +194,8 @@ theorem canonical_decomposition : GoalCanonicalDecompositionStmt := by
 
 instance : GoalCanonicalDecomposition := ⟨canonical_decomposition⟩
 
-/-- **[Jalon fondateur 2]** Identité diophantienne (triplet *abc*) sur la composante d'Euler :
-`1 + 2 * (p - 1) * s * v ^ 2 = p ^ (α + 1)` et `Nat.Coprime 1 (2 * (p - 1) * s * v ^ 2)`. -/
+/-- **[Founding Milestone 2]** Diophantine identity (*abc* triple) on the Euler component:
+`1 + 2 * (p - 1) * s * v ^ 2 = p ^ (α + 1)` and `Nat.Coprime 1 (2 * (p - 1) * s * v ^ 2)`. -/
 theorem euler_abc_equation : GoalEulerABCEquationStmt := by
   intro n P
   constructor
@@ -208,7 +208,7 @@ theorem euler_abc_equation : GoalEulerABCEquationStmt := by
 
 instance : GoalEulerABCEquation := ⟨euler_abc_equation⟩
 
-/-- **[Jalon fondateur 3]** Pour toute paramétrisation canonique, `p ^ α ≠ m`. -/
+/-- **[Founding Milestone 3]** For every canonical parameterization, `p ^ α ≠ m`. -/
 theorem euler_power_ne_square_root : GoalEulerPowerNeSquareRootStmt := by
   intro n P heq
   have hα_ne : P.α ≠ 0 := by

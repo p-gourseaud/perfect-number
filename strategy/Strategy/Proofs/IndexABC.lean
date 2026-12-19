@@ -4,26 +4,26 @@ public import Strategy.Proofs.IndexBounds
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Couplage Axe 5.1 — Indice `d`, excès puissant `E(n)`, *abc* multi-composantes et *abc* de Baker
+# Track 5.1 Coupling — Index `d`, Powerful Excess `E(n)`, Multi-Component *abc*, and Baker's *abc*
 
-Couplage des bornes sur les degrés entrants de `Strategy.Proofs.IndexBounds` avec les inégalités
-*abc* multi-composantes de `Strategy.Proofs.MultiComponentABC` et la forme explicite de Baker
-(`BakerExplicitABCStmt`) :
+Coupling of the in-degree bounds from `Strategy.Proofs.IndexBounds` with the multi-component
+*abc* inequalities from `Strategy.Proofs.MultiComponentABC` and Baker's explicit form
+(`BakerExplicitABCStmt`):
 
-1. **Bloc 1 — Structure inconditionnelle sur `ℕ`** :
+1. **Block 1 — Unconditional structure over `ℕ`**:
    - `sigmaPowerfulExcess` (`E(n) = ∏_{q ∣ m} σ(q ^ (2 * v_q(m))) / rad(σ(q ^ (2 * v_q(m))))`)
-     et `nonGeneratorPart` (`m / q₀ ^ v_{q₀}(m)`) ;
+     and `nonGeneratorPart` (`m / q₀ ^ v_{q₀}(m)`);
    - `sigma_m_sq_lt_two_mul_m_sq`, `primeFactorInDegreeFromM_le_omega_bounds`,
      `prod_primeFactorInDegreeFromM_split_and_dvd`, `sigmaPowerfulExcess_spec`,
      `radical_sigma_component_dvd_index`, `alpha_one_non_generator_part_spec`.
-2. **Bloc 2 — Couplages sous `EffectiveABCConjectureStmt K`** :
+2. **Block 2 — Couplings under `EffectiveABCConjectureStmt K`**:
    - `global_multicomponent_abc_bound_elim_indeg`, `global_sigma_excess_abc_bound`,
      `per_component_abc_bound_index_and_excess`, `alpha_one_non_generator_abc_bound`.
-3. **Bloc 3 — Variantes `BakerExplicitABCStmt`, optimisation explicite de `ε` et filtre
-   anti-*spoof*** :
+3. **Block 3 — `BakerExplicitABCStmt` variants, explicit optimization of `ε`, and anti-spoof
+   filter**:
    - `componentBakerOmega`, `globalBakerOmega`, `componentBakerOmega_bounds`,
-     `globalBakerOmega_bounds` ;
-   - `baker_per_component_abc_bound`, `baker_global_multicomponent_abc_bound` ;
+     `globalBakerOmega_bounds`;
+   - `baker_per_component_abc_bound`, `baker_global_multicomponent_abc_bound`;
    - `descartesSpoof_violates_index_abc_structure`.
 -/
 
@@ -34,7 +34,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés -/
+/-! ### Block 0 — Private helpers -/
 
 private theorem m_pos_ia {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -176,20 +176,20 @@ private theorem baker_optimize_eps_mul {C A L B : ℝ} {w : ℕ} (hw : 1 ≤ w) 
   rw [hB_pow, hε_pow, hrhs] at hstep
   exact hstep
 
-/-! ### Bloc 1 — Inconditionnel sur `ℕ` : divisibilités, excès puissant et séparation hors `q₀` -/
+/-! ### Block 1 — Unconditional over `ℕ`: divisibilities, powerful excess, and separation away from `q₀` -/
 
-/-- Excès puissant global des composantes primaires de `σ 1 (P.m ^ 2)` :
+/-- Global powerful excess of the primary components of `σ 1 (P.m ^ 2)`:
 `E(n) = ∏_{q ∈ P.m.primeFactors} σ(q ^ (2 * v_q(m))) / rad(σ(q ^ (2 * v_q(m))))`. -/
 @[expose] def sigmaPowerfulExcess {n : ℕ} (P : OddPerfectParams n) : ℕ :=
   ∏ q ∈ P.m.primeFactors,
     σ 1 (q ^ (2 * P.m.factorization q)) / radical (σ 1 (q ^ (2 * P.m.factorization q)))
 
-/-- Partie de `P.m` privée de la composante `q₀`-primaire (`P.m / q₀ ^ v_{q₀}(P.m)`). -/
+/-- Part of `P.m` with the `q₀`-primary component removed (`P.m / q₀ ^ v_{q₀}(P.m)`). -/
 @[expose] def nonGeneratorPart {n : ℕ} (P : OddPerfectParams n) (q₀ : ℕ) : ℕ :=
   P.m / q₀ ^ P.m.factorization q₀
 
-/-- **[Bloc 1 — Théorème 1]** Majoration stricte inconditionnelle `σ 1 (P.m ^ 2) < 2 * P.m ^ 2`
-et `P.p ^ P.α * P.index < 2 * P.m ^ 2`. -/
+/-- **[Block 1 — Theorem 1]** Unconditional strict upper bounds `σ 1 (P.m ^ 2) < 2 * P.m ^ 2`
+and `P.p ^ P.α * P.index < 2 * P.m ^ 2`. -/
 theorem sigma_m_sq_lt_two_mul_m_sq (n : ℕ) (P : OddPerfectParams n) :
     σ 1 (P.m ^ 2) < 2 * P.m ^ 2 ∧ P.p ^ P.α * P.index < 2 * P.m ^ 2 := by
   have hα1 : 1 ≤ P.α := by have := P.hα4; omega
@@ -199,8 +199,8 @@ theorem sigma_m_sq_lt_two_mul_m_sq (n : ℕ) (P : OddPerfectParams n) :
     exact Nat.mul_lt_mul_of_pos_left hp_lt (index_pos_ia P)
   exact ⟨by rw [sigma_m_sq_eq_pow_mul_index_ia P]; exact hprod_lt, hprod_lt⟩
 
-/-- **[Bloc 1 — Théorème 2]** Majorations combinées des degrés entrants dans `G(n)` :
-`inDeg_m(p) ≤ min α ω(m)` et, pour tout `r ∈ P.m.primeFactors`,
+/-- **[Block 1 — Theorem 2]** Combined upper bounds on the in-degrees in `G(n)`:
+`inDeg_m(p) ≤ min α ω(m)` and, for all `r ∈ P.m.primeFactors`,
 `inDeg_m(r) ≤ min (v_r(d)) (ω(m) - 1)`. -/
 theorem primeFactorInDegreeFromM_le_omega_bounds (n : ℕ) (P : OddPerfectParams n) :
     primeFactorInDegreeFromM P P.p ≤ min P.α (omega P.m) ∧
@@ -227,9 +227,9 @@ theorem primeFactorInDegreeFromM_le_omega_bounds (n : ℕ) (P : OddPerfectParams
         ≤ (P.m.primeFactors.erase r).card := Finset.card_le_card hsub
       _ = omega P.m - 1 := Finset.card_erase_of_mem hr
 
-/-- **[Bloc 1 — Théorème 3]** Décomposition du produit pondéré des degrés entrants sur
-`n.primeFactors` et divisibilités par `P.p ^ min α ω(m) * d`, `σ 1 (P.m ^ 2)` et `P.p ^ α * d`
-(ainsi que la spécialisation `α = 1`). -/
+/-- **[Block 1 — Theorem 3]** Decomposition of the in-degree-weighted product over
+`n.primeFactors` and divisibility into `P.p ^ min α ω(m) * d`, `σ 1 (P.m ^ 2)`, and `P.p ^ α * d`
+(together with the specialization `α = 1`). -/
 theorem prod_primeFactorInDegreeFromM_split_and_dvd (n : ℕ) (P : OddPerfectParams n) :
     (∏ r ∈ n.primeFactors, r ^ primeFactorInDegreeFromM P r =
       P.p ^ primeFactorInDegreeFromM P P.p *
@@ -265,9 +265,9 @@ theorem prod_primeFactorInDegreeFromM_split_and_dvd (n : ℕ) (P : OddPerfectPar
   · rw [hsplit, hp_indeg, pow_one]
   · rwa [hα1, pow_one] at hdvd_pαd
 
-/-- **[Bloc 1 — Théorème 4]** Spécification exacte de l'excès puissant `sigmaPowerfulExcess P` :
-positivité, factorisation exacte de `σ 1 (P.m ^ 2) = P.p ^ P.α * P.index`, et divisibilité par
-`P.p ^ (P.α - inDeg_m(p))` et `P.p ^ (P.α - ω(m))`. -/
+/-- **[Block 1 — Theorem 4]** Exact specification of the powerful excess `sigmaPowerfulExcess P`:
+positivity, exact factorization of `σ 1 (P.m ^ 2) = P.p ^ P.α * P.index`, and divisibility by
+`P.p ^ (P.α - inDeg_m(p))` and `P.p ^ (P.α - ω(m))`. -/
 theorem sigmaPowerfulExcess_spec (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) :
     0 < sigmaPowerfulExcess P ∧
@@ -332,9 +332,9 @@ theorem sigmaPowerfulExcess_spec (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n
     exact dvd_trans (pow_dvd_pow P.p (by omega)) hdvd_indeg
   exact ⟨hpos, hprod_σm, hprod_pαd, hdvd_indeg, hdvd_ω⟩
 
-/-- **[Bloc 1 — Théorème 5]** Pour toute composante primaire `q ∈ P.m.primeFactors`,
-`rad(σ(q ^ (2 * v_q(m)))) ∣ P.p * rad(P.index)`, et si `P.p ∤ σ(q ^ (2 * v_q(m)))` alors
-`σ(q ^ (2 * v_q(m))) ∣ P.index` et `rad(σ(q ^ (2 * v_q(m)))) ∣ rad(P.index)`. -/
+/-- **[Block 1 — Theorem 5]** For every primary component `q ∈ P.m.primeFactors`,
+`rad(σ(q ^ (2 * v_q(m)))) ∣ P.p * rad(P.index)`, and if `P.p ∤ σ(q ^ (2 * v_q(m)))`, then
+`σ(q ^ (2 * v_q(m))) ∣ P.index` and `rad(σ(q ^ (2 * v_q(m)))) ∣ rad(P.index)`. -/
 theorem radical_sigma_component_dvd_index (n : ℕ) (P : OddPerfectParams n)
     (q : ℕ) (hq : q ∈ P.m.primeFactors) :
     radical (σ 1 (q ^ (2 * P.m.factorization q))) ∣ P.p * radical P.index ∧
@@ -375,8 +375,8 @@ theorem radical_sigma_component_dvd_index (n : ℕ) (P : OddPerfectParams n)
     exact Finset.prod_dvd_prod_of_subset _ _ _ hsub
   exact ⟨hS_dvd_d, hrad_dvd_d⟩
 
-/-- **[Bloc 1 — Théorème 6]** Spécification complète de la partie hors générateur
-`nonGeneratorPart P q₀` lorsque `P.α = 1` et `P.p ∣ σ 1 (q₀ ^ (2 * v_{q₀}(P.m)))`. -/
+/-- **[Block 1 — Theorem 6]** Complete specification of the non-generator part
+`nonGeneratorPart P q₀` when `P.α = 1` and `P.p ∣ σ 1 (q₀ ^ (2 * v_{q₀}(P.m)))`. -/
 theorem alpha_one_non_generator_part_spec (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) (q₀ : ℕ) (hq₀ : q₀ ∈ P.m.primeFactors)
     (hp_dvd : P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀))) :
@@ -517,7 +517,7 @@ theorem alpha_one_non_generator_part_spec (n : ℕ) (hodd : Odd n) (hperf : Nat.
   exact ⟨hm'_pos, hm'_mul, hcop, hm'_pf, hm'_ω, hm'_ω3, hm'_fact,
     hσm'_dvd_d, hm'_sq_lt_σ, hσm'_lt_2, hrad_prod_dvd⟩
 
-/-! ### Bloc 2 — Couplages sous `EffectiveABCConjectureStmt K` -/
+/-! ### Block 2 — Couplings under `EffectiveABCConjectureStmt K` -/
 
 private theorem excess_cancel_rpow_ia {C₀ ε : ℝ} {X T E M : ℕ}
     (hC₀ : 0 ≤ C₀) (hε : 0 < ε) (hX : 0 < X)
@@ -595,9 +595,9 @@ private theorem comp_excess_cancel_rpow_ia {C₀ ε : ℝ} {q e : ℕ}
       _ = (q : ℝ) ^ (2 * e + 1) * (C₀ * (q : ℝ) * ((q ^ (2 * e + 2) : ℕ) : ℝ) ^ ε) := by ring
   exact lt_of_mul_lt_mul_left hcomb (pow_nonneg (Nat.cast_nonneg q) _)
 
-/-- **[Bloc 2 — Théorème 7]** Élimination du produit pondéré des degrés entrants dans
-`global_multicomponent_abc_bound` : couplage avec `P.p ^ min α ω(m) * P.index`,
-`P.p ^ P.α * P.index`, et spécialisation `α = 1`. -/
+/-- **[Block 2 — Theorem 7]** Elimination of the in-degree-weighted product in
+`global_multicomponent_abc_bound`: coupling with `P.p ^ min α ω(m) * P.index`,
+`P.p ^ P.α * P.index`, and specialization `α = 1`. -/
 theorem global_multicomponent_abc_bound_elim_indeg (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (ε : ℝ) (hε : 0 < ε) :
@@ -653,9 +653,9 @@ theorem global_multicomponent_abc_bound_elim_indeg (K : ℝ → ℝ)
   refine ⟨h1, h2, fun hα1 ↦ ?_⟩
   rwa [hα1, pow_one] at h2
 
-/-- **[Bloc 2 — Théorème 8]** Bornes *abc* multi-composantes sur l'excès puissant global
-`sigmaPowerfulExcess P` et sur la partie excédentaire `P.p ^ (P.α - omega P.m)` de l'exposant
-d'Euler. -/
+/-- **[Block 2 — Theorem 8]** Multi-component *abc* bounds on the global powerful excess
+`sigmaPowerfulExcess P` and on the excess part `P.p ^ (P.α - omega P.m)` of the Euler
+exponent. -/
 theorem global_sigma_excess_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (ε : ℝ) (hε : 0 < ε) :
@@ -723,8 +723,8 @@ theorem global_sigma_excess_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConj
     exact lt_of_le_of_lt hrpow h2
   exact ⟨h1, h2, h3⟩
 
-/-- **[Bloc 2 — Théorème 9]** Couplage *abc* par composante primaire avec `radical P.index` et
-borne sur l'excès puissant local `σ(q ^ (2 * e_q)) / rad(σ(q ^ (2 * e_q)))`. -/
+/-- **[Block 2 — Theorem 9]** *abc* coupling per primary component with `radical P.index` and
+bound on the local powerful excess `σ(q ^ (2 * e_q)) / rad(σ(q ^ (2 * e_q)))`. -/
 theorem per_component_abc_bound_index_and_excess (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (q : ℕ) (hq : q ∈ P.m.primeFactors) (ε : ℝ) (hε : 0 < ε) :
@@ -770,9 +770,9 @@ theorem per_component_abc_bound_index_and_excess (K : ℝ → ℝ)
     comp_excess_cancel_rpow_ia hK_pos.le hε hq_prime hcomp
   exact ⟨h1, h2, h3⟩
 
-/-- **[Bloc 2 — Théorème 10]** Couplage *abc* sur la partie hors générateur `nonGeneratorPart P q₀`
-lorsque `P.α = 1` : élimination totale de `P.p` au profit de l'indice `P.index` et contrôle de
-l'excès puissant hors `q₀`. -/
+/-- **[Block 2 — Theorem 10]** *abc* coupling on the non-generator part `nonGeneratorPart P q₀`
+when `P.α = 1`: complete elimination of `P.p` in favor of the index `P.index` and control of
+the powerful excess away from `q₀`. -/
 theorem alpha_one_non_generator_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (ε : ℝ) (hε : 0 < ε) :
@@ -901,19 +901,19 @@ theorem alpha_one_non_generator_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABC
     exact excess_cancel_rpow_ia (pow_nonneg hK_pos.le _) hε hX_pos hM_le hmul
   exact ⟨q₀, hq₀_mem, hp_dvd, hbound1, hbound2⟩
 
-/-! ### Bloc 3 — Variantes `BakerExplicitABCStmt`, optimisation explicite de `ε` et filtre anti-*spoof* -/
+/-! ### Block 3 — `BakerExplicitABCStmt` variants, explicit optimization of `ε`, and anti-spoof filter -/
 
-/-- Nombre de facteurs premiers distincts `ω((q - 1) * σ(q ^ (2 * v_q(m))) * q ^ (2 * v_q(m) + 1))`
-intervenant dans l'exposant de `ε⁻¹` de la borne *abc* explicite de Baker sur la composante `q`. -/
+/-- Number of distinct prime factors `ω((q - 1) * σ(q ^ (2 * v_q(m))) * q ^ (2 * v_q(m) + 1))`
+appearing in the exponent of `ε⁻¹` in Baker's explicit *abc* bound on the component `q`. -/
 @[expose] def componentBakerOmega {n : ℕ} (P : OddPerfectParams n) (q : ℕ) : ℕ :=
   omega ((q - 1) * σ 1 (q ^ (2 * P.m.factorization q)) * q ^ (2 * P.m.factorization q + 1))
 
-/-- Somme globale des exposants de Baker sur toutes les composantes primaires de `P.m`. -/
+/-- Global sum of the Baker exponents over all primary components of `P.m`. -/
 @[expose] def globalBakerOmega {n : ℕ} (P : OddPerfectParams n) : ℕ :=
   ∑ q ∈ P.m.primeFactors, componentBakerOmega P q
 
-/-- **[Bloc 3 — Théorème 11a]** Encadrement de `componentBakerOmega P q` pour toute composante
-primaire `q ∈ P.m.primeFactors` : `3 ≤ componentBakerOmega P q ≤ 1 + ω(q - 1) + ω(σ(q ^ (2 * e_q)))`. -/
+/-- **[Block 3 — Theorem 11a]** Two-sided bound on `componentBakerOmega P q` for every primary
+component `q ∈ P.m.primeFactors`: `3 ≤ componentBakerOmega P q ≤ 1 + ω(q - 1) + ω(σ(q ^ (2 * e_q)))`. -/
 theorem componentBakerOmega_bounds (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (q : ℕ) (hq : q ∈ P.m.primeFactors) :
     3 ≤ componentBakerOmega P q ∧
@@ -992,8 +992,8 @@ theorem componentBakerOmega_bounds (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect
     omega
   exact ⟨hlb, hub⟩
 
-/-- **[Bloc 3 — Théorème 11b]** Encadrement global de `globalBakerOmega P` et identité de double
-comptage `∑_{q ∣ m} ω(σ(q ^ (2 * e_q))) = ∑_{r ∣ n} inDeg_m(r)`. -/
+/-- **[Block 3 — Theorem 11b]** Global two-sided bound on `globalBakerOmega P` and double-counting
+identity `∑_{q ∣ m} ω(σ(q ^ (2 * e_q))) = ∑_{r ∣ n} inDeg_m(r)`. -/
 theorem globalBakerOmega_bounds (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) :
     3 * omega P.m ≤ globalBakerOmega P ∧
@@ -1068,8 +1068,8 @@ theorem globalBakerOmega_bounds (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
           rfl
   exact ⟨h3ω, h12, hdouble, hub⟩
 
-/-- **[Bloc 3 — Théorème 12]** Bornes *abc* explicites de Baker par composante primaire (en `ε`
-libre, après optimisation explicite de `ε`, et sur l'excès puissant local). -/
+/-- **[Block 3 — Theorem 12]** Baker's explicit *abc* bounds per primary component (for free `ε`,
+after explicit optimization of `ε`, and on the local powerful excess). -/
 theorem baker_per_component_abc_bound (hBaker : BakerExplicitABCStmt) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
@@ -1176,9 +1176,9 @@ theorem baker_per_component_abc_bound (hBaker : BakerExplicitABCStmt) :
     rwa [hlog_eq, ← mul_assoc] at hopt
   exact ⟨h1, h2, h3⟩
 
-/-- **[Bloc 3 — Théorème 13]** Couplage global multi-composantes sous `BakerExplicitABCStmt`,
-avec optimisation explicite de `ε` sur `m ^ 2 * rad(m)`, l'excès puissant global
-`sigmaPowerfulExcess P`, et `P.p ^ (P.α - omega P.m)`. -/
+/-- **[Block 3 — Theorem 13]** Global multi-component coupling under `BakerExplicitABCStmt`,
+with explicit optimization of `ε` for `m ^ 2 * rad(m)`, the global powerful excess
+`sigmaPowerfulExcess P`, and `P.p ^ (P.α - omega P.m)`. -/
 theorem baker_global_multicomponent_abc_bound (hBaker : BakerExplicitABCStmt) :
     ∃ C : ℝ, 0 < C ∧
       ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
@@ -1431,12 +1431,12 @@ private theorem radical_mul_primes_ia {p q : ℕ} (hp : p.Prime) (hq : q.Prime) 
   rw [Nat.primeFactors_mul hp.ne_zero hq.ne_zero, hp.primeFactors, hq.primeFactors,
     Finset.singleton_union, Finset.prod_pair hne]
 
-/-- **[Bloc 3 — Théorème 14 (Filtre anti-*spoof* sur `descartesSpoof`)]** :
-La base formelle `22021` du *spoof* de Descartes viole la structure indice/*abc* des vrais nombres
-parfaits impairs : `inDeg_m(22021) = 0`, `∏ rad(σ(q ^ 2)) = 22021 * 819` tandis que le produit
-pondéré sur les bases formelles `{3, 7, 11, 13, 22021}` ne vaut que `819`, le facteur caché `19`
-a degré entrant `2` sans diviser `819`, aucune suppression d'un unique `q₀` ne fait diviser les
-autres composantes par `819`, et l'excès puissant formel vaut `1`. -/
+/-- **[Block 3 — Theorem 14 (Anti-spoof filter on `descartesSpoof`)]**:
+The formal base `22021` of Descartes' spoof violates the index/*abc* structure of genuine odd
+perfect numbers: `inDeg_m(22021) = 0`, `∏ rad(σ(q ^ 2)) = 22021 * 819` whereas the weighted
+product over the formal bases `{3, 7, 11, 13, 22021}` is only `819`, the hidden factor `19`
+has in-degree `2` without dividing `819`, removing any single `q₀` fails to make the remaining
+components divide `819`, and the formal powerful excess equals `1`. -/
 theorem descartesSpoof_violates_index_abc_structure :
     let S : Finset ℕ := {3, 7, 11, 13}
     (S.filter fun q ↦ 22021 ∣ σ 1 (q ^ 2)).card = 0 ∧

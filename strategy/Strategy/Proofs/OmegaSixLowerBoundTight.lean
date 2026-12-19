@@ -10,12 +10,12 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Relèvement de la borne inférieure des nombres parfaits impairs à `10 ^ 17`
+# Raising the lower bound on odd perfect numbers to `10 ^ 17`
 
-Démontre intégralement en Lean 4 (**100 % sur `ℕ`**, zéro `ℝ`, zéro `sorry`, zéro `axiom`) :
+Proves completely in Lean 4 (**100% over `ℕ`**, zero `ℝ`, zero `sorry`, zero `axiom`):
 
-## Bloc 0 — Socle `_lt17`, `div_radical_m_spec_lt17`, lemmes `5 ≤ ω(m)` et partition en 7 branches
-## Bloc 1 — `984555 ≤ P.m`, `1136867 ≤ P.index` (`α = 1`), `5 ≤ P.α` et coupures `10 ^ 17`
+## Block 0 — `_lt17` foundation, `div_radical_m_spec_lt17`, `5 ≤ ω(m)` lemmas, and 7-branch partition
+## Block 1 — `984555 ≤ P.m`, `1136867 ≤ P.index` (`α = 1`), `5 ≤ P.α`, and `10 ^ 17` cutoffs
 -/
 
 public section
@@ -25,7 +25,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Socle privé (`_lt17`) -/
+/-! ### Block 0 — Private foundation (`_lt17`) -/
 
 private theorem m_pos_lt17 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -854,7 +854,7 @@ private theorem radical_m_ge_branches_lt17 {n : ℕ} (hodd : Odd n) (hperf : Nat
         (Nat.mul_le_mul ha5 hb7) hc11) hd13) he17) hf19) hg23
     exact ⟨h3, hp5_ge, le_trans hprod hrad_le⟩
 
-/-! ### Bloc 1 — `984555 ≤ P.m`, `1136867 ≤ P.index` (`α = 1`) et coupures `10 ^ 17` -/
+/-! ### Block 1 — `984555 ≤ P.m`, `1136867 ≤ P.index` (`α = 1`), and `10 ^ 17` cutoffs -/
 
 private theorem m_ge_984555_three_five_dvd_lt17 {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (h3 : 3 ∣ n) (h5 : 5 ∣ n) (h7 : ¬ (7 ∣ n)) (hp17 : 17 ≤ P.p)
@@ -999,8 +999,8 @@ private theorem m_ge_984555_three_five_dvd_lt17 {n : ℕ} (hodd : Odd n) (hperf 
         _ ≤ k * radical P.m := by rw [hk]; exact Nat.mul_le_mul_left 25 hrad
         _ = P.m := hm_eq
 
-/-- **[Bloc 1 — Théorème 1 (`984555 ≤ P.m`)]** :
-Pour tout nombre parfait impair `n = p ^ α * m ^ 2`, on a inconditionnellement `984555 ≤ P.m`. -/
+/-- **[Block 1 — Theorem 1 (`984555 ≤ P.m`)]**:
+For every odd perfect number `n = p ^ α * m ^ 2`, we unconditionally have `984555 ≤ P.m`. -/
 theorem m_ge_984555 (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) : 984555 ≤ P.m := by
   rcases radical_m_ge_branches_lt17 hodd hperf P with
@@ -1103,8 +1103,8 @@ theorem m_ge_984555 (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
   · have h25 := twentyfive_mul_radical_m_le_of_not_three_dvd n hodd hperf P h3
     omega
 
-/-- **[Bloc 1 — Théorème 2 (`1136867 ≤ P.index` pour `α = 1`)]** :
-Pour tout nombre parfait impair avec `P.α = 1`, on a inconditionnellement `1136867 ≤ P.index` et
+/-- **[Block 1 — Theorem 2 (`1136867 ≤ P.index` for `α = 1`)]**:
+For every odd perfect number with `P.α = 1`, we unconditionally have `1136867 ≤ P.index` and
 `1136867 * P.p < 2 * P.m ^ 2`. -/
 theorem alpha_one_index_ge_1136867 (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) :
@@ -1348,7 +1348,7 @@ private theorem large_q_dvd_k_forces_n_ge_10e17_lt17 {n q : ℕ} (hodd : Odd n)
       _ ≤ n := euler_mul_m_sq_le_n_lt17 P
   · exact not_three_dvd_forces_n_ge_10e17_lt17 hodd hperf P h3
 
-/-! ### Bloc 2 — Premiers intermédiaires `17 ≤ q ≤ 109` divisant `k = P.m / radical P.m` -/
+/-! ### Block 2 — Intermediate primes `17 ≤ q ≤ 109` dividing `k = P.m / radical P.m` -/
 
 private theorem small_primes_b2_all_lt17 :
     ([11, 13, 29, 31, 61, 131, 151, 211, 491, 691, 701, 911, 4271, 5581, 14621, 17351,
@@ -1847,7 +1847,7 @@ private theorem non_friable_q_forces_n_ge_10e17_lt17 {n q : ℕ} (hodd : Odd n)
         h1 hq_dvd_k
     · exact q_sq_dvd_k_forces_n_ge_10e17_lt17 hodd hperf P h3 hk_lt hq_prime hq17 hq_lt113 h2
 
-/-! ### Bloc 3 — Friables `{3, 5, 7, 11, 13}` (`k < 1883`) et borne `10 ^ 17 ≤ n` -/
+/-! ### Block 3 — `{3, 5, 7, 11, 13}`-smooth numbers (`k < 1883`) and bound `10 ^ 17 ≤ n` -/
 
 private theorem small_primes_b3_all_lt17 :
     ([5, 7, 11, 13, 19, 23, 29, 31, 37, 43, 71, 83, 179, 191, 263, 379, 467, 757, 829, 1063,
@@ -2570,8 +2570,8 @@ private theorem k_pow_3_forces_n_ge_10e17_lt17 {n : ℕ} (hodd : Odd n) (hperf :
         odd_prime_mem_m_primeFactors_of_dvd_n_ne_p_lt17 P h4561_prime h4561_n h4561_p
       exact large_prime_in_m_forces_n_ge_10e17_lt17 hodd hperf P h4561_mem (by norm_num)
 
-/-- **[Bloc 3 — Borne inférieure `10 ^ 17 ≤ n` (`GoalNoOddPerfectBelowStmt (10 ^ 17)`)]** :
-Aucun nombre parfait impair n'est strictement inférieur à `10 ^ 17`. -/
+/-- **[Block 3 — Lower bound `10 ^ 17 ≤ n` (`GoalNoOddPerfectBelowStmt (10 ^ 17)`)]**:
+No odd perfect number is strictly less than `10 ^ 17`. -/
 theorem no_odd_perfect_below_10_pow_17 : GoalNoOddPerfectBelowStmt (10 ^ 17) := by
   intro n hlt hodd hperf
   obtain ⟨P⟩ := canonical_decomposition n hodd hperf
@@ -2684,14 +2684,14 @@ theorem no_odd_perfect_below_10_pow_17 : GoalNoOddPerfectBelowStmt (10 ^ 17) := 
     · exact not_three_dvd_forces_n_ge_10e17_lt17 hodd hperf P h3
   exact absurd hlt (not_lt_of_ge hge)
 
-/-! ### Bloc 4 — Décharge `GoalNoOddPerfectBelow (10 ^ 17)` et filtre anti-*spoof* -/
+/-! ### Block 4 — Discharge of `GoalNoOddPerfectBelow (10 ^ 17)` and anti-spoof filter -/
 
 instance instGoalNoOddPerfectBelow_10_pow_17 : GoalNoOddPerfectBelow (10 ^ 17) :=
   ⟨no_odd_perfect_below_10_pow_17⟩
 
-/-- **[Bloc 4 — Filtre anti-*spoof* sur `descartesSpoof`]** :
-Le *spoof* de Descartes `198585576189 = 3² · 7² · 11² · 13² · 22021¹` est rejeté par la
-non-primalité de `22021`, la non-perfection, `57057 < 984555`, `819 < 1136867` et
+/-- **[Block 4 — Anti-spoof filter on `descartesSpoof`]**:
+Descartes' spoof `198585576189 = 3² · 7² · 11² · 13² · 22021¹` is rejected by the
+non-primality of `22021`, non-perfection, `57057 < 984555`, `819 < 1136867`, and
 `198585576189 < 10 ^ 17`. -/
 theorem descartesSpoof_tight_lower_bound_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧

@@ -13,16 +13,16 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Verrou C (`P.α = 1`, `e₀ = 2` COMPLET) — Percées 3F (`Fin (k+1)`) & 3F-Mod (`Fin k`)
+# Lock C (`P.α = 1`, `e₀ = 2` COMPLETE) — 3F (`Fin (k+1)`) & 3F-Mod (`Fin k`) Breakthroughs
 
-Formalisation en Lean 4 (`v4.37.0`, zéro `sorry`, zéro `axiom`, zéro `native_decide`,
-zéro `instance` [`IMP-06`], strictement anti-`IMP-12`) des percées `T15a` :
-- **Bloc 0** : point canonique `@[expose] def mixedEq2ExtraEvalPoint` et auxiliaires `_e2`.
-- **Bloc 1** : lemmes modulaires `ℕ` (`not_twentyfive_dvd_phi5`, `prime_dvd_phi5_t_of_dvd_phi3_and_phi5`,
+Formalization in Lean 4 (`v4.37.0`, zero `sorry`, zero `axiom`, zero `native_decide`,
+zero `instance` [`IMP-06`], strictly anti-`IMP-12`) of the `T15a` breakthroughs:
+- **Block 0**: canonical point `@[expose] def mixedEq2ExtraEvalPoint` and `_e2` helpers.
+- **Block 1**: modular `ℕ` lemmas (`not_twentyfive_dvd_phi5`, `prime_dvd_phi5_t_of_dvd_phi3_and_phi5`,
   `q0_pow_eight_lt_32_mul_qj_pow_seven_of_ge_three`, `q0_cube_lt_two_mul_g_of_v_index_eq_one`).
-- **Bloc 2** : Cas A (`Fin (k + 1)`, Percée 3F à `N = 38`, `rad(d) < 16 * M ^ 6 ∧ n < B_fin`).
-- **Bloc 3** : Cas B unifié (`Fin k`, `N = 336`, B.0 + B.1 + B.2 + B.3.b [`g³`] + B.3.c [3F-Mod]).
-- **Bloc 4** : fermeture complète `e₀ = 2`, enveloppe uniforme `k ≤ K_d` et filtre anti-*spoof*.
+- **Block 2**: Case A (`Fin (k + 1)`, 3F Breakthrough at `N = 38`, `rad(d) < 16 * M ^ 6 ∧ n < B_fin`).
+- **Block 3**: unified Case B (`Fin k`, `N = 336`, B.0 + B.1 + B.2 + B.3.b [`g³`] + B.3.c [3F-Mod]).
+- **Block 4**: complete closure for `e₀ = 2`, uniform envelope `k ≤ K_d`, and anti-*spoof* filter.
 -/
 
 public section
@@ -32,9 +32,9 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Strategy Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Point canonique `@[expose]` et auxiliaires privés (`_e2`) -/
+/-! ### Block 0 — Canonical `@[expose]` point and private helpers (`_e2`) -/
 
-/-- Point d'évaluation canonique `Fin (k + 1) → ℚ` de la Percée 3F (Cas A : prime extra
+/-- Canonical evaluation point `Fin (k + 1) → ℚ` for the 3F Breakthrough (Case A: extra prime
 `r ∈ P.m.primeFactors \ P.index.primeFactors`). -/
 @[expose] def mixedEq2ExtraEvalPoint {n k : ℕ} (P : OddPerfectParams n)
     (q : Fin k → ℕ) (i₀ : Fin k) (r : ℕ) : Fin (k + 1) → ℚ :=
@@ -224,9 +224,9 @@ private theorem phi3_lt_two_pow2_e2 {q : ℕ} (hq : 2 ≤ q) :
     q ^ 2 + q + 1 < 2 * q ^ 2 := by
   nlinarith
 
-/-! ### Bloc 1 — Lemmes modulaires purs `ℕ` (Percée 3F-Mod & B.1) -/
+/-! ### Block 1 — Pure `ℕ` modular lemmas (3F-Mod Breakthrough & B.1) -/
 
-/-- `100 % ℕ` : `25 ∤ x^4 + x^3 + x^2 + x + 1` pour tout `x : ℕ`. -/
+/-- `100% ℕ`: `25 ∤ x^4 + x^3 + x^2 + x + 1` for all `x : ℕ`. -/
 theorem not_twentyfive_dvd_phi5 (x : ℕ) : ¬ (25 ∣ x ^ 4 + x ^ 3 + x ^ 2 + x + 1) := by
   intro hdvd
   have hmod : (x ^ 4 + x ^ 3 + x ^ 2 + x + 1) % 25 = 0 := Nat.dvd_iff_mod_eq_zero.mp hdvd
@@ -240,8 +240,8 @@ theorem not_twentyfive_dvd_phi5 (x : ℕ) : ¬ (25 ∣ x ^ 4 + x ^ 3 + x ^ 2 + x
   have hne : ∀ r : Fin 25, (r.1 ^ 4 + r.1 ^ 3 + r.1 ^ 2 + r.1 + 1) % 25 ≠ 0 := by decide
   exact hne ⟨x % 25, hr⟩ h0
 
-/-- Critère modulaire unifié (`a ∈ {1, 2}`) : si `qj ≠ 5` est premier, `qj ∣ Φ₅(q₀)` et
-`qj² + qj + 1 = t * q₀^a` avec `a ∈ {1, 2}`, alors `2 ≤ t`, `qj ∣ Φ₅(t)` et `q₀ ^ (4 * a) < 32 * qj ^ 7`. -/
+/-- Unified modular criterion (`a ∈ {1, 2}`): if `qj ≠ 5` is prime, `qj ∣ Φ₅(q₀)`, and
+`qj² + qj + 1 = t * q₀^a` with `a ∈ {1, 2}`, then `2 ≤ t`, `qj ∣ Φ₅(t)`, and `q₀ ^ (4 * a) < 32 * qj ^ 7`. -/
 theorem prime_dvd_phi5_t_of_dvd_phi3_and_phi5
     {q₀ qj t a : ℕ} (hqj : qj.Prime) (hqj_ne5 : qj ≠ 5)
     (hqj_phi5 : qj ∣ q₀ ^ 4 + q₀ ^ 3 + q₀ ^ 2 + q₀ + 1)
@@ -341,8 +341,8 @@ theorem prime_dvd_phi5_t_of_dvd_phi3_and_phi5
     exact lt_trans (h2 ▸ h1) (h4 ▸ h3)
   exact ⟨ht_ge2, hqj_dvd_phi5t, Nat.lt_of_mul_lt_mul_left hineq_mul⟩
 
-/-- M2 (`3 ≤ a`) : si `qj^2 + qj + 1 = t * q₀^a` avec `3 ≤ a`, `0 < t`, `2 ≤ qj`, `1 ≤ q₀`,
-alors `q₀^8 < 32 * qj^7`. -/
+/-- M2 (`3 ≤ a`): if `qj^2 + qj + 1 = t * q₀^a` with `3 ≤ a`, `0 < t`, `2 ≤ qj`, `1 ≤ q₀`,
+then `q₀^8 < 32 * qj^7`. -/
 theorem q0_pow_eight_lt_32_mul_qj_pow_seven_of_ge_three
     {q₀ qj t a : ℕ} (hqj2 : 2 ≤ qj) (hq0_ge1 : 1 ≤ q₀) (ht_pos : 0 < t)
     (hphi3 : qj ^ 2 + qj + 1 = t * q₀ ^ a) (ha : 3 ≤ a) :
@@ -361,8 +361,8 @@ theorem q0_pow_eight_lt_32_mul_qj_pow_seven_of_ge_three
     omega
   exact lt_of_le_of_lt h8le9 (lt_of_lt_of_le hq9 h6le7)
 
-/-- B.1 pur `ℕ` : si `P.α = 1`, `P.m.factorization q₀ = 2` et `P.index.factorization q₀ = 1`,
-alors `q₀ ^ 3 < 2 * eulerGeneratorCofactor P q₀`. -/
+/-- Pure `ℕ` B.1: if `P.α = 1`, `P.m.factorization q₀ = 2`, and `P.index.factorization q₀ = 1`,
+then `q₀ ^ 3 < 2 * eulerGeneratorCofactor P q₀`. -/
 theorem q0_cube_lt_two_mul_g_of_v_index_eq_one
     {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hq₀_m : q₀ ∈ P.m.primeFactors)
@@ -422,7 +422,7 @@ theorem q0_cube_lt_two_mul_g_of_v_index_eq_one
     nlinarith
   omega
 
-/-! ### Bloc 2 — Cas A : Percée 3F `Fin (k + 1)` à `N = 38` -/
+/-! ### Block 2 — Case A: 3F Breakthrough `Fin (k + 1)` at `N = 38` -/
 
 private theorem gr_sq_extra_lt_e2
     {A₀ B₀ C₀ G a₀' R_joint g q₀ e₀ R' s v r er : ℕ}
@@ -484,7 +484,7 @@ private theorem gr_sq_extra_lt_e2
         rw [hB0_def, show q₀ ^ (2 * e₀ + 6) = q₀ ^ 3 * q₀ ^ 2 * q₀ ^ (2 * e₀ + 1) by
           rw [← pow_add, ← pow_add]; congr 1; omega]; ring
 
-/-- Inégalité maître `★_3F` (`Fin (k + 1)`, puissance entière `2 * N`) pour Cas A. -/
+/-- Master inequality `★_3F` (`Fin (k + 1)`, integer power `2 * N`) for Case A. -/
 theorem lock_c_mixed_eq2_extra_jrb_pow2N_master
     (hJ : JointRadicalBoundStmt) (k N : ℕ) (hN : 2 ≤ N) :
     ∃ (Poly : MvPolynomial (Fin (k + 1)) ℚ) (C : ℝ), Poly ≠ 0 ∧ 0 < C ∧
@@ -766,7 +766,7 @@ theorem lock_c_mixed_eq2_extra_jrb_pow2N_master
           (r : ℝ) ^ (4 * N) := by
         rw [mul_pow, mul_pow, mul_pow, ← pow_mul, ← pow_mul, ← pow_mul, mul_comm (2 * e₀ + 6) N]; ring
 
-/-- Cas A complet (`N = 38`, Percée 3F) sous `hJ : JointRadicalBoundStmt` SEUL :
+/-- Complete Case A (`N = 38`, 3F Breakthrough) under `hJ : JointRadicalBoundStmt` ALONE:
 `radical P.index < 16 * M ^ 6 ∧ n < B_fin`. -/
 theorem lock_c_any_k_e0_two_extra_v_prime_of_joint_radical
     (hJ : JointRadicalBoundStmt) (k : ℕ) :
@@ -933,7 +933,7 @@ theorem lock_c_any_k_e0_two_extra_v_prime_of_joint_radical
     Nat.cast_le.mp (le_trans hrad_lt.le (Nat.le_ceil _))
   exact ⟨hrad_lt, hB_fin n hodd hperf P hrad_ceil⟩
 
-/-! ### Bloc 3 — Cas B unifié `Fin k` à `N = 336` : B.0 + B.1 + B.2 + B.3.b (`g³`) + B.3.c (3F-Mod) -/
+/-! ### Block 3 — Unified Case B `Fin k` at `N = 336`: B.0 + B.1 + B.2 + B.3.b (`g³`) + B.3.c (3F-Mod) -/
 
 private theorem e0_two_no_extra_b3_q0_lt_e2
     {n k : ℕ} (P : OddPerfectParams n) (q : Fin k → ℕ) (i₀ : Fin k)
@@ -1377,8 +1377,8 @@ private theorem e0_two_no_extra_b012_q0_lt_e2
         (pow_le_pow_right₀ hM1 (by decide)) (by positivity) (by positivity)
     exact lt_of_lt_of_le hq7 h720
 
-/-- Cas B COMPLET (`N = 336`, B.0 + B.1 + B.2 + B.3.b [astuce `g³`] + B.3.c [3F-Mod]) sous `hJ` SEUL :
-un unique `Poly : MvPolynomial (Fin k) ℚ` évalué en `mixedEq2EvalPoint P q i₀` ! -/
+/-- COMPLETE Case B (`N = 336`, B.0 + B.1 + B.2 + B.3.b [`g³` trick] + B.3.c [3F-Mod]) under `hJ` ALONE:
+a single `Poly : MvPolynomial (Fin k) ℚ` evaluated at `mixedEq2EvalPoint P q i₀`! -/
 theorem lock_c_any_k_e0_two_no_extra_v_prime_of_joint_radical
     (hJ : JointRadicalBoundStmt) (k : ℕ) :
     ∃ (Poly : MvPolynomial (Fin k) ℚ) (M : ℝ) (B_fin : ℕ), Poly ≠ 0 ∧ 1 ≤ M ∧
@@ -1601,10 +1601,10 @@ theorem lock_c_any_k_e0_two_no_extra_v_prime_of_joint_radical
     Nat.cast_le.mp (le_trans hrad_lt.le (Nat.le_ceil _))
   exact ⟨hq0_lt, hB_lt, hrad_lt, hB_fin n hodd hperf P hrad_ceil⟩
 
-/-! ### Bloc 4 — Fermeture complète `e₀ = 2`, enveloppe uniforme `k ≤ K_d` & anti-*spoof* -/
+/-! ### Block 4 — Complete closure for `e₀ = 2`, uniform envelope `k ≤ K_d` & anti-*spoof* -/
 
-/-- Fermeture 100 % de `P.α = 1 ∧ e₀ = 2` (tous `k, g, e_j`) sous `JointRadicalBoundStmt` seul,
-combinant Cas A (`Fin (k + 1)`, `N = 38`) et Cas B (`Fin k`, `N = 336`). -/
+/-- 100% closure of `P.α = 1 ∧ e₀ = 2` (all `k, g, e_j`) under `JointRadicalBoundStmt` alone,
+combining Case A (`Fin (k + 1)`, `N = 38`) and Case B (`Fin k`, `N = 336`). -/
 theorem lock_c_any_k_e0_two_complete_of_joint_radical
     (hJ : JointRadicalBoundStmt) (k : ℕ) :
     ∃ (Poly_B : MvPolynomial (Fin k) ℚ) (Poly_A : MvPolynomial (Fin (k + 1)) ℚ) (B_fin : ℕ),
@@ -1637,8 +1637,8 @@ theorem lock_c_any_k_e0_two_complete_of_joint_radical
     have hlt := (hCasB n hodd hperf P q i₀ hα1 hq_inj hq_img hp_dvd he0 hno_extra hneB).2.2.2
     exact lt_of_lt_of_le hlt (le_max_right B_A B_B)
 
-/-- Enveloppe uniforme `ω(d) ≤ K_d ∧ e₀ = 2` sous `JointRadicalBoundStmt` seul :
-abaisse le plafond Volet B à `e₀ = 1` pour tout `k ≤ K_d`. -/
+/-- Uniform envelope `ω(d) ≤ K_d ∧ e₀ = 2` under `JointRadicalBoundStmt` alone:
+lowers the Part B ceiling to `e₀ = 1` for all `k ≤ K_d`. -/
 theorem lock_c_bounded_omega_d_e0_two_uniform_bound
     (hJ : JointRadicalBoundStmt) (K_d : ℕ) :
     ∃ (Poly_B : ∀ k : ℕ, MvPolynomial (Fin k) ℚ)
@@ -1679,7 +1679,7 @@ theorem lock_c_bounded_omega_d_e0_two_uniform_bound
   have hlt := (hspec k).2.2 n ho hp P q i₀ hα1 hq_inj hq_img hp_dvd he0 hneB hneA
   exact lt_of_lt_of_le hlt (Finset.le_sup (f := B_fn) (Finset.mem_range.mpr (by omega)))
 
-/-- Filtre anti-*spoof* & témoins `100 % ℕ` pour `LockCEoTwoComplete.lean`. -/
+/-- Anti-*spoof* filter & `100% ℕ` witnesses for `LockCEoTwoComplete.lean`. -/
 theorem descartesSpoof_and_eo_two_complete_filter :
     ((spoofValue descartesSpoof).natAbs = 22021 * 3003 ^ 2 ∧
       ¬ Nat.Prime 22021 ∧

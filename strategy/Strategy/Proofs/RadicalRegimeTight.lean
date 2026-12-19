@@ -8,16 +8,16 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Axe 4 — Régime radical serré V4 (`2621440 / 2^21`, `327 * K^4`, percée 3-adique & dichotomie 31/50)
+# Track 4 — Tight Radical Regime V4 (`2621440 / 2^21`, `327 * K^4`, 3-adic breakthrough & 31/50 dichotomy)
 
-Amélioration majeure en arithmétique pure sur `ℕ` (zéro `ℝ`, zéro `sorry`, zéro `axiom`,
-zéro `native_decide`, zéro `instance`) de `RadicalRegimeTightV3` :
-- **Bloc 0** : socle `_v4`, bornes Euler-prime (`3481/3541`, `49/19`, `361/127`, `q % 3 = 2`) ;
-- **Bloc 1** : destruction inconditionnelle du Mur Primal #1 `H2a` et `5 ≤ α ∨ Branch H → rad^50 < n^31` (ZÉRO `10^17`) ;
-- **Bloc 2** : fermeture de `6/7` sous-branches `C2` sous `31/50`, upgrade `C2(2d-iii)` (`130321*p^4 < 258064*n < 2*n`, `1.29B`) et ponts `K^4` / `p ≤ 61` (ZÉRO `10^17`) ;
-- **Bloc 3** : descente `C1` complète (`327 * K^4`), Dichotomie Maîtresse et Levier Unique (`n ≤ K^100 → rad^50 < n^31`, ZÉRO `10^17`) ;
-- **Bloc 4** : percée 3-adique (`3 * r^(f-1) * rad ≤ p * m`), Pocklington `< 2^20`, fermeture complète de `H2a`, `H2b`, `H1`, `5 ≤ α` → `odd_perfect_radical_pow_eight_tight_v4` (`2621440` & `2^21`) ;
-- **Bloc 5** : parfaits pairs & optimalité duale (`33550336`, `8589869056`), certificats LP `ℚ`, filtre anti-*spoof* `> 146×`.
+Major improvement in pure `ℕ` arithmetic (zero `ℝ`, zero `sorry`, zero `axiom`,
+zero `native_decide`, zero `instance`) over `RadicalRegimeTightV3`:
+- **Block 0**: `_v4` foundation, Euler-prime bounds (`3481/3541`, `49/19`, `361/127`, `q % 3 = 2`);
+- **Block 1**: unconditional destruction of Primal Wall #1 `H2a` and `5 ≤ α ∨ Branch H → rad^50 < n^31` (ZERO `10^17`);
+- **Block 2**: closure of `6/7` `C2` sub-branches under `31/50`, `C2(2d-iii)` upgrade (`130321*p^4 < 258064*n < 2*n`, `1.29B`), and `K^4` / `p ≤ 61` bridges (ZERO `10^17`);
+- **Block 3**: complete `C1` descent (`327 * K^4`), Master Dichotomy, and Single Lever (`n ≤ K^100 → rad^50 < n^31`, ZERO `10^17`);
+- **Block 4**: 3-adic breakthrough (`3 * r^(f-1) * rad ≤ p * m`), Pocklington `< 2^20`, complete closure of `H2a`, `H2b`, `H1`, `5 ≤ α` → `odd_perfect_radical_pow_eight_tight_v4` (`2621440` & `2^21`);
+- **Block 5**: even perfect numbers & dual optimality (`33550336`, `8589869056`), `ℚ` LP certificates, `> 146×` anti-*spoof* filter.
 -/
 
 public section
@@ -27,7 +27,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0a — Socle `_v4`, Euler-prime & `q % 3 = 2` (ZÉRO `10^17`) -/
+/-! ### Block 0a — `_v4` foundation, Euler-prime & `q % 3 = 2` (ZERO `10^17`) -/
 
 private theorem m_pos_v4 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -206,8 +206,8 @@ private theorem rad_pow32_lt_n_pow19_of_pow_v4 {n a b : ℕ} (hn_pos : 0 < n)
       _ = (n ^ 19) ^ a := by rw [← pow_mul]
   exact lt_of_pow_lt_pow_left₀ a (Nat.zero_le _) ha_lt
 
-/-- **[Bloc 0 — Thm 1]** : Pour tout premier impair `q > 3` et premier `p ≡ 1 [4]`
-avec `p ∣ q ^ 2 + q + 1`, on a uniformément `3481 * p ≤ 3541 * q ^ 2` (égalité en `q = 59, p = 3541`). -/
+/-- **[Block 0 — Thm 1]**: For every odd prime `q > 3` and prime `p ≡ 1 [4]`
+with `p ∣ q ^ 2 + q + 1`, we uniformly have `3481 * p ≤ 3541 * q ^ 2` (equality at `q = 59, p = 3541`). -/
 theorem euler_prime_le_3541_div_3481_mul_sq_of_gt_three
     {p q : ℕ} (hp : p.Prime) (hp4 : p % 4 = 1) (hq : q.Prime) (hq_odd : Odd q)
     (hq3 : 3 < q) (hdvd : p ∣ q ^ 2 + q + 1) : 3481 * p ≤ 3541 * q ^ 2 := by
@@ -271,9 +271,9 @@ theorem euler_prime_le_3541_div_3481_mul_sq_of_gt_three
     have h3p_lt : 3 * p < 2 * q ^ 2 := lt_of_le_of_lt h3p hquad_lt
     linarith
 
-/-- **[Bloc 0 — Thm 2 (`q % 3 = 1`)]** : Pour tout premier `q ≡ 1 [3]` et premier `p ≡ 1 [4]`
-avec `p ∣ q ^ 2 + q + 1` :
-  (1) `3 * p ≤ q ^ 2 + q + 1 ∧ 49 * p ≤ 19 * q ^ 2` ;
+/-- **[Block 0 — Thm 2 (`q % 3 = 1`)]**: For every prime `q ≡ 1 [3]` and prime `p ≡ 1 [4]`
+with `p ∣ q ^ 2 + q + 1`:
+  (1) `3 * p ≤ q ^ 2 + q + 1 ∧ 49 * p ≤ 19 * q ^ 2`;
   (2) `(q = 13 ∧ p = 61) ∨ (19 ≤ q ∧ 361 * p ≤ 127 * q ^ 2)`. -/
 theorem euler_prime_mod_three_eq_one_bounds
     {p q : ℕ} (hp : p.Prime) (hp4 : p % 4 = 1) (hq : q.Prime) (hq_m3 : q % 3 = 1)
@@ -324,7 +324,7 @@ theorem euler_prime_mod_three_eq_one_bounds
       · exact ⟨rfl, (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h61⟩
     · exact False.elim (absurd hq (by norm_num))
 
-/-- **[Bloc 0 — Thm 3]** : Si `q` est premier et `q % 3 = 2`, alors `¬ (q ∣ t ^ 2 + t + 1)` pour tout `t`. -/
+/-- **[Block 0 — Thm 3]**: If `q` is prime and `q % 3 = 2`, then `¬ (q ∣ t ^ 2 + t + 1)` for all `t`. -/
 theorem not_dvd_phi3_of_prime_mod_three_eq_two_v4
     {q : ℕ} (hq : q.Prime) (hq2 : q % 3 = 2) (t : ℕ) : ¬ (q ∣ t ^ 2 + t + 1) := by
   intro hdvd
@@ -364,7 +364,7 @@ theorem not_dvd_phi3_of_prime_mod_three_eq_two_v4
     exact h1
   omega
 
-/-! ### Bloc 0b + Bloc 1a — Helpers Brauer/σ & noyau `H2a` (`e_t = 1`, 6 cas, ZÉRO `10^17`) -/
+/-! ### Block 0b + Block 1a — Brauer/σ helpers & `H2a` core (`e_t = 1`, 6 cases, ZERO `10^17`) -/
 
 private theorem prime_dvd_finset_prod_v4 {ι : Type*} (s : Finset ι) (f : ι → ℕ)
     {q : ℕ} (hq : q.Prime) (hdvd : q ∣ ∏ i ∈ s, f i) : ∃ i ∈ s, q ∣ f i := by
@@ -969,7 +969,7 @@ private theorem h2a_et_eq_one_thirtyone_fiftieths_v4
         exact Nat.lt_of_mul_lt_mul_left (lt_of_le_of_lt (Nat.mul_le_mul_right _ hc) hcut)
       exact rad_pow50_lt_n_pow31_of_pow_bound_v4 hNpos h52 (by decide)
 
-/-! ### Bloc 1b — Destruction `H2a` & `5 ≤ α ∨ Branch H → rad^50 < n^31` (`ZÉRO 10^17`) -/
+/-! ### Block 1b — Destruction of `H2a` & `5 ≤ α ∨ Branch H → rad^50 < n^31` (`ZERO 10^17`) -/
 
 private theorem euler_prime_cube_lt_three_mul_v4 {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) : P.p ^ 3 < 3 * n := by
@@ -1098,9 +1098,9 @@ private theorem h1_rad_pow12_lt_n_pow7_no17_v4
         exact Nat.lt_of_mul_lt_mul_left hmul
       exact lt_of_pow_lt_pow_left₀ 2 (Nat.zero_le _) hsq
 
-/-- **[Bloc 1 — Thm 4 (Destruction inconditionnelle du Mur Primal #1 H2a, ZÉRO `10^17`)]** :
-Dans toute la branche H2a (`α = 1`, `v_q(m) = 1`, `∃ r ≠ q, v_r(m) = 2 ∧ q ∣ σ(r^4)`),
-on a `(radical n) ^ 50 < n ^ 31` (`31/50 = 0.620 < 5/8`) sans `10^17`. -/
+/-- **[Block 1 — Thm 4 (Unconditional destruction of Primal Wall #1 H2a, ZERO `10^17`)]**:
+Throughout Branch H2a (`α = 1`, `v_q(m) = 1`, `∃ r ≠ q, v_r(m) = 2 ∧ q ∣ σ(r^4)`),
+we have `(radical n) ^ 50 < n ^ 31` (`31/50 = 0.620 < 5/8`) without `10^17`. -/
 theorem odd_perfect_radical_thirtyone_fiftieths_of_branch_H2a
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     {q r : ℕ} (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
@@ -1284,7 +1284,7 @@ theorem odd_perfect_radical_thirtyone_fiftieths_of_branch_H2a
           exact h2a_et_eq_one_thirtyone_fiftieths_v4 hodd hperf P hα1 hq_mem he1 hp_dvd_σq
             hr_mem hr_neq hf2 hq_dvd_r_save ht_mem ht_neq ht_ner het1 hq_dvd_t hp81 hW2 h2p_q2 h2q_r4
 
-/-- **[Bloc 1 — Thm 5 (100 % de `5 ≤ α ∨ Branch H` → `rad^50 < n^31`, ZÉRO `10^17`)]** -/
+/-- **[Block 1 — Thm 5 (100% of `5 ≤ α ∨ Branch H` → `rad^50 < n^31`, ZERO `10^17`)]** -/
 theorem odd_perfect_radical_thirtyone_fiftieths_of_alpha_ge_five_or_branch_H
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hcase : 5 ≤ P.α ∨
@@ -1320,9 +1320,9 @@ theorem odd_perfect_radical_thirtyone_fiftieths_of_alpha_ge_five_or_branch_H
         have h18' : (radical n) ^ 18 < n ^ 11 := lt_of_le_of_lt (Nat.le_mul_of_pos_left _ (by decide)) h18
         exact rad_pow50_lt_n_pow31_of_pow_bound_v4 hperf.2 h18' (by decide)
 
-/-! ### Bloc 2a — Upgrade `C2(2d-iii)` (`130321*p^4 < 258064*n < 2*n`, `1.29B`, `e_t ≥ 2 → rad^32 < n^19`, ZÉRO `10^17`) -/
+/-! ### Block 2a — `C2(2d-iii)` upgrade (`130321*p^4 < 258064*n < 2*n`, `1.29B`, `e_t ≥ 2 → rad^32 < n^19`, ZERO `10^17`) -/
 
-/-- **[Bloc 2 — Thm 6 (`C2(2d-iii)` : `130321*p^4 < 258064*n < 2*n`, `1.29B`, `e_t ≥ 2 → rad^32 < n^19`, ZÉRO `10^17`)]** -/
+/-- **[Block 2 — Thm 6 (`C2(2d-iii)`: `130321*p^4 < 258064*n < 2*n`, `1.29B`, `e_t ≥ 2 → rad^32 < n^19`, ZERO `10^17`)]** -/
 theorem odd_perfect_c2_fresh_t_p_pow_four_lt_two_mul
     {n q r₁ r₂ t : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq_mem : q ∈ P.m.primeFactors) (hr₁_mem : r₁ ∈ P.m.primeFactors)
@@ -1590,9 +1590,9 @@ theorem odd_perfect_c2_fresh_t_p_pow_four_lt_two_mul
           exact lt_of_pow_lt_pow_left₀ 5 (Nat.zero_le _) (Nat.lt_of_mul_lt_mul_left h5)
   exact ⟨h32, rad_pow50_lt_n_pow31_of_pow_bound_v4 hperf.2 h32 (by decide)⟩
 
-/-! ### Bloc 2b — Ponts `K^4` / `p ≤ 61` & sous-branches `C2` (`ZÉRO 10^17`) -/
+/-! ### Block 2b — `K^4` / `p ≤ 61` bridges & `C2` sub-branches (`ZERO 10^17`) -/
 
-/-- **[Bloc 2 — Thm 7 (Ponts `C_p4 * p^4 < D_p4 * n → 327 * K^4 * rad^8 < n^5` & `p ≤ 61 → rad^50 < n^31`, ZÉRO `10^17`)]** -/
+/-- **[Block 2 — Thm 7 (Bridges `C_p4 * p^4 < D_p4 * n → 327 * K^4 * rad^8 < n^5` & `p ≤ 61 → rad^50 < n^31`, ZERO `10^17`)]** -/
 theorem c1_c2_leaf_k4_and_small_p_bridge
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1) :
     (∀ C_p4 D_p4 : ℕ, 0 < C_p4 → 327 * D_p4 ≤ 15 ^ 4 * C_p4 → C_p4 * P.p ^ 4 < D_p4 * n →
@@ -2335,7 +2335,7 @@ private theorem c2_t_eq_q_or_r1_rad_v4
     have hc : 243 ≤ 8 * 225 ^ 9 := by norm_num
     exact ⟨Nat.lt_of_mul_lt_mul_left (lt_of_le_of_lt (Nat.mul_le_mul_right _ hc) hmul), h8p8⟩
 
-/-- **[Bloc 2 — Thm 8 (Cas C2 complet : dichotomie `rad^50 < n^31 ∨ 327*K^4*rad^8 < n^5` ET `15820312*rad^8 < n^5`, ZÉRO `10^17`)]** -/
+/-- **[Block 2 — Thm 8 (Complete Case C2: dichotomy `rad^50 < n^31 ∨ 327*K^4*rad^8 < n^5` AND `15820312*rad^8 < n^5`, ZERO `10^17`)]** -/
 theorem odd_perfect_case_C2_dichotomy_v4
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     {q r₁ r₂ : ℕ} (hq_mem : q ∈ P.m.primeFactors)
@@ -2598,9 +2598,9 @@ theorem odd_perfect_case_C2_dichotomy_v4
       exact ⟨Or.inl (rad_pow50_lt_n_pow31_of_pow_bound_v4 hperf.2 h18 (by decide)),
         c_mul_rad_pow8_lt_n_pow5_of_p_pow4_lt_v4 15820312 hperf.2 h225 (by norm_num) hp4⟩
 
-/-! ### Bloc 3a — `C1` Branch (a) `327 * K^4` & socle privé `ChainPred_v4` (`ZÉRO 10^17`) -/
+/-! ### Block 3a — `C1` Branch (a) `327 * K^4` & private foundation `ChainPred_v4` (`ZERO 10^17`) -/
 
-/-- **[Bloc 3 — Thm 9 (`C1` Branch a : `327 * K^4 * rad^8 < n^5` & `16566357 * rad^8 < n^5`, ZÉRO `10^17`)]** -/
+/-- **[Block 3 — Thm 9 (`C1` Branch a: `327 * K^4 * rad^8 < n^5` & `16566357 * rad^8 < n^5`, ZERO `10^17`)]** -/
 theorem c1_branch_a_327_k_pow4
     {n t : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     (ht_mem : t ∈ P.m.primeFactors) (he2 : 2 ≤ P.m.factorization t)
@@ -3033,7 +3033,7 @@ private theorem chainPred_cycle_bound_v4 {n q curr : ℕ} (hodd : Odd n) (hperf 
       _ = (2 * (curr :: prev).prod) * (curr :: prev).prod := by rw [sq, ← mul_assoc]
   exact Nat.lt_of_mul_lt_mul_right hlt
 
-/-! ### Bloc 3b — Descente `C1` V4, Dichotomie Maîtresse `327 * K^4` & Levier Unique (`ZÉRO 10^17`) -/
+/-! ### Block 3b — `C1` V4 descent, Master Dichotomy `327 * K^4` & Single Lever (`ZERO 10^17`) -/
 
 private theorem c1_chain_descent_v4 {n q : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
@@ -3311,7 +3311,7 @@ decreasing_by
   simp only [List.length_cons] at hcard ⊢
   omega
 
-/-- **[Bloc 3 — Thm 10 (Cas C1 complet : dichotomie `rad^50 < n^31 ∨ 327*K^4*rad^8 < n^5` ET `16566357*rad^8 < n^5`, ZÉRO `10^17`)]** -/
+/-- **[Block 3 — Thm 10 (Complete Case C1: dichotomy `rad^50 < n^31 ∨ 327*K^4*rad^8 < n^5` AND `16566357*rad^8 < n^5`, ZERO `10^17`)]** -/
 theorem odd_perfect_case_C1_dichotomy_v4
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     {q r : ℕ} (hq_mem : q ∈ P.m.primeFactors)
@@ -3419,8 +3419,8 @@ theorem odd_perfect_case_C1_dichotomy_v4
       exact ⟨Or.inr ((c1_c2_leaf_k4_and_small_p_bridge hodd hperf P hα1).1 1 3 (by decide) (by decide) hp4),
         c_mul_rad_pow8_lt_n_pow5_of_p_pow4_lt_v4 16566357 hperf.2 h225 (by norm_num) hp4⟩
 
-/-- **[Bloc 3 — Thm 11 (Dichotomie Maîtresse `327 * K^4`, ZÉRO `10^17`)]** :
-Pour tout nombre parfait impair `n` muni de `P : OddPerfectParams n`,
+/-- **[Block 3 — Thm 11 (Master Dichotomy `327 * K^4`, ZERO `10^17`)]**:
+For every odd perfect number `n` equipped with `P : OddPerfectParams n`,
 `(radical n) ^ 50 < n ^ 31 ∨ 327 * (P.m / radical P.m) ^ 4 * (radical n) ^ 8 < n ^ 5`. -/
 theorem odd_perfect_radical_master_dichotomy_v4
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
@@ -3494,7 +3494,7 @@ theorem odd_perfect_radical_master_dichotomy_v4
                   hr₂_mem hr₁_mem hr₂_neq hr₁_neq hgt hf₂1 hf₁1 hd2 hd1).1
   · exact Or.inl (odd_perfect_radical_thirtyone_fiftieths_of_alpha_ge_five_or_branch_H n hodd hperf P (Or.inl hα5))
 
-/-- **[Bloc 3 — Thm 12 (Levier Unique `327` + forme paramétrique `n^B ≤ K^A`, ZÉRO `10^17`)]** -/
+/-- **[Block 3 — Thm 12 (Single Lever `327` + parametric form `n^B ≤ K^A`, ZERO `10^17`)]** -/
 theorem odd_perfect_radical_single_lever_v4
     {n : ℕ} (P : OddPerfectParams n)
     (hdich : (radical n) ^ 50 < n ^ 31 ∨ 327 * (P.m / radical P.m) ^ 4 * (radical n) ^ 8 < n ^ 5) :
@@ -3533,7 +3533,7 @@ theorem odd_perfect_radical_single_lever_v4
           _ = n ^ (4 * B) * n ^ (5 * A - 4 * B) := pow_add n _ _
       exact Nat.lt_of_mul_lt_mul_left hmul
 
-/-! ### Bloc 4a — Pocklington `< 2^20`, Percée 3-adique & `H2a` à `2621440` / `2^21` -/
+/-! ### Block 4a — Pocklington `< 2^20`, 3-adic breakthrough & `H2a` at `2621440` / `2^21` -/
 
 private theorem n_ge_10_pow_17_v4 {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) : 10 ^ 17 ≤ n := by
   by_contra hlt
@@ -3771,7 +3771,7 @@ private theorem contra_of_three_mod_three_eq_one_v4 {n u v w : ℕ}
     simpa only [show (27 : ℕ) = 3 * (3 * 3) by decide] using mul_dvd_mul h3u (mul_dvd_mul h3v h3w)
   exact hnot27 (dvd_trans h27 hprod_dvd)
 
-/-- **[Bloc 4 — Thm 13 (Percée 3-adique : Brauer-généralisé pour tout `f ≥ 2` et `q ≡ 1 [3]`)]** -/
+/-- **[Block 4 — Thm 13 (3-adic breakthrough: generalized Brauer bound for all `f ≥ 2` and `q ≡ 1 [3]`)]** -/
 theorem three_mul_pow_pred_mul_radical_le_of_mod_three_eq_one
     {n q r : ℕ} (hodd : Odd n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1) (hq_mod3 : q % 3 = 1)
@@ -3855,7 +3855,7 @@ theorem three_mul_pow_pred_mul_radical_le_of_mod_three_eq_one
     exact contra_of_three_mod_three_eq_one_v4 P hα1 hv3 hq_mem h13_mem h61_mem hq_ne13 hq_ne61
       (by norm_num) he1 hv13 hv61 hq_mod3 (by norm_num) (by norm_num)
 
-/-- **[Bloc 4 — Thm 14 (`H2a` `e = 1, f = 2` relevé à `2621440` & `2^21`)]** -/
+/-- **[Block 4 — Thm 14 (`H2a` `e = 1, f = 2` raised to `2621440` & `2^21`)]** -/
 theorem odd_perfect_branch_H2a_pow_eight_tight_v4
     {n q r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
@@ -4084,7 +4084,7 @@ theorem odd_perfect_branch_H2a_pow_eight_tight_v4
             _ < 25 * 3541 * 7082 * n ^ 5 := hmul
   exact ⟨h262, lt_of_le_of_lt (Nat.mul_le_mul_right _ (by norm_num : 2097152 ≤ 2621440)) h262⟩
 
-/-! ### Bloc 4b — `H2b` (`f = 3`, `f ≥ 4` avec percée 3-adique), `5 ≤ α`, `H1` & `odd_perfect_radical_pow_eight_tight_v4` -/
+/-! ### Block 4b — `H2b` (`f = 3`, `f ≥ 4` with 3-adic breakthrough), `5 ≤ α`, `H1` & `odd_perfect_radical_pow_eight_tight_v4` -/
 
 private theorem chain_19_127_5419_contra_v4 {n r : ℕ} (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hr_ne19 : r ≠ 19) (hr_ne127 : r ≠ 127) (hr_ne5419 : r ≠ 5419)
@@ -4913,7 +4913,7 @@ private theorem h2b_f_ge_four_2pow21_v4
                 · exact hdone_r13_f7 (by decide) (by omega)
   exact ⟨h262, lt_of_le_of_lt (Nat.mul_le_mul_right _ (by norm_num : 2097152 ≤ 2621440)) h262⟩
 
-/-- **[Bloc 4 — Thm 15 (`H2b` `e = 1, 3 ≤ f` relevé à `2621440` & `2^21`)]** -/
+/-- **[Block 4 — Thm 15 (`H2b` `e = 1, 3 ≤ f` raised to `2621440` & `2^21`)]** -/
 theorem odd_perfect_branch_H2b_pow_eight_tight_v4
     {n q r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
@@ -4947,8 +4947,8 @@ theorem odd_perfect_branch_H2b_pow_eight_tight_v4
       exact h2b_f_ge_four_2pow21_v4 hodd hperf P hα1 hq_mem he1 hp_dvd_σq hr_mem hf4
         hq_dvd_σr hq_sq_dvd h3481 h49_of_mod1 h361_of_mod1
 
-/-- **[Bloc 4 — Thm 16 (Théorème phare V4 sur les parfaits impairs)]** :
-Tout nombre parfait impair `n` vérifie :
+/-- **[Block 4 — Thm 16 (Flagship V4 theorem on odd perfect numbers)]**:
+Every odd perfect number `n` satisfies:
 `2621440 * (radical n) ^ 8 < n ^ 5 ∧ 2097152 * (radical n) ^ 8 < n ^ 5` (`2^21 = 2097152`). -/
 theorem odd_perfect_radical_pow_eight_tight_v4
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
@@ -5039,7 +5039,7 @@ theorem odd_perfect_radical_pow_eight_tight_v4
               exact ⟨h262, lt_of_le_of_lt (Nat.mul_le_mul_right _ (by norm_num : 2097152 ≤ 2621440)) h262⟩
   · exact h1_and_alpha5_2pow21_v4 hodd hperf P (Or.inl hα5)
 
-/-! ### Bloc 5 — Parfaits pairs (`33550336 < n`), optimalité `2^21`, certificats LP & filtre anti-*spoof* -/
+/-! ### Block 5 — Even perfect numbers (`33550336 < n`), `2^21` optimality, LP certificates & anti-*spoof* filter -/
 
 private theorem even_perfect_decomp_v4c (n : ℕ) (heven : Even n) (hperf : Nat.Perfect n) :
     ∃ k M : ℕ, 1 ≤ k ∧ M = 2 ^ (k + 1) - 1 ∧ n = 2 ^ k * M ∧
@@ -5138,8 +5138,8 @@ private theorem sigma_gt_succ_of_proper_dvd_v4c {M d : ℕ} (hd1 : 1 < d) (hdM :
       Finset.sum_pair (by omega)]; ring
   omega
 
-/-- **[Bloc 5 — Thm 1]** : Inégalité `2^21 = 2097152 * (radical n)^8 < n^5` pour tout nombre parfait
-`n > 33550336` (pairs + impairs) et optimalité duale exacte (`33550336` et `8589869056`). -/
+/-- **[Block 5 — Thm 1]**: Inequality `2^21 = 2097152 * (radical n)^8 < n^5` for every perfect number
+`n > 33550336` (even and odd) and exact dual optimality (`33550336` and `8589869056`). -/
 theorem perfect_radical_pow_eight_tight_v4_all_perfect :
     (∀ k : ℕ, 17 ≤ k → Nat.Prime (2 ^ k - 1) →
       2097152 * (radical (2 ^ (k - 1) * (2 ^ k - 1))) ^ 8 <
@@ -5296,8 +5296,8 @@ theorem perfect_radical_pow_eight_tight_v4_all_perfect :
       rw [hpf]; norm_num
     refine ⟨hperf85, hrad85, ?_, ?_, by norm_num, by norm_num⟩ <;> (rw [hrad85]; norm_num)
 
-/-- **[Bloc 5 — Thm 2]** : Certificats LP primaux & duaux exacts dans `ℚ` brisant le mur `H2a` à
-`31/50` (`6` cas) et quantifiant le mur simple `C1/C2` à `5/8` vs le levier unique (`123/200 < 31/50 < 5/8`). -/
+/-- **[Block 5 — Thm 2]**: Exact primal & dual LP certificates in `ℚ` breaking the `H2a` wall at
+`31/50` (`6` cases) and quantifying the simple `C1/C2` wall at `5/8` vs. the single lever (`123/200 < 31/50 < 5/8`). -/
 theorem klurman_v4_lp_wall_and_h2a_broken_certificates :
     (∀ xp xq xr xt xrad : ℚ,
       let M0 := xp + 2 * xq + 4 * xr + 2 * xt
@@ -5346,8 +5346,8 @@ theorem klurman_v4_lp_wall_and_h2a_broken_certificates :
   · intro xk xrad h1 h2; linarith
   · exact ⟨by norm_num, by norm_num, by norm_num⟩
 
-/-- **[Bloc 5 — Thm 3]** : Filtre anti-*spoof* `O(1)` complet V4 sur `descartesSpoof`
-(`198585576189`, `rad = 3480477`, écart `> 146×` sur `2^21` et `rad^50 < N^31 < F^50`). -/
+/-- **[Block 5 — Thm 3]**: Complete `O(1)` V4 anti-*spoof* filter on `descartesSpoof`
+(`198585576189`, `rad = 3480477`, gap `> 146×` on `2^21` and `rad^50 < N^31 < F^50`). -/
 theorem descartesSpoof_radical_regime_tight_v4_filter :
     let N := (spoofValue descartesSpoof).natAbs
     let F := spoofFormalBaseProduct descartesSpoof

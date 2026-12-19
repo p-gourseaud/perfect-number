@@ -8,22 +8,22 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Verrou C résiduel (`α = 1 ∧ p < m`) : Strate `ω(d) = 2`, régime `g = 1` et finitude (`R9`)
+# Residual Lock C (`α = 1 ∧ p < m`): Stratum `ω(d) = 2`, regime `g = 1`, and finiteness (`R9`)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`, zéro `native_decide`) :
+Fully proves in Lean 4 (zero `sorry`, zero `axiom`, zero `native_decide`):
 
-## Bloc 0 — Auxiliaires privés (`_lc1`)
-- Positivité/parité (`m_pos_lc1`, `index_pos_lc1`, `odd_of_dvd_odd_lc1`, `index_odd_lc1`,
-  `u_odd_lc1`, `v_odd_lc1`, `s_odd_lc1`) ;
-- `alpha_one_gen_dvd_s_forces_two_le_e0_lc1` (`q₀ ∣ P.s → 2 ≤ v_{q₀}(m)`) ;
-- `alpha_one_non_generator_zsigmondy_dvd_index_lc1` (Bang–Zsigmondy hors `q₀`) ;
+## Block 0 — Private helpers (`_lc1`)
+- Positivity/parity (`m_pos_lc1`, `index_pos_lc1`, `odd_of_dvd_odd_lc1`, `index_odd_lc1`,
+  `u_odd_lc1`, `v_odd_lc1`, `s_odd_lc1`);
+- `alpha_one_gen_dvd_s_forces_two_le_e0_lc1` (`q₀ ∣ P.s → 2 ≤ v_{q₀}(m)`);
+- `alpha_one_non_generator_zsigmondy_dvd_index_lc1` (Bang–Zsigmondy outside `q₀`);
 - `two_primes_factorization_lc1` (`omega D = 2`).
 
-## Bloc 1 — Structure inconditionnelle (`100 % ℕ/ℤ`)
-- `alpha_one_omega_index_eq_two_classification` (classification complète de `P.α = 1 ∧ ω(d) = 2`
-  et des 4 parités `P.s ∈ {1, q₁, q₂, q₁ * q₂}`) ;
-- `alpha_one_large_m_cofactor_one_structure` (régime charnière `g = 1`, `n < m₀ ^ 6`,
-  `P.p * q₀ ^ (2 * e₀) < m₀ ^ 4`, `139 ≤ m₀`, `P.s = 1`, `10 ^ 250 < m₀` sous Ochem–Rao).
+## Block 1 — Unconditional structure (`100% ℕ/ℤ`)
+- `alpha_one_omega_index_eq_two_classification` (complete classification of `P.α = 1 ∧ ω(d) = 2`
+  and of the 4 parity cases `P.s ∈ {1, q₁, q₂, q₁ * q₂}`);
+- `alpha_one_large_m_cofactor_one_structure` (pivotal regime `g = 1`, `n < m₀ ^ 6`,
+  `P.p * q₀ ^ (2 * e₀) < m₀ ^ 4`, `139 ≤ m₀`, `P.s = 1`, `10 ^ 250 < m₀` under Ochem–Rao).
 -/
 
 public section
@@ -33,7 +33,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_lc1`) -/
+/-! ### Block 0 — Private helpers (`_lc1`) -/
 
 private theorem m_pos_lc1 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -251,13 +251,13 @@ private theorem two_primes_factorization_lc1 {D : ℕ} (hD : 0 < D) (hω : omega
   · exact absurd heq hab
   · exact hpair b a hgt (by rw [hpf, Finset.pair_comm])
 
-/-! ### Bloc 1 — Structure inconditionnelle (`100 % ℕ/ℤ`) -/
+/-! ### Block 1 — Unconditional structure (`100% ℕ/ℤ`) -/
 
-/-- **[Bloc 1 — Thm 1]** Classification structurelle complète du régime `P.α = 1 ∧ omega P.index = 2` :
-caractérisation de la grande bande `P.p < P.m`, factorisation exacte `P.index = q₁ ^ a₁ * q₂ ^ a₂`,
-positionnement du générateur `q₀ ∈ {q₁, q₂}`, minorations `7 ≤ q₂`, `21 ≤ q₁ * q₂`, `n < m₀ ^ 12`,
-classification complète des 4 parités `P.s ∈ {1, q₁, q₂, q₁ * q₂}` et exclusion de `q₀ ∣ P.s` lorsque
-`eulerGeneratorCofactor P q₀ = 1`. -/
+/-- **[Block 1 — Thm 1]** Complete structural classification of the regime `P.α = 1 ∧ omega P.index = 2`:
+characterization of the large band `P.p < P.m`, exact factorization `P.index = q₁ ^ a₁ * q₂ ^ a₂`,
+location of the generator `q₀ ∈ {q₁, q₂}`, lower bounds `7 ≤ q₂`, `21 ≤ q₁ * q₂`, upper bound `n < m₀ ^ 12`,
+complete classification of the 4 parity cases `P.s ∈ {1, q₁, q₂, q₁ * q₂}`, and exclusion of `q₀ ∣ P.s`
+when `eulerGeneratorCofactor P q₀ = 1`. -/
 theorem alpha_one_omega_index_eq_two_classification
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hω2 : omega P.index = 2) :
@@ -599,11 +599,11 @@ theorem alpha_one_omega_index_eq_two_classification
     ⟨hs1_iff, hs1_imp⟩, ⟨hsq1_iff, hsq1_imp⟩, ⟨hsq2_iff, hsq2_imp⟩, ⟨hsq12_iff, hsq12_imp⟩,
     hg1_imp⟩
 
-/-- **[Bloc 1 — Thm 2]** Structure complète du régime charnière `P.α = 1 ∧ P.p < P.m ∧ g = 1`
-(`eulerGeneratorCofactor P q₀ = 1`) : `P.p = σ 1 (q₀ ^ (2 * e₀))`, `P.index = σ 1 (m₀ ^ 2)`,
-`q₀ ^ (2 * e₀) ∣ σ 1 (m₀ ^ 2)`, majorations serrées `q₀ ^ e₀ < m₀`, `n < m₀ ^ 6`,
-`P.p * q₀ ^ (2 * e₀) < m₀ ^ 4`, `139 ≤ m₀`, spécialisations `P.s = 1`, `omega P.index = 2`,
-et `10 ^ 250 < m₀` sous `OchemRaoLowerBoundStmt`. -/
+/-- **[Block 1 — Thm 2]** Complete structure of the pivotal regime `P.α = 1 ∧ P.p < P.m ∧ g = 1`
+(`eulerGeneratorCofactor P q₀ = 1`): `P.p = σ 1 (q₀ ^ (2 * e₀))`, `P.index = σ 1 (m₀ ^ 2)`,
+`q₀ ^ (2 * e₀) ∣ σ 1 (m₀ ^ 2)`, tight upper bounds `q₀ ^ e₀ < m₀`, `n < m₀ ^ 6`,
+`P.p * q₀ ^ (2 * e₀) < m₀ ^ 4`, lower bound `139 ≤ m₀`, specializations `P.s = 1`, `omega P.index = 2`,
+and `10 ^ 250 < m₀` under `OchemRaoLowerBoundStmt`. -/
 theorem alpha_one_large_m_cofactor_one_structure
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hp_lt : P.p < P.m) (q₀ : ℕ) (hq₀ : q₀ ∈ P.m.primeFactors)
@@ -805,12 +805,12 @@ theorem alpha_one_large_m_cofactor_one_structure
     ⟨hq₀e_lt_m₀, hm₀_ge139, hm₀_odd, hd38, hn_ge, hn_lt_m₀6, hpq_lt_m₀4⟩,
     hq4_branch, hs1_full, hω2_branch, hOR_branch⟩
 
-/-! ### Bloc 2 — Conditionnel *abc*, finitude & filtre anti-*spoof* -/
+/-! ### Block 2 — Conditional *abc*, finiteness & anti-*spoof* filter -/
 
-/-- **[Bloc 2 — Thm 5 (Réduction anti-`IMP-12` stratifiée pour le Verrou C)]** :
-sous `EffectiveABCConjectureStmt K` et une **unique** borne finie `GoalNoOddPerfectBelowStmt B`,
-délègue à `no_odd_perfect_of_effective_abc_and_tight_residual_locks` en scindant le Verrou C
-résiduel `hResC` en ses 4 strates disjointes (`hResC_omega2`, `hResC_omega_ge3_g1`,
+/-- **[Block 2 — Thm 5 (Stratified anti-`IMP-12` reduction for Lock C)]**:
+under `EffectiveABCConjectureStmt K` and a **single** finite bound `GoalNoOddPerfectBelowStmt B`,
+delegates to `no_odd_perfect_of_effective_abc_and_tight_residual_locks` by splitting residual Lock C
+`hResC` into its 4 disjoint strata (`hResC_omega2`, `hResC_omega_ge3_g1`,
 `hResC_omega_ge3_g_gt1`, `hResC_alpha_ge5`). -/
 theorem no_odd_perfect_of_effective_abc_and_alpha_one_strata (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
@@ -864,11 +864,11 @@ theorem no_odd_perfect_of_effective_abc_and_alpha_one_strata (K : ℝ → ℝ)
       · exact hResC_omega_ge3_g_gt1 n hodd hperf P hα1 hp_lt hrad h3 q₀ hq₀ hp_dvd hg_gt1
   · exact hResC_alpha_ge5 n hodd hperf P hα5 hlt hrad
 
-/-- **[Bloc 2 — Thm 6 (Filtre anti-*spoof*, 100 % symbolique `IMP-04`)]** :
-le *spoof* de Descartes (`198585576189 = 22021 * 3003 ^ 2`, `d = 819`) vérifie `3003 < 22021`,
+/-- **[Block 2 — Thm 6 (Anti-*spoof* filter, 100% symbolic `IMP-04`)]**:
+the Descartes *spoof* (`198585576189 = 22021 * 3003 ^ 2`, `d = 819`) satisfies `3003 < 22021`,
 `omega 819 = 3 ≠ 2`, `819 < 38611`, `2 * 819 ^ 3 < 22021 * 3003 ^ 2`, `¬ Nat.Prime 22021`,
-l'absence de générateur `22021 ∣ σ 1 (q ^ 2)` sur `{3, 7, 11, 13}`, `22021 % 16 = 5 ≠ 1`,
-et l'obstruction directe sur `σ 1 (3 ^ 2) = 13` (`13 + 1 ≠ 2 * 1 ^ 2`). -/
+the absence of a generator `22021 ∣ σ 1 (q ^ 2)` on `{3, 7, 11, 13}`, `22021 % 16 = 5 ≠ 1`,
+and the direct obstruction on `σ 1 (3 ^ 2) = 13` (`13 + 1 ≠ 2 * 1 ^ 2`). -/
 theorem descartesSpoof_lock_c_strata_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     3003 < 22021 ∧

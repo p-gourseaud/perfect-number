@@ -4,19 +4,19 @@ public import Strategy.EulerExponentTrack
 public import Strategy.Proofs.CanonicalForm
 
 /-!
-# Preuves de l'Axe 1 (`Strategy.EulerExponentTrack`)
+# Proofs for Track 1 (`Strategy.EulerExponentTrack`)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`) :
-1. `abc_bound_on_euler_equation` (`GoalABCBoundOnEulerEquationStmt K`) ;
-2. `abc_lower_bound_on_s_for_alpha_ge_five` (`GoalABCLowerBoundOnSForAlphaGeFiveStmt K`) ;
-3. `abc_lower_bound_on_s_pow_seven` : élimination complète de `v` donnant
-   `(p : ℝ) ^ (5 * α - 16) < 16384 * (K (1 / 6)) ^ 12 * s ^ 7` pour `5 ≤ α` ;
-4. Analyse complète du régime Nagell–Ljunggren (`s = 1`, `5 ≤ α`) :
-   - `squarefree_one_two_squares` : factorisation coprime en deux carrés simultanés
-     `σ 1 (p ^ (k - 1)) = x ^ 2` et `p ^ k + 1 = 2 * y ^ 2` (`k = (α + 1) / 2` impair) ;
-   - `squarefree_one_alpha_mod_16` : obstruction inconditionnelle `p % 8 = 1`, `α % 16 = 1`
-     (donc `17 ≤ α`, éliminant `α = 5, 9, 13`) ;
-   - `squarefree_one_effective_abc_bound` : borne effective `(p : ℝ) ^ 69 < 16384 * (K (1 / 6)) ^ 12`.
+Completely proves in Lean 4 (zero `sorry`, zero `axiom`):
+1. `abc_bound_on_euler_equation` (`GoalABCBoundOnEulerEquationStmt K`);
+2. `abc_lower_bound_on_s_for_alpha_ge_five` (`GoalABCLowerBoundOnSForAlphaGeFiveStmt K`);
+3. `abc_lower_bound_on_s_pow_seven`: complete elimination of `v`, yielding
+   `(p : ℝ) ^ (5 * α - 16) < 16384 * (K (1 / 6)) ^ 12 * s ^ 7` for `5 ≤ α`;
+4. Complete analysis of the Nagell–Ljunggren regime (`s = 1`, `5 ≤ α`):
+   - `squarefree_one_two_squares`: coprime factorization into two simultaneous squares
+     `σ 1 (p ^ (k - 1)) = x ^ 2` and `p ^ k + 1 = 2 * y ^ 2` (`k = (α + 1) / 2` odd);
+   - `squarefree_one_alpha_mod_16`: unconditional obstruction `p % 8 = 1`, `α % 16 = 1`
+     (hence `17 ≤ α`, ruling out `α = 5, 9, 13`);
+   - `squarefree_one_effective_abc_bound`: effective bound `(p : ℝ) ^ 69 < 16384 * (K (1 / 6)) ^ 12`.
 -/
 
 public section
@@ -26,7 +26,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-- Si tout facteur premier de `M` divise `B` (avec `0 < B`), alors `radical M ≤ B`. -/
+/-- If every prime factor of `M` divides `B` (with `0 < B`), then `radical M ≤ B`. -/
 theorem radical_le_of_primeFactors_dvd {M B : ℕ} (hB : 0 < B)
     (hdvd : ∀ q ∈ M.primeFactors, q ∣ B) : radical M ≤ B := by
   have hsub : M.primeFactors ⊆ B.primeFactors := fun q hq ↦
@@ -46,7 +46,7 @@ theorem radical_le_of_primeFactors_dvd {M B : ℕ} (hB : 0 < B)
     exact dvd_pow_self q hne
   exact le_trans hrad_le (Nat.le_of_dvd hB hrad_dvd)
 
-/-- **[Axe 1 — Théorème 1]** Application de la conjecture *abc* effective au triplet
+/-- **[Track 1 — Theorem 1]** Application of the effective *abc* conjecture to the triple
 `1 + 2 * (p - 1) * s * v ^ 2 = p ^ (α + 1)`. -/
 theorem abc_bound_on_euler_equation (K : ℝ → ℝ) : GoalABCBoundOnEulerEquationStmt K := by
   intro hABC n P ε hε
@@ -97,7 +97,7 @@ theorem abc_bound_on_euler_equation (K : ℝ → ℝ) : GoalABCBoundOnEulerEquat
 
 instance (K : ℝ → ℝ) : GoalABCBoundOnEulerEquation K := ⟨abc_bound_on_euler_equation K⟩
 
-/-- **[Axe 1 — Théorème 2]** Spécialisation à `ε = 1 / 6` pour `5 ≤ α` (majorant `p - 1 ≤ p`). -/
+/-- **[Track 1 — Theorem 2]** Specialization to `ε = 1 / 6` for `5 ≤ α` (bounding `p - 1 ≤ p`). -/
 theorem abc_lower_bound_on_s_for_alpha_ge_five (K : ℝ → ℝ) :
     GoalABCLowerBoundOnSForAlphaGeFiveStmt K := by
   intro hABC n P _
@@ -125,9 +125,9 @@ theorem abc_lower_bound_on_s_for_alpha_ge_five (K : ℝ → ℝ) :
 instance (K : ℝ → ℝ) : GoalABCLowerBoundOnSForAlphaGeFive K :=
   ⟨abc_lower_bound_on_s_for_alpha_ge_five K⟩
 
-/-- **[Axe 1 — Théorème 3 (élimination complète de `v`)]** :
-Sous `EffectiveABCConjectureStmt K`, pour tout nombre parfait impair avec `5 ≤ α`,
-on a la minoration explicite sur `s ^ 7` :
+/-- **[Track 1 — Theorem 3 (complete elimination of `v`)]**:
+Under `EffectiveABCConjectureStmt K`, for every odd perfect number with `5 ≤ α`,
+we have the explicit lower bound on `s ^ 7`:
 `(p : ℝ) ^ (5 * α - 16) < 16384 * (K (1 / 6)) ^ 12 * s ^ 7`. -/
 theorem abc_lower_bound_on_s_pow_seven (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
@@ -328,10 +328,10 @@ private theorem sigma_one_prime_pow_factor_half {p k : ℕ} (hp : p.Prime) (hk :
     exact_mod_cast hz
   exact Nat.mul_left_cancel hp_gt1 hmul_eq
 
-/-- **[Axe 1 — Régime Nagell–Ljunggren (`s = 1`)]** :
-Lorsque `s = 1`, en posant `k = (α + 1) / 2` (impair), les deux facteurs `σ 1 (p ^ (k - 1))`
-et `(p ^ k + 1) / 2` sont premiers entre eux et **tous deux des carrés parfaits** :
-`σ 1 (p ^ (k - 1)) = x ^ 2` et `p ^ k + 1 = 2 * y ^ 2` avec `v = x * y`. -/
+/-- **[Track 1 — Nagell–Ljunggren regime (`s = 1`)]**:
+When `s = 1`, setting `k = (α + 1) / 2` (odd), the two factors `σ 1 (p ^ (k - 1))`
+and `(p ^ k + 1) / 2` are coprime and **both are perfect squares**:
+`σ 1 (p ^ (k - 1)) = x ^ 2` and `p ^ k + 1 = 2 * y ^ 2` with `v = x * y`. -/
 theorem squarefree_one_two_squares (n : ℕ) (P : OddPerfectParams n) (hs1 : P.s = 1) :
     let k := (P.α + 1) / 2
     Odd k ∧ ∃ x y : ℕ, σ 1 (P.p ^ (k - 1)) = x ^ 2 ∧ P.p ^ k + 1 = 2 * y ^ 2 ∧ P.v = x * y := by
@@ -407,9 +407,9 @@ private theorem sigma_one_prime_pow_mod_eight_of_mod_eight_eq_one
     rw [sum_range_succ, Nat.add_mod, ih, Nat.pow_mod, hp8, one_pow]
     omega
 
-/-- **[Axe 1 — Obstruction inconditionnelle mod 8 / mod 16 lorsque `s = 1`]** :
-Si `s = 1`, alors `p ≡ 1 [MOD 8]` et `α ≡ 1 [MOD 16]`.
-En particulier, si `5 ≤ α`, alors nécessairement `17 ≤ α` (élimine inconditionnellement
+/-- **[Track 1 — Unconditional obstruction mod 8 / mod 16 when `s = 1`]**:
+If `s = 1`, then `p ≡ 1 [MOD 8]` and `α ≡ 1 [MOD 16]`.
+In particular, if `5 ≤ α`, then necessarily `17 ≤ α` (unconditionally ruling out
 `α = 5, 9, 13`). -/
 theorem squarefree_one_alpha_mod_16 (n : ℕ) (P : OddPerfectParams n) (hs1 : P.s = 1) :
     P.p % 8 = 1 ∧ P.α % 16 = 1 ∧ (5 ≤ P.α → 17 ≤ P.α) := by
@@ -489,9 +489,9 @@ theorem squarefree_one_alpha_mod_16 (n : ℕ) (P : OddPerfectParams n) (hs1 : P.
   have hα16 : P.α % 16 = 1 := by omega
   refine ⟨hp8, hα16, fun hα5 ↦ by omega⟩
 
-/-- **[Axe 1 — Corollaire effectif sous `EffectiveABC K` lorsque `s = 1` et `5 ≤ α`]** :
-En combinant l'obstruction inconditionnelle `17 ≤ α` et la borne *abc* sans `v`,
-on obtient la borne explicite de finitude effective `(p : ℝ) ^ 69 < 16384 * (K (1 / 6)) ^ 12`. -/
+/-- **[Track 1 — Effective corollary under `EffectiveABC K` when `s = 1` and `5 ≤ α`]**:
+Combining the unconditional obstruction `17 ≤ α` with the `v`-free *abc* bound,
+we obtain the explicit effective finiteness bound `(p : ℝ) ^ 69 < 16384 * (K (1 / 6)) ^ 12`. -/
 theorem squarefree_one_effective_abc_bound (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) (hs1 : P.s = 1) :
     (P.p : ℝ) ^ 69 < 16384 * (K (1 / 6)) ^ 12 := by

@@ -6,19 +6,19 @@ public import Strategy.DrisAndIndexTrack
 public import Strategy.Proofs.EulerExponent
 
 /-!
-# Preuves de l'Axe 2 (`Strategy.DrisAndIndexTrack`)
+# Track 2 Proofs (`Strategy.DrisAndIndexTrack`)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`) :
-1. `large_euler_power_forces_small_u` (`GoalLargeEulerPowerForcesSmallUStmt`, inconditionnel) ;
-2. `euler_prime_cube_bound` (`GoalEulerPrimeCubeBoundStmt`, sous Acquaah–Konyagin) ;
-3. `dris_abundancy_inequality` : inégalité fondamentale de Dris (2012) `I(p ^ α) < I(m)` ;
-4. `dris_two_thirds_equivalences` : `3 * p ^ α < 2 * m ^ 2 ↔ 3 ≤ d ↔ d ≠ 1 ↔ p ^ α < m ^ 2` ;
-5. `dris_two_thirds_of_alpha_eq_one` : preuve inconditionnelle de `3 * p < 2 * m ^ 2` pour `α = 1` ;
-6. `dris_two_thirds_of_no_sf_one` : pont exact `GoalNoOddPerfectAlphaGeFiveSquarefreeOneStmt → GoalDrisTwoThirdsBoundStmt` ;
-7. `index_one_forces_square_sigma_component` : obstruction inconditionnelle sur `d = 1`
-   (existence d'un premier impair `q ∣ m` tel que `σ 1 (q ^ (2 * e)) = p ^ (2 * t)` avec `2 ≤ e`) ;
-8. `alpha_one_euler_prime_sq_lt_three_m_sq` : couplage Axe 1 + Axe 2 + Acquaah–Konyagin donnant
-   `p ^ 2 < 3 * m ^ 2` (et donc `p < 2 * m`) pour tout nombre parfait impair avec `α = 1`.
+Proves completely in Lean 4 (zero `sorry`, zero `axiom`):
+1. `large_euler_power_forces_small_u` (`GoalLargeEulerPowerForcesSmallUStmt`, unconditional);
+2. `euler_prime_cube_bound` (`GoalEulerPrimeCubeBoundStmt`, under Acquaah–Konyagin);
+3. `dris_abundancy_inequality`: Dris's fundamental inequality (2012) `I(p ^ α) < I(m)`;
+4. `dris_two_thirds_equivalences`: `3 * p ^ α < 2 * m ^ 2 ↔ 3 ≤ d ↔ d ≠ 1 ↔ p ^ α < m ^ 2`;
+5. `dris_two_thirds_of_alpha_eq_one`: unconditional proof of `3 * p < 2 * m ^ 2` for `α = 1`;
+6. `dris_two_thirds_of_no_sf_one`: exact bridge `GoalNoOddPerfectAlphaGeFiveSquarefreeOneStmt → GoalDrisTwoThirdsBoundStmt`;
+7. `index_one_forces_square_sigma_component`: unconditional obstruction on `d = 1`
+   (existence of an odd prime `q ∣ m` such that `σ 1 (q ^ (2 * e)) = p ^ (2 * t)` with `2 ≤ e`);
+8. `alpha_one_euler_prime_sq_lt_three_m_sq`: coupling of Track 1 + Track 2 + Acquaah–Konyagin yielding
+   `p ^ 2 < 3 * m ^ 2` (and hence `p < 2 * m`) for every odd perfect number with `α = 1`.
 -/
 
 public section
@@ -41,7 +41,7 @@ private theorem prime_pow_lt_sigma_one_prime_pow {p : ℕ} (hp : p.Prime) {α : 
     Finset.sum_pos (fun i _ ↦ pow_pos hp.pos i) ⟨0, Finset.mem_range.mpr hα⟩
   omega
 
-/-- **[Axe 2 — Théorème 1 (inconditionnel)]** Si `m < p ^ α`, alors `u < 2 * v`. -/
+/-- **[Track 2 — Theorem 1 (unconditional)]** If `m < p ^ α`, then `u < 2 * v`. -/
 theorem large_euler_power_forces_small_u : GoalLargeEulerPowerForcesSmallUStmt := by
   intro n _ _ P hm_lt
   have hα1 : 1 ≤ P.α := by have := P.hα4; omega
@@ -69,7 +69,7 @@ theorem large_euler_power_forces_small_u : GoalLargeEulerPowerForcesSmallUStmt :
 
 instance : GoalLargeEulerPowerForcesSmallU := ⟨large_euler_power_forces_small_u⟩
 
-/-- **[Axe 2 — Théorème 2]** Sous `AcquaahKonyaginUpperBoundStmt`, si `p = P₁(n)`, alors
+/-- **[Track 2 — Theorem 2]** Under `AcquaahKonyaginUpperBoundStmt`, if `p = P₁(n)`, then
 `p ^ 3 < 3 * n`. -/
 theorem euler_prime_cube_bound : GoalEulerPrimeCubeBoundStmt := by
   intro hAK n hodd hperf P hp_max
@@ -78,14 +78,14 @@ theorem euler_prime_cube_bound : GoalEulerPrimeCubeBoundStmt := by
 
 instance : GoalEulerPrimeCubeBound := ⟨euler_prime_cube_bound⟩
 
-/-- Borne stricte d'abondance sur une puissance de premier : `(q - 1) * σ 1 (q ^ e) < q * q ^ e`. -/
+/-- Strict abundancy bound on a prime power: `(q - 1) * σ 1 (q ^ e) < q * q ^ e`. -/
 theorem pred_mul_sigma_one_prime_pow_lt {q : ℕ} (hq : q.Prime) (e : ℕ) :
     (q - 1) * σ 1 (q ^ e) < q * q ^ e := by
   have h := one_add_pred_mul_sigma_one_prime_pow hq e
   rw [pow_succ'] at h
   omega
 
-/-- Pour tout nombre premier `q` et `1 ≤ e`, `σ 1 (q ^ (2 * e)) < (σ 1 (q ^ e)) ^ 2`. -/
+/-- For every prime `q` and `1 ≤ e`, `σ 1 (q ^ (2 * e)) < (σ 1 (q ^ e)) ^ 2`. -/
 theorem sigma_one_prime_pow_two_mul_lt_sq {q : ℕ} (hq : q.Prime) {e : ℕ} (he : 1 ≤ e) :
     σ 1 (q ^ (2 * e)) < (σ 1 (q ^ e)) ^ 2 := by
   have h1 := one_add_pred_mul_sigma_one_prime_pow hq (2 * e)
@@ -191,11 +191,11 @@ private theorem one_lt_m_of_params {n : ℕ} (P : OddPerfectParams n) : 1 < P.m 
       _ = P.p ^ P.α * P.s * P.u ^ 2 := by ring
   omega
 
-/-- **[Axe 2 — Théorème 3 (Inégalité fondamentale de Dris 2012, inconditionnelle)]** :
-Pour tout nombre parfait impair de paramétrisation canonique `P` :
-- `I(p ^ α) < 5 / 4` (`4 * σ 1 (p ^ α) < 5 * p ^ α`) ;
-- `8 / 5 < I(m ^ 2)` (`8 * m ^ 2 < 5 * σ 1 (m ^ 2)`) ;
-- `I(m ^ 2) < I(m) ^ 2` (`σ 1 (m ^ 2) < (σ 1 m) ^ 2`) ;
+/-- **[Track 2 — Theorem 3 (Dris's fundamental inequality 2012, unconditional)]**:
+For every odd perfect number with canonical parametrization `P`:
+- `I(p ^ α) < 5 / 4` (`4 * σ 1 (p ^ α) < 5 * p ^ α`);
+- `8 / 5 < I(m ^ 2)` (`8 * m ^ 2 < 5 * σ 1 (m ^ 2)`);
+- `I(m ^ 2) < I(m) ^ 2` (`σ 1 (m ^ 2) < (σ 1 m) ^ 2`);
 - `I(p ^ α) < I(m)` (`σ 1 (p ^ α) * m < p ^ α * σ 1 m`). -/
 theorem dris_abundancy_inequality (n : ℕ) (P : OddPerfectParams n) :
     4 * σ 1 (P.p ^ P.α) < 5 * P.p ^ P.α ∧
@@ -273,9 +273,9 @@ private theorem index_odd_of_odd {n : ℕ} (hodd : Odd n) (P : OddPerfectParams 
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2n)
   · exact hod
 
-/-- **[Axe 2 — Théorème 4 (Équivalences exactes de la borne de Dris `3 * p ^ α < 2 * m ^ 2`)]** :
-Pour tout nombre parfait impair `n` et toute paramétrisation `P`, les quatre conditions
-`3 * p ^ α < 2 * m ^ 2`, `3 ≤ d`, `d ≠ 1` et `p ^ α < m ^ 2` sont équivalentes. -/
+/-- **[Track 2 — Theorem 4 (Exact equivalences for Dris's bound `3 * p ^ α < 2 * m ^ 2`)]**:
+For every odd perfect number `n` and every parametrization `P`, the four conditions
+`3 * p ^ α < 2 * m ^ 2`, `3 ≤ d`, `d ≠ 1`, and `p ^ α < m ^ 2` are equivalent. -/
 theorem dris_two_thirds_equivalences (n : ℕ) (hodd : Odd n) (P : OddPerfectParams n) :
     (3 * P.p ^ P.α < 2 * P.m ^ 2 ↔ 3 ≤ P.index) ∧
     (3 ≤ P.index ↔ P.index ≠ 1) ∧
@@ -314,8 +314,8 @@ theorem dris_two_thirds_equivalences (n : ℕ) (hodd : Odd n) (P : OddPerfectPar
     have := h_d1_implies_m2_lt hd1
     omega
 
-/-- **[Axe 2 — Théorème 5 (Preuve inconditionnelle de `3 * p < 2 * m ^ 2` pour `α = 1`)]** :
-Lorsque `α = 1`, l'indice `d` ne peut valoir `1`, donc `3 ≤ d` et `3 * p < 2 * m ^ 2`. -/
+/-- **[Track 2 — Theorem 5 (Unconditional proof of `3 * p < 2 * m ^ 2` for `α = 1`)]**:
+When `α = 1`, the index `d` cannot equal `1`, hence `3 ≤ d` and `3 * p < 2 * m ^ 2`. -/
 theorem dris_two_thirds_of_alpha_eq_one (n : ℕ) (hodd : Odd n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) : P.index ≠ 1 ∧ 3 * P.p < 2 * P.m ^ 2 := by
   have hd_ne1 : P.index ≠ 1 := by
@@ -440,9 +440,9 @@ theorem dris_two_thirds_of_alpha_eq_one (n : ℕ) (hodd : Odd n) (P : OddPerfect
   rw [hα1, pow_one] at h3p
   exact ⟨hd_ne1, h3p⟩
 
-/-- **[Axe 2 — Théorème 6 (Pont exact Axe 1 → Axe 2)]** :
-La résolution du cas Nagell–Ljunggren `GoalNoOddPerfectAlphaGeFiveSquarefreeOneStmt`
-entraîne immédiatement la borne complète de Dris `GoalDrisTwoThirdsBoundStmt` (`3 * p ^ α < 2 * m ^ 2`). -/
+/-- **[Track 2 — Theorem 6 (Exact Bridge Track 1 → Track 2)]**:
+Resolving the Nagell–Ljunggren case `GoalNoOddPerfectAlphaGeFiveSquarefreeOneStmt`
+immediately implies the full Dris bound `GoalDrisTwoThirdsBoundStmt` (`3 * p ^ α < 2 * m ^ 2`). -/
 theorem dris_two_thirds_of_no_sf_one (hNL : GoalNoOddPerfectAlphaGeFiveSquarefreeOneStmt) :
     GoalDrisTwoThirdsBoundStmt := by
   intro n hodd _ P
@@ -472,10 +472,10 @@ private theorem sigma_one_prime_pow_mod_self {q e : ℕ} (hq : q.Prime) (he : 1 
   rw [hc, add_comm, Nat.add_mul_mod_self_left]
   exact Nat.mod_eq_of_lt hq.one_lt
 
-/-- **[Axe 2 — Théorème 7 (Obstruction inconditionnelle sur `d = 1`)]** :
-Si `P.index = 1`, alors nécessairement `17 ≤ P.α`, `P.p % 8 = 1`, et il existe un premier
-impair `q ∈ P.m.primeFactors` tel que `2 ≤ P.m.factorization q` (soit `q ^ 4 ∣ m ^ 2`) et
-`σ 1 (q ^ (2 * P.m.factorization q)) = P.p ^ (2 * t)` (un **carré parfait**) avec `1 ≤ t`. -/
+/-- **[Track 2 — Theorem 7 (Unconditional obstruction on `d = 1`)]**:
+If `P.index = 1`, then necessarily `17 ≤ P.α`, `P.p % 8 = 1`, and there exists an odd prime
+`q ∈ P.m.primeFactors` such that `2 ≤ P.m.factorization q` (i.e., `q ^ 4 ∣ m ^ 2`) and
+`σ 1 (q ^ (2 * P.m.factorization q)) = P.p ^ (2 * t)` (a **perfect square**) with `1 ≤ t`. -/
 theorem index_one_forces_square_sigma_component (n : ℕ) (hodd : Odd n) (P : OddPerfectParams n)
     (hd1 : P.index = 1) :
     17 ≤ P.α ∧ P.p % 8 = 1 ∧
@@ -644,9 +644,9 @@ private theorem nthLargestPrimeFactor_one_eq_of_gt_all {n p : ℕ}
         exact (List.pairwise_cons.mp hpair).1 p hp_rest
     exact le_antisymm ha_le hp_le
 
-/-- **[Axe 2 — Théorème 8 (Couplage Axe 1 + Axe 2 + Acquaah–Konyagin)]** :
-Sous `AcquaahKonyaginUpperBoundStmt`, pour tout nombre parfait impair avec `α = 1`,
-on a toujours `p ^ 2 < 3 * m ^ 2` (et donc `p < 2 * m`). -/
+/-- **[Track 2 — Theorem 8 (Coupling Track 1 + Track 2 + Acquaah–Konyagin)]**:
+Under `AcquaahKonyaginUpperBoundStmt`, for every odd perfect number with `α = 1`,
+we always have `p ^ 2 < 3 * m ^ 2` (and hence `p < 2 * m`). -/
 theorem alpha_one_euler_prime_sq_lt_three_m_sq (hAK : AcquaahKonyaginUpperBoundStmt)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1) :
     P.p ^ 2 < 3 * P.m ^ 2 ∧ P.p < 2 * P.m := by
@@ -691,9 +691,9 @@ theorem alpha_one_euler_prime_sq_lt_three_m_sq (hAK : AcquaahKonyaginUpperBoundS
   have hlin : P.p < 2 * P.m := by nlinarith
   exact ⟨hsq, hlin⟩
 
-/-- **[Axe 2 — Corollaire inconditionnel de B2]** Pour tout nombre parfait impair `n` et toute
-paramétrisation canonique `P`, on a inconditionnellement `P.p ^ 3 < 3 * n`
-(déchargé via `Assumptions.Proofs.prime_factor_cube_lt_three_mul`). -/
+/-- **[Track 2 — Unconditional corollary of B2]** For every odd perfect number `n` and every
+canonical parametrization `P`, we unconditionally have `P.p ^ 3 < 3 * n`
+(discharged via `Assumptions.Proofs.prime_factor_cube_lt_three_mul`). -/
 theorem euler_prime_cube_bound_unconditional
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
     P.p ^ 3 < 3 * n := by
@@ -704,9 +704,9 @@ theorem euler_prime_cube_bound_unconditional
     exact dvd_mul_of_dvd_left (dvd_pow_self P.p (by omega)) (P.m ^ 2)
   exact prime_factor_cube_lt_three_mul n hodd hperf hp_mem
 
-/-- **[Axe 2 — Corollaire inconditionnel de B2]** Pour tout nombre parfait impair avec `α = 1`,
-on a inconditionnellement `P.p ^ 2 < 3 * P.m ^ 2` et `P.p < 2 * P.m`
-(déchargé via `Assumptions.Proofs.acquaah_konyagin_upper_bound`). -/
+/-- **[Track 2 — Unconditional corollary of B2]** For every odd perfect number with `α = 1`,
+we unconditionally have `P.p ^ 2 < 3 * P.m ^ 2` and `P.p < 2 * P.m`
+(discharged via `Assumptions.Proofs.acquaah_konyagin_upper_bound`). -/
 theorem alpha_one_euler_prime_sq_lt_three_m_sq_unconditional
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1) :
     P.p ^ 2 < 3 * P.m ^ 2 ∧ P.p < 2 * P.m :=

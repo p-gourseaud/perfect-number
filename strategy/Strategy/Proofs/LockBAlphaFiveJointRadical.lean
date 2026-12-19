@@ -17,31 +17,31 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Verrou B (`α = 5` & `5 ≤ α`) — Percée 3D (`JointRadicalBoundStmt`) & Candidat A complet (Volet A)
+# Lock B (`α = 5` & `5 ≤ α`) — 3D Breakthrough (`JointRadicalBoundStmt`) & Complete Candidate A (Part A)
 
-Formalisation intégrale en Lean 4 (`v4.37.0`, zéro `sorry`, zéro `axiom`, zéro `native_decide`,
-zéro `instance` [`IMP-06`], strictement anti-`IMP-12`) des percées `T14a.1` sur l'ensemble des
-préimages cyclotomiques du premier d'Euler
-`eulerPreimages P := {q ∈ P.m.primeFactors | P.p ∣ σ 1 (q ^ (2 * P.m.factorization q))}` :
+Complete formalization in Lean 4 (`v4.37.0`, zero `sorry`, zero `axiom`, zero `native_decide`,
+zero `instance` [`IMP-06`], strictly anti-`IMP-12`) of the `T14a.1` breakthroughs on the set of
+cyclotomic preimages of the Euler prime
+`eulerPreimages P := {q ∈ P.m.primeFactors | P.p ∣ σ 1 (q ^ (2 * P.m.factorization q))}`:
 
-- **Bloc 1 (`eulerPreimages_sum_factorization_and_card_bounds`,
-  `eulerPreimages_joint_radical_dvd_and_bound`)** :
-  structure exacte `∑ q ∈ S_p, v_p(σ(q^(2e_q))) = P.α`, `1 ≤ |S_p| ≤ P.α`, divisibilité du radical
-  joint sur le `(r + 1)`-uplet primitif `{P.p} ∪ S_p`, et majoration `15 * 2 ^ (r + 1) * R_joint < P.p ^ 2 * q_prod * P.m`.
-- **Bloc 2 — Percée 3D (Volet B, `JointRadicalBoundStmt` SEUL à `η = 1 / 24`)** :
-  - `lock_b_eulerPreimages_joint_radical_master` :
-    `(30 : ℝ) ^ 48 * (P.p : ℝ) ^ (91 * P.α - 50) < C ^ 48 * (P.m : ℝ) ^ 48` (indépendant de `ω(d)` !) ;
-  - `lock_b_alpha_five_joint_radical_complete` : ferme **100 % de `P.α = 5 ∧ P.m < P.p ^ 5`**
-    (supprimant intégralement `hResB_alpha5_J` en Volet B : **6 → 5 verrous résiduels !**) **ET**
-    **100 % de `P.α = 5 ∧ P.m < P.p ^ 8`** (Verrou C1 à `α = 5`), sans `ω(d) ≤ K_d` ni `EffectiveABC` ;
-  - `lock_b_alpha_ge_five_bounded_preimages_joint_radical_bound` : extension uniforme à tout `5 ≤ P.α`
-    et `|S_p| ≤ K_p` pour `P.m < P.p ^ P.α` et `P.m ^ 5 < (P.p ^ P.α) ^ 8`.
-- **Bloc 3 — Candidat A complet (Volet A, `EffectiveABC` seul à `ε = 1 / 24`, zéro `Poly = 0`)** :
-  ferme **100 %** de `3 ≤ v_p(σ(q^(2e)))` (tous `e ≥ 1`, y compris `(a ∈ {3, 4}, e = 1)` via
-  contradiction pure `ℕ` pour `q ∣ P.s * P.v` et `4 ^ 25 * P.p ^ 13 < K (1 / 24) ^ 48` pour
-  `q ∣ P.u`), forçant `∀ q ∈ S_p, v_p ≤ 2`, **`3 ≤ |S_p| ≤ 5`**, `v_p = 2 → e ≤ 3` et
-  `P.p % 3 = 2 → 2 ≤ e` dans la même enveloppe `hB_S` (sans augmenter `B`).
-- **Bloc 4** : filtre anti-*spoof* `descartesSpoof` et témoins exacts (`p = 21, 25, 22021`, Pell `(181, 313)`).
+- **Block 1 (`eulerPreimages_sum_factorization_and_card_bounds`,
+  `eulerPreimages_joint_radical_dvd_and_bound`)**:
+  exact structure `∑ q ∈ S_p, v_p(σ(q^(2e_q))) = P.α`, `1 ≤ |S_p| ≤ P.α`, joint radical
+  divisibility on the primitive `(r + 1)`-tuple `{P.p} ∪ S_p`, and upper bound `15 * 2 ^ (r + 1) * R_joint < P.p ^ 2 * q_prod * P.m`.
+- **Block 2 — 3D Breakthrough (Part B, `JointRadicalBoundStmt` ALONE at `η = 1 / 24`)**:
+  - `lock_b_eulerPreimages_joint_radical_master`:
+    `(30 : ℝ) ^ 48 * (P.p : ℝ) ^ (91 * P.α - 50) < C ^ 48 * (P.m : ℝ) ^ 48` (independent of `ω(d)`!);
+  - `lock_b_alpha_five_joint_radical_complete`: closes **100% of `P.α = 5 ∧ P.m < P.p ^ 5`**
+    (completely eliminating `hResB_alpha5_J` in Part B: **6 → 5 residual locks!**) **AND**
+    **100% of `P.α = 5 ∧ P.m < P.p ^ 8`** (Lock C1 at `α = 5`), without `ω(d) ≤ K_d` or `EffectiveABC`;
+  - `lock_b_alpha_ge_five_bounded_preimages_joint_radical_bound`: uniform extension to all `5 ≤ P.α`
+    and `|S_p| ≤ K_p` for `P.m < P.p ^ P.α` and `P.m ^ 5 < (P.p ^ P.α) ^ 8`.
+- **Block 3 — Complete Candidate A (Part A, `EffectiveABC` alone at `ε = 1 / 24`, no `Poly = 0`)**:
+  closes **100%** of `3 ≤ v_p(σ(q^(2e)))` (all `e ≥ 1`, including `(a ∈ {3, 4}, e = 1)` via
+  pure `ℕ` contradiction for `q ∣ P.s * P.v` and `4 ^ 25 * P.p ^ 13 < K (1 / 24) ^ 48` for
+  `q ∣ P.u`), forcing `∀ q ∈ S_p, v_p ≤ 2`, **`3 ≤ |S_p| ≤ 5`**, `v_p = 2 → e ≤ 3`, and
+  `P.p % 3 = 2 → 2 ≤ e` within the same envelope `hB_S` (without increasing `B`).
+- **Block 4**: anti-spoof filter `descartesSpoof` and exact witnesses (`p = 21, 25, 22021`, Pell `(181, 313)`).
 -/
 
 public section
@@ -51,15 +51,15 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Définitions transparentes (`@[expose]`) et auxiliaires privés (`_lb3d`) -/
+/-! ### Block 0 — Transparent definitions (`@[expose]`) and private helpers (`_lb3d`) -/
 
-/-- Préimages cyclotomiques du premier d'Euler : ensemble `S_p` des premiers `q ∣ P.m` tels que
+/-- Cyclotomic preimages of the Euler prime: the set `S_p` of primes `q ∣ P.m` such that
 `P.p ∣ σ 1 (q ^ (2 * P.m.factorization q))`. -/
 @[expose] def eulerPreimages {n : ℕ} (P : OddPerfectParams n) : Finset ℕ :=
   P.m.primeFactors.filter (fun q ↦ P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
 
-/-- Point canonique d'évaluation sur `Fin ((eulerPreimages P).card + 1) → ℚ` associé au
-`(r + 1)`-uplet `{P.p} ∪ eulerPreimages P` (ordonné canoniquement par `Finset.orderEmbOfFin`). -/
+/-- Canonical evaluation point on `Fin ((eulerPreimages P).card + 1) → ℚ` associated with the
+`(r + 1)`-tuple `{P.p} ∪ eulerPreimages P` (canonically ordered by `Finset.orderEmbOfFin`). -/
 @[expose] def eulerPreimagesPoint {n : ℕ} (P : OddPerfectParams n) :
     Fin ((eulerPreimages P).card + 1) → ℚ :=
   let emb := (eulerPreimages P).orderEmbOfFin rfl
@@ -185,11 +185,11 @@ private theorem two_mul_sigma_le_three_mul_pow_lb3d {q e : ℕ} (hq : q.Prime) (
       _ = (q - 1) * (3 * q ^ (2 * e)) := by ring
   exact Nat.le_of_mul_le_mul_left hmul (by omega)
 
-/-! ### Bloc 1 — Structure exacte de `S_p = eulerPreimages P` & radical joint `{P.p} ∪ S_p` -/
+/-! ### Block 1 — Exact structure of `S_p = eulerPreimages P` & joint radical `{P.p} ∪ S_p` -/
 
-/-- **[Bloc 1 — Thm 1 : Structure exacte des préimages d'Euler `S_p`]** :
-La somme des valuations `P.p`-adiques sur `eulerPreimages P` vaut exactement `P.α`, d'où
-`1 ≤ (eulerPreimages P).card ≤ P.α` et `P.p ^ P.α ∣ ∏ q ∈ eulerPreimages P, σ 1 (q ^ (2 * e_q))`. -/
+/-- **[Block 1 — Thm 1: Exact structure of the Euler preimages `S_p`]**:
+The sum of the `P.p`-adic valuations over `eulerPreimages P` equals `P.α` exactly, whence
+`1 ≤ (eulerPreimages P).card ≤ P.α` and `P.p ^ P.α ∣ ∏ q ∈ eulerPreimages P, σ 1 (q ^ (2 * e_q))`. -/
 theorem eulerPreimages_sum_factorization_and_card_bounds {n : ℕ} (P : OddPerfectParams n) :
     (∑ q ∈ eulerPreimages P, (σ 1 (q ^ (2 * P.m.factorization q))).factorization P.p) = P.α ∧
     1 ≤ (eulerPreimages P).card ∧
@@ -246,12 +246,12 @@ theorem eulerPreimages_sum_factorization_and_card_bounds {n : ℕ} (P : OddPerfe
     exact Nat.ordProj_dvd _ P.p
   exact ⟨hsum_eq, hcard_pos, hcard_le, hpα_dvd⟩
 
-/-- **[Bloc 1 — Thm 2 : Borne serrée du radical joint sur `{P.p} ∪ S_p`]** :
-Pour toute bijection `q : Fin r → ℕ` sur `eulerPreimages P`, le `(r + 1)`-uplet primitif
-`a = 1`, `b = ((P.p-1)σ(P.p^α), (q_i-1)σ(q_i^(2e_i)))`, `c = (P.p^(α+1), q_i^(2e_i+1))` vérifie :
-1. primitivité et positivité des `r + 1` triplets ;
-2. `q_prod ^ 2 ≤ Q` et `2 ^ r * P.p ^ P.α ≤ 3 ^ r * Q` ;
-3. divisibilité fine du radical joint et `15 * 2 ^ (r + 1) * R_joint < P.p ^ 2 * q_prod * P.m`. -/
+/-- **[Block 1 — Thm 2: Tight joint radical bound on `{P.p} ∪ S_p`]**:
+For any bijection `q : Fin r → ℕ` onto `eulerPreimages P`, the primitive `(r + 1)`-tuple
+`a = 1`, `b = ((P.p-1)σ(P.p^α), (q_i-1)σ(q_i^(2e_i)))`, `c = (P.p^(α+1), q_i^(2e_i+1))` satisfies:
+1. primitivity and positivity of the `r + 1` triples;
+2. `q_prod ^ 2 ≤ Q` and `2 ^ r * P.p ^ P.α ≤ 3 ^ r * Q`;
+3. refined divisibility of the joint radical and `15 * 2 ^ (r + 1) * R_joint < P.p ^ 2 * q_prod * P.m`. -/
 theorem eulerPreimages_joint_radical_dvd_and_bound
     {n r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (q : Fin r → ℕ)
@@ -407,12 +407,12 @@ theorem eulerPreimages_joint_radical_dvd_and_bound
       _ ≤ P.p ^ 2 * q_prod * P.m := Nat.mul_le_mul_left _ h15
   exact ⟨htriplets, hqp2_le_Q, h2pα_le_3Q, hR_dvd_M, h2R_rad_lt, h15_lt⟩
 
-/-! ### Bloc 2 — Percée 3D sous `JointRadicalBoundStmt` SEUL (`η = 1 / 24`, indépendant de `ω(d)`) -/
+/-! ### Block 2 — 3D Breakthrough under `JointRadicalBoundStmt` ALONE (`η = 1 / 24`, independent of `ω(d)`) -/
 
-/-- **[Bloc 2 — Thm 3 : Borne maître Percée 3D à `η = 1 / 24` (exposants 100 % entiers)]** :
-Sous `hJ : JointRadicalBoundStmt` seul, pour tout `r : ℕ`, il existe un polynôme non nul
-`Poly ∈ ℚ[X₀,…,X_r]` et une constante `C > 0` tels que tout nombre parfait impair (quel que soit
-`P.α` et quel que soit `ω(d)` !) ayant `|eulerPreimages P| = r` hors `Poly = 0` vérifie :
+/-- **[Block 2 — Thm 3: Master 3D Breakthrough bound at `η = 1 / 24` (100% integer exponents)]**:
+Under `hJ : JointRadicalBoundStmt` alone, for every `r : ℕ`, there exist a nonzero polynomial
+`Poly ∈ ℚ[X₀,…,X_r]` and a constant `C > 0` such that every odd perfect number (for any
+`P.α` and any `ω(d)`!) with `|eulerPreimages P| = r` outside `Poly = 0` satisfies:
 **`(30 : ℝ) ^ 48 * (P.p : ℝ) ^ (91 * P.α - 50) < C ^ 48 * (P.m : ℝ) ^ 48`**. -/
 theorem lock_b_eulerPreimages_joint_radical_master
     (hJ : JointRadicalBoundStmt) (r : ℕ) :
@@ -492,7 +492,7 @@ theorem lock_b_eulerPreimages_joint_radical_master
   have hR48 : (C * ((P.p : ℝ) ^ 2 * (q_prod : ℝ) * (P.m : ℝ))) ^ 48 =
       C ^ 48 * (P.p : ℝ) ^ 96 * (q_prod : ℝ) ^ 48 * (P.m : ℝ) ^ 48 := by ring
   rw [hL48, hR48] at hpow48
-  -- Combiner avec `q_prod ^ 2 ≤ Q` et `(2 ^ r * P.p ^ P.α) ^ 45 ≤ (3 ^ r * Q) ^ 45`
+  -- Combine with `q_prod ^ 2 ≤ Q` and `(2 ^ r * P.p ^ P.α) ^ 45 ≤ (3 ^ r * Q) ^ 45`
   have hqp2_r : (q_prod : ℝ) ^ 2 ≤ (Q : ℝ) := by exact_mod_cast hqp2_le_Q
   have h3_le_2 : (3 : ℝ) ^ (45 * r) ≤ (2 : ℝ) ^ (93 * r) := by
     rw [show 45 * r = 45 * r from rfl, pow_mul, pow_mul]
@@ -562,11 +562,11 @@ theorem lock_b_eulerPreimages_joint_radical_master
   exact lt_of_mul_lt_mul_left (lt_of_mul_lt_mul_right hlt_all hpos_r.le)
     (by positivity : (0 : ℝ) ≤ (3 : ℝ) ^ (45 * r))
 
-/-- **[Bloc 2 — Thm 4 : Percée 3D unifiée `5 ≤ P.α ∧ |S_p| ≤ K_p` sous `hJ` SEUL]** :
-Pour tout plafond `K_p : ℕ` sur `|eulerPreimages P|` (sans aucune borne sur `ω(d)` ni `EffectiveABC` !),
-il existe `Poly : ∀ r, MvPolynomial (Fin (r + 1)) ℚ` et `B_B, B_C1 : ℕ` tels que tout nombre parfait
-impair à `5 ≤ P.α` et `(eulerPreimages P).card ≤ K_p` hors `Poly = 0` vérifie :
-- `P.m < P.p ^ P.α → n < B_B` ;
+/-- **[Block 2 — Thm 4: Unified 3D Breakthrough `5 ≤ P.α ∧ |S_p| ≤ K_p` under `hJ` ALONE]**:
+For any ceiling `K_p : ℕ` on `|eulerPreimages P|` (with no bound on `ω(d)` and no `EffectiveABC`!),
+there exist `Poly : ∀ r, MvPolynomial (Fin (r + 1)) ℚ` and `B_B, B_C1 : ℕ` such that every odd perfect
+number with `5 ≤ P.α` and `(eulerPreimages P).card ≤ K_p` outside `Poly = 0` satisfies:
+- `P.m < P.p ^ P.α → n < B_B`;
 - `P.m ^ 5 < (P.p ^ P.α) ^ 8 → n < B_C1`. -/
 theorem lock_b_alpha_ge_five_bounded_preimages_joint_radical_bound
     (hJ : JointRadicalBoundStmt) (K_p : ℕ) :
@@ -623,7 +623,7 @@ theorem lock_b_alpha_ge_five_bounded_preimages_joint_radical_bound
   have hp_ge1 : (1 : ℝ) ≤ (P.p : ℝ) := Nat.one_le_cast.mpr P.hp_prime.one_le
   have hr_mem : r ∈ Finset.range (K_p + 1) := Finset.mem_range.mpr (by omega)
   refine ⟨fun hm_lt ↦ ?_, fun hm5_lt ↦ ?_⟩
-  · -- Branche `P.m < P.p ^ P.α` : `n < P.p ^ (3 * P.α)` et `33 * P.α + 48 * P.α ≤ 91 * P.α - 50`
+  · -- Branch `P.m < P.p ^ P.α`: `n < P.p ^ (3 * P.α)` and `33 * P.α + 48 * P.α ≤ 91 * P.α - 50`
     have hn_lt_p3 : n < P.p ^ (3 * P.α) := by
       have hm2 : P.m ^ 2 < (P.p ^ P.α) ^ 2 := Nat.pow_lt_pow_left hm_lt (by decide)
       calc
@@ -654,7 +654,7 @@ theorem lock_b_alpha_ge_five_bounded_preimages_joint_radical_bound
     have hn_le_ceil : n ≤ Nat.ceil (M ^ 5) := Nat.cast_le.mp (le_trans hn_lt_M5.le (Nat.le_ceil _))
     exact lt_of_le_of_lt hn_le_ceil
       (lt_of_lt_of_le (Nat.lt_succ_self _) (Finset.le_sup (f := fB_B) hr_mem))
-  · -- Branche `P.m ^ 5 < (P.p ^ P.α) ^ 8` : `n ^ 5 < P.p ^ (21 * P.α)` et `21*α + 384*α ≤ 5*(91*α - 50)`
+  · -- Branch `P.m ^ 5 < (P.p ^ P.α) ^ 8`: `n ^ 5 < P.p ^ (21 * P.α)` and `21*α + 384*α ≤ 5*(91*α - 50)`
     have hn5_lt : n ^ 5 < P.p ^ (21 * P.α) := by
       have hm10 : (P.m ^ 5) ^ 2 < ((P.p ^ P.α) ^ 8) ^ 2 := Nat.pow_lt_pow_left hm5_lt (by decide)
       calc
@@ -687,10 +687,10 @@ theorem lock_b_alpha_ge_five_bounded_preimages_joint_radical_bound
     exact lt_of_le_of_lt hn_le_ceil
       (lt_of_lt_of_le (Nat.lt_succ_self _) (Finset.le_sup (f := fB_C1) hr_mem))
 
-/-- **[Bloc 2 — Thm 5 : Fermeture 100 % `ResLockBAlpha5V5` & `P.m < P.p ^ 8` sous `hJ` SEUL]** :
-À `P.α = 5`, `(eulerPreimages P).card ≤ 5` est automatique (Thm 1) : `JointRadicalBoundStmt` seul
-(sans `ω(d) ≤ K_d` ni `EffectiveABC` !) ferme intégralement **`P.α = 5 ∧ P.m < P.p ^ 5`**
-(supprimant `hResB_alpha5_J` en Volet B : **6 → 5 verrous**) **et** **`P.α = 5 ∧ P.m < P.p ^ 8`**. -/
+/-- **[Block 2 — Thm 5: 100% closure of `ResLockBAlpha5V5` & `P.m < P.p ^ 8` under `hJ` ALONE]**:
+At `P.α = 5`, `(eulerPreimages P).card ≤ 5` is automatic (Thm 1): `JointRadicalBoundStmt` alone
+(without `ω(d) ≤ K_d` or `EffectiveABC`!) completely closes **`P.α = 5 ∧ P.m < P.p ^ 5`**
+(eliminating `hResB_alpha5_J` in Part B: **6 → 5 locks**) **and** **`P.α = 5 ∧ P.m < P.p ^ 8`**. -/
 theorem lock_b_alpha_five_joint_radical_complete
     (hJ : JointRadicalBoundStmt) :
     ∃ (Poly : ∀ r : ℕ, MvPolynomial (Fin (r + 1)) ℚ) (B_B B_C1 : ℕ),
@@ -711,7 +711,7 @@ theorem lock_b_alpha_five_joint_radical_complete
   rw [hα5]
   simpa only [← pow_mul, show 8 * 5 = 5 * 8 by decide] using hpow5
 
-/-! ### Bloc 3 — Candidat A complet (Volet A, `EffectiveABC` seul à `ε = 1 / 24`, zéro `Poly = 0`) -/
+/-! ### Block 3 — Complete Candidate A (Part A, `EffectiveABC` alone at `ε = 1 / 24`, no `Poly = 0`) -/
 
 private theorem one_lt_K_one_twentyfourth_lb3d
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) : 1 < K (1 / 24) := by
@@ -772,9 +772,9 @@ private theorem prime_mod_three_ne_two_of_dvd_phi3_lb3d {p q : ℕ}
   rw [hsplit, pow_add, pow_mul, hq3, one_pow, one_mul, pow_one] at hfermat
   exact hq_ne1 hfermat
 
-/-- **[Bloc 3 — Thm 6 : Contradiction pure `ℕ` pour `q ∣ P.s * P.v` et `P.p ^ 3 ∣ q ^ 2 + q + 1`]** :
-À `P.α = 5` (zéro *abc*, zéro hypothèse `P.m < P.p ^ 5` !), aucun diviseur premier `q` de
-`P.s * P.v` ne peut vérifier `P.p ^ 3 ∣ q ^ 2 + q + 1`. -/
+/-- **[Block 3 — Thm 6: Pure `ℕ` contradiction for `q ∣ P.s * P.v` and `P.p ^ 3 ∣ q ^ 2 + q + 1`]**:
+At `P.α = 5` (no *abc*, no hypothesis `P.m < P.p ^ 5`!), no prime divisor `q` of
+`P.s * P.v` can satisfy `P.p ^ 3 ∣ q ^ 2 + q + 1`. -/
 theorem alpha_five_sigma_p_divisors_not_cube_dvd_phi3
     {n q : ℕ} (P : OddPerfectParams n) (hα5 : P.α = 5)
     (hq : q.Prime) (hq_sv : q ∣ P.s * P.v) :
@@ -799,7 +799,7 @@ theorem alpha_five_sigma_p_divisors_not_cube_dvd_phi3
         _ = 2 * (((P.p + 1) / 2) * (P.p ^ 2 - P.p + 1) * (P.p ^ 2 + P.p + 1)) := by ring
     exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) h2
   have hp3_le : P.p ^ 3 ≤ q ^ 2 + q + 1 := Nat.le_of_dvd (by positivity) hp3_dvd
-  -- Cas `P.p = 5` (vérification finie exacte) vs `7 ≤ P.p` (identités exactes `R₁, R₂ < p³`)
+  -- Case `P.p = 5` (exact finite verification) vs `7 ≤ P.p` (exact identities `R₁, R₂ < p³`)
   by_cases hp5 : P.p = 5
   · rw [hp5] at hsv2_eq hp3_dvd
     have hq_dvd_1953 : q ∣ 3 ^ 2 * 7 * 31 := by
@@ -988,7 +988,7 @@ theorem alpha_five_sigma_p_divisors_not_cube_dvd_phi3
         have := Nat.le_of_dvd hR2_pos hp3_dvd_R2
         omega
 
-/-- **[Bloc 3 — Thm 7 : Borne `EffectiveABC` sur `4 * P.v` à `P.α = 5`]** :
+/-- **[Block 3 — Thm 7: `EffectiveABC` bound on `4 * P.v` at `P.α = 5`]**:
 `(4 * P.v : ℝ) ^ 25 < K (1 / 24) ^ 24 * (P.p : ℝ) ^ 31`. -/
 theorem alpha_five_euler_abc_four_v_bound
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1059,11 +1059,11 @@ theorem alpha_five_euler_abc_four_v_bound
   have hp_rpos : (0 : ℝ) < (P.p : ℝ) := Nat.cast_pos.mpr P.hp_prime.pos
   exact lt_of_mul_lt_mul_right hcomb (by positivity)
 
-/-- **[Bloc 3 — Thm 8 : Bornes uniformes `(E1)` à `ε = 1 / 24` (Volet A, 0 `Poly = 0`)]** :
-Pour tout `q ∈ P.m.primeFactors`, `e = P.m.factorization q`, `P.p ^ a ∣ σ 1 (q ^ (2 * e))`
-à `P.α = 5 ∧ P.m < P.p ^ 5` :
-- `a = 5 → (P.p : ℝ) ^ 5 < K (1 / 24) ^ 18 ∧ (n : ℝ) < K (1 / 24) ^ 54` ;
-- `3 ≤ a → 2 ≤ e → (P.p : ℝ) ^ 5 < K (1 / 24) ^ 12 ∧ (n : ℝ) < K (1 / 24) ^ 36` ;
+/-- **[Block 3 — Thm 8: Uniform bounds `(E1)` at `ε = 1 / 24` (Part A, no `Poly = 0`)]**:
+For every `q ∈ P.m.primeFactors`, `e = P.m.factorization q`, `P.p ^ a ∣ σ 1 (q ^ (2 * e))`
+with `P.α = 5 ∧ P.m < P.p ^ 5`:
+- `a = 5 → (P.p : ℝ) ^ 5 < K (1 / 24) ^ 18 ∧ (n : ℝ) < K (1 / 24) ^ 54`;
+- `3 ≤ a → 2 ≤ e → (P.p : ℝ) ^ 5 < K (1 / 24) ^ 12 ∧ (n : ℝ) < K (1 / 24) ^ 36`;
 - `2 ≤ a → 4 ≤ e → (P.p : ℝ) ^ 5 < K (1 / 24) ^ 24 ∧ (n : ℝ) < K (1 / 24) ^ 72`. -/
 theorem alpha_five_preimage_eq1_abc_uniform_bounds
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1291,10 +1291,10 @@ theorem alpha_five_preimage_eq1_abc_uniform_bounds
     have hp5_lt : (P.p : ℝ) ^ 5 < K (1 / 24) ^ 24 := lt_of_pow_lt_pow_left₀ (75 * e) (by positivity) hpow
     exact ⟨hp5_lt, hof_p5 24 hp5_lt⟩
 
-/-- **[Bloc 3 — Thm 9 : Fermeture `(3 ≤ a, e = 1)` sous `EffectiveABC` seul (Volet A, 0 `Poly = 0`)]** :
-Couplant Thm 6 (`q ∣ P.s * P.v` impossible en pur `ℕ`), `P.u < 2 * P.v` et Thm 7
-(`(4 * P.v)^25 < K(1/24)^24 * P.p^31`), on obtient `4 ^ 25 * P.p ^ 13 < K (1 / 24) ^ 48`
-et `(n : ℝ) < K (1 / 24) ^ 56`. -/
+/-- **[Block 3 — Thm 9: Closure of `(3 ≤ a, e = 1)` under `EffectiveABC` alone (Part A, no `Poly = 0`)]**:
+Coupling Thm 6 (`q ∣ P.s * P.v` impossible in pure `ℕ`), `P.u < 2 * P.v`, and Thm 7
+(`(4 * P.v)^25 < K(1/24)^24 * P.p^31`), we obtain `4 ^ 25 * P.p ^ 13 < K (1 / 24) ^ 48`
+and `(n : ℝ) < K (1 / 24) ^ 56`. -/
 theorem alpha_five_preimage_e_one_a_ge_three_abc_bound
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n q a : ℕ} (P : OddPerfectParams n) (hα5 : P.α = 5) (hm_lt : P.m < P.p ^ 5)
@@ -1375,10 +1375,10 @@ theorem alpha_five_preimage_e_one_a_ge_three_abc_bound
     exact lt_of_lt_of_le (lt_trans h1 h2) h3
   exact ⟨hp13, lt_of_pow_lt_pow_left₀ 13 (by positivity) hn13⟩
 
-/-- **[Bloc 3 — Thm 10 : Corollaire maître Candidat A (Volet A, 0 `Poly = 0`, absorbé dans `hB_S`)]** :
-Sous `EffectiveABCConjectureStmt K`, tout nombre parfait impair à `P.α = 5 ∧ P.m < P.p ^ 5` vérifie :
-- soit `(n : ℝ) < K (1 / 24) ^ 72` (strictement absorbé dans `hB_S` sans augmenter `B`),
-- soit simultanément :
+/-- **[Block 3 — Thm 10: Master Candidate A corollary (Part A, no `Poly = 0`, absorbed into `hB_S`)]**:
+Under `EffectiveABCConjectureStmt K`, every odd perfect number with `P.α = 5 ∧ P.m < P.p ^ 5` satisfies:
+- either `(n : ℝ) < K (1 / 24) ^ 72` (strictly absorbed into `hB_S` without increasing `B`),
+- or simultaneously:
   1. `∀ q ∈ eulerPreimages P, (σ 1 (q ^ (2 * P.m.factorization q))).factorization P.p ≤ 2`,
   2. `3 ≤ (eulerPreimages P).card ∧ (eulerPreimages P).card ≤ 5`,
   3. `∀ q ∈ eulerPreimages P, (σ 1 (q ^ (2 * P.m.factorization q))).factorization P.p = 2 → P.m.factorization q ≤ 3`,
@@ -1452,10 +1452,10 @@ theorem alpha_five_lock_b_preimages_volet_a_tight
       exact prime_mod_three_ne_two_of_dvd_phi3_lb3d P.hp_prime hp_ge5 hp_dvd hp32
     exact ⟨hle2, ⟨hcard_ge3, hcard_le5⟩, hle3, hmod3⟩
 
-/-- **[Bloc 3 — Thm 11 : Finitude 4-variantes *abc* des strates Candidat A (zéro `Poly = 0`)]** :
-L'ensemble des nombres parfaits impairs à `P.α = 5 ∧ P.m < P.p ^ 5` possédant une préimage `q ∈ S_p`
-telle que `3 ≤ v_p(σ(q^(2e)))` ou `(v_p = 2 ∧ 4 ≤ e)` est fini sous `EffectiveABC`, `ABC`,
-`NTermABC` et `BakerExplicitABC`. -/
+/-- **[Block 3 — Thm 11: 4-variant *abc* finiteness of the Candidate A strata (no `Poly = 0`)]**:
+The set of odd perfect numbers with `P.α = 5 ∧ P.m < P.p ^ 5` having a preimage `q ∈ S_p`
+such that `3 ≤ v_p(σ(q^(2e)))` or `(v_p = 2 ∧ 4 ≤ e)` is finite under `EffectiveABC`, `ABC`,
+`NTermABC`, and `BakerExplicitABC`. -/
 theorem alpha_five_lock_b_preimages_finite_of_abc :
     let CandidatA : Set ℕ :=
       {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
@@ -1487,13 +1487,13 @@ theorem alpha_five_lock_b_preimages_finite_of_abc :
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact heff K hEff
 
-/-! ### Bloc 4 — Filtre anti-*spoof* & témoins frontières (`100 % ℕ`) -/
+/-! ### Block 4 — Anti-spoof filter & boundary witnesses (`100% ℕ`) -/
 
-/-- **[Bloc 4 — Thm 12 : Filtre anti-*spoof* `descartesSpoof`, `p = 21 / 25`, `IMP-13` & Pell `(181, 313)`]** :
-Certifie symboliquement en `100 % ℕ` :
-1. `descartesSpoof` (`198585576189 = 22021 * 3003 ^ 2`, `¬ Nat.Prime 22021`, `S_p = ∅`) ;
-2. spoofs synthétiques `p = 21` et `p = 25` (`¬ Nat.Prime`, `5 ∤ q ^ 2 + q + 1`, `σ(11^4) = 5 * 3221`) ;
-3. témoin frontière sharp Pell `(a = 2, e = 1)` : `4 * 181 ^ 2 - 3 * 209 ^ 2 = 1`, `313 ^ 2 + 313 + 1 = 3 * 181 ^ 2`. -/
+/-- **[Block 4 — Thm 12: Anti-spoof filter `descartesSpoof`, `p = 21 / 25`, `IMP-13` & Pell `(181, 313)`]**:
+Symbolically certifies in `100% ℕ`:
+1. `descartesSpoof` (`198585576189 = 22021 * 3003 ^ 2`, `¬ Nat.Prime 22021`, `S_p = ∅`);
+2. synthetic spoofs `p = 21` and `p = 25` (`¬ Nat.Prime`, `5 ∤ q ^ 2 + q + 1`, `σ(11^4) = 5 * 3221`);
+3. sharp Pell boundary witness `(a = 2, e = 1)`: `4 * 181 ^ 2 - 3 * 209 ^ 2 = 1`, `313 ^ 2 + 313 + 1 = 3 * 181 ^ 2`. -/
 theorem descartesSpoof_and_lock_b_alpha5_joint_radical_filter :
     ((spoofValue descartesSpoof).natAbs = 22021 * 3003 ^ 2 ∧
       ¬ Nat.Prime 22021 ∧

@@ -7,18 +7,18 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Verrou B résiduel (`5 ≤ α`) — 3-factorisation cyclotomique et obstructions (`R8`, Bloc 1)
+# Residual Lock B (`5 ≤ α`) — Cyclotomic 3-Factorization and Obstructions (`R8`, Block 1)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`, zéro `native_decide`) :
+Proves completely in Lean 4 (zero `sorry`, zero `axiom`, zero `native_decide`):
 
-## Bloc 0 — Auxiliaires privés (`_lbf`)
-- Positivité, parité, factorisation carrée, `sigma_prime_pow_mul_split_lbf`, congruences `ZMod q`
-  sur `Q ^ 2 ± Q + 1`, divisibilités sans facteur carré `squarefree_factor_dvd_half_lbf`.
+## Block 0 — Private helpers (`_lbf`)
+- Positivity, parity, square factorization, `sigma_prime_pow_mul_split_lbf`, `ZMod q` congruences
+  on `Q ^ 2 ± Q + 1`, squarefree divisibilities `squarefree_factor_dvd_half_lbf`.
 
-## Bloc 1 — 3-factorisation exacte (`α ≡ 5 [MOD 6]` & `α = 5`) et obstructions Sylvester/Roberts
-1. `quad_pm_self_add_one_not_square_and_bounds` ;
-2. `alpha_mod_six_eq_five_three_factorization` ;
-3. `alpha_five_exact_three_factorization` ;
+## Block 1 — Exact 3-factorization (`α ≡ 5 [MOD 6]` & `α = 5`) and Sylvester/Roberts obstructions
+1. `quad_pm_self_add_one_not_square_and_bounds`;
+2. `alpha_mod_six_eq_five_three_factorization`;
+3. `alpha_five_exact_three_factorization`;
 4. `alpha_mod_six_eq_five_sylvester_and_roberts`.
 -/
 
@@ -29,7 +29,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Polynomial
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_lbf`, 100 % `ℕ`/`ℤ`) -/
+/-! ### Block 0 — Private helpers (`_lbf`, 100% `ℕ`/`ℤ`) -/
 
 private theorem m_pos_lbf {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -373,12 +373,12 @@ private theorem sum_pow_mod_three_eq_one_lbf {p k : ℕ} (hp3 : p % 3 = 2) (hk :
       decide
     rw [hadd, Nat.add_mod, Nat.add_mod (∑ i ∈ Finset.range (2 * t + 1), p ^ i), hih, h2t1, h2t2]
 
-/-! ### Bloc 1 — 3-factorisation exacte (`α ≡ 5 [MOD 6]` & `α = 5`) et obstructions Sylvester/Roberts -/
+/-! ### Block 1 — Exact 3-factorization (`α ≡ 5 [MOD 6]` & `α = 5`) and Sylvester/Roberts obstructions -/
 
-/-- **[Bloc 1 — Théorème 1 (100 % `ℕ`)]** Non-carré inconditionnel de `Q ^ 2 - Q + 1` et
-`Q ^ 2 + Q + 1` pour tout `2 ≤ Q` avec `Q % 4 = 1`, coprimalité, parité/congruences mod 4 et mod 9,
-dichotomie des diviseurs premiers (`q = 3 ∨ q % 6 = 1`), et bornes exactes sur leurs parties sans
-facteur carré `(s₁, s₂)` (`13 ≤ s₁`, `3 ≤ s₂`, `39 ≤ s₁ * s₂`, `2 ≤ omega (s₁ * s₂)`). -/
+/-- **[Block 1 — Theorem 1 (100% `ℕ`)]** Unconditional non-squareness of `Q ^ 2 - Q + 1` and
+`Q ^ 2 + Q + 1` for all `2 ≤ Q` with `Q % 4 = 1`, coprimality, parity/congruences mod 4 and mod 9,
+dichotomy of prime divisors (`q = 3 ∨ q % 6 = 1`), and exact bounds on their squarefree
+parts `(s₁, s₂)` (`13 ≤ s₁`, `3 ≤ s₂`, `39 ≤ s₁ * s₂`, `2 ≤ omega (s₁ * s₂)`). -/
 theorem quad_pm_self_add_one_not_square_and_bounds (Q : ℕ) (hQ2 : 2 ≤ Q) (hQ4 : Q % 4 = 1) :
     (∀ z : ℕ, Q ^ 2 - Q + 1 ≠ z ^ 2 ∧ Q ^ 2 + Q + 1 ≠ z ^ 2) ∧
     Nat.Coprime (Q ^ 2 - Q + 1) (Q ^ 2 + Q + 1) ∧
@@ -667,9 +667,9 @@ theorem quad_pm_self_add_one_not_square_and_bounds (Q : ℕ) (hQ2 : 2 ≤ Q) (hQ
     hcop_s12, hF1_eq, hF2_eq, hs₁_mod4, hs₂_mod4, hs₁_ge13, hs₂_ge3, h39, h21, hω12,
     hs_mod3_1, hs_mod3_2⟩
 
-/-- **[Bloc 1 — Théorème 2 (100 % `ℕ`)]** 3-factorisation cyclotomique généralisée pour tout
-`5 ≤ P.α` avec `3 ∣ (P.α + 1) / 2` (`α ≡ 5 [MOD 6]`), coprimalités exactes entre les trois
-facteurs et `σ 1 (P.p ^ (r - 1))`, lien exact avec `(sA, sB, P.s, P.index)` et dichotomie mod 3
+/-- **[Block 1 — Theorem 2 (100% `ℕ`)]** Generalized cyclotomic 3-factorization for all
+`5 ≤ P.α` with `3 ∣ (P.α + 1) / 2` (`α ≡ 5 [MOD 6]`), exact coprimalities among the three
+factors and `σ 1 (P.p ^ (r - 1))`, exact relation with `(sA, sB, P.s, P.index)`, and mod 3 dichotomy
 (`39 ≤ P.s`, `2 ≤ omega P.s`, `s₁ * s₂ ∣ 3 * P.s`, `P.p % 3 = 2 → 91 ≤ P.s`). -/
 theorem alpha_mod_six_eq_five_three_factorization
     (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) (hk3 : 3 ∣ (P.α + 1) / 2) :
@@ -1147,10 +1147,10 @@ theorem alpha_mod_six_eq_five_three_factorization
     hsA_ge3, hsB_ge7, hsB_ω1, hsB_ne1, hs_ge39, hs_ge21, hs_ge7, hω_s, hd_ge39, hω_d,
     hbranch1, hbranch2⟩
 
-/-- **[Bloc 1 — Théorème 3 (100 % `ℕ`)]** Spécialisation exacte de la 3-factorisation
-cyclotomique au cas `P.α = 5` (`k = 3`, `r = 1`, `Q = P.p`, `σ 1 (P.p ^ 0) = 1`) :
+/-- **[Block 1 — Theorem 3 (100% `ℕ`)]** Exact specialization of the cyclotomic
+3-factorization to the case `P.α = 5` (`k = 3`, `r = 1`, `Q = P.p`, `σ 1 (P.p ^ 0) = 1`):
 `P.s = s₂ * sB`, `P.v = z₂ * y`, `sB * y ^ 2 = s₀ * s₁ * (y₀ * z₁) ^ 2`, `39 ≤ P.s`,
-`2 ≤ omega P.s`, et `P.p % 3 = 1 → P.s = s₀ * s₁ * s₂ ∧ P.v = y₀ * z₁ * z₂`. -/
+`2 ≤ omega P.s`, and `P.p % 3 = 1 → P.s = s₀ * s₁ * s₂ ∧ P.v = y₀ * z₁ * z₂`. -/
 theorem alpha_five_exact_three_factorization
     (n : ℕ) (P : OddPerfectParams n) (hα5 : P.α = 5) :
     ∃ s₀ s₁ s₂ sB y₀ z₁ z₂ y : ℕ,
@@ -1231,10 +1231,10 @@ theorem alpha_five_exact_three_factorization
     have hns2 : ¬ (3 ∣ s₂) := fun h3s2 ↦ hbr.2.2.2.2.1 (dvd_trans h3s2 hbr.2.2.1)
     exact ⟨hbr.1, hbr.2.1, hns2, hbr.2.2.2.2.2⟩
 
-/-- **[Bloc 1 — Théorème 4 (100 % `ℕ`)]** Obstructions de Sylvester (`105 ∤ n`) et congruences
-de Roberts (`n % 36 = 9`, `n % 468 = 117`, `n % 324 = 81`) dans le régime `5 ≤ P.α` avec
-`3 ∣ (P.α + 1) / 2` (`α ≡ 5 [MOD 6]`) : `3 ∣ P.m`, `3 ∣ n`, `P.p ≠ 5`, `13 ≤ P.p`,
-dichotomie `P.p % 7` et `5 ∣ n → 9 * radical P.m ≤ P.m`. -/
+/-- **[Block 1 — Theorem 4 (100% `ℕ`)]** Sylvester obstructions (`105 ∤ n`) and Roberts
+congruences (`n % 36 = 9`, `n % 468 = 117`, `n % 324 = 81`) in the regime `5 ≤ P.α` with
+`3 ∣ (P.α + 1) / 2` (`α ≡ 5 [MOD 6]`): `3 ∣ P.m`, `3 ∣ n`, `P.p ≠ 5`, `13 ≤ P.p`,
+`P.p % 7` dichotomy, and `5 ∣ n → 9 * radical P.m ≤ P.m`. -/
 theorem alpha_mod_six_eq_five_sylvester_and_roberts
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα5 : 5 ≤ P.α) (hk3 : 3 ∣ (P.α + 1) / 2) :
@@ -1368,7 +1368,7 @@ theorem alpha_mod_six_eq_five_sylvester_and_roberts
   exact ⟨h3_dvd_m, h3_dvd_n, hrob.1, hp_ne5, hp13, hp_mod7_imp, h5_imp,
     fun hm1 ↦ ⟨(hrob.2.1 hm1).1, (hrob.2.1 hm1).2.1⟩, hrob.2.2⟩
 
-/-! ### Bloc 2 — Structure cyclotomique demi-équation, obstructions mod 3 / mod 8 et indice (`100 % ℕ`/`ℤ`) -/
+/-! ### Block 2 — Half-equation cyclotomic structure, mod 3 / mod 8 obstructions, and index (`100% ℕ`/`ℤ`) -/
 
 private theorem prime_dvd_finset_prod_int_lbf {ι : Type*} (S : Finset ι) (f : ι → ℤ)
     {q : ℕ} (hq : q.Prime) (hdvd : (q : ℤ) ∣ ∏ i ∈ S, f i) :
@@ -1409,11 +1409,11 @@ private theorem mod_nine_pow_odd_not_three_dvd_lbf {p k : ℕ}
   have h0 : (p ^ k + 1) % 9 = 0 := Nat.mod_eq_zero_of_dvd h9
   omega
 
-/-- **[Bloc 2 — Théorème 5 (100 % `ℕ`/`ℤ`)]** Dichotomie cyclotomique complète sur les deux
-moitiés `σ 1 (P.p ^ (k - 1)) = sA * x ^ 2` et `P.p ^ k + 1 = 2 * sB * y ^ 2` lorsque `5 ≤ P.α`
-(`k = (P.α + 1) / 2`) : facteurs `Φ_c(p)` (`c ∣ k`) sur `sA`, facteurs `p + 1` ou `Φ_{2*c}(p)`
-(`c ∣ k`, `3 ≤ c`) sur `sB`, encadrements stricts et scission exacte `3 ∣ k` vs `¬ (3 ∣ k)`
-(sans jamais affirmer `sB ≠ 1` lorsque `P.p % 8 = 1 ∧ ¬ (3 ∣ k)`). -/
+/-- **[Block 2 — Theorem 5 (100% `ℕ`/`ℤ`)]** Complete cyclotomic dichotomy on the two
+halves `σ 1 (P.p ^ (k - 1)) = sA * x ^ 2` and `P.p ^ k + 1 = 2 * sB * y ^ 2` when `5 ≤ P.α`
+(`k = (P.α + 1) / 2`): factors `Φ_c(p)` (`c ∣ k`) on `sA`, factors `p + 1` or `Φ_{2*c}(p)`
+(`c ∣ k`, `3 ≤ c`) on `sB`, strict two-sided bounds, and exact split `3 ∣ k` vs `¬ (3 ∣ k)`
+(without ever claiming `sB ≠ 1` when `P.p % 8 = 1 ∧ ¬ (3 ∣ k)`). -/
 theorem alpha_ge_five_cyclotomic_half_factorization
     (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
     let k := (P.α + 1) / 2
@@ -1638,9 +1638,9 @@ theorem alpha_ge_five_cyclotomic_half_factorization
     hA_fac, hB_fac, h4sAx2, hpk1_lt, hsBy2_lt, hpk_lt_2sBy2, hsA_ge3, hsA_ω1,
     hcop_sA_p1, hs_ndvd_p1, hsA_pf', hsB_pf, h3_dvd_k_imp, h3_ndvd_k_imp⟩
 
-/-- **[Bloc 2 — Théorème 6 (100 % `ℕ`)]** Invariants complets modulo `4` et modulo `8` ainsi
-qu'obstructions modulo `3` (et modulo `9` / `12` / `24` / `36`) sur toute factorisation en deux
-moitiés `(sA, sB, x, y)` lorsque `5 ≤ P.α`. -/
+/-- **[Block 2 — Theorem 6 (100% `ℕ`)]** Complete invariants modulo `4` and modulo `8` as well
+as obstructions modulo `3` (and modulo `9` / `12` / `24` / `36`) on every two-half
+factorization `(sA, sB, x, y)` when `5 ≤ P.α`. -/
 theorem alpha_ge_five_mod_three_and_mod_eight_obstructions
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
     let k := (P.α + 1) / 2
@@ -1863,9 +1863,9 @@ theorem alpha_ge_five_mod_three_and_mod_eight_obstructions
     ⟨hp8_1, hp8_5_imp⟩, ⟨fun h ↦ ⟨(hα8_1 h).2.1, (hα8_1 h).2.2 hsA_sf⟩, fun h ↦ (hα8_5 h).2⟩,
     heul.2.2.2.1, hs_mod4_3_iff, hodd_sq8, hp3_cases, hmod3_1_notk, hmod3_1_k, hmod3_2, hnot3n⟩
 
-/-- **[Bloc 2 — Théorème 7 (100 % `ℕ`)]** Structure complète de l'indice `P.index`, des
-fonctions `omega` et `bigOmega`, borne `6125 * (radical n) ^ 2 ≤ n`, branches `(P.p % 8 = 5 ∨ 3 ∣ k)`,
-`3 ∣ k` et couplage `¬ (3 ∣ n)` avec Sylvester/Norton/Brauer (`8 ≤ omega n`, `2 * omega n + 7 ≤ bigOmega n`,
+/-- **[Block 2 — Theorem 7 (100% `ℕ`)]** Complete structure of the index `P.index` and the
+functions `omega` and `bigOmega`, bound `6125 * (radical n) ^ 2 ≤ n`, branches `(P.p % 8 = 5 ∨ 3 ∣ k)`,
+`3 ∣ k`, and coupling `¬ (3 ∣ n)` with Sylvester/Norton/Brauer (`8 ≤ omega n`, `2 * omega n + 7 ≤ bigOmega n`,
 `23 ≤ bigOmega n`, `37 ≤ bigOmega n`, `61 ≤ bigOmega n`). -/
 theorem alpha_ge_five_index_and_omega_structure
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
@@ -1985,10 +1985,10 @@ theorem alpha_ge_five_index_and_omega_structure
   exact ⟨hd15, hs_dvd_d, hs_dvd_rad_d, hs_le_rad_d, hrad_d_le_d, hs_ω1, hω_s_d, hω_d_m,
     hω_eq, hω_5, h6125, hΩ_lb.1, hΩ_lb.2, hbranch_8_or_3, hbranch_k3, hbranch_not3⟩
 
-/-! ### Bloc 3 — `halfBBakerOmega`, bornes *abc* & Baker, finitude, anti-`IMP-12` et filtre anti-*spoof* -/
+/-! ### Block 3 — `halfBBakerOmega`, *abc* & Baker bounds, finiteness, anti-`IMP-12`, and anti-spoof filter -/
 
-/-- Nombre de facteurs premiers distincts du produit du triplet *abc* demi-équation
-`1 + p ^ k = 2 * sB * y ^ 2` : `ω(1 * p ^ k * (2 * sB * y ^ 2))`. -/
+/-- Number of distinct prime factors of the product of the half-equation *abc* triple
+`1 + p ^ k = 2 * sB * y ^ 2`: `ω(1 * p ^ k * (2 * sB * y ^ 2))`. -/
 @[expose] def halfBBakerOmega (p k sB y : ℕ) : ℕ :=
   omega (1 * p ^ k * (2 * sB * y ^ 2))
 
@@ -2179,9 +2179,9 @@ private theorem half_b_pow_five_k_sub_fourteen_abc_lbf {K : ℝ → ℝ}
     rwa [hL10, hR10] at hpow10
   exact ⟨hp6, hp10⟩
 
-/-- **[Bloc 3 — Théorème 8]** Bornes *abc* effectives resserrées sur la 3-factorisation exacte
-pour `P.α = 5` (incluant `P.p ^ 5 < 177147 * K (1 / 10) ^ 20 * sB ^ 11`, majorations sur
-`y₀, z₁, y, P.v, n`, et majorations améliorées lorsque `P.m < P.p ^ 5`). -/
+/-- **[Block 3 — Theorem 8]** Tightened effective *abc* bounds on the exact 3-factorization
+for `P.α = 5` (including `P.p ^ 5 < 177147 * K (1 / 10) ^ 20 * sB ^ 11`, upper bounds on
+`y₀, z₁, y, P.v, n`, and improved upper bounds when `P.m < P.p ^ 5`). -/
 theorem alpha_five_effective_abc_tight_bounds (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα5 : P.α = 5) :
@@ -2288,10 +2288,10 @@ theorem alpha_five_effective_abc_tight_bounds (K : ℝ → ℝ)
     hb_p9, hb_p5, hb_p1, hb_p5_sB, ⟨hy₀_le, hz₁_le, hy7⟩, ⟨hv4, hv18⟩, ⟨hn_sB, hn9_sB⟩,
     hm_lt_imp⟩
 
-/-- **[Bloc 3 — Théorème 9]** Bornes *abc* effectives sur la 3-factorisation généralisée lorsque
-`5 ≤ P.α` et `3 ∣ (P.α + 1) / 2` (`r := (P.α + 1) / 2 / 3`) : divisibilités `y₀ * z₁ ∣ y`,
-`z₂ ∣ x`, `sB ∣ s₀ * s₁`, bornes sur `(P.p : ℝ) ^ (15 * r - 14)`, `P.p ^ k`, `P.p ^ P.α`,
-`y ^ 7`, `x ^ 7`, et pour `3 ≤ r` sur `(P.p : ℝ) ^ (21 * r - 27)` et `sA`. -/
+/-- **[Block 3 — Theorem 9]** Effective *abc* bounds on the generalized 3-factorization when
+`5 ≤ P.α` and `3 ∣ (P.α + 1) / 2` (`r := (P.α + 1) / 2 / 3`): divisibilities `y₀ * z₁ ∣ y`,
+`z₂ ∣ x`, `sB ∣ s₀ * s₁`, bounds on `(P.p : ℝ) ^ (15 * r - 14)`, `P.p ^ k`, `P.p ^ P.α`,
+`y ^ 7`, `x ^ 7`, and for `3 ≤ r` on `(P.p : ℝ) ^ (21 * r - 27)` and `sA`. -/
 theorem alpha_mod_six_eq_five_third_factor_abc_bounds (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) (hk3 : 3 ∣ (P.α + 1) / 2) :
@@ -2640,9 +2640,9 @@ private theorem mod_six_eq_five_captured_finite_core_lbf (K : ℝ → ℝ)
       · exact Or.inr (Or.inl hsB)
       · exact Or.inr (Or.inr hsA)
 
-/-- **[Bloc 3 — Théorème 10]** Finitude unifiée sous chacune des 4 variantes de *abc*
-(`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`) pour le Verrou B en `α ≡ 5 [MOD 6]` :
-8-uplets `(P.p, P.α, s₀, s₁, s₂, sB, P.s, P.v)` et entiers `n` capturés. -/
+/-- **[Block 3 — Theorem 10]** Unified finiteness under each of the 4 variants of *abc*
+(`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`) for Lock B with `α ≡ 5 [MOD 6]`:
+captured 8-tuples `(P.p, P.α, s₀, s₁, s₂, sB, P.s, P.v)` and integers `n`. -/
 theorem alpha_mod_six_eq_five_captured_finite_of_abc
     (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b) (R S : ℕ) (S_p : Finset ℕ) :
     (∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K →
@@ -2759,9 +2759,9 @@ theorem alpha_mod_six_eq_five_captured_finite_of_abc
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact mod_six_eq_five_captured_finite_core_lbf K hEff a b hb_pos hab R S S_p
 
-/-- **[Bloc 3 — Théorème 11]** Bornes directes sur la demi-équation B `P.p ^ k + 1 = 2 * sB * y ^ 2`
-sous `BakerExplicitABCStmt` (encadrement de `halfBBakerOmega`, borne paramétrique en `ε`, et
-élimination symbolique à `ε = 1 / 12` via `B = 12 ^ 12`) et sous `NTermABCConjectureStmt K`
+/-- **[Block 3 — Theorem 11]** Direct bounds on half-equation B `P.p ^ k + 1 = 2 * sB * y ^ 2`
+under `BakerExplicitABCStmt` (two-sided bound on `halfBBakerOmega`, parametric bound in `ε`, and
+symbolic elimination at `ε = 1 / 12` via `B = 12 ^ 12`) and under `NTermABCConjectureStmt K`
 (via `EffectiveABCConjectureStmt (K 3)`). -/
 theorem lock_b_half_baker_and_nterm_abc_bounds :
     (BakerExplicitABCStmt →
@@ -3086,12 +3086,12 @@ theorem lock_b_half_baker_and_nterm_abc_bounds :
         hs₀_pos, hs₁_pos, hs₂_pos, hy₀_pos, hz₁_pos, hz₂_pos, hsA_pos, hsB_pos, hx_pos, hy_pos,
         hPs, hPv, hs12_dvd, h15r, hpα⟩
 
-/-- **[Bloc 3 — Théorème 12 (Réduction vers `OddPerfectTarget` par scission 3-facteurs,
-anti-`IMP-12` strict)]** : sous `EffectiveABCConjectureStmt K` et l'**unique** borne finie
-`GoalNoOddPerfectBelowStmt B`, scinde le Verrou B résiduel en trois sous-verrous disjoints :
-1. `¬ (3 ∣ (P.α + 1) / 2)` (`5 ≤ P.α`) ;
-2. `P.α = 5` avec les témoins exacts `(s₀, s₁, s₂, sB, y₀, z₁, z₂, y)` (`S < sB`) ;
-3. `17 ≤ P.α` avec `3 ∣ (P.α + 1) / 2` et les témoins `(s₀, s₁, s₂, y₀, z₁, z₂, sA, sB, x, y)`
+/-- **[Block 3 — Theorem 12 (Reduction to `OddPerfectTarget` via 3-factor split,
+strict anti-`IMP-12`)]**: under `EffectiveABCConjectureStmt K` and the **single** finite bound
+`GoalNoOddPerfectBelowStmt B`, splits residual Lock B into three disjoint sub-locks:
+1. `¬ (3 ∣ (P.α + 1) / 2)` (`5 ≤ P.α`);
+2. `P.α = 5` with the exact witnesses `(s₀, s₁, s₂, sB, y₀, z₁, z₂, y)` (`S < sB`);
+3. `17 ≤ P.α` with `3 ∣ (P.α + 1) / 2` and the witnesses `(s₀, s₁, s₂, y₀, z₁, z₂, sA, sB, x, y)`
    (`s₁ * s₂ ∣ 3 * P.s`, `S < sB`, `S < sA`). -/
 theorem no_odd_perfect_of_effective_abc_and_lock_b_three_factor_split (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
@@ -3190,12 +3190,12 @@ theorem no_odd_perfect_of_effective_abc_and_lock_b_three_factor_split (K : ℝ �
           hF0_fac, hF1_fac, hF2_fac, hA_fac, hB_fac, hs_eq, hv_eq, hs12_dvd, hS_sB, hS_sA⟩
   · exact hResB_not3 n hodd hperf P hα5 hk3 hm_lt hsb hrad hsB hsA
 
-/-- **[Bloc 3 — Théorème 13 (Filtre anti-*spoof* et cas frontières `p = 3, 5, 313`, 100 %
-symbolique `IMP-04`)]** : vérifie symboliquement `descartesSpoof` (`198585576189 % 36 = 9`,
-`¬ Nat.Prime 22021`, `91 ∣ 22021 + 1`, `22021 % 3 = 1`, `22021 % 7 = 6 ≠ 1`), l'optimalité de
-`5 ≤ p` et `13 ≤ p` lorsque `3 ∣ k` (`p = 3` avec `σ 1 (3 ^ 4) = 11 ^ 2` ; `p = 5` avec
-`31` premier et `gcd(3, 21) = 3`), ainsi que le cas frontière `p = 313` (`313 ^ 2 + 313 + 1 = 3 * 181 ^ 2`,
-`sA = 3` avec `ω(3) = 1`, `¬ (21 ≤ 3)`, `157` premier et `39 ≤ 157 * (313 ^ 2 - 313 + 1)`). -/
+/-- **[Block 3 — Theorem 13 (Anti-spoof filter and boundary cases `p = 3, 5, 313`, 100%
+symbolic `IMP-04`)]**: symbolically verifies `descartesSpoof` (`198585576189 % 36 = 9`,
+`¬ Nat.Prime 22021`, `91 ∣ 22021 + 1`, `22021 % 3 = 1`, `22021 % 7 = 6 ≠ 1`), the optimality of
+`5 ≤ p` and `13 ≤ p` when `3 ∣ k` (`p = 3` with `σ 1 (3 ^ 4) = 11 ^ 2`; `p = 5` with
+`31` prime and `gcd(3, 21) = 3`), as well as the boundary case `p = 313` (`313 ^ 2 + 313 + 1 = 3 * 181 ^ 2`,
+`sA = 3` with `ω(3) = 1`, `¬ (21 ≤ 3)`, `157` prime, and `39 ≤ 157 * (313 ^ 2 - 313 + 1)`). -/
 theorem descartesSpoof_and_p_eq_three_five_313_lock_b_filter :
     ((spoofValue descartesSpoof).natAbs = 198585576189 ∧
       ¬ Nat.Prime 22021 ∧ 91 ∣ 22021 + 1 ∧ 22021 % 3 = 1 ∧ 22021 % 7 = 6 ∧ 22021 % 7 ≠ 1 ∧

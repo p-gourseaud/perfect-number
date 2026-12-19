@@ -6,33 +6,33 @@ public import Strategy.Proofs.MultiComponentABC
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Théorème de Grün (1952), minorations de `ω(n)` (Sylvester–Norton) et renforcements via Brauer
+# Grün's Theorem (1952), Lower Bounds on `ω(n)` (Sylvester–Norton), and Brauer Strengthenings
 
-Démontre intégralement en Lean 4 (**100 % inconditionnel sur `ℕ`**, zéro `ℝ`, zéro `sorry`,
-zéro `axiom`) :
+Completely proves in Lean 4 (**100% unconditional over `ℕ`**, zero `ℝ`, zero `sorry`,
+zero `axiom`):
 
-## Bloc 1 — Théorème de Grün (1952) et borne cubique modulo `6` sur `n.minFac`
-- `grun_minFac_bound` : `3 * n.minFac < 2 * omega n + 6` ;
-- `minFac_lt_omega` : `n.minFac < omega n` ;
-- `grun_minFac_cubic_bound` : `7 * n.minFac < 3 * omega n + 21` et, si `n.minFac % 6 = 1`,
+## Block 1 — Grün's theorem (1952) and cubic bound modulo `6` on `n.minFac`
+- `grun_minFac_bound`: `3 * n.minFac < 2 * omega n + 6`;
+- `minFac_lt_omega`: `n.minFac < omega n`;
+- `grun_minFac_cubic_bound`: `7 * n.minFac < 3 * omega n + 21` and, if `n.minFac % 6 = 1`,
   `7 * n.minFac < 3 * omega n + 14`.
 
-## Bloc 2 — Bornes de Sylvester (`¬ (3 ∣ n) → 8 ≤ ω(n)`) et de Norton (`15 ≤ ω(n)`, `27 ≤ ω(n)`)
-- `eight_le_omega_of_not_three_dvd` : `¬ (3 ∣ n) → 8 ≤ omega n` ;
-- `fifteen_le_omega_of_not_three_five_dvd` : `¬ (3 ∣ n) → ¬ (5 ∣ n) → 15 ≤ omega n` ;
-- `twentyseven_le_omega_of_not_three_five_seven_dvd` :
+## Block 2 — Sylvester's bound (`¬ (3 ∣ n) → 8 ≤ ω(n)`) and Norton's bounds (`15 ≤ ω(n)`, `27 ≤ ω(n)`)
+- `eight_le_omega_of_not_three_dvd`: `¬ (3 ∣ n) → 8 ≤ omega n`;
+- `fifteen_le_omega_of_not_three_five_dvd`: `¬ (3 ∣ n) → ¬ (5 ∣ n) → 15 ≤ omega n`;
+- `twentyseven_le_omega_of_not_three_five_seven_dvd`:
   `¬ (3 ∣ n) → ¬ (5 ∣ n) → ¬ (7 ∣ n) → 27 ≤ omega n`.
 
-## Bloc 3 — Radical via Brauer (1943), `m ≥ 19305`, `d ≥ 22291` (`α = 1`) et `n ≥ 48885890625`
-- `seven_mul_radical_m_le` : `7 * radical P.m ≤ P.m`, `49 * (radical n) ^ 2 ≤ P.p ^ 2 * P.m ^ 2`,
-  `49 * P.p ^ (P.α - 1) * (radical n) ^ 2 ≤ P.p * n` ;
-- `nine_mul_radical_m_le_of_not_seven_dvd` : `¬ (7 ∣ n) → 9 * radical P.m ≤ P.m` ;
-- `twentyfive_mul_radical_m_le_of_not_three_dvd` : `¬ (3 ∣ n) → 25 * radical P.m ≤ P.m` ;
-- `m_ge_19305` : `19305 ≤ P.m` ;
-- `alpha_one_index_ge_22291` : `P.α = 1 → 22291 ≤ P.index ∧ 22291 * P.p < 2 * P.m ^ 2` ;
-- `no_odd_perfect_below_48885890625` et `instance : GoalNoOddPerfectBelow 48885890625`.
+## Block 3 — Radical via Brauer (1943), `m ≥ 19305`, `d ≥ 22291` (`α = 1`), and `n ≥ 48885890625`
+- `seven_mul_radical_m_le`: `7 * radical P.m ≤ P.m`, `49 * (radical n) ^ 2 ≤ P.p ^ 2 * P.m ^ 2`,
+  `49 * P.p ^ (P.α - 1) * (radical n) ^ 2 ≤ P.p * n`;
+- `nine_mul_radical_m_le_of_not_seven_dvd`: `¬ (7 ∣ n) → 9 * radical P.m ≤ P.m`;
+- `twentyfive_mul_radical_m_le_of_not_three_dvd`: `¬ (3 ∣ n) → 25 * radical P.m ≤ P.m`;
+- `m_ge_19305`: `19305 ≤ P.m`;
+- `alpha_one_index_ge_22291`: `P.α = 1 → 22291 ≤ P.index ∧ 22291 * P.p < 2 * P.m ^ 2`;
+- `no_odd_perfect_below_48885890625` and `instance : GoalNoOddPerfectBelow 48885890625`.
 
-## Bloc 4 — Filtre anti-*spoof* sur `descartesSpoof`
+## Block 4 — Anti-*spoof* filter on `descartesSpoof`
 - `descartesSpoof_grun_and_brauer_filter`.
 -/
 
@@ -43,7 +43,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_gm`) -/
+/-! ### Block 0 — Private helpers (`_gm`) -/
 
 private theorem odd_of_dvd_odd_gm {a b : ℕ} (hb : Odd b) (hab : a ∣ b) : Odd a := by
   rcases Nat.even_or_odd a with ha_ev | ha_od
@@ -223,7 +223,7 @@ private theorem abundancy_lower_seq_gm {n : ℕ} (hperf : Nat.Perfect n) (g : �
             (∏ j ∈ Finset.range (omega n), (L.getD j 1 - 1)) := by ring
   exact Nat.lt_of_mul_lt_mul_right hmul
 
-/-! ### Bloc 1 — Théorème de Grün (1952) et borne cubique modulo `6` -/
+/-! ### Block 1 — Grün's theorem (1952) and cubic bound modulo `6` -/
 
 private theorem grun_step2_telescoping_gm {a k : ℕ} (ha : 1 ≤ a)
     (h : 2 * (∏ j ∈ Finset.range k, (a + 2 * j + 1)) <
@@ -268,8 +268,8 @@ private theorem grun_step2_telescoping_gm {a k : ℕ} (ha : 1 ≤ a)
   have h4a_lt : 4 * a < a + 2 * k := Nat.lt_of_mul_lt_mul_right h4aQ
   omega
 
-/-- **[Bloc 1 — Théorème 1 (Théorème de Grün, 1952)]** :
-Pour tout nombre parfait impair `n`, `3 * n.minFac < 2 * omega n + 6`. -/
+/-- **[Block 1 — Theorem 1 (Grün's theorem, 1952)]**:
+For every odd perfect number `n`, `3 * n.minFac < 2 * omega n + 6`. -/
 theorem grun_minFac_bound (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
     3 * n.minFac < 2 * omega n + 6 := by
   obtain ⟨hL_len, hL_len1, hL_lt, hL_info, hL_first⟩ := sorted_primeFactors_spec_gm hodd hperf
@@ -307,9 +307,9 @@ theorem grun_minFac_bound (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
   have hgrun : 3 * a < 2 * omega n := grun_step2_telescoping_gm ha1 hab'
   omega
 
-/-- **[Bloc 1 — Théorème 2 (Corollaire classique de Grün, 1952)]** :
-Pour tout nombre parfait impair `n`, le plus petit facteur premier est strictement inférieur au
-nombre de facteurs premiers distincts : `n.minFac < omega n`. -/
+/-- **[Block 1 — Theorem 2 (Classical corollary of Grün, 1952)]**:
+For every odd perfect number `n`, the smallest prime factor is strictly less than the
+number of distinct prime factors: `n.minFac < omega n`. -/
 theorem minFac_lt_omega (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
     n.minFac < omega n := by
   obtain ⟨_, hL_len1, _, hL_info, hL_first⟩ := sorted_primeFactors_spec_gm hodd hperf
@@ -385,9 +385,9 @@ private theorem prime_ge_five_mod_six_step_gm {q : ℕ} (hq : q.Prime) (hq5 : 5 
     omega
   omega
 
-/-- **[Bloc 1 — Théorème 3 (Renforcement cubique modulo `6` du théorème de Grün)]** :
-Pour tout nombre parfait impair `n`, on a `7 * n.minFac < 3 * omega n + 21`, et si
-`n.minFac % 6 = 1`, alors `7 * n.minFac < 3 * omega n + 14`. -/
+/-- **[Block 1 — Theorem 3 (Cubic strengthening modulo `6` of Grün's theorem)]**:
+For every odd perfect number `n`, we have `7 * n.minFac < 3 * omega n + 21`, and if
+`n.minFac % 6 = 1`, then `7 * n.minFac < 3 * omega n + 14`. -/
 theorem grun_minFac_cubic_bound (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
     7 * n.minFac < 3 * omega n + 21 ∧
     (n.minFac % 6 = 1 → 7 * n.minFac < 3 * omega n + 14) := by
@@ -464,7 +464,7 @@ theorem grun_minFac_cubic_bound (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     have h7c := hstep_from_c (n.minFac - 2) (by omega) (fun _ ↦ by omega) (fun h5 ↦ by omega)
     omega
 
-/-! ### Bloc 2 — Bornes de Sylvester (`¬ (3 ∣ n) → 8 ≤ ω(n)`) et de Norton (`15 ≤ ω(n)`, `27 ≤ ω(n)`) -/
+/-! ### Block 2 — Sylvester's bound (`¬ (3 ∣ n) → 8 ≤ ω(n)`) and Norton's bounds (`15 ≤ ω(n)`, `27 ≤ ω(n)`) -/
 
 private theorem prod_sub_one_le_prod_gm : ∀ (l : List ℕ), (l.map (· - 1)).prod ≤ l.prod
   | [] => by simp only [List.map_nil, List.prod_nil, le_refl]
@@ -690,8 +690,8 @@ private theorem odd_prime_dvd_pow_two_mul_prime_pow_gm {d q a b : ℕ}
   · exact absurd h2 (not_odd_prime_dvd_pow_two_gm hd hd_odd)
   · exact (Nat.prime_dvd_prime_iff_eq hd hq).mp (hd.dvd_of_dvd_pow hqb)
 
-/-- **[Bloc 2 — Théorème 4 (Renforcement de Sylvester, 1888)]** :
-Tout nombre parfait impair non divisible par `3` possède au moins `8` facteurs premiers distincts. -/
+/-- **[Block 2 — Theorem 4 (Strengthening of Sylvester, 1888)]**:
+Every odd perfect number not divisible by `3` has at least `8` distinct prime factors. -/
 theorem eight_le_omega_of_not_three_dvd (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (h3 : ¬ (3 ∣ n)) : 8 ≤ omega n := by
   have hω7_ge : 7 ≤ omega n := seven_le_omega_of_not_three_dvd n hodd hperf h3
@@ -854,9 +854,9 @@ private theorem list_abundancy_of_chunk_bound_gm {B : List ℕ} {N D : ℕ}
       _ = (2 * (B.map (· - 1)).prod) * D := by ring
   exact Nat.le_of_mul_le_mul_right hmul hD_pos
 
-/-- **[Bloc 2 — Théorème 5 (Borne de Norton, 1961 — `3, 5 ∤ n`)]** :
-Tout nombre parfait impair non divisible par `3` ni par `5` possède au moins `15` facteurs
-premiers distincts. -/
+/-- **[Block 2 — Theorem 5 (Norton's bound, 1961 — `3, 5 ∤ n`)]**:
+Every odd perfect number divisible by neither `3` nor `5` has at least `15` distinct
+prime factors. -/
 theorem fifteen_le_omega_of_not_three_five_dvd (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (h3 : ¬ (3 ∣ n)) (h5 : ¬ (5 ∣ n)) : 15 ≤ omega n := by
   by_contra hlt
@@ -896,9 +896,9 @@ theorem fifteen_le_omega_of_not_three_five_dvd (n : ℕ) (hodd : Odd n) (hperf :
       (list_abundancy_chunk_mul_gm hC₁ hC₂) (by norm_num)
   exact abundancy_list_contradiction_gm hperf B hlen hdom hB2 hB_rat
 
-/-- **[Bloc 2 — Théorème 6 (Borne de Norton, 1961 — `3, 5, 7 ∤ n`)]** :
-Tout nombre parfait impair non divisible par `3`, `5`, ni `7` possède au moins `27` facteurs
-premiers distincts. -/
+/-- **[Block 2 — Theorem 6 (Norton's bound, 1961 — `3, 5, 7 ∤ n`)]**:
+Every odd perfect number not divisible by `3`, `5`, or `7` has at least `27` distinct
+prime factors. -/
 theorem twentyseven_le_omega_of_not_three_five_seven_dvd (n : ℕ) (hodd : Odd n)
     (hperf : Nat.Perfect n) (h3 : ¬ (3 ∣ n)) (h5 : ¬ (5 ∣ n)) (h7 : ¬ (7 ∣ n)) :
     27 ≤ omega n := by
@@ -953,7 +953,7 @@ theorem twentyseven_le_omega_of_not_three_five_seven_dvd (n : ℕ) (hodd : Odd n
       (list_abundancy_chunk_mul_gm h12 h34) (by norm_num)
   exact abundancy_list_contradiction_gm hperf B hlen hdom hB2 hB_rat
 
-/-! ### Bloc 3 — Radical via Brauer (1943), `m ≥ 19305`, `d ≥ 22291` (`α = 1`) et `n ≥ 48885890625` -/
+/-! ### Block 3 — Radical via Brauer (1943), `m ≥ 19305`, `d ≥ 22291` (`α = 1`), and `n ≥ 48885890625` -/
 
 private theorem radical_factorization_eq_gm (m q : ℕ) :
     (radical m).factorization q = if q ∈ m.primeFactors then 1 else 0 := by
@@ -1054,10 +1054,10 @@ private theorem composite_odd_min_prod_gm {k : ℕ} (hk_odd : Odd k) (hk_ne1 : k
     r₁ * r₂ ≤ r₁ * q := Nat.mul_le_mul_left r₁ hr₂_le_q
     _ = k := hmul
 
-/-- **[Bloc 3 — Théorème 7 (Renforcement du radical via Brauer, 1943)]** :
-Pour tout nombre parfait impair `n` et toute paramétrisation `P : OddPerfectParams n` :
-- `7 * radical P.m ≤ P.m` ;
-- `49 * (radical n) ^ 2 ≤ P.p ^ 2 * P.m ^ 2` ;
+/-- **[Block 3 — Theorem 7 (Radical strengthening via Brauer, 1943)]**:
+For every odd perfect number `n` and every parametrization `P : OddPerfectParams n`:
+- `7 * radical P.m ≤ P.m`;
+- `49 * (radical n) ^ 2 ≤ P.p ^ 2 * P.m ^ 2`;
 - `49 * P.p ^ (P.α - 1) * (radical n) ^ 2 ≤ P.p * n`. -/
 theorem seven_mul_radical_m_le (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) :
@@ -1108,8 +1108,8 @@ theorem seven_mul_radical_m_le (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
       _ = P.p * n := congrArg (P.p * ·) P.hn_eq.symm
   exact ⟨h7rad, h49sq, h49n⟩
 
-/-- **[Bloc 3 — Théorème 8 (Radical sous `7 ∤ n`)]** :
-Si `7 ∤ n`, alors `9 * radical P.m ≤ P.m`. -/
+/-- **[Block 3 — Theorem 8 (Radical under `7 ∤ n`)]**:
+If `7 ∤ n`, then `9 * radical P.m ≤ P.m`. -/
 theorem nine_mul_radical_m_le_of_not_seven_dvd (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (h7 : ¬ (7 ∣ n)) : 9 * radical P.m ≤ P.m := by
   obtain ⟨hm_eq, _, hk_odd, hk_dvd_n, _, _, _⟩ := div_radical_m_spec_gm hodd hperf P
@@ -1127,8 +1127,8 @@ theorem nine_mul_radical_m_le_of_not_seven_dvd (n : ℕ) (hodd : Odd n) (hperf :
     9 * radical P.m ≤ k * radical P.m := Nat.mul_le_mul_right _ hk_ge9
     _ = P.m := hm_eq
 
-/-- **[Bloc 3 — Théorème 9 (Radical sous `3 ∤ n` via Brauer)]** :
-Si `3 ∤ n`, alors `25 * radical P.m ≤ P.m`. -/
+/-- **[Block 3 — Theorem 9 (Radical under `3 ∤ n` via Brauer)]**:
+If `3 ∤ n`, then `25 * radical P.m ≤ P.m`. -/
 theorem twentyfive_mul_radical_m_le_of_not_three_dvd (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (h3 : ¬ (3 ∣ n)) : 25 * radical P.m ≤ P.m := by
   obtain ⟨hm_eq, _, hk_odd, hk_dvd_n, _, hk_ne1, hk_prime_spec⟩ := div_radical_m_spec_gm hodd hperf P
@@ -1294,8 +1294,8 @@ private theorem radical_m_ge_branches_gm {n : ℕ} (hodd : Odd n) (hperf : Nat.P
       Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul ha5 hb7) hc11) hd13
     exact ⟨h3, hp5_ge, le_trans hprod habcd_le_rad⟩
 
-/-- **[Bloc 3 — Théorème 10 (Minoration inconditionnelle `19305 ≤ P.m`)]** :
-Pour tout nombre parfait impair `n` et toute paramétrisation `P : OddPerfectParams n`,
+/-- **[Block 3 — Theorem 10 (Unconditional lower bound `19305 ≤ P.m`)]**:
+For every odd perfect number `n` and every parametrization `P : OddPerfectParams n`,
 `19305 ≤ P.m`. -/
 theorem m_ge_19305 (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) : 19305 ≤ P.m := by
@@ -1332,8 +1332,8 @@ private theorem prime_pow_lt_sigma_gm {q : ℕ} (hq : q.Prime) {e : ℕ} (he : 1
     Finset.sum_pos (fun i _ ↦ pow_pos hq.pos i) ⟨0, Finset.mem_range.mpr he⟩
   omega
 
-/-- **[Bloc 3 — Théorème 11 (Minoration forte de l'indice pour `α = 1`)]** :
-Pour tout nombre parfait impair avec `P.α = 1`, on a inconditionnellement `22291 ≤ P.index` et
+/-- **[Block 3 — Theorem 11 (Strong lower bound on the index for `α = 1`)]**:
+For every odd perfect number with `P.α = 1`, we unconditionally have `22291 ≤ P.index` and
 `22291 * P.p < 2 * P.m ^ 2`. -/
 theorem alpha_one_index_ge_22291 (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) :
@@ -1374,13 +1374,13 @@ theorem alpha_one_index_ge_22291 (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n
   exact ⟨hd_ge, hprod_lt⟩
 
 
-/-! ### Bloc 4 — Filtre anti-*spoof* sur `descartesSpoof` -/
+/-! ### Block 4 — Anti-*spoof* filter on `descartesSpoof` -/
 
-/-- **[Bloc 4 — Filtre anti-*spoof* sur le *spoof* de Descartes]** :
-Le *spoof* formel `3² · 7² · 11² · 13² · 22021¹ = 198585576189` satisfait les bornes d'abondance
-et de Grün (`minFac = 3 < ω = 5`, `48885890625 ≤ 198585576189`), mais échoue précisément aux
-obstacles structurels de Brauer (`m_formel = 3003 < 7 * 3003`, `3003 < 19305`, `d_formel = 819 < 22291`)
-et à la primalité de sa base d'Euler (`¬ Nat.Prime 22021`). -/
+/-- **[Block 4 — Anti-*spoof* filter on Descartes' *spoof*]**:
+The formal *spoof* `3² · 7² · 11² · 13² · 22021¹ = 198585576189` satisfies the abundancy
+and Grün bounds (`minFac = 3 < ω = 5`, `48885890625 ≤ 198585576189`), but fails specifically at
+Brauer's structural obstructions (`m_formal = 3003 < 7 * 3003`, `3003 < 19305`, `d_formal = 819 < 22291`)
+and the primality of its Euler base (`¬ Nat.Prime 22021`). -/
 theorem descartesSpoof_grun_and_brauer_filter :
     (3 * 3 < 2 * 5 + 6 ∧ 3 < 5 ∧ 7 * 3 < 3 * 5 + 21) ∧
     2 * (([3, 7, 11, 13, 22021] : List ℕ).map (· - 1)).prod <

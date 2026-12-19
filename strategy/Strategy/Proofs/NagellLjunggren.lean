@@ -6,32 +6,32 @@ import Mathlib.Data.Nat.Choose.Sum
 public import Strategy.Proofs.DrisAndIndex
 
 /-!
-# Fermeture Nagell–Ljunggren (`s = 1`, `α ≥ 5`) et borne de Dris (`3 * p ^ α < 2 * m ^ 2`)
+# Nagell–Ljunggren closure (`s = 1`, `α ≥ 5`) and Dris bound (`3 * p ^ α < 2 * m ^ 2`)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`) le théorème de Ljunggren (1943)
-pour la branche impaire `p ≥ 5` :
+Proves completely in Lean 4 (zero `sorry`, zero `axiom`) Ljunggren's theorem (1943)
+for the odd branch `p ≥ 5`:
 
-1. `no_sq_sigma_prime_pow_even_of_prime_ge_five` : pour tout premier `p ≥ 5` et tout entier
-   impair `k ≥ 3`, l'équation `σ 1 (p ^ (k - 1)) = x ^ 2` n'a aucune solution entière ;
+1. `no_sq_sigma_prime_pow_even_of_prime_ge_five`: for every prime `p ≥ 5` and every odd integer
+   `k ≥ 3`, the equation `σ 1 (p ^ (k - 1)) = x ^ 2` has no integer solution;
 2. `no_odd_perfect_alpha_ge_five_squarefree_one` (`GoalNoOddPerfectAlphaGeFiveSquarefreeOneStmt`)
-   et décharge par `instance : GoalNoOddPerfectAlphaGeFiveSquarefreeOne` ;
-3. `dris_two_thirds_bound` (`GoalDrisTwoThirdsBoundStmt`) via le pont exact
-   `dris_two_thirds_of_no_sf_one`, et décharge par `instance : GoalDrisTwoThirdsBound`.
+   and discharge via `instance : GoalNoOddPerfectAlphaGeFiveSquarefreeOne`;
+3. `dris_two_thirds_bound` (`GoalDrisTwoThirdsBoundStmt`) via the exact bridge
+   `dris_two_thirds_of_no_sf_one`, and discharge via `instance : GoalDrisTwoThirdsBound`.
 
-## Méthode de preuve
+## Proof method
 
-L'équation `σ 1 (p ^ (k - 1)) = x ^ 2` (`k = 2 * r + 1`, `1 ≤ r`) s'écrit comme l'équation de
-Pell généralisée `1 + (p - 1) * x ^ 2 = p * (p ^ r) ^ 2`.
-- **Bloc A** : par descente de Vieta sur `ℤ`, toute solution entière positive de
-  `1 + (p - 1) * X ^ 2 = p * Z ^ 2` appartient à l'orbite `pellPair p n` engendrée à partir
-  de `(1, 1)` par l'unité fondamentale `(2 * p - 1) + 2 * √(p * (p - 1))`.
-- **Bloc B** : la représentation binomiale dans `ℝ`
-  `pellZ p n * √p ± pellX p n * √(p - 1) = (√p ± √(p - 1)) ^ (2 * n + 1)` donne une formule
-  close sur `ℕ` et la propriété de divisibilité forte
+The equation `σ 1 (p ^ (k - 1)) = x ^ 2` (`k = 2 * r + 1`, `1 ≤ r`) rewrites as the generalized
+Pell equation `1 + (p - 1) * x ^ 2 = p * (p ^ r) ^ 2`.
+- **Block A**: by Vieta descent over `ℤ`, every positive integer solution of
+  `1 + (p - 1) * X ^ 2 = p * Z ^ 2` belongs to the orbit `pellPair p n` generated from
+  `(1, 1)` by the fundamental unit `(2 * p - 1) + 2 * √(p * (p - 1))`.
+- **Block B**: the binomial representation in `ℝ`
+  `pellZ p n * √p ± pellX p n * √(p - 1) = (√p ± √(p - 1)) ^ (2 * n + 1)` yields a closed-form
+  formula over `ℕ` and the strong divisibility property
   `2 * a + 1 ∣ 2 * n + 1 → pellZ p a ∣ pellZ p n`.
-- **Bloc C** : comme `p ∣ p ^ r = pellZ p n`, on obtient `p ∣ 2 * n + 1`, donc
-  `pellZ p ((p - 1) / 2) ∣ p ^ r`. Or `p < pellZ p ((p - 1) / 2)` tandis que, grâce à
-  `p ∣ p.choose 3` (valide pour `5 ≤ p`), `p ^ 2 ∤ pellZ p ((p - 1) / 2)` : contradiction.
+- **Block C**: since `p ∣ p ^ r = pellZ p n`, we obtain `p ∣ 2 * n + 1`, hence
+  `pellZ p ((p - 1) / 2) ∣ p ^ r`. However `p < pellZ p ((p - 1) / 2)` while, thanks to
+  `p ∣ p.choose 3` (valid for `5 ≤ p`), `p ^ 2 ∤ pellZ p ((p - 1) / 2)`: contradiction.
 -/
 
 public section
@@ -41,7 +41,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc A — Suite de Pell et descente de Vieta (`ℕ` / `ℤ`) -/
+/-! ### Block A — Pell sequence and Vieta descent (`ℕ` / `ℤ`) -/
 
 private def pellPair (p : ℕ) : ℕ → ℕ × ℕ
   | 0 => (1, 1)
@@ -221,7 +221,7 @@ private theorem exists_pellPair_of_eq {p : ℕ} (hp2 : 2 ≤ p) :
             exact hx_inv
           exact Int.ofNat.inj hcast
 
-/-! ### Bloc B — Identité binomiale impaire et représentation dans `ℝ` -/
+/-! ### Block B — Odd binomial identity and representation in `ℝ` -/
 
 private theorem sum_range_two_mul {M : Type*} [AddCommMonoid M] (f : ℕ → M) (m : ℕ) :
     ∑ j ∈ Finset.range (2 * m), f j = ∑ i ∈ Finset.range m, (f (2 * i) + f (2 * i + 1)) := by
@@ -395,7 +395,7 @@ private theorem pellZ_dvd_of_odd_dvd {p a n : ℕ} (hp2 : 2 ≤ p)
     (dvd_mul_of_dvd_left
       (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hpow _) _) _) _
 
-/-! ### Bloc C — Obstruction `p`-adique sur `p.choose 3` et fermeture -/
+/-! ### Block C — `p`-adic obstruction on `p.choose 3` and closure -/
 
 private theorem coprime_prime_pred {p : ℕ} (hp : p.Prime) : Nat.Coprime p (p - 1) := by
   refine Nat.coprime_of_dvd fun q hq hqp hqp1 ↦ ?_
@@ -465,9 +465,9 @@ private theorem prime_lt_pellZ_half {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
   have hmul : p < p * (p - 1) ^ a := lt_mul_of_one_lt_right hp.pos hpow_gt
   omega
 
-/-- **[Théorème de Ljunggren (1943), branche impaire `p ≥ 5`]** :
-Pour tout nombre premier `p ≥ 5` et tout entier impair `k ≥ 3`, l'équation de Nagell–Ljunggren
-`σ 1 (p ^ (k - 1)) = x ^ 2` (soit `(p ^ k - 1) / (p - 1) = x ^ 2`) n'a aucune solution entière. -/
+/-- **[Ljunggren's theorem (1943), odd branch `p ≥ 5`]**:
+For every prime `p ≥ 5` and every odd integer `k ≥ 3`, the Nagell–Ljunggren equation
+`σ 1 (p ^ (k - 1)) = x ^ 2` (i.e., `(p ^ k - 1) / (p - 1) = x ^ 2`) has no integer solution. -/
 theorem no_sq_sigma_prime_pow_even_of_prime_ge_five {p k x : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (hk_odd : Odd k) (hk3 : 3 ≤ k)
     (hx : σ 1 (p ^ (k - 1)) = x ^ 2) : False := by
@@ -509,9 +509,9 @@ theorem no_sq_sigma_prime_pow_even_of_prime_ge_five {p k x : ℕ}
     exact pow_dvd_pow p ht2
   exact not_prime_sq_dvd_pellZ_half hp hp5 hp2_dvd
 
-/-- **[Théorème de Ljunggren (1943), branche `q = 3`]** :
-Les seules solutions entières de `σ 1 (3 ^ (2 * e)) = y ^ 2` sont `(e, y) = (0, 1)` (`1 = 1 ^ 2`)
-et `(e, y) = (2, 11)` (`σ 1 (3 ^ 4) = 121 = 11 ^ 2`). -/
+/-- **[Ljunggren's theorem (1943), branch `q = 3`]**:
+The only integer solutions of `σ 1 (3 ^ (2 * e)) = y ^ 2` are `(e, y) = (0, 1)` (`1 = 1 ^ 2`)
+and `(e, y) = (2, 11)` (`σ 1 (3 ^ 4) = 121 = 11 ^ 2`). -/
 theorem sq_sigma_three_pow_even_iff {e y : ℕ} :
     σ 1 (3 ^ (2 * e)) = y ^ 2 ↔ (e = 0 ∧ y = 1) ∨ (e = 2 ∧ y = 11) := by
   constructor
@@ -612,8 +612,8 @@ theorem sq_sigma_three_pow_even_iff {e y : ℕ} :
     · rw [sigma_one_prime_pow Nat.prime_three]
       decide
 
-/-- **[Axe 1 — Fermeture inconditionnelle du régime `s = 1`, `α ≥ 5`]** :
-Aucun nombre parfait impair ne vérifie simultanément `5 ≤ P.α` et `P.s = 1`. -/
+/-- **[Track 1 — Unconditional closure of the regime `s = 1`, `α ≥ 5`]**:
+No odd perfect number simultaneously satisfies `5 ≤ P.α` and `P.s = 1`. -/
 theorem no_odd_perfect_alpha_ge_five_squarefree_one :
     GoalNoOddPerfectAlphaGeFiveSquarefreeOneStmt := by
   intro n P hα5 hs1
@@ -628,8 +628,8 @@ theorem no_odd_perfect_alpha_ge_five_squarefree_one :
 instance : GoalNoOddPerfectAlphaGeFiveSquarefreeOne :=
   ⟨no_odd_perfect_alpha_ge_five_squarefree_one⟩
 
-/-- **[Axe 2 — Borne complète de Dris (`3 * p ^ α < 2 * m ^ 2`), inconditionnelle]** :
-Décharge `GoalDrisTwoThirdsBoundStmt` par le pont exact `dris_two_thirds_of_no_sf_one`. -/
+/-- **[Track 2 — Complete Dris bound (`3 * p ^ α < 2 * m ^ 2`), unconditional]**:
+Discharges `GoalDrisTwoThirdsBoundStmt` via the exact bridge `dris_two_thirds_of_no_sf_one`. -/
 theorem dris_two_thirds_bound : GoalDrisTwoThirdsBoundStmt :=
   dris_two_thirds_of_no_sf_one no_odd_perfect_alpha_ge_five_squarefree_one
 

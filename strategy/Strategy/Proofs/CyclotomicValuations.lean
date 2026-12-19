@@ -5,31 +5,31 @@ public import Strategy.Proofs.CanonicalForm
 public import Strategy.Proofs.PadicLogarithms
 
 /-!
-# Valuations $\ell$-adiques cyclotomiques & pont `Padic.log` pour le Verrou B
+# Cyclotomic $\ell$-adic Valuations & `Padic.log` Bridge for Lock B
 
-Combine deux techniques issues de l'analyse des dépôts de référence :
-1. Le motif de valuation de sommes géométriques de `GaussValuation.lean`
-   (`external/riemann-hypothesis`, commit `406bf42fd1aa`, Apache-2.0) réécrit en pur Mathlib `v4.37.0` ;
-2. L'isométrie locale du logarithme $p$-adique `Padic.norm_log` portée dans
+Combines two techniques from the analysis of the reference repositories:
+1. The geometric-sum valuation pattern from `GaussValuation.lean`
+   (`external/riemann-hypothesis`, commit `406bf42fd1aa`, Apache-2.0) rewritten in pure Mathlib `v4.37.0`;
+2. The local isometry of the $p$-adic logarithm `Padic.norm_log` ported into
    `Strategy.Proofs.PadicLogarithms` (`openai/math`, commit `d8a83e95f278`, Apache-2.0).
 
-## Résultats principaux (zéro `sorry`, zéro `axiom`, zéro `native_decide`, zéro `instance`)
+## Main results (zero `sorry`, zero `axiom`, zero `native_decide`, zero `instance`)
 
-- **Bloc 1 (Sommes géométriques `ℕ`)** : `geom_sum_range_mul_nat`,
+- **Block 1 (`ℕ` geometric sums)**: `geom_sum_range_mul_nat`,
   `pow_dvd_geom_sum_prime_pow_of_dvd_sub_one`, `sigma_one_prime_pow_dvd_of_prime_pow_dvd`.
-- **Bloc 2 (Pont `Padic.log` ↔ LTE exact pour tout premier impair `ℓ ≥ 3`)** :
-  - `padicNorm_log_pow_eq_sub_one` : pour `ℓ` premier impair et `ℓ ∣ a - 1`,
-    `‖(a : ℚ_[ℓ]) ^ k - 1‖ = ‖(k : ℚ_[ℓ])‖ * ‖(a : ℚ_[ℓ]) - 1‖` via `Padic.norm_log` et `Padic.log_pow` ;
-  - `lte_multiplicity_pow_sub_one_via_padic_log` :
-    `multiplicity ℓ (a ^ k - 1) = multiplicity ℓ (a - 1) + multiplicity ℓ k` ;
-  - `lte_multiplicity_sigma_prime_pow_via_padic_log` : pour `p` premier et `ℓ ∣ p - 1` (`2 < ℓ`),
+- **Block 2 (`Padic.log` ↔ exact LTE bridge for every odd prime `ℓ ≥ 3`)**:
+  - `padicNorm_log_pow_eq_sub_one`: for an odd prime `ℓ` and `ℓ ∣ a - 1`,
+    `‖(a : ℚ_[ℓ]) ^ k - 1‖ = ‖(k : ℚ_[ℓ])‖ * ‖(a : ℚ_[ℓ]) - 1‖` via `Padic.norm_log` and `Padic.log_pow`;
+  - `lte_multiplicity_pow_sub_one_via_padic_log`:
+    `multiplicity ℓ (a ^ k - 1) = multiplicity ℓ (a - 1) + multiplicity ℓ k`;
+  - `lte_multiplicity_sigma_prime_pow_via_padic_log`: for a prime `p` and `ℓ ∣ p - 1` (`2 < ℓ`),
     `multiplicity ℓ (σ 1 (p ^ α)) = multiplicity ℓ (α + 1)`.
-- **Bloc 3 (Application au Verrou B)** :
-  - `lock_b_padic_log_sigma_identity` & `lock_b_odd_prime_dvd_s_iff_odd_val` :
-    pour tout premier impair `ℓ ∣ P.p - 1`,
-    `multiplicity ℓ (P.α + 1) = multiplicity ℓ P.s + 2 * multiplicity ℓ P.v` et
-    **`ℓ ∣ P.s ↔ Odd (multiplicity ℓ (P.α + 1))`** ;
-  - `lock_b_alpha_five_three_dvd_s_of_mod_three` : à `P.α = 5`, si `3 ∣ P.p - 1` alors
+- **Block 3 (Application to Lock B)**:
+  - `lock_b_padic_log_sigma_identity` & `lock_b_odd_prime_dvd_s_iff_odd_val`:
+    for every odd prime `ℓ ∣ P.p - 1`,
+    `multiplicity ℓ (P.α + 1) = multiplicity ℓ P.s + 2 * multiplicity ℓ P.v` and
+    **`ℓ ∣ P.s ↔ Odd (multiplicity ℓ (P.α + 1))`**;
+  - `lock_b_alpha_five_three_dvd_s_of_mod_three`: at `P.α = 5`, if `3 ∣ P.p - 1` then
     `3 ∣ P.s ∧ ¬ 3 ∣ P.v`.
 -/
 
@@ -40,9 +40,9 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset PadicComplex
 open scoped sigma
 
-/-! ### Bloc 1 — Sommes géométriques et divisibilité $\ell$-adique -/
+/-! ### Block 1 — Geometric sums and $\ell$-adic divisibility -/
 
-/-- Factorisation multiplicative des sommes géométriques sur `ℕ` :
+/-- Multiplicative factorization of geometric sums over `ℕ`:
 `∑_{i < m * n} a ^ i = (∑_{i < m} a ^ i) * ∑_{j < n} (a ^ m) ^ j`. -/
 theorem geom_sum_range_mul_nat (a m n : ℕ) :
     ∑ i ∈ range (m * n), a ^ i = (∑ i ∈ range m, a ^ i) * ∑ j ∈ range n, (a ^ m) ^ j := by
@@ -58,7 +58,7 @@ theorem geom_sum_range_mul_nat (a m n : ℕ) :
             rw [pow_add, pow_mul, mul_comm]
       _ = (∑ x ∈ range m, a ^ x) * (a ^ m) ^ n := (Finset.sum_mul ..).symm
 
-/-- Si `ℓ ∣ a - 1` (`1 ≤ a`), alors `ℓ ∣ ∑_{i < ℓ} a ^ i`. -/
+/-- If `ℓ ∣ a - 1` (`1 ≤ a`), then `ℓ ∣ ∑_{i < ℓ} a ^ i`. -/
 theorem dvd_geom_sum_of_dvd_sub_one {ℓ a : ℕ} (ha : 1 ≤ a) (hmod : ℓ ∣ a - 1) :
     ℓ ∣ ∑ i ∈ range ℓ, a ^ i := by
   have h1 : ∀ i : ℕ, a ^ i ≡ 1 [MOD ℓ] := by
@@ -76,7 +76,7 @@ theorem dvd_geom_sum_of_dvd_sub_one {ℓ a : ℕ} (ha : 1 ≤ a) (hmod : ℓ ∣
   rw [hconst] at hsum
   exact Nat.dvd_of_mod_eq_zero (by simpa [Nat.ModEq] using hsum)
 
-/-- Version `ℕ` de `GaussValuation.le_ellVal_geom_sum` : si `ℓ ∣ a - 1` (`1 ≤ a`), alors pour tout
+/-- `ℕ` version of `GaussValuation.le_ellVal_geom_sum`: if `ℓ ∣ a - 1` (`1 ≤ a`), then for all
 `k : ℕ`, `ℓ ^ k ∣ ∑_{i < ℓ ^ k} a ^ i`. -/
 theorem pow_dvd_geom_sum_prime_pow_of_dvd_sub_one {ℓ a : ℕ} (ha : 1 ≤ a) (hmod : ℓ ∣ a - 1)
     (k : ℕ) : ℓ ^ k ∣ ∑ i ∈ range (ℓ ^ k), a ^ i := by
@@ -92,7 +92,7 @@ theorem pow_dvd_geom_sum_prime_pow_of_dvd_sub_one {ℓ a : ℕ} (ha : 1 ≤ a) (
       exact (Nat.modEq_iff_dvd' hpow_ge1).mp hpow.symm
     exact mul_dvd_mul ih (dvd_geom_sum_of_dvd_sub_one hpow_ge1 hpow_mod)
 
-/-- Application directe à `σ 1 (p ^ α)` : si `ℓ ∣ p - 1` et `ℓ ^ k ∣ α + 1`, alors
+/-- Direct application to `σ 1 (p ^ α)`: if `ℓ ∣ p - 1` and `ℓ ^ k ∣ α + 1`, then
 `ℓ ^ k ∣ σ 1 (p ^ α)`. -/
 theorem sigma_one_prime_pow_dvd_of_prime_pow_dvd {p ℓ k α : ℕ} (hp : p.Prime)
     (hmod : ℓ ∣ p - 1) (hdvd : ℓ ^ k ∣ α + 1) :
@@ -101,10 +101,10 @@ theorem sigma_one_prime_pow_dvd_of_prime_pow_dvd {p ℓ k α : ℕ} (hp : p.Prim
   rw [sigma_one_prime_pow hp, hm, geom_sum_range_mul_nat]
   exact dvd_mul_of_dvd_left (pow_dvd_geom_sum_prime_pow_of_dvd_sub_one hp.one_le hmod k) _
 
-/-! ### Bloc 2 — Pont `Padic.log` ↔ LTE exact pour tout premier impair `ℓ ≥ 3` -/
+/-! ### Block 2 — `Padic.log` ↔ exact LTE bridge for every odd prime `ℓ ≥ 3` -/
 
-/-- Pour tout premier impair `ℓ ≥ 3`, tout entier `a > 1` tel que `ℓ ∣ a - 1`, et tout `k > 0`,
-le logarithme `ℓ`-adique `Padic.log` fournit l'isométrie exacte :
+/-- For every odd prime `ℓ ≥ 3`, every integer `a > 1` such that `ℓ ∣ a - 1`, and every `k > 0`,
+the `ℓ`-adic logarithm `Padic.log` yields the exact isometry:
 `‖(a : ℚ_[ℓ]) ^ k - 1‖ = ‖Padic.log ((a : ℚ_[ℓ]) ^ k)‖ = ‖(k : ℚ_[ℓ])‖ * ‖(a : ℚ_[ℓ]) - 1‖`. -/
 theorem padicNorm_log_pow_eq_sub_one {ℓ a k : ℕ} [hℓ : Fact ℓ.Prime]
     (hℓ2 : 2 < ℓ) (ha : 1 < a) (hmod : ℓ ∣ a - 1) :
@@ -135,8 +135,8 @@ theorem padicNorm_log_pow_eq_sub_one {ℓ a k : ℕ} [hℓ : Fact ℓ.Prime]
   refine ⟨hnorm_log_ak.symm, ?_⟩
   rw [Padic.log_pow, norm_mul, hnorm_log_a]
 
-/-- **Théorème LTE exact via `Padic.log`** : pour tout premier impair `ℓ ≥ 3`, tout entier `a > 1`
-tel que `ℓ ∣ a - 1` et tout `k > 0`,
+/-- **Exact LTE theorem via `Padic.log`**: for every odd prime `ℓ ≥ 3`, every integer `a > 1`
+such that `ℓ ∣ a - 1`, and every `k > 0`,
 `multiplicity ℓ (a ^ k - 1) = multiplicity ℓ (a - 1) + multiplicity ℓ k`. -/
 theorem lte_multiplicity_pow_sub_one_via_padic_log {ℓ a k : ℕ} (hℓ : ℓ.Prime)
     (hℓ2 : 2 < ℓ) (ha : 1 < a) (hmod : ℓ ∣ a - 1) (hk : 0 < k) :
@@ -163,8 +163,8 @@ theorem lte_multiplicity_pow_sub_one_via_padic_log {ℓ a k : ℕ} (hℓ : ℓ.P
   have hfinal := (pow_right_strictMono₀ hℓ_gt1).injective hpow_eq
   omega
 
-/-- **LTE exact sur `σ 1 (p ^ α)` via `Padic.log`** : pour tout premier `p`, tout premier impair
-`ℓ ≥ 3` divisant `p - 1` et tout `α : ℕ`,
+/-- **Exact LTE on `σ 1 (p ^ α)` via `Padic.log`**: for every prime `p`, every odd prime
+`ℓ ≥ 3` dividing `p - 1`, and every `α : ℕ`,
 `multiplicity ℓ (σ 1 (p ^ α)) = multiplicity ℓ (α + 1)`. -/
 theorem lte_multiplicity_sigma_prime_pow_via_padic_log {p ℓ α : ℕ} (hp : p.Prime)
     (hℓ : ℓ.Prime) (hℓ2 : 2 < ℓ) (hmod : ℓ ∣ p - 1) :
@@ -184,12 +184,12 @@ theorem lte_multiplicity_sigma_prime_pow_via_padic_log {p ℓ α : ℕ} (hp : p.
   rw [← hprod, hmul] at hlte
   omega
 
-/-! ### Bloc 3 — Application directe au Verrou B (`OddPerfectParams n`) -/
+/-! ### Block 3 — Direct application to Lock B (`OddPerfectParams n`) -/
 
-/-- **Identité `Padic.log` & valuation exacte sur le Verrou B** :
-pour tout nombre parfait impair `P : OddPerfectParams n` et tout premier impair `ℓ ∣ P.p - 1` :
-1. `‖Padic.log ((P.p : ℚ_[ℓ]) ^ (P.α + 1))‖ = ‖((P.α + 1 : ℕ) : ℚ_[ℓ])‖ * ‖(P.p : ℚ_[ℓ]) - 1‖` ;
-2. `multiplicity ℓ (σ 1 (P.p ^ P.α)) = multiplicity ℓ (P.α + 1)` ;
+/-- **`Padic.log` identity & exact valuation on Lock B**:
+for every odd perfect number `P : OddPerfectParams n` and every odd prime `ℓ ∣ P.p - 1`:
+1. `‖Padic.log ((P.p : ℚ_[ℓ]) ^ (P.α + 1))‖ = ‖((P.α + 1 : ℕ) : ℚ_[ℓ])‖ * ‖(P.p : ℚ_[ℓ]) - 1‖`;
+2. `multiplicity ℓ (σ 1 (P.p ^ P.α)) = multiplicity ℓ (P.α + 1)`;
 3. `multiplicity ℓ (P.α + 1) = multiplicity ℓ P.s + 2 * multiplicity ℓ P.v`. -/
 theorem lock_b_padic_log_sigma_identity {n ℓ : ℕ} (P : OddPerfectParams n)
     [hℓ : Fact ℓ.Prime] (hℓ2 : 2 < ℓ) (hmod : ℓ ∣ P.p - 1) :
@@ -218,10 +218,10 @@ theorem lock_b_padic_log_sigma_identity {n ℓ : ℕ} (P : OddPerfectParams n)
   rw [P.hsigma_p, hmul_sv, hval2, zero_add] at hlte
   exact ⟨hpadic, by rw [P.hsigma_p, hmul_sv, hval2, zero_add]; exact hlte, hlte.symm⟩
 
-/-- **Critère exact de divisibilité dans `P.s` sur le Verrou B** :
-pour tout premier impair `ℓ ∣ P.p - 1`, `ℓ` divise la partie sans facteur carré `P.s` si et
-seulement si `multiplicity ℓ (P.α + 1)` est impair. En particulier, si `ℓ ∤ P.α + 1`, alors
-`¬ ℓ ∣ P.s` et `¬ ℓ ∣ P.v`. -/
+/-- **Exact divisibility criterion in `P.s` on Lock B**:
+for every odd prime `ℓ ∣ P.p - 1`, `ℓ` divides the squarefree part `P.s` if and
+only if `multiplicity ℓ (P.α + 1)` is odd. In particular, if `ℓ ∤ P.α + 1`, then
+`¬ ℓ ∣ P.s` and `¬ ℓ ∣ P.v`. -/
 theorem lock_b_odd_prime_dvd_s_iff_odd_val {n ℓ : ℕ} (P : OddPerfectParams n)
     (hℓ : ℓ.Prime) (hℓ2 : 2 < ℓ) (hmod : ℓ ∣ P.p - 1) :
     (ℓ ∣ P.s ↔ Odd (multiplicity ℓ (P.α + 1))) ∧
@@ -266,8 +266,8 @@ theorem lock_b_odd_prime_dvd_s_iff_odd_val {n ℓ : ℕ} (P : OddPerfectParams n
     have hge1 : 1 ≤ multiplicity ℓ P.v := hfin_v.pow_dvd_iff_le_multiplicity.mp (by simpa using hd)
     omega
 
-/-- Spécialisation à `hResB_alpha5` (`P.α = 5`) : si `3 ∣ P.p - 1` (i.e. `p ≡ 1 [MOD 3]`), alors
-`3 ∣ P.s` et `¬ 3 ∣ P.v` (car `multiplicity 3 6 = 1`). -/
+/-- Specialization to `hResB_alpha5` (`P.α = 5`): if `3 ∣ P.p - 1` (i.e., `p ≡ 1 [MOD 3]`), then
+`3 ∣ P.s` and `¬ 3 ∣ P.v` (since `multiplicity 3 6 = 1`). -/
 theorem lock_b_alpha_five_three_dvd_s_of_mod_three {n : ℕ} (P : OddPerfectParams n)
     (hα5 : P.α = 5) (hmod3 : 3 ∣ P.p - 1) :
     3 ∣ P.s ∧ ¬ 3 ∣ P.v := by
@@ -293,11 +293,11 @@ theorem lock_b_alpha_five_three_dvd_s_of_mod_three {n : ℕ} (P : OddPerfectPara
   have hge1 : 1 ≤ multiplicity 3 P.v := hfin_v.pow_dvd_iff_le_multiplicity.mp (by simpa using hd)
   omega
 
-/-! ### Bloc 4 — Extension `Padic.log` LTE duale sur `a ^ k + 1` (`k` impair) & demi-équations Verrou B -/
+/-! ### Block 4 — Dual `Padic.log` LTE extension on `a ^ k + 1` (`k` odd) & Lock B half-equations -/
 
-/-- **Isométrie `Padic.log` duale sur `a ^ k + 1`** : pour tout premier impair `ℓ ≥ 3`,
-tout entier `a : ℕ` tel que `ℓ ∣ a + 1`, et tout `k : ℕ` impair, en posant `x = -(a : ℚ_[ℓ])`,
-on a `‖x - 1‖ = ‖(a : ℚ_[ℓ]) + 1‖ < expRadius ℓ` et `x ^ k - 1 = -((a : ℚ_[ℓ]) ^ k + 1)`, d'où :
+/-- **Dual `Padic.log` isometry on `a ^ k + 1`**: for every odd prime `ℓ ≥ 3`,
+every integer `a : ℕ` such that `ℓ ∣ a + 1`, and every odd `k : ℕ`, setting `x = -(a : ℚ_[ℓ])`,
+we have `‖x - 1‖ = ‖(a : ℚ_[ℓ]) + 1‖ < expRadius ℓ` and `x ^ k - 1 = -((a : ℚ_[ℓ]) ^ k + 1)`, hence:
 `‖(a : ℚ_[ℓ]) ^ k + 1‖ = ‖Padic.log ((-(a : ℚ_[ℓ])) ^ k)‖ = ‖(k : ℚ_[ℓ])‖ * ‖(a : ℚ_[ℓ]) + 1‖`. -/
 theorem padicNorm_log_pow_add_one_eq_add_one {ℓ a k : ℕ} [hℓ : Fact ℓ.Prime]
     (hℓ2 : 2 < ℓ) (hmod : ℓ ∣ a + 1) (hk : Odd k) :
@@ -334,8 +334,8 @@ theorem padicNorm_log_pow_add_one_eq_add_one {ℓ a k : ℕ} [hℓ : Fact ℓ.Pr
   refine ⟨hnorm_log_xk.symm, ?_⟩
   rw [Padic.log_pow, norm_mul, hnorm_log_x]
 
-/-- **Théorème LTE dual exact via `Padic.log`** : pour tout premier impair `ℓ ≥ 3`,
-tout entier `a : ℕ` tel que `ℓ ∣ a + 1`, et tout `k : ℕ` impair (`0 < k`),
+/-- **Exact dual LTE theorem via `Padic.log`**: for every odd prime `ℓ ≥ 3`,
+every integer `a : ℕ` such that `ℓ ∣ a + 1`, and every odd `k : ℕ` (`0 < k`),
 `multiplicity ℓ (a ^ k + 1) = multiplicity ℓ (a + 1) + multiplicity ℓ k`. -/
 theorem lte_multiplicity_pow_add_one_via_padic_log {ℓ a k : ℕ} (hℓ : ℓ.Prime)
     (hℓ2 : 2 < ℓ) (hmod : ℓ ∣ a + 1) (hk : Odd k) :
@@ -359,15 +359,15 @@ theorem lte_multiplicity_pow_add_one_via_padic_log {ℓ a k : ℕ} (hℓ : ℓ.P
   have hfinal := (pow_right_strictMono₀ hℓ_gt1).injective hpow_eq
   omega
 
-/-- **Critères `Padic.log` LTE duaux sur les demi-équations du Verrou B** (`hResB_not3`, `hResB_alpha5`,
-`hResB_alpha_ge17`) : pour `P : OddPerfectParams n`, `5 ≤ P.α`, `k := (P.α + 1) / 2` (impair),
-`σ 1 (P.p ^ (k - 1)) = sA * x ^ 2` et `P.p ^ k + 1 = 2 * sB * y ^ 2` (`sA, sB` sans facteur carré) :
-1. Pour tout premier impair `ℓ ∣ P.p - 1` : `¬ ℓ ∣ sB`, `¬ ℓ ∣ y`,
+/-- **Dual `Padic.log` LTE criteria on the Lock B half-equations** (`hResB_not3`, `hResB_alpha5`,
+`hResB_alpha_ge17`): for `P : OddPerfectParams n`, `5 ≤ P.α`, `k := (P.α + 1) / 2` (odd),
+`σ 1 (P.p ^ (k - 1)) = sA * x ^ 2` and `P.p ^ k + 1 = 2 * sB * y ^ 2` (`sA, sB` squarefree):
+1. For every odd prime `ℓ ∣ P.p - 1`: `¬ ℓ ∣ sB`, `¬ ℓ ∣ y`,
    `multiplicity ℓ k = multiplicity ℓ sA + 2 * multiplicity ℓ x`,
-   `ℓ ∣ sA ↔ Odd (multiplicity ℓ k)` et `¬ ℓ ∣ k → ¬ ℓ ∣ sA ∧ ¬ ℓ ∣ x` ;
-2. Pour tout premier impair `ℓ ∣ P.p + 1` : `¬ ℓ ∣ sA`, `¬ ℓ ∣ x`,
+   `ℓ ∣ sA ↔ Odd (multiplicity ℓ k)`, and `¬ ℓ ∣ k → ¬ ℓ ∣ sA ∧ ¬ ℓ ∣ x`;
+2. For every odd prime `ℓ ∣ P.p + 1`: `¬ ℓ ∣ sA`, `¬ ℓ ∣ x`,
    `multiplicity ℓ (P.p + 1) + multiplicity ℓ k = multiplicity ℓ sB + 2 * multiplicity ℓ y`,
-   et `ℓ ∣ sB ↔ Odd (multiplicity ℓ (P.p + 1) + multiplicity ℓ k)`. -/
+   and `ℓ ∣ sB ↔ Odd (multiplicity ℓ (P.p + 1) + multiplicity ℓ k)`. -/
 theorem lock_b_half_equations_padic_log_criteria {n : ℕ} (P : OddPerfectParams n)
     (hα5 : 5 ≤ P.α) {sA sB x y : ℕ}
     (hsA_pos : 0 < sA) (hsB_pos : 0 < sB) (hx_pos : 0 < x) (hy_pos : 0 < y)
@@ -390,7 +390,7 @@ theorem lock_b_half_equations_padic_log_criteria {n : ℕ} (P : OddPerfectParams
     exact ⟨P.α / 4, by omega⟩
   have hk_pos : 0 < k := by omega
   have hkm1_succ : k - 1 + 1 = k := by omega
-  -- Helper : `ℓ ∣ s ↔ multiplicity ℓ s = 1` pour `Squarefree s`.
+  -- Helper: `ℓ ∣ s ↔ multiplicity ℓ s = 1` for `Squarefree s`.
   have hsf_iff : ∀ {ℓ s : ℕ}, ℓ.Prime → 0 < s → Squarefree s →
       (ℓ ∣ s ↔ multiplicity ℓ s = 1) ∧ multiplicity ℓ s ≤ 1 := by
     intro ℓ s hℓ hs_pos hs_sf
@@ -406,7 +406,7 @@ theorem lock_b_half_equations_padic_log_criteria {n : ℕ} (P : OddPerfectParams
       omega
     · simpa using hfin.pow_dvd_iff_le_multiplicity.mpr (le_of_eq h1.symm)
   refine ⟨?_, ?_⟩
-  · -- Branche 1 : `ℓ ∣ P.p - 1`
+  · -- Branch 1: `ℓ ∣ P.p - 1`
     intro ℓ hℓ hℓ2 hmod
     have : Fact ℓ.Prime := ⟨hℓ⟩
     have hℓ_not_dvd_2 : ¬ ℓ ∣ 2 := fun hd ↦ by
@@ -450,7 +450,7 @@ theorem lock_b_half_equations_padic_log_criteria {n : ℕ} (P : OddPerfectParams
       have hge1 : 1 ≤ multiplicity ℓ x := hfinx.pow_dvd_iff_le_multiplicity.mp (by simpa using hd)
       omega
     exact ⟨hndvd_sB, hndvd_y, hlte.symm, hodd_iff, hndvd_k⟩
-  · -- Branche 2 : `ℓ ∣ P.p + 1`
+  · -- Branch 2: `ℓ ∣ P.p + 1`
     intro ℓ hℓ hℓ2 hmod
     have : Fact ℓ.Prime := ⟨hℓ⟩
     have hℓ_not_dvd_2 : ¬ ℓ ∣ 2 := fun hd ↦ by

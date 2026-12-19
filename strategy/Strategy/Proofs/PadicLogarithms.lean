@@ -8,11 +8,11 @@ public import Strategy.Proofs.PadicLog.Disc
 public import Strategy.Proofs.PadicLog.Exp
 
 /-!
-# Bibliothèque autonome de logarithmes $p$-adiques (`Padic.log`, `PadicComplex.log`, `expRadius`)
+# Standalone library of $p$-adic logarithms (`Padic.log`, `PadicComplex.log`, `expRadius`)
 
-Point d'entrée unique ré-exportant les 6 modules portés en Lean `v4.37.0` + Mathlib `v4.37.0`
-depuis `OAI/NumberTheory/Transcendence/PadicLogarithms/Log/` (`openai/math`,
-commit `d8a83e95f2784780115951f4e26343f0de305676`, sous licence **Apache License 2.0**).
+Single entry point re-exporting the 6 modules ported to Lean `v4.37.0` + Mathlib `v4.37.0`
+from `OAI/NumberTheory/Transcendence/PadicLogarithms/Log/` (`openai/math`,
+commit `d8a83e95f2784780115951f4e26343f0de305676`, under the **Apache License 2.0**).
 
-Zéro `sorry`, zéro `axiom`, zéro `native_decide`, zéro `instance` globale conflictuelle (`IMP-06`).
+Zero `sorry`, zero `axiom`, zero `native_decide`, zero conflicting global `instance` (`IMP-06`).
 -/

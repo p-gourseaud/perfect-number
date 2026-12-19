@@ -7,24 +7,24 @@ public import Strategy.Proofs.CyclotomicAndGraph
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Preuves de l'Axe 4 (`Strategy.RadicalAndSpoofTrack`)
+# Proofs of Track 4 (`Strategy.RadicalAndSpoofTrack`)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`) :
-1. `omega_and_radical_eq_of_params` et `radical_bounds_of_steuerwald` : structure exacte de
-   `omega n` et `radical n`, et renforcement par le théorème de Steuerwald (`3 * rad(m) ≤ m`,
-   `9 * rad(n) ^ 2 ≤ p ^ 2 * m ^ 2`, `9 * p ^ (α - 1) * rad(n) ^ 2 ≤ p * n`) ;
-2. `abundancy_radical_totient_bound` : inégalité fondamentale `2 * (radical n).totient < radical n` ;
-3. `seven_le_omega_of_not_three_dvd` (`¬ (3 ∣ n) → 7 ≤ omega n`) et `four_le_omega` (`4 ≤ omega n`),
-   inconditionnels (couplant abondance sur `rad(n)`, `sylvester_not_dvd_105` et l'Axe 3) ;
-4. `no_odd_perfect_below_3185325` (`instance : GoalNoOddPerfectBelow 3185325`), borne inférieure
-   inconditionnelle purement algébrique (zéro recherche exhaustive) ;
-5. `radical_cube_le_eight_mul_iff` et `luca_pomerance_forces_large_m` : seuil exact de Verrou D
-   (`rad(n) ^ 3 ≤ 8 * n`) et couplage avec `LucaPomeranceRadicalStmt` ;
-6. `nielsen_ochem_rao_seven_le_omega` & `no_odd_perfect_of_omega_le_six_of_nielsen_ochem_rao` :
-   couplage de la fenêtre globale `NielsenUpperBoundStmt` + `OchemRaoLowerBoundStmt` ;
-7. `spoof_radical_le_formal`, `spoof_radical_lt_formal_of_not_squarefree_base`, et
-   `descartesSpoof_true_radical_eq_and_not_perfect` (`radical = 3480477`, `¬ Nat.Perfect`) :
-   critère anti-*spoof* généralisé et séparation exacte du *spoof* de Descartes.
+Proves completely in Lean 4 (zero `sorry`, zero `axiom`):
+1. `omega_and_radical_eq_of_params` and `radical_bounds_of_steuerwald`: exact structure of
+   `omega n` and `radical n`, and strengthening via Steuerwald's theorem (`3 * rad(m) ≤ m`,
+   `9 * rad(n) ^ 2 ≤ p ^ 2 * m ^ 2`, `9 * p ^ (α - 1) * rad(n) ^ 2 ≤ p * n`);
+2. `abundancy_radical_totient_bound`: fundamental inequality `2 * (radical n).totient < radical n`;
+3. `seven_le_omega_of_not_three_dvd` (`¬ (3 ∣ n) → 7 ≤ omega n`) and `four_le_omega` (`4 ≤ omega n`),
+   unconditional (coupling abundancy on `rad(n)`, `sylvester_not_dvd_105`, and Track 3);
+4. `no_odd_perfect_below_3185325` (`instance : GoalNoOddPerfectBelow 3185325`), purely algebraic
+   unconditional lower bound (zero exhaustive search);
+5. `radical_cube_le_eight_mul_iff` and `luca_pomerance_forces_large_m`: exact threshold of Lock D
+   (`rad(n) ^ 3 ≤ 8 * n`) and coupling with `LucaPomeranceRadicalStmt`;
+6. `nielsen_ochem_rao_seven_le_omega` & `no_odd_perfect_of_omega_le_six_of_nielsen_ochem_rao`:
+   coupling of the global window `NielsenUpperBoundStmt` + `OchemRaoLowerBoundStmt`;
+7. `spoof_radical_le_formal`, `spoof_radical_lt_formal_of_not_squarefree_base`, and
+   `descartesSpoof_true_radical_eq_and_not_perfect` (`radical = 3480477`, `¬ Nat.Perfect`):
+   generalized anti-spoof criterion and exact separation of Descartes' spoof.
 -/
 
 public section
@@ -34,7 +34,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-- Pour tout `m ≠ 0`, `radical m ∣ m` et `0 < radical m`. -/
+/-- For every `m ≠ 0`, `radical m ∣ m` and `0 < radical m`. -/
 theorem radical_dvd_self {m : ℕ} (hm0 : m ≠ 0) : radical m ∣ m ∧ 0 < radical m := by
   have hdvd : radical m ∣ m := by
     unfold radical
@@ -50,9 +50,9 @@ theorem radical_dvd_self {m : ℕ} (hm0 : m ≠ 0) : radical m ∣ m ∧ 0 < rad
     exact Finset.prod_pos fun q hq ↦ (Nat.prime_of_mem_primeFactors hq).pos
   exact ⟨hdvd, hpos⟩
 
-/-- **[Axe 4 — Théorème 1a (Décomposition exacte de `omega n` et `radical n`)]** :
-Pour toute paramétrisation canonique `P : OddPerfectParams n`,
-`n.primeFactors = insert P.p P.m.primeFactors`, `omega n = omega P.m + 1` et
+/-- **[Track 4 — Theorem 1a (Exact decomposition of `omega n` and `radical n`)]**:
+For every canonical parameterization `P : OddPerfectParams n`,
+`n.primeFactors = insert P.p P.m.primeFactors`, `omega n = omega P.m + 1`, and
 `radical n = P.p * radical P.m`. -/
 theorem omega_and_radical_eq_of_params (n : ℕ) (P : OddPerfectParams n) :
     n.primeFactors = insert P.p P.m.primeFactors ∧
@@ -79,10 +79,10 @@ theorem omega_and_radical_eq_of_params (n : ℕ) (P : OddPerfectParams n) :
     rw [hpf, Finset.prod_insert hp_not_mem]
   exact ⟨hpf, hp_not_mem, homega, hrad⟩
 
-/-- **[Axe 4 — Théorème 1b (Renforcement de Luca–Pomerance par Steuerwald)]** :
-Pour tout nombre parfait impair `n` et toute paramétrisation `P : OddPerfectParams n` :
-- `3 * radical P.m ≤ P.m` ;
-- `9 * (radical n) ^ 2 ≤ P.p ^ 2 * P.m ^ 2` ;
+/-- **[Track 4 — Theorem 1b (Strengthening of Luca–Pomerance via Steuerwald)]**:
+For every odd perfect number `n` and every parameterization `P : OddPerfectParams n`:
+- `3 * radical P.m ≤ P.m`;
+- `9 * (radical n) ^ 2 ≤ P.p ^ 2 * P.m ^ 2`;
 - `9 * P.p ^ (P.α - 1) * (radical n) ^ 2 ≤ P.p * n`. -/
 theorem radical_bounds_of_steuerwald (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) :
@@ -169,7 +169,7 @@ private theorem prod_lt_prod_nat_of_nonempty' {ι : Type*} (s : Finset ι) (f g 
     · rw [Finset.not_nonempty_iff_eq_empty.mp hs']
       simpa using hfa
 
-/-- Pour tout entier `n`, `(radical n).totient = ∏ q ∈ n.primeFactors, (q - 1)`. -/
+/-- For every natural number `n`, `(radical n).totient = ∏ q ∈ n.primeFactors, (q - 1)`. -/
 theorem totient_radical_eq_prod_sub_one (n : ℕ) :
     (radical n).totient = ∏ q ∈ n.primeFactors, (q - 1) := by
   unfold radical
@@ -189,9 +189,9 @@ theorem totient_radical_eq_prod_sub_one (n : ℕ) :
     rw [Finset.prod_insert ha, Finset.prod_insert ha, Nat.totient_mul hcop,
       Nat.totient_prime ha_prime, ih hs_primes]
 
-/-- **[Axe 4 — Théorème 2 (Inégalité d'abondance sur le radical, inconditionnelle)]** :
-Pour tout nombre parfait `n` (pair ou impair), `2 * (radical n).totient < radical n`,
-c'est-à-dire `2 * ∏ q ∈ n.primeFactors, (q - 1) < ∏ q ∈ n.primeFactors, q`. -/
+/-- **[Track 4 — Theorem 2 (Unconditional abundancy inequality on the radical)]**:
+For every perfect number `n` (even or odd), `2 * (radical n).totient < radical n`,
+that is, `2 * ∏ q ∈ n.primeFactors, (q - 1) < ∏ q ∈ n.primeFactors, q`. -/
 theorem abundancy_radical_totient_bound (n : ℕ) (hperf : Nat.Perfect n) :
     2 * (radical n).totient < radical n ∧
     2 * ∏ q ∈ n.primeFactors, (q - 1) < ∏ q ∈ n.primeFactors, q := by
@@ -324,8 +324,8 @@ private theorem prime_ge_19_of_gt_17 {p : ℕ} (hp : p.Prime) (h : 17 < p) : 19 
   subst h18
   exact absurd hp (by norm_num)
 
-/-- **[Axe 4 — Théorème 3a (Minoration de `ω(n)` lorsque `3 ∤ n`, inconditionnelle)]** :
-Tout nombre parfait impair non divisible par `3` possède au moins `7` facteurs premiers distincts. -/
+/-- **[Track 4 — Theorem 3a (Unconditional lower bound on `ω(n)` when `3 ∤ n`)]**:
+Every odd perfect number not divisible by `3` has at least `7` distinct prime factors. -/
 theorem seven_le_omega_of_not_three_dvd (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (h3 : ¬ (3 ∣ n)) : 7 ≤ omega n := by
   by_contra hlt
@@ -414,9 +414,9 @@ theorem seven_le_omega_of_not_three_dvd (n : ℕ) (hodd : Odd n) (hperf : Nat.Pe
       omega
   nlinarith
 
-/-- **[Axe 4 — Théorème 3b (Minoration inconditionnelle `4 ≤ ω(n)`)]** :
-Tout nombre parfait impair possède au moins `4` facteurs premiers distincts (couplant
-`abundancy_radical_totient_bound`, `sylvester_not_dvd_105` et l'Axe 3
+/-- **[Track 4 — Theorem 3b (Unconditional lower bound `4 ≤ ω(n)`)]**:
+Every odd perfect number has at least `4` distinct prime factors (coupling
+`abundancy_radical_totient_bound`, `sylvester_not_dvd_105`, and Track 3
 `cyclotomic_graph_edge_of_dvd_succ`). -/
 theorem four_le_omega (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) : 4 ≤ omega n := by
   by_contra hlt
@@ -635,9 +635,9 @@ theorem four_le_omega (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) : 4 ≤ o
           simp at h31_in
     · simp [hL_eq] at hlen3
 
-/-- **[Axe 4 — Théorème 4 (Jalon Niveau 1 — Borne inférieure inconditionnelle)]** :
-Tout nombre parfait impair vérifie `3185325 ≤ n`, d'où `GoalNoOddPerfectBelowStmt 3185325`
-par voie purement algébrique (zéro recherche exhaustive). -/
+/-- **[Track 4 — Theorem 4 (Level 1 Milestone — Unconditional lower bound)]**:
+Every odd perfect number satisfies `3185325 ≤ n`, yielding `GoalNoOddPerfectBelowStmt 3185325`
+by purely algebraic means (zero exhaustive search). -/
 theorem no_odd_perfect_below_3185325 : GoalNoOddPerfectBelowStmt 3185325 := by
   intro n hlt hodd hperf
   obtain ⟨P⟩ := canonical_decomposition n hodd hperf
@@ -784,11 +784,11 @@ theorem no_odd_perfect_below_3185325 : GoalNoOddPerfectBelowStmt 3185325 := by
 
 instance : GoalNoOddPerfectBelow 3185325 := ⟨no_odd_perfect_below_3185325⟩
 
-/-- **[Axe 4 — Théorème 5a (Seuil exact de Verrou D `rad(n) ^ 3 ≤ 8 * n`)]** :
-Pour toute paramétrisation `P : OddPerfectParams n`, en notant `k := P.m / radical P.m`,
-on a l'équivalence exacte :
+/-- **[Track 4 — Theorem 5a (Exact threshold of Lock D `rad(n) ^ 3 ≤ 8 * n`)]**:
+For every parameterization `P : OddPerfectParams n`, setting `k := P.m / radical P.m`,
+we have the exact equivalence:
 `(radical n) ^ 3 ≤ 8 * n ↔ P.p ^ 3 * P.m ≤ 8 * P.p ^ P.α * k ^ 3`.
-En particulier, si `P.p ^ 3 * P.m ≤ 216 * P.p ^ P.α`, alors `(radical n) ^ 3 ≤ 8 * n`. -/
+In particular, if `P.p ^ 3 * P.m ≤ 216 * P.p ^ P.α`, then `(radical n) ^ 3 ≤ 8 * n`. -/
 theorem radical_cube_le_eight_mul_iff (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) :
     ((radical n) ^ 3 ≤ 8 * n ↔ P.p ^ 3 * P.m ≤ 8 * P.p ^ P.α * (P.m / radical P.m) ^ 3) ∧
@@ -838,9 +838,9 @@ theorem radical_cube_le_eight_mul_iff (n : ℕ) (hodd : Odd n) (hperf : Nat.Perf
     _ = 8 * P.p ^ P.α * 27 := by ring
     _ ≤ 8 * P.p ^ P.α * k ^ 3 := Nat.mul_le_mul_left _ hk3
 
-/-- **[Axe 4 — Théorème 5b (Couplage Luca–Pomerance + Steuerwald)]** :
-Sous `LucaPomeranceRadicalStmt`, pour tout nombre parfait impair assez grand (`n ≥ N₀`),
-on a `216 * P.p ^ P.α < P.p ^ 3 * P.m` (et pour `5 ≤ P.α`, `216 * P.p ^ (P.α - 3) < P.m`). -/
+/-- **[Track 4 — Theorem 5b (Coupling of Luca–Pomerance + Steuerwald)]**:
+Under `LucaPomeranceRadicalStmt`, for every sufficiently large odd perfect number (`n ≥ N₀`),
+we have `216 * P.p ^ P.α < P.p ^ 3 * P.m` (and for `5 ≤ P.α`, `216 * P.p ^ (P.α - 3) < P.m`). -/
 theorem luca_pomerance_forces_large_m (hLP : LucaPomeranceRadicalStmt) :
     ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
       216 * P.p ^ P.α < P.p ^ 3 * P.m ∧ (5 ≤ P.α → 216 * P.p ^ (P.α - 3) < P.m) := by
@@ -867,9 +867,9 @@ private theorem two_pow_le_lt_ten_pow {m k : ℕ} (hmk : m ≤ 3 * k) (hk : k �
     _ = (2 ^ 3) ^ k := pow_mul 2 3 k
     _ < 10 ^ k := Nat.pow_lt_pow_left (by decide : 2 ^ 3 < 10) hk
 
-/-- **[Axe 4 — Théorème 6a (Couplage fenêtre globale Nielsen 2003 + Ochem–Rao 2012)]** :
-`NielsenUpperBoundStmt` (`n < 2 ^ (4 ^ ω(n))`) et `OchemRaoLowerBoundStmt` (`10 ^ 1500 < n`)
-entraînent directement `7 ≤ omega n`. -/
+/-- **[Track 4 — Theorem 6a (Global window coupling: Nielsen 2003 + Ochem–Rao 2012)]**:
+`NielsenUpperBoundStmt` (`n < 2 ^ (4 ^ ω(n))`) and `OchemRaoLowerBoundStmt` (`10 ^ 1500 < n`)
+directly imply `7 ≤ omega n`. -/
 theorem nielsen_ochem_rao_seven_le_omega
     (hNielsen : NielsenUpperBoundStmt) (hOR : OchemRaoLowerBoundStmt) :
     ∀ n : ℕ, Odd n → Nat.Perfect n → 7 ≤ omega n := by
@@ -890,8 +890,8 @@ theorem nielsen_ochem_rao_seven_le_omega
       _ < n := h1
   exact lt_irrefl n hcontra
 
-/-- **[Axe 4 — Théorème 6b]** Même une borne uniforme `ω(n) ≤ 6` (`GoalGlobalOmegaUpperBoundStmt 6`)
-entre déjà en contradiction directe avec `NielsenUpperBoundStmt` + `OchemRaoLowerBoundStmt`. -/
+/-- **[Track 4 — Theorem 6b]** Even a uniform bound `ω(n) ≤ 6` (`GoalGlobalOmegaUpperBoundStmt 6`)
+already directly contradicts `NielsenUpperBoundStmt` + `OchemRaoLowerBoundStmt`. -/
 theorem no_odd_perfect_of_omega_le_six_of_nielsen_ochem_rao
     (hNielsen : NielsenUpperBoundStmt) (hOR : OchemRaoLowerBoundStmt)
     (hUpper : GoalGlobalOmegaUpperBoundStmt 6) :
@@ -901,7 +901,7 @@ theorem no_odd_perfect_of_omega_le_six_of_nielsen_ochem_rao
   have hle := hUpper n hodd hperf
   omega
 
-/-- Sous-multiplicativité de `radical` : pour `a ≠ 0` et `b ≠ 0`,
+/-- Submultiplicativity of `radical`: for `a ≠ 0` and `b ≠ 0`,
 `radical (a * b) ≤ radical a * radical b`. -/
 theorem radical_mul_le {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
     radical (a * b) ≤ radical a * radical b := by
@@ -917,7 +917,7 @@ theorem radical_mul_le {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
         Nat.mul_le_mul_left _ hinter_pos
     _ = (∏ p ∈ a.primeFactors, p) * ∏ p ∈ b.primeFactors, p := h
 
-/-- Pour tout `a` et tout `e : ℕ`, `radical (a ^ e) ≤ radical a`. -/
+/-- For all `a` and all `e : ℕ`, `radical (a ^ e) ≤ radical a`. -/
 theorem radical_pow_le {a : ℕ} (e : ℕ) : radical (a ^ e) ≤ radical a := by
   unfold radical
   rcases eq_or_ne e 0 with rfl | he
@@ -937,7 +937,7 @@ private theorem prime_dvd_finset_prod_exists' {ι : Type*} (s : Finset ι) (f : 
     · obtain ⟨i, hi, hri⟩ := ih h2
       exact ⟨i, Finset.mem_insert_of_mem hi, hri⟩
 
-/-- Pour tout `a ≠ 0` qui n'est pas sans facteur carré, `radical a < a`. -/
+/-- For every `a ≠ 0` that is not squarefree, `radical a < a`. -/
 theorem radical_lt_self_of_not_squarefree {a : ℕ} (ha : a ≠ 0) (hnsf : ¬ Squarefree a) :
     radical a < a := by
   have hle : radical a ≤ a := Nat.le_of_dvd (Nat.pos_of_ne_zero ha) (radical_dvd_self ha).1
@@ -979,8 +979,8 @@ private theorem spoofValue_natAbs_ne_zero (F : SpoofFactorization) (hnz : ∀ x 
     simp only [spoofValue, List.map_cons, List.prod_cons, Int.natAbs_mul, Int.natAbs_pow]
     exact mul_ne_zero (pow_ne_zero y.2 (Int.natAbs_ne_zero.mpr hy0)) hys
 
-/-- **[Axe 4 — Théorème 7a (Critère anti-*spoof* généralisé)]** :
-Pour toute factorisation formelle `F : SpoofFactorization` à bases non nulles,
+/-- **[Track 4 — Theorem 7a (Generalized anti-spoof criterion)]**:
+For every formal factorization `F : SpoofFactorization` with nonzero bases,
 `radical (spoofValue F).natAbs ≤ spoofFormalBaseProduct F`. -/
 theorem spoof_radical_le_formal (F : SpoofFactorization) (hnz : ∀ x ∈ F, x.1 ≠ 0) :
     radical (spoofValue F).natAbs ≤ spoofFormalBaseProduct F := by
@@ -1003,9 +1003,9 @@ theorem spoof_radical_le_formal (F : SpoofFactorization) (hnz : ∀ x ∈ F, x.1
       le_trans (radical_pow_le e) (Nat.le_of_dvd (Nat.pos_of_ne_zero hb_nat0) (radical_dvd_self hb_nat0).1)
     exact le_trans h1 (Nat.mul_le_mul h2 (ih htl_nz))
 
-/-- Dès qu'une base de `F` n'est pas sans facteur carré (comme `22021 = 19 ^ 2 * 61` dans
-`descartesSpoof`), la chute du vrai radical par rapport au produit des bases formelles est
-**stricte** : `radical (spoofValue F).natAbs < spoofFormalBaseProduct F`. -/
+/-- As soon as a base of `F` is not squarefree (such as `22021 = 19 ^ 2 * 61` in
+`descartesSpoof`), the drop of the true radical relative to the product of formal bases is
+**strict**: `radical (spoofValue F).natAbs < spoofFormalBaseProduct F`. -/
 theorem spoof_radical_lt_formal_of_not_squarefree_base (F : SpoofFactorization)
     (hnz : ∀ x ∈ F, x.1 ≠ 0) (hnsf : ∃ x ∈ F, ¬ Squarefree x.1.natAbs) :
     radical (spoofValue F).natAbs < spoofFormalBaseProduct F := by
@@ -1062,10 +1062,10 @@ private theorem not_perfect_of_coprime_factor {N a b : ℕ} (hN_pos : 0 < N) (hN
   rw [← hσ, hmul]
   exact dvd_mul_right (σ 1 a) (σ 1 b)
 
-/-- **[Axe 4 — Théorème 7b (Valeur exacte du radical et non-perfection du *spoof* de Descartes)]** :
-Pour `descartesSpoof` (`3² · 7² · 11² · 13² · 22021¹ = 198585576189`) :
-- `radical (spoofValue descartesSpoof).natAbs = 3480477` ;
-- `¬ Nat.Perfect (spoofValue descartesSpoof).natAbs` (car `19 ^ 2 ‖ 198585576189` introduit
+/-- **[Track 4 — Theorem 7b (Exact radical value and non-perfection of Descartes' spoof)]**:
+For `descartesSpoof` (`3² · 7² · 11² · 13² · 22021¹ = 198585576189`):
+- `radical (spoofValue descartesSpoof).natAbs = 3480477`;
+- `¬ Nat.Perfect (spoofValue descartesSpoof).natAbs` (since `19 ^ 2 ‖ 198585576189` introduces
   `σ 1 (19 ^ 2) = 381 = 3 * 127 ∤ 2 * 198585576189`). -/
 theorem descartesSpoof_true_radical_eq_and_not_perfect :
     radical (spoofValue descartesSpoof).natAbs = 3480477 ∧

@@ -9,46 +9,46 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Structure cyclotomique, bornes *abc* et finitude dans le régime `α ≥ 5` (Front D1 — Verrou B)
+# Cyclotomic structure, *abc* bounds, and finiteness in the regime `α ≥ 5` (Front D1 — Lock B)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`) la structure arithmétique et
-cyclotomique inconditionnelle de `P.s` lorsque `5 ≤ P.α`, puis les bornes effectives et théorèmes
-de finitude sous `EffectiveABCConjectureStmt`, `ABCConjectureStmt` et `BakerExplicitABCStmt`, le
-couplage avec `IndexABC`, et un filtre anti-*spoof* :
+Completely proves in Lean 4 (zero `sorry`, zero `axiom`) the unconditional arithmetic and
+cyclotomic structure of `P.s` when `5 ≤ P.α`, followed by effective bounds and finiteness
+theorems under `EffectiveABCConjectureStmt`, `ABCConjectureStmt`, and `BakerExplicitABCStmt`,
+coupling with `IndexABC`, and an anti-*spoof* filter:
 
-## Bloc 0 — Auxiliaires privés (`_ag5`)
-- Auxiliaires arithmétiques/factorisation 100 % sur `ℕ`/`ℤ` (`m_pos_ag5`, `index_pos_ag5`,
+## Block 0 — Private helpers (`_ag5`)
+- Arithmetic and factorization helpers 100% over `ℕ`/`ℤ` (`m_pos_ag5`, `index_pos_ag5`,
   `hp5_ag5`, `prime_dvd_finset_prod_int_ag5`, `sigma_one_prime_pow_factor_half_ag5`,
   `add_one_dvd_pow_add_one_of_odd_ag5`, `radical_eq_self_of_squarefree_ag5`,
-  `coprime_sq_mul_squarefree_factor_ag5`) et auxiliaires *abc* / Baker (`euler_triplet_refined_radical_ag5`,
+  `coprime_sq_mul_squarefree_factor_ag5`) and *abc* / Baker helpers (`euler_triplet_refined_radical_ag5`,
   `baker_optimize_eps_mul_ag5`, `alpha_ge_five_abc_one_sixth_core_ag5`).
 
-## Bloc 1 — Structure arithmétique et cyclotomique inconditionnelle (`ℕ`/`ℤ`, zéro `ℝ`)
-1. `alpha_ge_five_s_arith_structure` ;
-2. `s_primeFactors_cyclotomic_dichotomy` ;
-3. `alpha_ge_five_s_half_factorization` ;
+## Block 1 — Unconditional arithmetic and cyclotomic structure (`ℕ`/`ℤ`, zero `ℝ`)
+1. `alpha_ge_five_s_arith_structure`;
+2. `s_primeFactors_cyclotomic_dichotomy`;
+3. `alpha_ge_five_s_half_factorization`;
 4. `alpha_ge_five_exists_odd_cyclotomic_factor_of_s`.
 
-## Bloc 2 — Bornes *abc* affinées et finitude effective sous `EffectiveABC` / `ABC`
-5. `alpha_ge_five_euler_abc_param_bound` ;
-6. `alpha_ge_five_effective_abc_explicit_bounds` ;
-7. `alpha_ge_five_effective_abc_log_alpha_bound` ;
-8. `alpha_ge_five_bounded_s_euler_tuple_effective_finite` ;
+## Block 2 — Refined *abc* bounds and effective finiteness under `EffectiveABC` / `ABC`
+5. `alpha_ge_five_euler_abc_param_bound`;
+6. `alpha_ge_five_effective_abc_explicit_bounds`;
+7. `alpha_ge_five_effective_abc_log_alpha_bound`;
+8. `alpha_ge_five_bounded_s_euler_tuple_effective_finite`;
 9. `bounded_index_odd_perfect_effective_finite` & `bounded_index_odd_perfect_finite_of_abc`
-   (tous `α`, par dichotomie `P.α = 1 ∨ 5 ≤ P.α`).
+   (all `α`, via the dichotomy `P.α = 1 ∨ 5 ≤ P.α`).
 
-## Bloc 3 — `BakerExplicitABCStmt`, couplage `IndexABC` & filtre anti-*spoof*
-- `@[expose] def eulerBakerOmega` ;
-10. `pow_omega_le_pow_self_mul_radical` ;
-11. `eulerBakerOmega_bounds` ;
-12. `alpha_ge_five_baker_euler_abc_bounds` ;
-13. `bounded_s_and_index_finite_of_baker_abc` ;
-14. `alpha_ge_five_index_abc_excess_coupling` ;
+## Block 3 — `BakerExplicitABCStmt`, `IndexABC` coupling & anti-*spoof* filter
+- `@[expose] def eulerBakerOmega`;
+10. `pow_omega_le_pow_self_mul_radical`;
+11. `eulerBakerOmega_bounds`;
+12. `alpha_ge_five_baker_euler_abc_bounds`;
+13. `bounded_s_and_index_finite_of_baker_abc`;
+14. `alpha_ge_five_index_abc_excess_coupling`;
 15. `descartesSpoof_and_p_eq_three_alpha_ge_five_filter`.
 
-> **Remarque de fidélité** : `EffectiveLinnikERHStmt` (qui fournit seulement l'existence d'un
-> *petit* premier dans une progression arithmétique) ne borne pas *a priori* les facteurs
-> cyclotomiques de `σ 1 (p ^ α)` et n'est donc pas injecté artificiellement dans ce module.
+> **Fidelity note**: `EffectiveLinnikERHStmt` (which only provides the existence of a
+> *small* prime in an arithmetic progression) does not bound *a priori* the cyclotomic
+> factors of `σ 1 (p ^ α)` and is therefore not artificially injected into this module.
 -/
 
 public section
@@ -58,7 +58,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Polynomial
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_ag5`, 100 % `ℕ`/`ℤ`) -/
+/-! ### Block 0 — Private helpers (`_ag5`, 100% `ℕ`/`ℤ`) -/
 
 private theorem m_pos_ag5 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -238,13 +238,13 @@ private theorem five_pow_odd_mod_eight_ag5 (t : ℕ) : 5 ^ (2 * t + 1) % 8 = 5 :
     rw [hexp, pow_add, Nat.mul_mod, ih]
     decide
 
-/-! ### Bloc 1 — Structure arithmétique et cyclotomique inconditionnelle (`ℕ`/`ℤ`) -/
+/-! ### Block 1 — Unconditional arithmetic and cyclotomic structure (`ℕ`/`ℤ`) -/
 
-/-- **[Bloc 1 — Théorème 1]** Structure arithmétique complète de la partie sans facteur carré `P.s`
-lorsque `5 ≤ P.α` : non-trivialité `3 ≤ P.s` (via Nagell–Ljunggren), divisibilités dans `P.m`,
-`P.index` et leurs radicaux, `7 * P.s ≤ P.m` (via Brauer), majorations `8 * P.s * P.v ^ 2 < 5 * P.p ^ P.α`,
-`n < P.index * (P.p ^ P.α) ^ 2`, et parité impaire des valuations de tout `q ∈ P.s.primeFactors`
-dans `σ 1 (P.p ^ P.α)` et `P.index`. -/
+/-- **[Block 1 — Theorem 1]** Complete arithmetic structure of the squarefree part `P.s`
+when `5 ≤ P.α`: non-triviality `3 ≤ P.s` (via Nagell–Ljunggren), divisibilities in `P.m`,
+`P.index`, and their radicals, `7 * P.s ≤ P.m` (via Brauer), upper bounds `8 * P.s * P.v ^ 2 < 5 * P.p ^ P.α`,
+`n < P.index * (P.p ^ P.α) ^ 2`, and odd parity of the valuations of every `q ∈ P.s.primeFactors`
+in `σ 1 (P.p ^ P.α)` and `P.index`. -/
 theorem alpha_ge_five_s_arith_structure
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
     P.s ≠ 1 ∧ Odd P.s ∧ Squarefree P.s ∧ 3 ≤ P.s ∧ 1 ≤ omega P.s ∧
@@ -360,10 +360,10 @@ theorem alpha_ge_five_s_arith_structure
     hs_dvd_m, hs_dvd_d, hs_dvd_rad_m, hs_dvd_rad_d, h7s_le_m,
     h8sv2_lt, hsv2_lt, hs_lt, hn_lt, hq_spec⟩
 
-/-- **[Bloc 1 — Théorème 2]** Dichotomie cyclotomique générale (valable pour tous `P.α`) sur les
-facteurs premiers `q ∈ P.s.primeFactors` : soit `q ∣ P.p + 1` (branche `c = 2`), soit `q` divise
-`Φ_c(P.p)` pour un diviseur `c ∣ P.α + 1` avec `3 ≤ c`, auquel cas `q` est soit primitif
-(`q % c = 1`), soit l'unique premier intrinsèque maximal de `c` sans carré dans `Φ_c(P.p)`. -/
+/-- **[Block 1 — Theorem 2]** General cyclotomic dichotomy (valid for all `P.α`) on the
+prime factors `q ∈ P.s.primeFactors`: either `q ∣ P.p + 1` (branch `c = 2`), or `q` divides
+`Φ_c(P.p)` for a divisor `c ∣ P.α + 1` with `3 ≤ c`, in which case `q` is either primitive
+(`q % c = 1`) or the unique largest intrinsic prime of `c`, squarefree in `Φ_c(P.p)`. -/
 theorem s_primeFactors_cyclotomic_dichotomy
     (n : ℕ) (P : OddPerfectParams n) (q : ℕ) (hq : q ∈ P.s.primeFactors) :
     q ∣ P.p + 1 ∨
@@ -397,11 +397,11 @@ theorem s_primeFactors_cyclotomic_dichotomy
     exact ⟨c, hc_div, hc3, hq_dvd_phi,
       cyclotomic_prime_dvd_intrinsic_or_mod_eq_one P.hp_prime hp_odd hc3 hq_prime hq_dvd_phi⟩
 
-/-- **[Bloc 1 — Théorème 3]** Factorisation coprime en deux moitiés de `P.s` et `P.v` lorsque
-`5 ≤ P.α` : en posant `k = (P.α + 1) / 2` (impair `≥ 3`), `σ 1 (P.p ^ (k - 1)) = sA * x ^ 2`
-et `P.p ^ k + 1 = 2 * sB * y ^ 2` avec `P.s = sA * sB`, `P.v = x * y`, `3 ≤ sA` (par le théorème
-de Nagell–Ljunggren `no_sq_sigma_prime_pow_even_of_prime_ge_five`), `Nat.Coprime sA (P.p + 1)`,
-`¬ (P.s ∣ P.p + 1)`, dichotomie cyclotomique impaire sur tout `q ∈ sA.primeFactors`, et
+/-- **[Block 1 — Theorem 3]** Coprime two-half factorization of `P.s` and `P.v` when
+`5 ≤ P.α`: setting `k = (P.α + 1) / 2` (odd, `≥ 3`), `σ 1 (P.p ^ (k - 1)) = sA * x ^ 2`
+and `P.p ^ k + 1 = 2 * sB * y ^ 2` with `P.s = sA * sB`, `P.v = x * y`, `3 ≤ sA` (by the
+Nagell–Ljunggren theorem `no_sq_sigma_prime_pow_even_of_prime_ge_five`), `Nat.Coprime sA (P.p + 1)`,
+`¬ (P.s ∣ P.p + 1)`, odd cyclotomic dichotomy on every `q ∈ sA.primeFactors`, and the
 obstruction `P.p % 8 = 5 → 3 ≤ sB ∧ sB % 4 = 3 ∧ 2 ≤ omega P.s ∧ 15 ≤ P.s`. -/
 theorem alpha_ge_five_s_half_factorization
     (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
@@ -609,9 +609,9 @@ theorem alpha_ge_five_s_half_factorization
     hsA_sf, hsB_sf, hsA_odd, hsB_odd, hcop_s, hcop_xy, hs_eq, hv_eq,
     hA_fac, hpk1_fac, hsA_ge3, hsA_ω1, hcop_sA_p1, hs_not_dvd_p1, hsA_pf_spec, hmod8_branch⟩
 
-/-- **[Bloc 1 — Théorème 4]** Existence inconditionnelle, pour tout nombre parfait impair avec
-`5 ≤ P.α`, d'un facteur premier `q ∈ P.s.primeFactors` étranger à `P.p + 1` divisant un facteur
-cyclotomique impair `Φ_c(P.p)` (`c ∣ (P.α + 1) / 2`, `Odd c`, `3 ≤ c`, avec `q % c = 1 ∨ q ∣ c`). -/
+/-- **[Block 1 — Theorem 4]** Unconditional existence, for every odd perfect number with
+`5 ≤ P.α`, of a prime factor `q ∈ P.s.primeFactors` coprime to `P.p + 1` dividing an odd
+cyclotomic factor `Φ_c(P.p)` (`c ∣ (P.α + 1) / 2`, `Odd c`, `3 ≤ c`, with `q % c = 1 ∨ q ∣ c`). -/
 theorem alpha_ge_five_exists_odd_cyclotomic_factor_of_s
     (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
     ∃ q ∈ P.s.primeFactors, ¬ (q ∣ P.p + 1) ∧
@@ -627,7 +627,7 @@ theorem alpha_ge_five_exists_odd_cyclotomic_factor_of_s
   · exact Or.inl h1
   · exact Or.inr hq_c
 
-/-! ### Auxiliaires privés complémentaires (`_ag5`, Blocs 2–3) -/
+/-! ### Additional private helpers (`_ag5`, Blocks 2–3) -/
 
 private theorem euler_triplet_refined_radical_ag5 {n : ℕ} (P : OddPerfectParams n) :
     radical (1 * (2 * (P.p - 1) * P.s * P.v ^ 2) * P.p ^ (P.α + 1)) ≤ P.p * (P.p - 1) * P.s * P.v ∧
@@ -952,11 +952,11 @@ private theorem bounded_index_odd_perfect_finite_of_abc_core_ag5 (K₀ : ℝ) (h
       linarith
     exact Nat.cast_lt.mp (lt_trans (lt_of_le_of_lt hn_le_lhs (lt_of_lt_of_le hn9_d hrhs_le)) hB)
 
-/-! ### Bloc 2 — Bornes *abc* affinées & finitude effective sous `EffectiveABC` / `ABC` -/
+/-! ### Block 2 — Refined *abc* bounds & effective finiteness under `EffectiveABC` / `ABC` -/
 
-/-- **[Bloc 2 — Théorème 5]** Borne *abc* paramétrée en `ε > 0` sur l'équation d'Euler affinée
-(exploitant `2 ∣ P.p - 1` pour gagner un facteur `2 ^ (1 + ε)` dans `radical`) et élimination de
-`P.v` pour `0 < ε < 1 / 3`. -/
+/-- **[Block 2 — Theorem 5]** *abc* bound parameterized by `ε > 0` on the refined Euler equation
+(exploiting `2 ∣ P.p - 1` to gain a factor `2 ^ (1 + ε)` in `radical`) and elimination of
+`P.v` for `0 < ε < 1 / 3`. -/
 theorem alpha_ge_five_euler_abc_param_bound (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α)
     (ε : ℝ) (hε : 0 < ε) :
@@ -1074,9 +1074,9 @@ theorem alpha_ge_five_euler_abc_param_bound (K : ℝ → ℝ)
     lt_of_le_of_lt (Real.rpow_le_rpow_of_exponent_le hp1 hexp_le) hbound1
   exact ⟨hbound1, hbound2⟩
 
-/-- **[Bloc 2 — Théorème 6]** Bornes *abc* explicites à `ε = 1 / 6` pour `5 ≤ P.α` : raffinement
-de facteur `2^21` par rapport à `abc_lower_bound_on_s_pow_seven`, et majorations explicites sur
-`P.p`, `5 ^ (5 * P.α - 16)`, `P.p ^ P.α`, `P.v`, `radical P.index`, `radical P.m`, `P.m` et `n`. -/
+/-- **[Block 2 — Theorem 6]** Explicit *abc* bounds at `ε = 1 / 6` for `5 ≤ P.α`: a factor `2^21`
+refinement over `abc_lower_bound_on_s_pow_seven`, and explicit upper bounds on
+`P.p`, `5 ^ (5 * P.α - 16)`, `P.p ^ P.α`, `P.v`, `radical P.index`, `radical P.m`, `P.m`, and `n`. -/
 theorem alpha_ge_five_effective_abc_explicit_bounds (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
@@ -1125,8 +1125,8 @@ theorem alpha_ge_five_effective_abc_explicit_bounds (K : ℝ → ℝ)
           mul_le_mul_of_nonneg_left h7pow (pow_nonneg hK_pos.le 12)
   exact ⟨hmain, hp9, h5_pow, hpα9, hv18, hrad_d_bound, hrad_m_bound, hm_bound, hn9_s, hn9_d⟩
 
-/-- **[Bloc 2 — Théorème 7]** Borne logarithmique explicite sur l'exposant d'Euler `P.α` en
-fonction de `Real.log (K (1 / 6))` et `Real.log (P.s : ℝ)`. -/
+/-- **[Block 2 — Theorem 7]** Explicit logarithmic bound on the Euler exponent `P.α` in
+terms of `Real.log (K (1 / 6))` and `Real.log (P.s : ℝ)`. -/
 theorem alpha_ge_five_effective_abc_log_alpha_bound (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
@@ -1142,8 +1142,8 @@ theorem alpha_ge_five_effective_abc_log_alpha_bound (K : ℝ → ℝ)
   push_cast at hlog
   linarith
 
-/-- **[Bloc 2 — Théorème 8]** Finitude effective des quadruplets `(P.p, P.α, P.s, P.v)` vérifiant
-`5 ≤ P.α` et `P.s ≤ S` sous `EffectiveABCConjectureStmt K`. -/
+/-- **[Block 2 — Theorem 8]** Effective finiteness of the quadruples `(P.p, P.α, P.s, P.v)` satisfying
+`5 ≤ P.α` and `P.s ≤ S` under `EffectiveABCConjectureStmt K`. -/
 theorem alpha_ge_five_bounded_s_euler_tuple_effective_finite (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (S : ℕ) :
     {t : ℕ × ℕ × ℕ × ℕ |
@@ -1174,32 +1174,32 @@ theorem alpha_ge_five_bounded_s_euler_tuple_effective_finite (K : ℝ → ℝ)
       (pow_le_pow_left₀ (Nat.cast_nonneg P.s) hs_le_max 35) (pow_nonneg hK_pos.le 60)
   exact Nat.cast_lt.mp (lt_trans (lt_of_le_of_lt hpα_le_lhs (lt_of_lt_of_le hpα9 hrhs_le)) hB)
 
-/-- **[Bloc 2 — Théorème 9a]** Finitude effective, sous `EffectiveABCConjectureStmt K`, de
-l'ensemble des nombres parfaits impairs d'indice `P.index ≤ D` (tous `α`, combinant la borne
-cubique inconditionnelle `n < 2 * d ^ 3` pour `α = 1` et la borne *abc* pour `5 ≤ α`). -/
+/-- **[Block 2 — Theorem 9a]** Effective finiteness, under `EffectiveABCConjectureStmt K`, of
+the set of odd perfect numbers with index `P.index ≤ D` (all `α`, combining the unconditional
+cubic bound `n < 2 * d ^ 3` for `α = 1` and the *abc* bound for `5 ≤ α`). -/
 theorem bounded_index_odd_perfect_effective_finite (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (D : ℕ) :
     {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n, P.index ≤ D}.Finite := by
   obtain ⟨hK_pos, hABC16⟩ := hABC (1 / 6) (by norm_num)
   exact bounded_index_odd_perfect_finite_of_abc_core_ag5 (K (1 / 6)) hK_pos hABC16 D
 
-/-- **[Bloc 2 — Théorème 9b]** Finitude non effective, sous `ABCConjectureStmt` standard, de
-l'ensemble des nombres parfaits impairs d'indice `P.index ≤ D` (tous `α`). -/
+/-- **[Block 2 — Theorem 9b]** Ineffective finiteness, under the standard `ABCConjectureStmt`, of
+the set of odd perfect numbers with index `P.index ≤ D` (all `α`). -/
 theorem bounded_index_odd_perfect_finite_of_abc
     (hABC : ABCConjectureStmt) (D : ℕ) :
     {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n, P.index ≤ D}.Finite := by
   obtain ⟨K₀, hK₀, hABC16⟩ := hABC (1 / 6) (by norm_num)
   exact bounded_index_odd_perfect_finite_of_abc_core_ag5 K₀ hK₀ hABC16 D
 
-/-! ### Bloc 3 — `BakerExplicitABCStmt`, couplage `IndexABC` & filtre anti-*spoof* -/
+/-! ### Block 3 — `BakerExplicitABCStmt`, `IndexABC` coupling & anti-*spoof* filter -/
 
-/-- Nombre de facteurs premiers distincts du produit du triplet *abc* d'Euler :
+/-- Number of distinct prime factors of the product of Euler's *abc* triple:
 `ω(2 * (P.p - 1) * P.s * P.v ^ 2 * P.p ^ (P.α + 1))`. -/
 @[expose] def eulerBakerOmega {n : ℕ} (P : OddPerfectParams n) : ℕ :=
   omega (2 * (P.p - 1) * P.s * P.v ^ 2 * P.p ^ (P.α + 1))
 
-/-- **[Bloc 3 — Théorème 10]** Majoration universelle de `B ^ omega M` par `B ^ B * radical M`
-pour tout `1 ≤ B` et tout `M : ℕ` (partition `q < B` vs `B ≤ q`). -/
+/-- **[Block 3 — Theorem 10]** Universal upper bound on `B ^ omega M` by `B ^ B * radical M`
+for every `1 ≤ B` and every `M : ℕ` (partition `q < B` vs `B ≤ q`). -/
 theorem pow_omega_le_pow_self_mul_radical (B M : ℕ) (hB : 1 ≤ B) :
     B ^ omega M ≤ B ^ B * radical M := by
   set S₁ : Finset ℕ := M.primeFactors.filter (fun q ↦ q < B)
@@ -1230,7 +1230,7 @@ theorem pow_omega_le_pow_self_mul_radical (B M : ℕ) (hB : 1 ≤ B) :
   rw [hcard, pow_add]
   exact Nat.mul_le_mul hB1 hB2
 
-/-- **[Bloc 3 — Théorème 11]** Encadrement inconditionnel de `eulerBakerOmega P` pour `5 ≤ P.α` :
+/-- **[Block 3 — Theorem 11]** Unconditional two-sided bound on `eulerBakerOmega P` for `5 ≤ P.α`:
 `3 ≤ eulerBakerOmega P ≤ 1 + omega (P.p - 1) + omega P.s + omega P.v`. -/
 theorem eulerBakerOmega_bounds (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
     3 ≤ eulerBakerOmega P ∧
@@ -1316,9 +1316,9 @@ theorem eulerBakerOmega_bounds (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ 
     omega
   exact ⟨hlb, hub⟩
 
-/-- **[Bloc 3 — Théorème 12]** Bornes sous `BakerExplicitABCStmt` pour `5 ≤ P.α` : forme
-paramétrée en `ε > 0`, forme optimisée sans `ε`, puis élimination complète de `eulerBakerOmega P`
-à `ε = 1 / 10` via `pow_omega_le_pow_self_mul_radical` (constante `C₀` 100 % symbolique). -/
+/-- **[Block 3 — Theorem 12]** Bounds under `BakerExplicitABCStmt` for `5 ≤ P.α`: form
+parameterized by `ε > 0`, optimized `ε`-free form, and complete elimination of `eulerBakerOmega P`
+at `ε = 1 / 10` via `pow_omega_le_pow_self_mul_radical` (100% symbolic constant `C₀`). -/
 theorem alpha_ge_five_baker_euler_abc_bounds (hBaker : BakerExplicitABCStmt) :
     ∃ C C₀ : ℝ, 0 < C ∧ 0 < C₀ ∧
       ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n), 5 ≤ P.α →
@@ -1503,9 +1503,9 @@ theorem alpha_ge_five_baker_euler_abc_bounds (hBaker : BakerExplicitABCStmt) :
       _ = C₀ ^ 10 * (P.index : ℝ) ^ 133 := by ring
   exact ⟨hparam, hopt, h7α, hpα3, hn3⟩
 
-/-- **[Bloc 3 — Théorème 13]** Finitude sous `BakerExplicitABCStmt` seul : quadruplets
-`(P.p, P.α, P.s, P.v)` avec `5 ≤ P.α` et `P.s ≤ S`, et nombres parfaits impairs avec
-`P.index ≤ D` (tous `α`). -/
+/-- **[Block 3 — Theorem 13]** Finiteness under `BakerExplicitABCStmt` alone: quadruples
+`(P.p, P.α, P.s, P.v)` with `5 ≤ P.α` and `P.s ≤ S`, and odd perfect numbers with
+`P.index ≤ D` (all `α`). -/
 theorem bounded_s_and_index_finite_of_baker_abc (hBaker : BakerExplicitABCStmt) (S D : ℕ) :
     {t : ℕ × ℕ × ℕ × ℕ |
       ∃ (n : ℕ), Odd n ∧ Nat.Perfect n ∧
@@ -1566,10 +1566,10 @@ theorem bounded_s_and_index_finite_of_baker_abc (hBaker : BakerExplicitABCStmt) 
         linarith
       exact Nat.cast_lt.mp (lt_trans (lt_of_le_of_lt hn_r (lt_of_lt_of_le hn3 hrhs_le)) hB₂)
 
-/-- **[Bloc 3 — Théorème 14]** Couplage direct avec l'excès puissant `sigmaPowerfulExcess P`
-d'`IndexABC` lorsque `5 ≤ P.α` : divisibilité de `sigmaPowerfulExcess P` par `P.p ^ (P.α - ω(m))`
-(et par `P.p` dès que `ω(m) < P.α`), couplée aux deux bornes *abc* à `ε = 1 / 6` (globale sur
-`sigmaPowerfulExcess P` et d'Euler sur `radical P.m`). -/
+/-- **[Block 3 — Theorem 14]** Direct coupling with the powerful excess `sigmaPowerfulExcess P`
+from `IndexABC` when `5 ≤ P.α`: divisibility of `sigmaPowerfulExcess P` by `P.p ^ (P.α - ω(m))`
+(and by `P.p` whenever `ω(m) < P.α`), coupled with the two *abc* bounds at `ε = 1 / 6` (the
+global bound on `sigmaPowerfulExcess P` and the Euler bound on `radical P.m`). -/
 theorem alpha_ge_five_index_abc_excess_coupling (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
@@ -1593,16 +1593,16 @@ theorem alpha_ge_five_index_abc_excess_coupling (K : ℝ → ℝ)
   have hrad_m := (alpha_ge_five_effective_abc_explicit_bounds K hABC n hodd hperf P hα5).2.2.2.2.2.2.1
   exact ⟨hp_dvd_E, hgt_imp, hglob, hrad_m⟩
 
-/-- **[Bloc 3 — Théorème 15 (Filtre anti-*spoof* et cas frontière `p = 3`)]** :
-Vérifie symboliquement que :
-- sur le *spoof* de Descartes (`p_formel = 22021`, `α = 1`, `s_formel = 91`, `d_formel = 819`),
-  la base est composée (`¬ Nat.Prime 22021`), `s_formel = 91 ∣ 22021 + 1` (à la différence de
-  `¬ (P.s ∣ P.p + 1)` pour `5 ≤ P.α`), `3 < 11` (violant `v < u` ou l'absence de facteur
-  cyclotomique impair), et la borne `n < 2 * d ^ 3` échoue (`2 * 819 ^ 3 < 22021 * 3003 ^ 2`) ;
-- la condition `5 ≤ P.p` dans `no_sq_sigma_prime_pow_even_of_prime_ge_five` est optimale car
-  pour `p = 3` et `k = 5` (`α = 9`), `σ 1 (3 ^ 4) = 11 ^ 2` (`sA = 1`) et
-  `σ 1 (3 ^ 9) = 61 * 22 ^ 2` (`11 ^ 2 * (3 ^ 5 + 1) = 11 ^ 2 * 244 = 61 * 22 ^ 2`, avec
-  `4 ∣ σ 1 (3 ^ 9)` car `3 ≡ 3 [MOD 4]`). -/
+/-- **[Block 3 — Theorem 15 (Anti-*spoof* filter and boundary case `p = 3`)]**:
+Symbolically verifies that:
+- on Descartes' *spoof* (`p_formal = 22021`, `α = 1`, `s_formal = 91`, `d_formal = 819`),
+  the base is composite (`¬ Nat.Prime 22021`), `s_formal = 91 ∣ 22021 + 1` (in contrast to
+  `¬ (P.s ∣ P.p + 1)` for `5 ≤ P.α`), `3 < 11` (violating `v < u` or the absence of an odd
+  cyclotomic factor), and the bound `n < 2 * d ^ 3` fails (`2 * 819 ^ 3 < 22021 * 3003 ^ 2`);
+- the condition `5 ≤ P.p` in `no_sq_sigma_prime_pow_even_of_prime_ge_five` is sharp since
+  for `p = 3` and `k = 5` (`α = 9`), `σ 1 (3 ^ 4) = 11 ^ 2` (`sA = 1`) and
+  `σ 1 (3 ^ 9) = 61 * 22 ^ 2` (`11 ^ 2 * (3 ^ 5 + 1) = 11 ^ 2 * 244 = 61 * 22 ^ 2`, with
+  `4 ∣ σ 1 (3 ^ 9)` since `3 ≡ 3 [MOD 4]`). -/
 theorem descartesSpoof_and_p_eq_three_alpha_ge_five_filter :
     ¬ Nat.Prime 22021 ∧
     22021 + 1 = 2 * 91 * 11 ^ 2 ∧

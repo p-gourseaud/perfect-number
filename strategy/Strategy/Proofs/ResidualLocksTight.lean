@@ -8,37 +8,37 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Hiérarchie complète des conjectures *abc* et resserrement des verrous résiduels B et C (`R7`)
+# Full Hierarchy of *abc* Conjectures and Tightening of Residual Locks B and C (`R7`)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`, zéro `native_decide`) :
+Completely proved in Lean 4 (zero `sorry`, zero `axiom`, zero `native_decide`):
 
-## Bloc 0 — Auxiliaires privés (`_rlt`)
-- Positivité/parité (`m_pos_rlt`, `index_pos_rlt`, `hp5_rlt`, `odd_of_dvd_odd_rlt`,
-  `n_lt_euler_pow_cube_rlt`), sommes géométriques modulo `4` et `8` (`sum_pow_mod_four_rlt`,
-  `sigma_even_prime_pow_mod_four_rlt`, `sum_sq_pow_mod_eight_rlt`), factorisation de `σ 1 (q ^ (a * b - 1))`
-  (`sigma_prime_pow_mul_split_rlt`, `prime_of_sigma_prime_pow_prime_rlt`) et raffinement radical
-  d'Euler (`euler_triplet_refined_radical_rlt`).
+## Block 0 — Private helpers (`_rlt`)
+- Positivity/parity (`m_pos_rlt`, `index_pos_rlt`, `hp5_rlt`, `odd_of_dvd_odd_rlt`,
+  `n_lt_euler_pow_cube_rlt`), geometric sums modulo `4` and `8` (`sum_pow_mod_four_rlt`,
+  `sigma_even_prime_pow_mod_four_rlt`, `sum_sq_pow_mod_eight_rlt`), factorization of `σ 1 (q ^ (a * b - 1))`
+  (`sigma_prime_pow_mul_split_rlt`, `prime_of_sigma_prime_pow_prime_rlt`), and Euler radical
+  refinement (`euler_triplet_refined_radical_rlt`).
 
-## Bloc 1 — Hiérarchie des conjectures *abc* et retombées Silverman
-- `@[expose] noncomputable def effectiveABCConstOfBaker` ;
-- `baker_explicit_abc_imp_effective_abc` ;
+## Block 1 — Hierarchy of *abc* conjectures and Silverman corollaries
+- `@[expose] noncomputable def effectiveABCConstOfBaker`;
+- `baker_explicit_abc_imp_effective_abc`;
 - `abc_hierarchy_and_silverman_corollaries`.
 
-## Bloc 2 — Resserrement drastique du Verrou B résiduel (`5 ≤ P.α`)
-- `alpha_ge_five_half_factorization_mod_four_and_bounds` ;
-- `alpha_ge_five_euler_abc_continuous_s_family` ;
-- `alpha_ge_five_universal_v_and_excess_abc_bounds` ;
-- `alpha_ge_five_half_equations_abc_bounds` ;
+## Block 2 — Drastic tightening of residual Lock B (`5 ≤ P.α`)
+- `alpha_ge_five_half_factorization_mod_four_and_bounds`;
+- `alpha_ge_five_euler_abc_continuous_s_family`;
+- `alpha_ge_five_universal_v_and_excess_abc_bounds`;
+- `alpha_ge_five_half_equations_abc_bounds`;
 - `alpha_ge_five_half_bounded_sB_and_sA_finite_of_abc`.
 
-## Bloc 3 — Verrou C (`α = 1`, cofacteur `g`), réductions renforcées & filtre anti-*spoof*
-- `@[expose] def eulerGeneratorCofactor` ;
-- `alpha_one_euler_generator_cofactor_structure` ;
-- `alpha_one_generator_cofactor_abc_bounds` ;
-- `alpha_one_bounded_cofactor_generator_tuple_finite_of_abc` ;
-- `no_odd_perfect_of_effective_abc_and_tight_residual_locks` ;
-- `two_tight_residual_locks_bound_and_finite_of_baker_abc` ;
-- `global_tight_captured_odd_perfect_finite_of_abc` ;
+## Block 3 — Lock C (`α = 1`, cofactor `g`), strengthened reductions & anti-*spoof* filter
+- `@[expose] def eulerGeneratorCofactor`;
+- `alpha_one_euler_generator_cofactor_structure`;
+- `alpha_one_generator_cofactor_abc_bounds`;
+- `alpha_one_bounded_cofactor_generator_tuple_finite_of_abc`;
+- `no_odd_perfect_of_effective_abc_and_tight_residual_locks`;
+- `two_tight_residual_locks_bound_and_finite_of_baker_abc`;
+- `global_tight_captured_odd_perfect_finite_of_abc`;
 - `descartesSpoof_residual_locks_tight_filter`.
 -/
 
@@ -49,20 +49,20 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_rlt`) -/
+/-! ### Block 0 — Private helpers (`_rlt`) -/
 
-/-- Spécialisation déchargée de `no_odd_perfect_of_alpha_dichotomy`
-(décharge `GoalCanonicalDecompositionStmt`). -/
+/-- Discharged specialization of `no_odd_perfect_of_alpha_dichotomy`
+(discharges `GoalCanonicalDecompositionStmt`). -/
 theorem no_odd_perfect_of_alpha_dichotomy_discharged
     (hAlpha1 : GoalNoOddPerfectAlphaOneStmt)
     (hAlpha5 : GoalNoOddPerfectAlphaGeFiveStmt) :
     OddPerfectTarget :=
   no_odd_perfect_of_alpha_dichotomy canonical_decomposition hAlpha1 hAlpha5
 
-/-- Fermeture unifiée du Verrou A (`α = 1`) en combinant `GoalNoOddPerfectSmallEulerPowerStmt` avec
-au choix : (1) *abc* effectif + `GoalNoOddPerfectBelowStmt B`, (2) seuil inconditionnel
-`K (2 / 11) ≤ 28561`, (3) Ochem–Rao + seuil *abc* ou Baker, (4) `NTermABC` + borne `B`, ou
-(5) Baker explicite + borne `B`. -/
+/-- Unified closure of Lock A (`α = 1`) by combining `GoalNoOddPerfectSmallEulerPowerStmt` with
+any of: (1) effective *abc* + `GoalNoOddPerfectBelowStmt B`, (2) unconditional threshold
+`K (2 / 11) ≤ 28561`, (3) Ochem–Rao + *abc* or Baker threshold, (4) `NTermABC` + bound `B`, or
+(5) explicit Baker + bound `B`. -/
 theorem lock_a_effective_alpha_one_closure
     (hSmall : GoalNoOddPerfectSmallEulerPowerStmt)
     (hMode :
@@ -301,16 +301,16 @@ private theorem exists_effective_abc_of_abc_rlt (hABC : ABCConjectureStmt) :
   simp only [dite_eq_left, hε]
   exact (hABC ε hε).choose_spec
 
-/-! ### Bloc 1 — Hiérarchie complète des conjectures *abc* & retombées Silverman -/
+/-! ### Block 1 — Full hierarchy of *abc* conjectures & Silverman corollaries -/
 
-/-- Constante *abc* effective explicite construite à partir d'une constante `C` de Baker :
-en posant `m = ⌈2 / ε⌉`, `effectiveABCConstOfBaker C ε = C * m ^ (m ^ m)`. -/
+/-- Explicit effective *abc* constant constructed from a Baker constant `C`:
+setting `m = ⌈2 / ε⌉`, `effectiveABCConstOfBaker C ε = C * m ^ (m ^ m)`. -/
 @[expose] noncomputable def effectiveABCConstOfBaker (C ε : ℝ) : ℝ :=
   let m := Nat.ceil (2 / ε)
   C * (m : ℝ) ^ (m ^ m)
 
-/-- **[Bloc 1 — T1]** La conjecture *abc* explicite de Baker entraîne `EffectiveABCConjectureStmt`
-avec la constante explicite `effectiveABCConstOfBaker C`. -/
+/-- **[Block 1 — T1]** Baker's explicit *abc* conjecture implies `EffectiveABCConjectureStmt`
+with the explicit constant `effectiveABCConstOfBaker C`. -/
 theorem baker_explicit_abc_imp_effective_abc :
     (∀ C : ℝ, 0 < C →
       (∀ ε : ℝ, 0 < ε →
@@ -398,9 +398,9 @@ theorem baker_explicit_abc_imp_effective_abc :
           rfl
   exact ⟨hmain, fun ⟨C, hC, hB⟩ ↦ ⟨effectiveABCConstOfBaker C, hmain C hC hB⟩⟩
 
-/-- **[Bloc 1 — T2]** Hiérarchie unifiée des conjectures *abc* (`EffectiveABC`, `BakerExplicitABC`,
-`NTermABC` → `ABCConjectureStmt`) et déduction immédiate du théorème de Silverman (infinité
-logarithmique de premiers non-Wieferich) sous `BakerExplicitABCStmt` et `NTermABCConjectureStmt`. -/
+/-- **[Block 1 — T2]** Unified hierarchy of *abc* conjectures (`EffectiveABC`, `BakerExplicitABC`,
+`NTermABC` → `ABCConjectureStmt`) and immediate deduction of Silverman's theorem (logarithmic
+infinitude of non-Wieferich primes) under `BakerExplicitABCStmt` and `NTermABCConjectureStmt`. -/
 theorem abc_hierarchy_and_silverman_corollaries :
     (∀ K : ℝ → ℝ, EffectiveABCConjectureStmt K → ABCConjectureStmt) ∧
     (BakerExplicitABCStmt → ABCConjectureStmt) ∧
@@ -420,7 +420,7 @@ theorem abc_hierarchy_and_silverman_corollaries :
     fun hB ↦ silverman_nonWieferich_of_abc (hBaker hB),
     fun K hK ↦ silverman_nonWieferich_of_abc (hNT K hK)⟩
 
-/-! ### Bloc 2 — Resserrement drastique du Verrou B résiduel (`5 ≤ P.α`) -/
+/-! ### Block 2 — Drastic tightening of residual Lock B (`5 ≤ P.α`) -/
 
 private theorem odd_sq_mod_four_rlt {x : ℕ} (hx : Odd x) : x ^ 2 % 4 = 1 := by
   have hx4 : x % 4 = 1 ∨ x % 4 = 3 := by
@@ -444,9 +444,9 @@ private theorem odd_pow_odd_mod_eight_rlt {p k : ℕ} (hp : Odd p) (hk : Odd k) 
     have hsplit : 2 * (t + 1) + 1 = (2 * t + 1) + 2 := by omega
     rw [hsplit, pow_add, Nat.mul_mod, ih, hp2, mul_one, Nat.mod_mod]
 
-/-- **[Bloc 2 — T1 (100 % `ℕ`)]** Congruences modulo `4` et encadrements inconditionnels sur la
-factorisation en deux moitiés `σ 1 (P.p ^ (k - 1)) = sA * x ^ 2` et `P.p ^ k + 1 = 2 * sB * y ^ 2`
-(`k = (P.α + 1) / 2`) lorsque `5 ≤ P.α`. -/
+/-- **[Block 2 — T1 (100% `ℕ`)]** Congruences modulo `4` and unconditional two-sided bounds on the
+factorization into two halves `σ 1 (P.p ^ (k - 1)) = sA * x ^ 2` and `P.p ^ k + 1 = 2 * sB * y ^ 2`
+(`k = (P.α + 1) / 2`) when `5 ≤ P.α`. -/
 theorem alpha_ge_five_half_factorization_mod_four_and_bounds
     (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
     let k := (P.α + 1) / 2
@@ -535,10 +535,10 @@ theorem alpha_ge_five_half_factorization_mod_four_and_bounds
   exact ⟨hsA_odd, hsB_odd, hx_odd, hy_odd, hsA_mod4, hsB_mod4, hp8_imp, hα8_1, hα8_5,
     h4sAx2, hpk1_lt, hsBy2_lt, hpk_lt_2sBy2⟩
 
-/-- **[Bloc 2 — T2]** Famille continue *abc* dans le régime `5 ≤ P.α` couvrant tout couple
-`(a, b)` avec `α₀ * a < (α₀ - 2) * b` (notamment tout `5 * a < 3 * b` pour `α₀ = 5` et tout
-`9 * a < 7 * b` pour `α₀ = 9`), et 5 spécialisations explicites (`s ^ 2`, `s ^ 7 ≤ (p ^ α) ^ 4`,
-`s ^ 12 ≤ (p ^ α) ^ 7`, et pour `9 ≤ α` : `s ^ 3 ≤ (p ^ α) ^ 2` et `s ^ 4 ≤ (p ^ α) ^ 3`). -/
+/-- **[Block 2 — T2]** Continuous *abc* family in the `5 ≤ P.α` regime covering every pair
+`(a, b)` with `α₀ * a < (α₀ - 2) * b` (in particular every `5 * a < 3 * b` for `α₀ = 5` and every
+`9 * a < 7 * b` for `α₀ = 9`), together with 5 explicit specializations (`s ^ 2`, `s ^ 7 ≤ (p ^ α) ^ 4`,
+`s ^ 12 ≤ (p ^ α) ^ 7`, and for `9 ≤ α`: `s ^ 3 ≤ (p ^ α) ^ 2` and `s ^ 4 ≤ (p ^ α) ^ 3`). -/
 theorem alpha_ge_five_euler_abc_continuous_s_family (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
@@ -730,9 +730,9 @@ theorem alpha_ge_five_euler_abc_continuous_s_family (K : ℝ → ℝ)
       norm_num
     simpa only [hε, show 3 * 9 * 4 = 108 by decide, show 9 * 9 * 4 = 324 by decide] using h.2
 
-/-- **[Bloc 2 — T3]** Majoration *abc* universelle de `P.v` (valable pour tous `P.α`, sans aucune
-hypothèse sur `P.s`), spécialisations pour `5 ≤ P.α` (`16 * v ^ 4 < (max (K (1 / 24)) 1) ^ 4 * p ^ α`),
-et bornes sur l'excès `P.u * P.v` et `P.m / radical P.m` lorsque `5 ≤ P.α ∧ P.m < P.p ^ P.α`. -/
+/-- **[Block 2 — T3]** Universal *abc* upper bound on `P.v` (valid for all `P.α`, with no
+assumption on `P.s`), specializations for `5 ≤ P.α` (`16 * v ^ 4 < (max (K (1 / 24)) 1) ^ 4 * p ^ α`),
+and bounds on the excess `P.u * P.v` and `P.m / radical P.m` when `5 ≤ P.α ∧ P.m < P.p ^ P.α`. -/
 theorem alpha_ge_five_universal_v_and_excess_abc_bounds (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) :
@@ -971,11 +971,11 @@ theorem alpha_ge_five_universal_v_and_excess_abc_bounds (K : ℝ → ℝ)
       lt_of_le_of_lt (pow_le_pow_left₀ (Nat.cast_nonneg _) hm_div_le_uv 125) huv125
     exact ⟨hparam_uv, huv35, huv125, hmdiv125⟩
 
-/-- **[Bloc 2 — T4]** Bornes *abc* dédiées sur les deux demi-équations du régime `5 ≤ P.α` :
-- branche B (`P.p ^ k + 1 = 2 * sB * y ^ 2`) : bornes paramétriques sur `y` et `sB`, puis
-  `P.p ^ P.α < 2187 ^ 6 * K (1 / 6) ^ 72 * sB ^ 42` ;
-- branche A (`σ 1 (P.p ^ (k - 1)) = sA * x ^ 2`) : borne paramétrique sur `x` (tous `5 ≤ P.α`),
-  puis pour `9 ≤ P.α`, `P.p ^ P.α < K (1 / 8) ^ 80 * sA ^ 45`. -/
+/-- **[Block 2 — T4]** Dedicated *abc* bounds on the two half-equations of the `5 ≤ P.α` regime:
+- Branch B (`P.p ^ k + 1 = 2 * sB * y ^ 2`): parametric bounds on `y` and `sB`, then
+  `P.p ^ P.α < 2187 ^ 6 * K (1 / 6) ^ 72 * sB ^ 42`;
+- Branch A (`σ 1 (P.p ^ (k - 1)) = sA * x ^ 2`): parametric bound on `x` (all `5 ≤ P.α`),
+  then for `9 ≤ P.α`, `P.p ^ P.α < K (1 / 8) ^ 80 * sA ^ 45`. -/
 theorem alpha_ge_five_half_equations_abc_bounds (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α) :
     let k := (P.α + 1) / 2
@@ -1469,9 +1469,9 @@ private theorem half_bounded_sB_sA_finite_core_rlt (K : ℝ → ℝ)
     exact lt_trans (n_lt_euler_pow_cube_rlt P hm_lt)
       (Nat.pow_lt_pow_left (hbound_A n P hα9 hA_ex) (by decide : 3 ≠ 0))
 
-/-- **[Bloc 2 — T5]** Finitude unifiée sous chacune des 4 variantes de *abc* (`EffectiveABC`,
-`ABC`, `NTermABC`, `BakerExplicitABC`) des quadruplets `(P.p, P.α, P.s, P.v)` et des nombres
-parfaits impairs (quand `P.m < P.p ^ P.α`) vérifiant `5 ≤ P.α ∧ sB ≤ S` ou `9 ≤ P.α ∧ sA ≤ S`. -/
+/-- **[Block 2 — T5]** Unified finiteness under each of the 4 *abc* variants (`EffectiveABC`,
+`ABC`, `NTermABC`, `BakerExplicitABC`) of the quadruples `(P.p, P.α, P.s, P.v)` and of the odd
+perfect numbers (when `P.m < P.p ^ P.α`) satisfying `5 ≤ P.α ∧ sB ≤ S` or `9 ≤ P.α ∧ sA ≤ S`. -/
 theorem alpha_ge_five_half_bounded_sB_and_sA_finite_of_abc (S : ℕ) :
     (∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K →
       {t : ℕ × ℕ × ℕ × ℕ |
@@ -1549,19 +1549,19 @@ theorem alpha_ge_five_half_bounded_sB_and_sA_finite_of_abc (S : ℕ) :
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact half_bounded_sB_sA_finite_core_rlt K hEff S
 
-/-! ### Bloc 3 — Verrou C (`α = 1`, cofacteur `g`), réductions renforcées & filtre anti-*spoof* -/
+/-! ### Block 3 — Lock C (`α = 1`, cofactor `g`), strengthened reductions & anti-*spoof* filter -/
 
-/-- Cofacteur du générateur d'Euler lorsque `P.α = 1` :
+/-- Cofactor of the Euler generator when `P.α = 1`:
 `eulerGeneratorCofactor P q₀ = σ 1 (q₀ ^ (2 * P.m.factorization q₀)) / P.p`. -/
 @[expose] def eulerGeneratorCofactor {n : ℕ} (P : OddPerfectParams n) (q₀ : ℕ) : ℕ :=
   σ 1 (q₀ ^ (2 * P.m.factorization q₀)) / P.p
 
-/-- **[Bloc 3 — T1 (100 % `ℕ`)]** Structure arithmétique complète du cofacteur
-`g = eulerGeneratorCofactor P q₀` lorsque `P.α = 1` et `P.p ∣ σ 1 (q₀ ^ (2 * e₀))` :
-`P.p * g = σ 1 (q₀ ^ (2 * e₀))`, parité, coprimalité, `P.index = g * σ 1 (m₀ ^ 2)`,
-`3 * g < q₀ ^ (2 * e₀)`, identité `(g * (q₀ - 1) - 1) + q₀ ^ (2 * e₀ + 1) = 2 * g * (q₀ - 1) * P.s * P.v ^ 2`,
-congruences modulo `4`, équivalence `q₀ ∣ P.p + 1 ↔ q₀ ∣ g + 1`, caractérisation de `g = 1` et
-conséquences renforcées (primalité de `2 * e₀ + 1`, congruence modulo `16` et `8 ∣ e₀`). -/
+/-- **[Block 3 — T1 (100% `ℕ`)]** Complete arithmetic structure of the cofactor
+`g = eulerGeneratorCofactor P q₀` when `P.α = 1` and `P.p ∣ σ 1 (q₀ ^ (2 * e₀))`:
+`P.p * g = σ 1 (q₀ ^ (2 * e₀))`, parity, coprimality, `P.index = g * σ 1 (m₀ ^ 2)`,
+`3 * g < q₀ ^ (2 * e₀)`, identity `(g * (q₀ - 1) - 1) + q₀ ^ (2 * e₀ + 1) = 2 * g * (q₀ - 1) * P.s * P.v ^ 2`,
+congruences modulo `4`, equivalence `q₀ ∣ P.p + 1 ↔ q₀ ∣ g + 1`, characterization of `g = 1`, and
+strengthened consequences (primality of `2 * e₀ + 1`, congruence modulo `16`, and `8 ∣ e₀`). -/
 theorem alpha_one_euler_generator_cofactor_structure
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (q₀ : ℕ) (hq₀ : q₀ ∈ P.m.primeFactors)
@@ -1803,10 +1803,10 @@ theorem alpha_one_euler_generator_cofactor_structure
   exact ⟨hg_pos, hpg, hg_odd, hcop_gq₀, hd_eq, hg_dvd_d, hg_dvd_σq₀, h3g_lt, hsub_ge1, hident,
     hmod1, hmod3, hdvd_iff, hndvd_sv, h2q₀_dvd, hg1_iff, hm_lt_imp, hg1_spec⟩
 
-/-- **[Bloc 3 — T2]** Bornes *abc* sur l'identité du cofacteur générateur
-`(g * (q₀ - 1) - 1) + q₀ ^ (2 * e₀ + 1) = 2 * g * (q₀ - 1) * P.s * P.v ^ 2` (élimination exacte
-du facteur commun `G = gcd(a, b)` via `G ^ (2 * ε) ≥ 1`), spécialisations à `ε = 1 / 12` pour
-`3 ≤ e₀` et seuil absolu `3125 < K (1 / 12)` quand `g = 1`, `P.s = 1`, `q₀ % 4 = 1`. -/
+/-- **[Block 3 — T2]** *abc* bounds on the generator cofactor identity
+`(g * (q₀ - 1) - 1) + q₀ ^ (2 * e₀ + 1) = 2 * g * (q₀ - 1) * P.s * P.v ^ 2` (exact elimination
+of the common factor `G = gcd(a, b)` via `G ^ (2 * ε) ≥ 1`), specializations at `ε = 1 / 12` for
+`3 ≤ e₀`, and absolute threshold `3125 < K (1 / 12)` when `g = 1`, `P.s = 1`, `q₀ % 4 = 1`. -/
 theorem alpha_one_generator_cofactor_abc_bounds (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) (q₀ : ℕ) (hq₀ : q₀ ∈ P.m.primeFactors)
@@ -2257,9 +2257,9 @@ private theorem bounded_cofactor_tuple_finite_core_rlt (K : ℝ → ℝ)
   dsimp only
   exact ⟨hp_lt_B, hq₀_lt_B, he₀_lt_B, by omega, by omega, hv_lt_B⟩
 
-/-- **[Bloc 3 — T3]** Finitude unifiée sous chacune des 4 variantes de *abc* (`EffectiveABC`,
-`ABC`, `NTermABC`, `BakerExplicitABC`) des 6-uplets générateurs `(P.p, q₀, e₀, g, P.s, P.v)`
-avec `P.α = 1`, `3 ≤ e₀` et `g * P.s ≤ M`. -/
+/-- **[Block 3 — T3]** Unified finiteness under each of the 4 *abc* variants (`EffectiveABC`,
+`ABC`, `NTermABC`, `BakerExplicitABC`) of the generator 6-tuples `(P.p, q₀, e₀, g, P.s, P.v)`
+with `P.α = 1`, `3 ≤ e₀`, and `g * P.s ≤ M`. -/
 theorem alpha_one_bounded_cofactor_generator_tuple_finite_of_abc (M : ℕ) :
     (∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K →
       {t : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ |
@@ -2301,11 +2301,11 @@ theorem alpha_one_bounded_cofactor_generator_tuple_finite_of_abc (M : ℕ) :
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact bounded_cofactor_tuple_finite_core_rlt K hEff M
 
-/-- **[Bloc 3 — T4 (Réduction effective renforcée aux 2 verrous résiduels strictement rétrécis,
-anti-`IMP-12`)]** : sous `EffectiveABCConjectureStmt K` et une **unique** borne finie
-`GoalNoOddPerfectBelowStmt B`, l'élimination des deux verrous résiduels resserrés
-(`(p ^ α) ^ a < s ^ b` pour tout `5 * a < 3 * b`, `S < sB`, `9 ≤ α → S < sA`, `R < rad(d)`,
-et `α = 1 → 2 ≤ ω(d)` dans Lock C) entraîne `OddPerfectTarget`. -/
+/-- **[Block 3 — T4 (Strengthened effective reduction to the 2 strictly narrowed residual locks,
+anti-`IMP-12`)]**: under `EffectiveABCConjectureStmt K` and a **single** finite bound
+`GoalNoOddPerfectBelowStmt B`, eliminating the two tightened residual locks
+(`(p ^ α) ^ a < s ^ b` for all `5 * a < 3 * b`, `S < sB`, `9 ≤ α → S < sA`, `R < rad(d)`,
+and `α = 1 → 2 ≤ ω(d)` in Lock C) implies `OddPerfectTarget`. -/
 theorem no_odd_perfect_of_effective_abc_and_tight_residual_locks (K : ℝ → ℝ)
     (hABC : EffectiveABCConjectureStmt K) (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b)
     (R S B₁ B_p B₂ B : ℕ)
@@ -2400,11 +2400,10 @@ theorem no_odd_perfect_of_effective_abc_and_tight_residual_locks (K : ℝ → �
     lock_a_effective_alpha_one_closure hSmall (Or.inl ⟨K, B, hABC, hB_A, hBelow⟩)
   exact no_odd_perfect_of_alpha_dichotomy_discharged hAlpha1 hAlpha5
 
-/-- **[Bloc 3 — T5 (Écrasement total du gap Baker `s ^ 22` → `5 * a < 3 * b`, anti-`IMP-12`)]** :
-sous `BakerExplicitABCStmt`, pour tous `0 < b`, `5 * a < 3 * b`, `R S : ℕ`, tout nombre parfait
-impair hors des deux verrous résiduels resserrés vérifie `n < B`, et la fermeture des deux verrous
-résiduels entraîne une majoration uniforme et la finitude de l'ensemble de tous les nombres
-parfaits impairs. -/
+/-- **[Block 3 — T5 (Complete elimination of the Baker gap `s ^ 22` → `5 * a < 3 * b`, anti-`IMP-12`)]**:
+under `BakerExplicitABCStmt`, for all `0 < b`, `5 * a < 3 * b`, `R S : ℕ`, every odd perfect
+number outside the two tightened residual locks satisfies `n < B`, and closing the two residual
+locks implies a uniform upper bound and the finiteness of the set of all odd perfect numbers. -/
 theorem two_tight_residual_locks_bound_and_finite_of_baker_abc
     (hBaker : BakerExplicitABCStmt) (a b : ℕ) (hb_pos : 0 < b) (hab : 5 * a < 3 * b) (R S : ℕ) :
     (∃ B : ℕ, ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
@@ -2602,9 +2601,9 @@ private theorem global_tight_captured_finite_core_rlt (K : ℝ → ℝ)
       exact lt_of_lt_of_le (Nat.cast_lt.mp (lt_trans hn_lt hB_sA))
         (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_left _ _)))
 
-/-- **[Bloc 3 — T6]** Finitude globale unifiée sous chacune des 4 variantes de *abc*
-(`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`) pour l'union élargie des clauses capturées
-(incluant tout `5 * a < 3 * b`, `sB ≤ S` et `9 ≤ α ∧ sA ≤ S`). -/
+/-- **[Block 3 — T6]** Unified global finiteness under each of the 4 *abc* variants
+(`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`) for the enlarged union of captured clauses
+(including all `5 * a < 3 * b`, `sB ≤ S`, and `9 ≤ α ∧ sA ≤ S`). -/
 theorem global_tight_captured_odd_perfect_finite_of_abc (a b : ℕ) (hb_pos : 0 < b)
     (hab : 5 * a < 3 * b) (R S : ℕ) (S_p : Finset ℕ) :
     (∀ (K : ℝ → ℝ), EffectiveABCConjectureStmt K →
@@ -2649,11 +2648,11 @@ theorem global_tight_captured_odd_perfect_finite_of_abc (a b : ℕ) (hb_pos : 0 
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact global_tight_captured_finite_core_rlt K hEff a b hb_pos hab R S S_p
 
-/-- **[Bloc 3 — T7 (Filtre anti-*spoof* et cas frontière `p = 3`, 100 % symbolique `IMP-04`)]** :
-Vérifie symboliquement l'optimalité des conditions `p % 4 = 1` (échec sur `p = 3`) et la
-séparation sur `descartesSpoof` (`σ 1 (3003 ^ 2) = 22021 * 819` via `isMultiplicative_sigma` sur
-`3 ^ 2 * 7 ^ 2 * 11 ^ 2 * 13 ^ 2`, absence de générateur `22021 ∣ σ 1 (q ^ 2)`, `22021 % 16 = 5 ≠ 1`,
-`91 ≠ 1` et `¬ Nat.Prime 22021`). -/
+/-- **[Block 3 — T7 (Anti-*spoof* filter and boundary case `p = 3`, 100% symbolic `IMP-04`)]**:
+Symbolically verifies the optimality of the `p % 4 = 1` conditions (failure at `p = 3`) and the
+separation on `descartesSpoof` (`σ 1 (3003 ^ 2) = 22021 * 819` via `isMultiplicative_sigma` on
+`3 ^ 2 * 7 ^ 2 * 11 ^ 2 * 13 ^ 2`, absence of a generator `22021 ∣ σ 1 (q ^ 2)`, `22021 % 16 = 5 ≠ 1`,
+`91 ≠ 1`, and `¬ Nat.Prime 22021`). -/
 theorem descartesSpoof_residual_locks_tight_filter :
     (σ 1 (3 ^ 2) % 4 ≠ 3 ∧ Even ((3 ^ 3 + 1) / 2) ∧ σ 1 (3 ^ 4) = 11 ^ 2) ∧
     (∀ q ∈ ({3, 7, 11, 13} : Finset ℕ), ¬ (22021 ∣ σ 1 (q ^ 2)) ∧ σ 1 (q ^ 2) / 22021 = 0) ∧

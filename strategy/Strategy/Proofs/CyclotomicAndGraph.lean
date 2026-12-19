@@ -10,23 +10,23 @@ public import Strategy.CyclotomicAndGraphTrack
 public import Strategy.Proofs.DrisAndIndex
 
 /-!
-# Preuves de l'Axe 3 (`Strategy.CyclotomicAndGraphTrack`)
+# Proofs for Track 3 (`Strategy.CyclotomicAndGraphTrack`)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`) :
-1. `cyclotomic_sigma_factorization` (`GoalCyclotomicSigmaFactorizationStmt`, inconditionnel) ;
-2. `graph_closure` (`GoalGraphClosureStmt`, inconditionnel) ;
-3. `cyclotomic_prime_dvd_intrinsic_or_mod_eq_one` : caractérisation des diviseurs premiers de
-   `Φ_d(q)` (primitifs `r % d = 1` vs unique premier intrinsèque `r = P⁺(d)` sans carré) ;
-4. `zsigmondy_primitive_divisor` (`GoalZsigmondyPrimitiveDivisorStmt`, théorème élémentaire de
-   Bang–Zsigmondy pour tout premier impair `q` et `3 ≤ d`, inconditionnel) ;
-5. `cyclotomic_graph_edge_of_dvd_succ` : fusion des trois jalons de Niveau 1 donnant des arêtes
-   primitives `q → r` (`r ≠ q`, `r % d = 1`) dans le graphe dirigé `G(n)` ;
-6. `primeFactorGraph_no_self_loop_and_no_sink` & `primeFactorGraph_has_directed_cycle` : `G(n)` est
-   sans boucle et sans puits, donc contient un cycle dirigé de longueur `≥ 2` ;
-7. `no_odd_perfect_squarefree_m` (**Théorème de Steuerwald, 1937**) : inexistence inconditionnelle
-   d'un nombre parfait impair avec `m` sans facteur carré (`∀ q ∈ m.primeFactors, v_q(m) ≤ 1`),
-   couplant l'Axe 3 et `index_one_forces_square_sigma_component` (Axe 2) ;
-8. Décharge inconditionnelle de `GoalGRHBoundedEvenExponentsImpossible` pour `E = 0` et `E = 1`.
+Fully proves in Lean 4 (zero `sorry`, zero `axiom`):
+1. `cyclotomic_sigma_factorization` (`GoalCyclotomicSigmaFactorizationStmt`, unconditional);
+2. `graph_closure` (`GoalGraphClosureStmt`, unconditional);
+3. `cyclotomic_prime_dvd_intrinsic_or_mod_eq_one`: characterization of the prime divisors of
+   `Φ_d(q)` (primitive `r % d = 1` vs. the unique intrinsic prime `r = P⁺(d)`, dividing `Φ_d(q)` squarefreely);
+4. `zsigmondy_primitive_divisor` (`GoalZsigmondyPrimitiveDivisorStmt`, elementary Bang–Zsigmondy
+   theorem for every odd prime `q` and `3 ≤ d`, unconditional);
+5. `cyclotomic_graph_edge_of_dvd_succ`: combination of the three Level-1 milestones yielding primitive
+   edges `q → r` (`r ≠ q`, `r % d = 1`) in the directed graph `G(n)`;
+6. `primeFactorGraph_no_self_loop_and_no_sink` & `primeFactorGraph_has_directed_cycle`: `G(n)` has
+   no self-loops and no sinks, hence contains a directed cycle of length `≥ 2`;
+7. `no_odd_perfect_squarefree_m` (**Steuerwald's Theorem, 1937**): unconditional nonexistence
+   of an odd perfect number with squarefree `m` (`∀ q ∈ m.primeFactors, v_q(m) ≤ 1`),
+   combining Track 3 and `index_one_forces_square_sigma_component` (Track 2);
+8. Unconditional discharge of `GoalGRHBoundedEvenExponentsImpossible` for `E = 0` and `E = 1`.
 -/
 
 public section
@@ -36,8 +36,8 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Polynomial
 open scoped sigma
 
-/-- **[Axe 3 — Théorème 1 (Jalon Niveau 1, inconditionnel)]** Factorisation cyclotomique exacte
-de `σ 1 (q ^ e)` dans `ℤ` : `(σ 1 (q ^ e) : ℤ) = ∏_{d ∣ (e + 1), d > 1} Φ_d(q)`. -/
+/-- **[Track 3 — Theorem 1 (Level-1 milestone, unconditional)]** Exact cyclotomic factorization
+of `σ 1 (q ^ e)` in `ℤ`: `(σ 1 (q ^ e) : ℤ) = ∏_{d ∣ (e + 1), d > 1} Φ_d(q)`. -/
 theorem cyclotomic_sigma_factorization : GoalCyclotomicSigmaFactorizationStmt := by
   intro q e hq
   rw [sigma_one_prime_pow hq]
@@ -50,8 +50,8 @@ theorem cyclotomic_sigma_factorization : GoalCyclotomicSigmaFactorizationStmt :=
 
 instance : GoalCyclotomicSigmaFactorization := ⟨cyclotomic_sigma_factorization⟩
 
-/-- **[Axe 3 — Théorème 2 (Jalon Niveau 1, inconditionnel)]** Fermeture du graphe dirigé `G(n)` :
-tout diviseur premier impair `r` de `σ 1 (q ^ n.factorization q)` appartient encore à
+/-- **[Track 3 — Theorem 2 (Level-1 milestone, unconditional)]** Closure of the directed graph `G(n)`:
+every odd prime divisor `r` of `σ 1 (q ^ n.factorization q)` again belongs to
 `n.primeFactors`. -/
 theorem graph_closure : GoalGraphClosureStmt := by
   intro n q r _ hperf hq hr_prime hr_odd hr_dvd
@@ -174,10 +174,10 @@ private theorem not_prime_sq_dvd_geom_sum_of_mod_one {r A : ℕ} (hr : r.Prime) 
   have hr2 : 2 ≤ r := hr.two_le
   nlinarith
 
-/-- **[Axe 3 — Théorème 3 (Caractérisation des diviseurs premiers de `Φ_d(q)`)]** :
-Pour tout nombre premier impair `q`, tout `3 ≤ d`, et tout nombre premier `r` tel que
-`(r : ℤ) ∣ Φ_d(q)`, soit `r` est un diviseur premier primitif (`r % d = 1`), soit `r` est
-l'unique plus grand facteur premier de `d` (`r ∣ d` et `∀ p' ∈ d.primeFactors, p' ≤ r`) et
+/-- **[Track 3 — Theorem 3 (Characterization of the prime divisors of `Φ_d(q)`)]**:
+For every odd prime `q`, every `3 ≤ d`, and every prime `r` such that
+`(r : ℤ) ∣ Φ_d(q)`, either `r` is a primitive prime divisor (`r % d = 1`), or `r` is
+the unique largest prime factor of `d` (`r ∣ d` and `∀ p' ∈ d.primeFactors, p' ≤ r`) and
 `¬ ((r : ℤ) ^ 2 ∣ Φ_d(q))`. -/
 theorem cyclotomic_prime_dvd_intrinsic_or_mod_eq_one {q d r : ℕ}
     (hq : q.Prime) (hq_odd : Odd q) (hd3 : 3 ≤ d) (hr : r.Prime)
@@ -363,9 +363,9 @@ private theorem le_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : n ≤ 2 ^ (n - 1) 
       simp only [Nat.add_sub_cancel]
       omega
 
-/-- **[Axe 3 — Théorème 4 (Jalon Niveau 1 — Bang–Zsigmondy, inconditionnel)]** :
-Pour tout nombre premier impair `q` et tout `3 ≤ d`, il existe un nombre premier `r` tel que
-`(r : ℤ) ∣ (Polynomial.cyclotomic d ℤ).eval (q : ℤ)` et `r % d = 1`. -/
+/-- **[Track 3 — Theorem 4 (Level-1 milestone — Bang–Zsigmondy, unconditional)]**:
+For every odd prime `q` and every `3 ≤ d`, there exists a prime `r` such that
+`(r : ℤ) ∣ (Polynomial.cyclotomic d ℤ).eval (q : ℤ)` and `r % d = 1`. -/
 theorem zsigmondy_primitive_divisor : GoalZsigmondyPrimitiveDivisorStmt := by
   intro q d hq hq_odd hd3
   by_contra hnone
@@ -447,9 +447,9 @@ private theorem odd_of_mem_primeFactors_of_odd {n q : ℕ} (hodd : Odd n) (hq : 
       (even_iff_two_dvd.mpr (dvd_trans (even_iff_two_dvd.mp hqev) hqdvd))
   · exact hqod
 
-/-- **[Axe 3 — Théorème 5 (Fusion des trois jalons de Niveau 1)]** :
-Pour tout nombre parfait impair `n`, tout `q ∈ n.primeFactors`, et tout diviseur `d ∣ (v_q(n) + 1)`
-avec `3 ≤ d`, il existe un sommet `r ≠ q` relié par une arête `q → r` dans `G(n)` tel que
+/-- **[Track 3 — Theorem 5 (Combination of the three Level-1 milestones)]**:
+For every odd perfect number `n`, every `q ∈ n.primeFactors`, and every divisor `d ∣ (v_q(n) + 1)`
+with `3 ≤ d`, there exists a vertex `r ≠ q` connected by an edge `q → r` in `G(n)` such that
 `r % d = 1`. -/
 theorem cyclotomic_graph_edge_of_dvd_succ (n q d : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (hq : q ∈ n.primeFactors) (hd3 : 3 ≤ d) (hd_dvd : d ∣ n.factorization q + 1) :
@@ -479,9 +479,9 @@ theorem cyclotomic_graph_edge_of_dvd_succ (n q d : ℕ) (hodd : Odd n) (hperf : 
     exact hq_prime.not_dvd_one (by rw [← hcop.gcd_eq_one]; exact Nat.dvd_gcd dvd_rfl hr_dvd_sigma)
   exact ⟨r, hr_ne_q, hedge, hr_mod⟩
 
-/-- **[Axe 3 — Théorème 6a (Propriétés structurelles de `G(n)`)]** :
-Pour tout nombre parfait impair `n`, le graphe dirigé `G(n)` est **sans boucle** et **sans puits**
-(tout facteur premier `q ∈ n.primeFactors` possède au moins un successeur `r ≠ q`). -/
+/-- **[Track 3 — Theorem 6a (Structural properties of `G(n)`)]**:
+For every odd perfect number `n`, the directed graph `G(n)` has **no self-loops** and **no sinks**
+(every prime factor `q ∈ n.primeFactors` has at least one successor `r ≠ q`). -/
 theorem primeFactorGraph_no_self_loop_and_no_sink (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
     (∀ q : ℕ, ¬ primeFactorGraphEdge n q q) ∧
     (∀ q ∈ n.primeFactors, ∃ r : ℕ, r ≠ q ∧ primeFactorGraphEdge n q r) := by
@@ -562,9 +562,9 @@ theorem primeFactorGraph_no_self_loop_and_no_sink (n : ℕ) (hodd : Odd n) (hper
         (by omega) dvd_rfl
     exact ⟨r, hne, hedge⟩
 
-/-- **[Axe 3 — Théorème 6b (Existence d'un cycle dirigé dans `G(n)`)]** :
-Tout nombre parfait impair `n` possède dans son graphe `G(n)` un cycle dirigé de longueur `k ≥ 2`
-(`f k = f 0`, avec `f (i + 1) ≠ f i` et `primeFactorGraphEdge n (f i) (f (i + 1))` pour `i < k`). -/
+/-- **[Track 3 — Theorem 6b (Existence of a directed cycle in `G(n)`)]**:
+Every odd perfect number `n` has a directed cycle of length `k ≥ 2` in its graph `G(n)`
+(`f k = f 0`, with `f (i + 1) ≠ f i` and `primeFactorGraphEdge n (f i) (f (i + 1))` for `i < k`). -/
 theorem primeFactorGraph_has_directed_cycle (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
     ∃ (k : ℕ) (f : ℕ → ℕ), 2 ≤ k ∧ f k = f 0 ∧
       ∀ i < k, f (i + 1) ≠ f i ∧ primeFactorGraphEdge n (f i) (f (i + 1)) := by
@@ -651,11 +651,11 @@ private theorem three_dvd_one_add_q_add_sq_of_mod_one {q : ℕ} (hq3 : q % 3 = 1
   rw [hq_eq]
   ring
 
-/-- **[Axe 3 — Théorème 7 (Théorème de Steuerwald, 1937 — inconditionnel)]** :
-Il n'existe aucun nombre parfait impair `n = p ^ α * m ^ 2` dont la racine `m` soit sans facteur
-carré (`∀ q ∈ P.m.primeFactors, P.m.factorization q ≤ 1`).
-La preuve couple directement l'Axe 3 (`cyclotomic_sigma_factorization`, `graph_closure`,
-congruence sur `Φ_3(q)`) et l'Axe 2 (`index_one_forces_square_sigma_component`). -/
+/-- **[Track 3 — Theorem 7 (Steuerwald's Theorem, 1937 — unconditional)]**:
+There exists no odd perfect number `n = p ^ α * m ^ 2` whose root `m` is squarefree
+(`∀ q ∈ P.m.primeFactors, P.m.factorization q ≤ 1`).
+The proof directly combines Track 3 (`cyclotomic_sigma_factorization`, `graph_closure`,
+congruence on `Φ_3(q)`) and Track 2 (`index_one_forces_square_sigma_component`). -/
 theorem no_odd_perfect_squarefree_m (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n)
     (hm_sf : ∀ q ∈ P.m.primeFactors, P.m.factorization q ≤ 1) : False := by
@@ -875,14 +875,14 @@ theorem no_odd_perfect_squarefree_m (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfec
       simp only [Finset.mem_insert, Finset.mem_singleton] at h7_S1
       omega
 
-/-- **[Axe 3 — Théorème 8a (Décharge inconditionnelle de `GoalGRHBoundedEvenExponentsImpossible 0`)]** -/
+/-- **[Track 3 — Theorem 8a (Unconditional discharge of `GoalGRHBoundedEvenExponentsImpossible 0`)]** -/
 theorem grh_bounded_even_exponents_zero : GoalGRHBoundedEvenExponentsImpossibleStmt 0 := by
   intro _ _ _ n hodd hperf P hm0
   exact no_odd_perfect_squarefree_m n hodd hperf P (fun q hq ↦ le_trans (hm0 q hq) (by decide))
 
 instance : GoalGRHBoundedEvenExponentsImpossible 0 := ⟨grh_bounded_even_exponents_zero⟩
 
-/-- **[Axe 3 — Théorème 8b (Décharge inconditionnelle de `GoalGRHBoundedEvenExponentsImpossible 1`)]** -/
+/-- **[Track 3 — Theorem 8b (Unconditional discharge of `GoalGRHBoundedEvenExponentsImpossible 1`)]** -/
 theorem grh_bounded_even_exponents_one : GoalGRHBoundedEvenExponentsImpossibleStmt 1 := by
   intro _ _ _ n hodd hperf P hm1
   exact no_odd_perfect_squarefree_m n hodd hperf P hm1

@@ -20,20 +20,20 @@ import Strategy.Proofs.SmallEulerPowerBounds
 import Strategy.Proofs.LockCEoOneOmegaThreeCompleteV10
 
 /-!
-# Verrou C (`P.α = 1`, `ω(d) = 3`, `q₀ = q_max`, `e₀ = 4`) — Clôture complète `100 %` (`T28a`)
+# Lock C (`P.α = 1`, `ω(d) = 3`, `q₀ = q_max`, `e₀ = 4`) — Complete `100%` Closure (`T28a`)
 
-Sous `EffectiveABCConjectureStmt K` seul (`0 Poly = 0`, zéro coût sur `R` et `B` dans
-`AssemblyStatusV10`) :
-1. **`master_sigma_max_val_ge_two_abc`** : borne *abc* pour `σ(q^(2e)) = r^b M^c` avec `c ≥ 2`
-   (`(q * r * M : ℝ) < 9^21 * max(K(1/24), 1)^29 ∧ < max(K(1/96), 1)^17`) ;
-2. **`omega_three_q0_max_universal_product_miracle_pure_nat`** : miracle produit universel `100 % ℕ`
-   (`1 ≤ a₀ + b₀`, `g < q₀^2` si `a₀ + b₀ ≤ 2`, et `q₀ ∣ P.v → g = q₀^2 - q₀ - 1`) ;
-3. **`alpha_one_omega_three_q0_max_e0_four_complete_abc`** : clôture `100 %` de `e₀ = 4, q₀ = q_max`
-   pour tout `g ≥ 1` et tout `e₁, e₂ ≥ 1` (`rad(P.index) < 9^21 * max(K(1/24), 1)^29`) ;
-4. **`assembly_v10_e0_four_q0_max_bridge`** : pont exact à coût nul vers `AssemblyStatusV10`
-   éliminant `e₀ = 4, q₀ = q_max` de `ResLockCOmegaGe3G1V10` et `ResLockCOmegaGe3GGt1V10` ;
-5. **`alpha_one_omega_three_q0_max_e0_four_finite_of_abc`** : finitude 4-variantes *abc* ;
-6. **`descartesSpoof_and_t28a_filter`** : filtre anti-*spoof* et témoins exacts `100 % ℕ`.
+Under `EffectiveABCConjectureStmt K` alone (`0 Poly = 0`, zero cost on `R` and `B` in
+`AssemblyStatusV10`):
+1. **`master_sigma_max_val_ge_two_abc`**: *abc* bound for `σ(q^(2e)) = r^b M^c` with `c ≥ 2`
+   (`(q * r * M : ℝ) < 9^21 * max(K(1/24), 1)^29 ∧ < max(K(1/96), 1)^17`);
+2. **`omega_three_q0_max_universal_product_miracle_pure_nat`**: universal `100% ℕ` product miracle
+   (`1 ≤ a₀ + b₀`, `g < q₀^2` if `a₀ + b₀ ≤ 2`, and `q₀ ∣ P.v → g = q₀^2 - q₀ - 1`);
+3. **`alpha_one_omega_three_q0_max_e0_four_complete_abc`**: `100%` closure of `e₀ = 4, q₀ = q_max`
+   for all `g ≥ 1` and all `e₁, e₂ ≥ 1` (`rad(P.index) < 9^21 * max(K(1/24), 1)^29`);
+4. **`assembly_v10_e0_four_q0_max_bridge`**: exact zero-cost bridge to `AssemblyStatusV10`
+   eliminating `e₀ = 4, q₀ = q_max` from `ResLockCOmegaGe3G1V10` and `ResLockCOmegaGe3GGt1V10`;
+5. **`alpha_one_omega_three_q0_max_e0_four_finite_of_abc`**: 4-variant *abc* finiteness;
+6. **`descartesSpoof_and_t28a_filter`**: anti-*spoof* filter and exact `100% ℕ` witnesses.
 -/
 
 public section
@@ -43,7 +43,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Auxiliaires privés (`_t28m1`) -/
+/-! ### Private helpers (`_t28m1`) -/
 
 private theorem m_pos_t28m1 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -216,7 +216,7 @@ private theorem q0_mem_index_pf_t28m1 {n q₀ : ℕ} (hodd : Odd n) (P : OddPerf
     exact Nat.lt_of_mul_lt_mul_left hmul
   omega
 
-/-! ### Helpers pour Thm 1 (`b = 0`, `b = 1`, `b ≥ 2`) -/
+/-! ### Helpers for Thm 1 (`b = 0`, `b = 1`, `b ≥ 2`) -/
 
 private theorem master_step_abc_t28m1 (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q r M e b c m R : ℕ} {KN : ℝ}
@@ -494,12 +494,12 @@ private theorem master_b2_core_t28m1 (K : ℝ → ℝ) (hABC : EffectiveABCConje
       _ = _ := by ring
   exact lt_of_mul_lt_mul_left h6 (by positivity)
 
-/-! ### Thm 1 : Master `c ≥ 2` Theorem (`N = 24` & `N = 96`) -/
+/-! ### Thm 1: Master `c ≥ 2` Theorem (`N = 24` & `N = 96`) -/
 
-/-- **[T28a — Thm 1 : Master `c ≥ 2` Theorem (`N = 24` et `N = 96`)]** :
-Pour `q, r, M` premiers avec `3 ≤ q`, `q < M`, `r < M`, `1 ≤ e`, `2 ≤ c` et
-`σ 1 (q ^ (2 * e)) = r ^ b * M ^ c`, on a sous `EffectiveABCConjectureStmt K` seul :
-`(q * r * M : ℝ) < 9 ^ 21 * max (K (1 / 24)) 1 ^ 29` et `(q * r * M : ℝ) < max (K (1 / 96)) 1 ^ 17`. -/
+/-- **[T28a — Thm 1: Master `c ≥ 2` Theorem (`N = 24` and `N = 96`)]**:
+For primes `q, r, M` with `3 ≤ q`, `q < M`, `r < M`, `1 ≤ e`, `2 ≤ c`, and
+`σ 1 (q ^ (2 * e)) = r ^ b * M ^ c`, under `EffectiveABCConjectureStmt K` alone we have:
+`(q * r * M : ℝ) < 9 ^ 21 * max (K (1 / 24)) 1 ^ 29` and `(q * r * M : ℝ) < max (K (1 / 96)) 1 ^ 17`. -/
 theorem master_sigma_max_val_ge_two_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q r M e b c : ℕ} (hq : q.Prime) (hr : r.Prime) (hM : M.Prime)
@@ -678,7 +678,7 @@ theorem master_sigma_max_val_ge_two_abc
           _ = (K96 ^ 17) ^ 92 := (pow_mul_eq_t28m1 (by decide)).symm
       exact lt_trans hqrM_lt_r hM3
 
-/-! ### Helper pour Thm 2 (`q₀ ∣ P.v → g = q₀^2 - q₀ - 1`) -/
+/-! ### Helper for Thm 2 (`q₀ ∣ P.v → g = q₀^2 - q₀ - 1`) -/
 
 private theorem q0_dvd_v_eq_q0_sq_sub_t28m1
     {n q₀ e₀ g : ℕ} (P : OddPerfectParams n) (hα1 : P.α = 1)
@@ -722,13 +722,13 @@ private theorem q0_dvd_v_eq_q0_sq_sub_t28m1
   rw [hk1, mul_one] at hk
   omega
 
-/-! ### Thm 2 : Miracle Produit Universel `100 % ℕ` & `g < q₀^2`, `q₀ ∣ P.v → g = q₀^2 - q₀ - 1` -/
+/-! ### Thm 2: Universal Product Miracle `100% ℕ` & `g < q₀^2`, `q₀ ∣ P.v → g = q₀^2 - q₀ - 1` -/
 
-/-- **[T28a — Thm 2 : Miracle Produit Universel `100 % ℕ` (`ω(d) = 3, q₀ = q_max`, tout `e₀, g ≥ 1`)]** :
-Pour `P.α = 1`, `P.index.primeFactors = {q₁, q₂, q₀}` (`q₁ < q₂ < q₀`), tout `e₀ ≥ 1` et tout `g ≥ 1` :
-factorisation de `g, σ(q₁^(2e₁)), σ(q₂^(2e₂))`, `1 ≤ a₀ + b₀`,
-`g * q₁^(2e₁ - g₁ - b₁) * q₂^(2e₂ - g₂ - a₂) < q₀^(a₀ + b₀)`, et dès que `a₀ + b₀ ≤ 2` :
-`g < q₀^2` et `q₀ ∣ P.v → g = q₀^2 - q₀ - 1`. -/
+/-- **[T28a — Thm 2: Universal Product Miracle `100% ℕ` (`ω(d) = 3, q₀ = q_max`, all `e₀, g ≥ 1`)]**:
+For `P.α = 1`, `P.index.primeFactors = {q₁, q₂, q₀}` (`q₁ < q₂ < q₀`), all `e₀ ≥ 1`, and all `g ≥ 1`:
+factorization of `g, σ(q₁^(2e₁)), σ(q₂^(2e₂))`, `1 ≤ a₀ + b₀`,
+`g * q₁^(2e₁ - g₁ - b₁) * q₂^(2e₂ - g₂ - a₂) < q₀^(a₀ + b₀)`, and whenever `a₀ + b₀ ≤ 2`:
+`g < q₀^2` and `q₀ ∣ P.v → g = q₀^2 - q₀ - 1`. -/
 theorem omega_three_q0_max_universal_product_miracle_pure_nat
     {n q₁ q₂ q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hq₁₂ : q₁ < q₂) (hq₂₀ : q₂ < q₀)
@@ -920,11 +920,11 @@ theorem omega_three_q0_max_universal_product_miracle_pure_nat
     have := hq₀_p.two_le; have := Nat.odd_iff.mp hq0_odd; omega
   exact ⟨hg_lt_q02, q0_dvd_v_eq_q0_sq_sub_t28m1 P hα1 hq₀_p hq0_ge3 he₀_pos hg_pos hpg hg_lt_q02⟩
 
-/-! ### Thm 3 : Clôture `100 %` de `e₀ = 4, q₀ = q_max` (ALL `g ≥ 1`, ALL `e₁, e₂ ≥ 1`) -/
+/-! ### Thm 3: `100%` Closure of `e₀ = 4, q₀ = q_max` (all `g ≥ 1`, all `e₁, e₂ ≥ 1`) -/
 
-/-- **[T28a — Thm 3 : Clôture `100 %` de `e₀ = 4, q₀ = q_max` (tout `g ≥ 1`, tout `e₁, e₂ ≥ 1`)]** :
-Sous `EffectiveABCConjectureStmt K` seul (`0 Poly = 0`), si `P.α = 1`, `P.index.primeFactors = {q₁, q₂, q₀}`
-(`q₁ < q₂ < q₀`) et `P.m.factorization q₀ = 4`, alors
+/-- **[T28a — Thm 3: `100%` Closure of `e₀ = 4, q₀ = q_max` (all `g ≥ 1`, all `e₁, e₂ ≥ 1`)]**:
+Under `EffectiveABCConjectureStmt K` alone (`0 Poly = 0`), if `P.α = 1`, `P.index.primeFactors = {q₁, q₂, q₀}`
+(`q₁ < q₂ < q₀`), and `P.m.factorization q₀ = 4`, then
 `(radical P.index : ℝ) < 9 ^ 21 * max (K (1 / 24)) 1 ^ 29`. -/
 theorem alpha_one_omega_three_q0_max_e0_four_complete_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1001,7 +1001,7 @@ theorem alpha_one_omega_three_q0_max_e0_four_complete_abc
           Nat.le_of_dvd hstruct.1 hphi3_dvd_g
         omega
 
-/-! ### Thm 4 & 5 : Finitude 4-variantes *abc* & Filtre anti-*spoof* (`T28a`) -/
+/-! ### Thm 4 & 5: 4-Variant *abc* Finiteness & Anti-*spoof* Filter (`T28a`) -/
 
 private theorem exists_effective_abc_of_abc_t28a (hABC : ABCConjectureStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by
@@ -1030,10 +1030,10 @@ private theorem bound_n_of_rad_bound_t28a
     n hodd hperf P hrad
   exact lt_of_le_of_lt hle (Nat.lt_succ_self _)
 
-/-- **[T28a — Thm 5 : Finitude 4-variantes *abc* (`e₀ = 4, q₀ = q_max`, tous `g ≥ 1`)]** :
-Sous chacune des 4 variantes (`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`), l'ensemble
-des nombres parfaits impairs vérifiant `P.α = 1`, `P.index.primeFactors = {q₁, q₂, q₀}`
-(`q₁ < q₂ < q₀`) et `P.m.factorization q₀ = 4` est fini (et explicitement borné). -/
+/-- **[T28a — Thm 5: 4-Variant *abc* Finiteness (`e₀ = 4, q₀ = q_max`, all `g ≥ 1`)]**:
+Under each of the 4 variants (`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`), the set
+of odd perfect numbers satisfying `P.α = 1`, `P.index.primeFactors = {q₁, q₂, q₀}`
+(`q₁ < q₂ < q₀`), and `P.m.factorization q₀ = 4` is finite (and explicitly bounded). -/
 theorem alpha_one_omega_three_q0_max_e0_four_finite_of_abc :
     let S_e04 : Set ℕ :=
       {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ (P : OddPerfectParams n) (q₁ q₂ q₀ : ℕ),
@@ -1073,10 +1073,10 @@ theorem alpha_one_omega_three_q0_max_e0_four_finite_of_abc :
     fun K hNT ↦ heff (K 3) (effective_abc_of_nterm_abc K hNT),
     fun hBaker ↦ by obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker; exact heff K hEff⟩
 
-/-- **[T28a — Thm 6 : Filtre anti-*spoof* & témoins `T28a` (`100 % ℕ`)]** :
-Certifie `descartesSpoof` (`198585576189`, `¬ Prime 22021`, `¬ Perfect`), le témoin carré
-`σ 1 (3 ^ 4) = 11 ^ 2`, et le témoin contre-exemple `g = 7^2 - 7 - 1 = 41` (`49 ∣ (41 + 7 + 1)`
-et `σ 1 (7 ^ 4) % 49 = 8`). -/
+/-- **[T28a — Thm 6: Anti-*spoof* Filter & `T28a` Witnesses (`100% ℕ`)]**:
+Certifies `descartesSpoof` (`198585576189`, `¬ Prime 22021`, `¬ Perfect`), the square witness
+`σ 1 (3 ^ 4) = 11 ^ 2`, and the counterexample witness `g = 7^2 - 7 - 1 = 41` (`49 ∣ (41 + 7 + 1)`
+and `σ 1 (7 ^ 4) % 49 = 8`). -/
 theorem descartesSpoof_and_t28a_filter :
     ((spoofValue descartesSpoof).natAbs = 198585576189 ∧
       ¬ Nat.Prime 22021 ∧ ¬ Nat.Perfect (spoofValue descartesSpoof).natAbs) ∧

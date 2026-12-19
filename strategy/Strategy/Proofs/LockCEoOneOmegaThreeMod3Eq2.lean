@@ -25,10 +25,10 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Bloc 1 — Déduction pure `ℕ` (`q₀ % 3 = 2, c = 1, e₁ = 2 → b₁ = 0 ∧ q₀ = Φ₅(q₁) ∧ q₂ = 31`) -/
+/-! ### Block 1 — Pure `ℕ` deduction (`q₀ % 3 = 2, c = 1, e₁ = 2 → b₁ = 0 ∧ q₀ = Φ₅(q₁) ∧ q₂ = 31`) -/
 
-/-- Pour `P.α = 1, ω(d) = 3, e₀ = 1` avec `q₀ % 3 = 2`, si la branche `Case III-B`
-(`c = 1`, `q₁ = σ(q₂^(2e₂))`) a `e₁ = 2`, alors nécessairement `b₁ = 0`, `q₀ = Φ₅(q₁)` et `q₂ = 31`. -/
+/-- For `P.α = 1, ω(d) = 3, e₀ = 1` with `q₀ % 3 = 2`, if branch `Case III-B`
+(`c = 1`, `q₁ = σ(q₂^(2e₂))`) has `e₁ = 2`, then necessarily `b₁ = 0`, `q₀ = Φ₅(q₁)`, and `q₂ = 31`. -/
 theorem mod3_eq2_e1_eq2_forces_b1_zero_and_q2_eq31_pure_nat
     {q₀ q₁ q₂ e₂ b₁ g : ℕ}
     (_hq₀ : q₀.Prime) (hq₁ : q₁.Prime) (hq₂ : q₂.Prime)
@@ -123,7 +123,7 @@ theorem mod3_eq2_e1_eq2_forces_b1_zero_and_q2_eq31_pure_nat
   have hq₂_eq31 : q₂ = 31 := (h31p.eq_one_or_self_of_dvd q₂ hq₂_dvd_31).resolve_left hq₂.ne_one
   exact ⟨hb₁_zero, hq₀_eq, hq₂_eq31⟩
 
-/-! ### Bloc 2 — Fermeture `Case III-B` (`c = 1, e₁ ≥ 3`) à `N = 480` -/
+/-! ### Block 2 — Closure of `Case III-B` (`c = 1, e₁ ≥ 3`) at `N = 480` -/
 
 private theorem case_IIIB_sigma_r_abc_n480
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -625,7 +625,7 @@ private theorem case_IIIB_EA_er2_n480
               (by decide : 0 < 6) (by decide : 0 < 10) hmain_full hq1_6_lt_q0 hq2_10_lt_q1 (by decide)
             exact lt_pow_of_pow_lt_pow_e1o3 hK1 (by decide : 0 < 853825) hsub (by decide)
 
-/-- Fermeture `Case III-B` (`c = 1`, `q₁ = σ(q₂^(2e₂))`, `3 ≤ e₁`, `2 ≤ er`) à `N = 480` :
+/-- Closure of `Case III-B` (`c = 1`, `q₁ = σ(q₂^(2e₂))`, `3 ≤ e₁`, `2 ≤ er`) at `N = 480`:
 `(radical P.index : ℝ) < K (1 / 480) ^ 107`. -/
 theorem alpha_one_omega_three_split_pure_v_c_one_e1_ge_three_n480_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -747,9 +747,9 @@ theorem alpha_one_omega_three_split_pure_v_c_one_e1_ge_three_n480_abc
   rw [hrad_eq]; push_cast
   exact lt_pow_of_pow_lt_pow_e1o3 hK1 (by decide : 0 < 10) h10 (by decide)
 
-/-! ### Bloc 3 — Fermeture `Case III-B` (`c = 1, e₁ = 2, q₂ = 31, b₁ = 0`) à `N = 480` -/
+/-! ### Block 3 — Closure of `Case III-B` (`c = 1, e₁ = 2, q₂ = 31, b₁ = 0`) at `N = 480` -/
 
-/-- Fermeture `Case III-B` pour `e₁ = 2`, `q₂ = 31`, `b₁ = 0`, `q₀ = Φ₅(q₁)` à `N = 480` :
+/-- Closure of `Case III-B` for `e₁ = 2`, `q₂ = 31`, `b₁ = 0`, `q₀ = Φ₅(q₁)` at `N = 480`:
 `(radical P.index : ℝ) < K (1 / 480) ^ 51`. -/
 theorem alpha_one_omega_three_split_pure_v_c_one_e1_eq2_q2_31_n480_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1002,10 +1002,10 @@ theorem alpha_one_omega_three_split_pure_v_c_one_e1_eq2_q2_31_n480_abc
         _ = K0 ^ 23 := by rw [← pow_add, ← pow_add]
     exact lt_of_lt_of_le h23 (pow_le_pow_right₀ hK1 (by decide))
 
-/-! ### Bloc 4 — Fermeture unifiée `100 %` (`g = 1 ∨ q₀ % 3 = 2`) à `N = 480` & Finitude 4-variantes -/
+/-! ### Block 4 — Unified `100%` closure (`g = 1 ∨ q₀ % 3 = 2`) at `N = 480` & 4-variant finiteness -/
 
-/-- Fermeture unifiée `100 %` de `P.α = 1, ω(d) = 3, e₀ = 1` pour `g = 1` et TOUT `q₀ % 3 = 2`
-(`q₀ % 12 = 11` ET `q₀ % 12 = 5`) sous `EffectiveABC` seul à `N = 480` :
+/-- Unified `100%` closure of `P.α = 1, ω(d) = 3, e₀ = 1` for `g = 1` and ALL `q₀ % 3 = 2`
+(`q₀ % 12 = 11` AND `q₀ % 12 = 5`) under `EffectiveABC` alone at `N = 480`:
 `(radical P.index : ℝ) < K (1 / 480) ^ 107`. -/
 theorem alpha_one_omega_three_e0_one_mod3_eq2_or_g1_complete_n480_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1217,8 +1217,8 @@ theorem alpha_one_omega_three_e0_one_mod3_eq2_or_g1_complete_n480_abc
   · have hpf' : P.index.primeFactors = {q₀, q₂, q₁} := by rw [hpf]; ext x; simp [or_comm]
     exact hcaseIII q₂ q₁ hpf' hne02 hne01 hne12.symm hv2_1 hv1_0 hVp1
 
-/-- Finitude 4-variantes *abc* (`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`, zéro `Poly = 0`)
-de `P.α = 1 ∧ omega P.index = 3 ∧ P.m.factorization q₀ = 1 ∧ (eulerGeneratorCofactor P q₀ = 1 ∨ q₀ % 3 = 2)`. -/
+/-- 4-variant *abc* finiteness (`EffectiveABC`, `ABC`, `NTermABC`, `BakerExplicitABC`, zero `Poly = 0`)
+of `P.α = 1 ∧ omega P.index = 3 ∧ P.m.factorization q₀ = 1 ∧ (eulerGeneratorCofactor P q₀ = 1 ∨ q₀ % 3 = 2)`. -/
 theorem alpha_one_omega_three_e0_one_mod3_eq2_or_g1_finite_of_abc :
     let S_cap : Set ℕ :=
       {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n, P.α = 1 ∧

@@ -21,25 +21,25 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Bloc 0 — 5 Définitions transparentes (`@[expose]`) & auxiliaires privés (`_pm`) -/
+/-! ### Block 0 — 5 transparent definitions (`@[expose]`) & private helpers (`_pm`) -/
 
-/-- Somme des valuations `P.p`-adiques de `σ(q ^ (2 * e_q))` sur un sous-ensemble `T ⊆ P.m.primeFactors`. -/
+/-- Sum of the `P.p`-adic valuations of `σ(q ^ (2 * e_q))` over a subset `T ⊆ P.m.primeFactors`. -/
 @[expose] def eulerPreimagesValSum {n : ℕ} (P : OddPerfectParams n) (T : Finset ℕ) : ℕ :=
   ∑ q ∈ T, (σ 1 (q ^ (2 * P.m.factorization q))).factorization P.p
 
-/-- Préimages pures dans `P.u` : `S_u := {q ∈ S_p | ¬ (q ∣ P.s * P.v)}`. -/
+/-- Pure preimages in `P.u`: `S_u := {q ∈ S_p | ¬ (q ∣ P.s * P.v)}`. -/
 @[expose] def eulerPreimagesPureU {n : ℕ} (P : OddPerfectParams n) : Finset ℕ :=
   (eulerPreimages P).filter (fun q ↦ ¬ (q ∣ P.s * P.v))
 
-/-- Préimages hors de `P.s` : `S_{uv} := {q ∈ S_p | ¬ (q ∣ P.s)}`. -/
+/-- Preimages outside `P.s`: `S_{uv} := {q ∈ S_p | ¬ (q ∣ P.s)}`. -/
 @[expose] def eulerPreimagesNotS {n : ℕ} (P : OddPerfectParams n) : Finset ℕ :=
   (eulerPreimages P).filter (fun q ↦ ¬ (q ∣ P.s))
 
-/-- Préimages sans carré dans `P.s` : `S_1^s := {q ∈ S_p | q ∣ P.s ∧ e_q = 1}`. -/
+/-- Squarefree preimages in `P.s`: `S_1^s := {q ∈ S_p | q ∣ P.s ∧ e_q = 1}`. -/
 @[expose] def eulerPreimagesSqfreeS {n : ℕ} (P : OddPerfectParams n) : Finset ℕ :=
   (eulerPreimages P).filter (fun q ↦ q ∣ P.s ∧ P.m.factorization q = 1)
 
-/-- Score pondéré maître `W = 6 * A(S_{uv}) + 4 * A(S_{s,≥3}) + 3 * A(S_{s,2})`. -/
+/-- Master weighted score `W = 6 * A(S_{uv}) + 4 * A(S_{s,≥3}) + 3 * A(S_{s,2})`. -/
 @[expose] def eulerPreimagesWeightedScore {n : ℕ} (P : OddPerfectParams n) : ℕ :=
   6 * eulerPreimagesValSum P (eulerPreimagesNotS P) +
   4 * eulerPreimagesValSum P ((eulerPreimages P).filter (fun q ↦ q ∣ P.s ∧ 3 ≤ P.m.factorization q)) +
@@ -225,12 +225,12 @@ private theorem rpow_lt_of_pow_lt_pm {a b : ℝ} {m : ℕ} (hb : 0 ≤ b) (_hm :
   by_contra hge; push Not at hge
   exact not_lt_of_ge (pow_le_pow_left₀ hb hge m) h
 
-/-! ### Bloc 1 — Miracle Produit en `100 % ℕ` & bornes structurelles Verrou B (`0` *abc*, `0` `ℝ`) -/
+/-! ### Block 1 — Product Miracle in `100% ℕ` & Lock B structural bounds (`0` *abc*, `0` `ℝ`) -/
 
-/-- **Thm 1 (Miracle Produit universel, `100 % ℕ`)** :
-Pour tout sous-ensemble `T ⊆ P.m.primeFactors` (même vide !), la constante est **`2`**
-(et non `2 ^ T.card` !) :
-`∏ q ∈ T, σ(q^(2e_q)) < 2 * (∏ q ∈ T, q^e_q)^2` et `P.p ^ A(T) < 2 * (∏ q ∈ T, q^e_q)^2`. -/
+/-- **Thm 1 (Universal Product Miracle, `100% ℕ`)**:
+For every subset `T ⊆ P.m.primeFactors` (even empty!), the constant is **`2`**
+(and not `2 ^ T.card`!):
+`∏ q ∈ T, σ(q^(2e_q)) < 2 * (∏ q ∈ T, q^e_q)^2` and `P.p ^ A(T) < 2 * (∏ q ∈ T, q^e_q)^2`. -/
 theorem eulerPreimages_product_miracle_pure_nat
     {n : ℕ} (P : OddPerfectParams n) (T : Finset ℕ) (hT : T ⊆ P.m.primeFactors) :
     (∏ q ∈ T, σ 1 (q ^ (2 * P.m.factorization q))) <
@@ -298,11 +298,11 @@ theorem eulerPreimages_product_miracle_pure_nat
     Finset.prod_pos fun q hq ↦ sigma_pp_pos_pm (Nat.prime_of_mem_primeFactors (hT hq)) _
   exact ⟨hprod_lt, lt_of_le_of_lt (Nat.le_of_dvd hσT_pos hval_dvd) hprod_lt⟩
 
-/-- **Thm 2 (Bornes structurelles pures `ℕ` en Verrou B `P.m < P.p ^ P.α`)** :
-Regroupe `P.u < 2 * P.v`, `15 < 2 * P.v ^ 2` (`3 ≤ P.v`), les bornes sur `S_u`, `S_{uv}`, `S_{≥E}`
-(`E ≥ 2`), l'inégalité pondérée maître `2 ^ 23 * P.p ^ W < (4 * P.v) ^ 24`, la partition exacte
-à 4 composantes de `eulerPreimages P`, et les bornes pures `ℕ` sur `P.p % 3 = 2` (`P.p^P.α < 32 * P.v^8`
-et `P.s^4 < 32 * P.p^(3 * P.α)`). -/
+/-- **Thm 2 (Pure `ℕ` structural bounds in Lock B `P.m < P.p ^ P.α`)**:
+Bundles `P.u < 2 * P.v`, `15 < 2 * P.v ^ 2` (`3 ≤ P.v`), the bounds on `S_u`, `S_{uv}`, `S_{≥E}`
+(`E ≥ 2`), the master weighted inequality `2 ^ 23 * P.p ^ W < (4 * P.v) ^ 24`, the exact
+4-way partition of `eulerPreimages P`, and the pure `ℕ` bounds for `P.p % 3 = 2` (`P.p^P.α < 32 * P.v^8`
+and `P.s^4 < 32 * P.p^(3 * P.α)`). -/
 theorem lock_b_product_miracle_v_bounds_pure_nat
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm_lt : P.m < P.p ^ P.α) :
@@ -642,13 +642,13 @@ theorem lock_b_product_miracle_v_bounds_pure_nat
     exact ⟨hv8, hs4_lt⟩
   exact ⟨hu_lt_2v, h15_lt_2v2, hv_ge3, hSu_bound, hSuv_bound, hSgeE_bound, hW_bound, ⟨hpart, h3leW⟩, hp32_pure⟩
 
-/-- **Thm 3 (Bornes pures `ℕ` sur `s₀, s₁, s₂` pour `3 ∣ (P.α + 1) / 2` et `P.α = 5`)** :
-1. Pour tout `5 ≤ P.α` avec `3 ∣ (P.α + 1) / 2` (`r = (P.α + 1) / 6`, `Q = P.p ^ r`) :
+/-- **Thm 3 (Pure `ℕ` bounds on `s₀, s₁, s₂` for `3 ∣ (P.α + 1) / 2` and `P.α = 5`)**:
+1. For every `5 ≤ P.α` with `3 ∣ (P.α + 1) / 2` (`r = (P.α + 1) / 6`, `Q = P.p ^ r`):
    `A({q ∈ S_p | e_q = 1 ∧ q ∣ (Q + 1) / 2}) ≤ (P.α - 2) / 3`.
-2. Pour `P.α = 5` :
-   - aucun `q ∈ S_p` avec `e_q = 1` ne divise `(P.p + 1) / 2`,
-   - au plus `3` premiers `q ∈ S_p` avec `e_q = 1` divisent `P.p ^ 2 - P.p + 1`,
-   - au plus `3` premiers `q ∈ S_p` avec `e_q = 1` divisent `P.p ^ 2 + P.p + 1`. -/
+2. For `P.α = 5`:
+   - no `q ∈ S_p` with `e_q = 1` divides `(P.p + 1) / 2`,
+   - at most `3` primes `q ∈ S_p` with `e_q = 1` divide `P.p ^ 2 - P.p + 1`,
+   - at most `3` primes `q ∈ S_p` with `e_q = 1` divide `P.p ^ 2 + P.p + 1`. -/
 theorem lock_b_mod_six_eq_five_s0_s1_s2_pure_nat
     {n : ℕ} (hodd : Odd n) (P : OddPerfectParams n) (hα5 : 5 ≤ P.α)
     (hk3 : 3 ∣ (P.α + 1) / 2) :
@@ -869,11 +869,11 @@ theorem lock_b_mod_six_eq_five_s0_s1_s2_pure_nat
     have hsq : (P.p ^ 2 + P.p + 1) ^ 2 ≤ (2 * P.p ^ 2) ^ 2 := Nat.pow_le_pow_left hle 2
     nlinarith
 
-/-! ### Bloc 2 — Moteur *abc* paramétrique du score pondéré (`0 Poly = 0`, réutilise `T19`) -/
+/-! ### Block 2 — Parametric *abc* engine for the weighted score (`0 Poly = 0`, reuses `T19`) -/
 
-/-- **Thm 4 (Moteur *abc* paramétrique des sous-familles & du score pondéré `W`, `0 Poly = 0`)** :
-Couple le Miracle Produit (`Thm 2`) à `alpha_ge_five_euler_abc_four_v_param` (`LockBGeneralAlphaDeep`)
-pour tout `5 ≤ P.α` et tout `N ≥ 1`. -/
+/-- **Thm 4 (Parametric *abc* engine for subfamilies & the weighted score `W`, `0 Poly = 0`)**:
+Couples the Product Miracle (`Thm 2`) with `alpha_ge_five_euler_abc_four_v_param` (`LockBGeneralAlphaDeep`)
+for all `5 ≤ P.α` and all `N ≥ 1`. -/
 theorem lock_b_weighted_score_and_subfamilies_abc_param
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -955,14 +955,14 @@ theorem lock_b_weighted_score_and_subfamilies_abc_param
       _ = ((4 * (P.v : ℝ)) ^ (N + 1)) ^ 24 := by rw [← pow_mul, ← pow_mul, mul_comm 24 (N + 1)]
       _ < K (1 / (N : ℝ)) ^ (24 * N) * (P.p : ℝ) ^ (24 * (P.α + N + 2)) := hr
 
-/-! ### Bloc 3 — Percées Volet A (`EffectiveABC` seul, ZERO `Poly = 0`!) -/
+/-! ### Block 3 — Part A breakthroughs (`EffectiveABC` alone, ZERO `Poly = 0`!) -/
 
-/-- **Thm 5 (PERCÉE MAJEURE — Élimination `100 %` de `P.p % 3 = 2` pour TOUT `9 ≤ P.α` en Verrou B)** :
-Sous `EffectiveABC` seul (**ZERO `Poly = 0`**, **ZERO `JointRadicalBoundStmt`**, **ZERO borne sur
-`|S_p|` ou `ω(d)`**), si `P.m < P.p ^ P.α` et `P.p % 3 = 2` (`P.p % 12 = 5`) :
-- `17 ≤ P.α → (n : ℝ) < K (1 / 24) ^ 121` (**absorbé dans `hB_S` à ZERO hausse de `B` !**) ;
-- `13 ≤ P.α → (n : ℝ) < K (1 / 48) ^ 113 ∧ (n : ℝ) < K (1 / 24) ^ 576` ;
-- **`9 ≤ P.α → (n : ℝ) < K (1 / 96) ^ 1220`** (uniforme en tout `9 ≤ P.α` !). -/
+/-- **Thm 5 (MAJOR BREAKTHROUGH — `100%` elimination of `P.p % 3 = 2` for ALL `9 ≤ P.α` in Lock B)**:
+Under `EffectiveABC` alone (**ZERO `Poly = 0`**, **ZERO `JointRadicalBoundStmt`**, **ZERO bound on
+`|S_p|` or `ω(d)`**), if `P.m < P.p ^ P.α` and `P.p % 3 = 2` (`P.p % 12 = 5`):
+- `17 ≤ P.α → (n : ℝ) < K (1 / 24) ^ 121` (**absorbed into `hB_S` with ZERO increase in `B`!**);
+- `13 ≤ P.α → (n : ℝ) < K (1 / 48) ^ 113 ∧ (n : ℝ) < K (1 / 24) ^ 576`;
+- **`9 ≤ P.α → (n : ℝ) < K (1 / 96) ^ 1220`** (uniform across all `9 ≤ P.α`!). -/
 theorem lock_b_p_mod_three_eq_two_complete_elimination_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1078,15 +1078,15 @@ theorem lock_b_p_mod_three_eq_two_complete_elimination_abc
         _ = (K (1 / 96) ^ 1220) ^ 17 := by rw [← pow_mul]
     exact rpow_lt_of_pow_lt_pm (by positivity) (by decide) hn17
 
-/-- **Thm 6 (Dominance universelle des préimages sans carré `S_1^s` + couplage `T19` `|S_1^s|`, `0 Poly = 0`)** :
-Pour **tout `5 ≤ P.α`** avec `P.m < P.p ^ P.α` :
-1. À `N = 24` (**ZERO hausse de `B`**) : soit `n < K (1 / 24) ^ 144`, soit `25 * W < 36 * P.α + 624`,
-   `39 * P.α < 75 * A(S_1^s) + 624`, et dès `17 ≤ P.α` : **`1 ≤ A(S_1^s) ∧ 1 ≤ |S_1^s| ∧ P.p % 12 = 1`**.
-2. À `N = 96` (uniforme en tout `5 ≤ P.α`) : soit `n < K (1 / 96) ^ 6912`, soit `97 * W < 25 * P.α + 2352`,
-   `266 * P.α < 291 * A(S_1^s) + 2352`, et :
-   - dès `9 ≤ P.α` : **`1 ≤ A(S_1^s) ∧ 1 ≤ |S_1^s| ∧ P.p % 12 = 1`** ;
-   - si `3 ∣ (P.α + 1) / 2` (couplage pur `ℕ` avec `T19`) : **`17 ≤ P.α → 2 ≤ |S_1^s|`** et **`29 ≤ P.α → 3 ≤ |S_1^s|`** !
-   - si `21 ≤ P.α` et `3^75 * K(1/24)^144 ≤ n` (couplage avec `T19` `lock_b_not3`) : **`2 ≤ |S_1^s|`** ! -/
+/-- **Thm 6 (Universal dominance of squarefree preimages `S_1^s` + `T19` `|S_1^s|` coupling, `0 Poly = 0`)**:
+For **all `5 ≤ P.α`** with `P.m < P.p ^ P.α`:
+1. At `N = 24` (**ZERO increase in `B`**): either `n < K (1 / 24) ^ 144`, or `25 * W < 36 * P.α + 624`,
+   `39 * P.α < 75 * A(S_1^s) + 624`, and once `17 ≤ P.α`: **`1 ≤ A(S_1^s) ∧ 1 ≤ |S_1^s| ∧ P.p % 12 = 1`**.
+2. At `N = 96` (uniform across all `5 ≤ P.α`): either `n < K (1 / 96) ^ 6912`, or `97 * W < 25 * P.α + 2352`,
+   `266 * P.α < 291 * A(S_1^s) + 2352`, and:
+   - once `9 ≤ P.α`: **`1 ≤ A(S_1^s) ∧ 1 ≤ |S_1^s| ∧ P.p % 12 = 1`**;
+   - if `3 ∣ (P.α + 1) / 2` (pure `ℕ` coupling with `T19`): **`17 ≤ P.α → 2 ≤ |S_1^s|`** and **`29 ≤ P.α → 3 ≤ |S_1^s|`**!
+   - if `21 ≤ P.α` and `3^75 * K(1/24)^144 ≤ n` (coupling with `T19` `lock_b_not3`): **`2 ≤ |S_1^s|`**! -/
 theorem lock_b_sqfree_s_preimage_dominance_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1206,7 +1206,7 @@ theorem lock_b_sqfree_s_preimage_dominance_abc
       · have h1 : 1 ≤ eulerPreimagesValSum P (eulerPreimagesSqfreeS P) := by omega
         obtain ⟨hc1, h12⟩ := hA1s_imp_card_mod12 h1
         exact ⟨h1, hc1, h12⟩
-      · -- `3 ∣ (P.α + 1) / 2`: every `q ∈ S_1^s` has `3 * v_p(σ(q^2)) ≤ P.α - 2` (100 % pure ℕ from T19!)
+      · -- `3 ∣ (P.α + 1) / 2`: every `q ∈ S_1^s` has `3 * v_p(σ(q^2)) ≤ P.α - 2` (100% pure ℕ from T19!)
         have h3_dvd_a1 : 3 ∣ P.α + 1 := by
           have : 2 * ((P.α + 1) / 2) = P.α + 1 := by have := P.hα4; omega
           rcases hk3 with ⟨r, hr⟩; exact ⟨2 * r, by omega⟩
@@ -1261,15 +1261,15 @@ theorem lock_b_sqfree_s_preimage_dominance_abc
             Nat.mul_le_mul_right _ hle1
           omega
 
-/-- **Thm 7 (Resserrage serré de `ResLockBAlpha5V7`, `P.α = 5 ∧ P.m < P.p ^ 5`, `0 Poly = 0`)** :
-1. À `N = 24` (**ZERO hausse de `B`**) : soit `n < K (1 / 24) ^ 56`, soit `A(S_u) ≤ 2`, `|S_u| ≤ 2`,
-   `3 ≤ A(S_{sv})` et au plus **1** premier de `S_p` vérifie `(e_q = 1 ∧ v_p = 2)` ;
-   en combinant avec `v_p ≤ 2` (`n < K (1 / 24) ^ 72`), si tous `q ∈ S_p` ont `e_q = 1`, alors **`4 ≤ |S_p|`** !
-2. À `N = 48` : soit `n < K (1 / 48) ^ 116`, soit `A(S_{uv}) ≤ 4` et **`∃ q ∈ S_p, q ∣ P.s`**.
-3. À `N = 96` : soit `n < K (1 / 96) ^ 692`, soit `W ≤ 25`, et si `P.p % 3 = 2`, **`A(S_{uv}) ≤ 3 ∧ 2 ≤ A(S_s)`**.
-4. À `N = 192` (**UPGRADE SPRINT 38**) : soit `n < K (1 / 192) ^ 1411`, soit **`W ≤ 24`** (seuil asymptotique exact !)
-   **ET** `∃ q ∈ S_p, P.m.factorization q ≤ 5`, ce qui force en `P.p % 3 = 2` :
-   `A(S_{uv}) = 3 → A(S_{s,≥3}) = 0 ∧ A(S_{s,2}) = 2` ! -/
+/-- **Thm 7 (Sharp tightening of `ResLockBAlpha5V7`, `P.α = 5 ∧ P.m < P.p ^ 5`, `0 Poly = 0`)**:
+1. At `N = 24` (**ZERO increase in `B`**): either `n < K (1 / 24) ^ 56`, or `A(S_u) ≤ 2`, `|S_u| ≤ 2`,
+   `3 ≤ A(S_{sv})`, and at most **1** prime in `S_p` satisfies `(e_q = 1 ∧ v_p = 2)`;
+   combining with `v_p ≤ 2` (`n < K (1 / 24) ^ 72`), if all `q ∈ S_p` have `e_q = 1`, then **`4 ≤ |S_p|`**!
+2. At `N = 48`: either `n < K (1 / 48) ^ 116`, or `A(S_{uv}) ≤ 4` and **`∃ q ∈ S_p, q ∣ P.s`**.
+3. At `N = 96`: either `n < K (1 / 96) ^ 692`, or `W ≤ 25`, and if `P.p % 3 = 2`, **`A(S_{uv}) ≤ 3 ∧ 2 ≤ A(S_s)`**.
+4. At `N = 192` (**SPRINT 38 UPGRADE**): either `n < K (1 / 192) ^ 1411`, or **`W ≤ 24`** (exact asymptotic threshold!)
+   **AND** `∃ q ∈ S_p, P.m.factorization q ≤ 5`, which for `P.p % 3 = 2` forces:
+   `A(S_{uv}) = 3 → A(S_{s,≥3}) = 0 ∧ A(S_{s,2}) = 2`! -/
 theorem lock_b_alpha_five_product_miracle_tight_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1533,7 +1533,7 @@ theorem lock_b_alpha_five_product_miracle_tight_abc
         rw [Finset.sum_filter_add_sum_filter_not (eulerPreimages P) (fun q ↦ q ∣ P.s)]
         exact htot5
       omega
-  -- Clause 5 (UPGRADE SPRINT 38): BOTH `W ≤ 24` AND `∃ q ∈ S_p, e_q ≤ 5` at `N = 192` (`K(1/192)^1411`)!
+  -- Clause 5 (SPRINT 38 UPGRADE): BOTH `W ≤ 24` AND `∃ q ∈ S_p, e_q ≤ 5` at `N = 192` (`K(1/192)^1411`)!
   have hC5 : (n : ℝ) < K (1 / 192) ^ 1411 ∨
       (eulerPreimagesWeightedScore P ≤ 24 ∧
        (∃ q ∈ eulerPreimages P, P.m.factorization q ≤ 5) ∧
@@ -1602,13 +1602,13 @@ theorem lock_b_alpha_five_product_miracle_tight_abc
         exact rpow_lt_of_pow_lt_pm (by positivity) (by decide) hn49
   exact ⟨hC1, hC2, hC3, hC4, hC5⟩
 
-/-! ### Bloc 4 — Finitude 4-variantes (`0 Poly = 0`), Pont `V7 → V8/V9` & Filtre anti-*spoof* -/
+/-! ### Block 4 — 4-variant finiteness (`0 Poly = 0`), `V7 → V8/V9` bridge & anti-spoof filter -/
 
-/-- **Thm 8 (Finitude 4-variantes *abc*, ZERO `Poly = 0`)** :
-Sous `EffectiveABC`, `ABC`, `NTermABC` ou `BakerExplicitABC` (sans `JointRadicalBoundStmt`,
-sans borne sur `|S_p|` ni `ω(d)`), l'ensemble de tous les nombres parfaits impairs en Verrou B
-(`P.m < P.p ^ P.α`) vérifiant l'une des conditions nouvellement capturées (notamment **`9 ≤ P.α ∧ P.p % 3 = 2`**
-et `P.α = 5 ∧ 25 ≤ W`) est fini ! -/
+/-- **Thm 8 (4-variant *abc* finiteness, ZERO `Poly = 0`)**:
+Under `EffectiveABC`, `ABC`, `NTermABC`, or `BakerExplicitABC` (without `JointRadicalBoundStmt`,
+without any bound on `|S_p|` or `ω(d)`), the set of all odd perfect numbers in Lock B
+(`P.m < P.p ^ P.α`) satisfying any of the newly captured conditions (in particular **`9 ≤ P.α ∧ P.p % 3 = 2`**
+and `P.α = 5 ∧ 25 ≤ W`) is finite! -/
 theorem lock_b_product_miracle_captured_finite_of_abc :
     let CapturedPM : Set ℕ :=
       {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n, P.m < P.p ^ P.α ∧
@@ -1661,7 +1661,7 @@ theorem lock_b_product_miracle_captured_finite_of_abc :
   · obtain ⟨K, hEff⟩ := exists_effective_abc_of_abc_pm hABC; exact heff K hEff
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker; exact heff K hEff
 
-/-- **Thm 9 (Non-divisibilité par `3` de `P.s * P.v` quand `3 ∤ (α + 1)/2` et `p ≡ 1 [12]`, `100 % ℕ`)** : -/
+/-- **Thm 9 (Non-divisibility of `P.s * P.v` by `3` when `3 ∤ (α + 1)/2` and `p ≡ 1 [12]`, `100% ℕ`)**: -/
 theorem not_three_dvd_sv_of_not_three_dvd_half_and_mod_twelve {n : ℕ} (P : OddPerfectParams n)
     (hnk3 : ¬ (3 ∣ (P.α + 1) / 2)) (hp12 : P.p % 12 = 1) : ¬ (3 ∣ P.s * P.v) := by
   intro h3sv
@@ -1684,9 +1684,9 @@ theorem not_three_dvd_sv_of_not_three_dvd_half_and_mod_twelve {n : ℕ} (P : Odd
   have hα4 := P.hα4
   exact hnk3 (by rcases h3α1 with ⟨t, ht⟩; exact ⟨t / 2, by omega⟩)
 
-/-- **Thm 10 (Filtre anti-*spoof* `100 % ℕ` & témoins exacts d'optimalité)** :
-Vérifie `descartesSpoof`, le témoin `1 + 2 * 3^7 = 5^4 * 7`, le témoin de Pell `313^2 + 313 + 1 = 3 * 181^2`
-(optimalité de `A(S_u) = 2` à `α = 5`), l'identité exacte `σ(3003^2) = 18035199 < 2 * 3003^2`, et `15 < 2 * 3^2`. -/
+/-- **Thm 10 (`100% ℕ` anti-spoof filter & exact optimality witnesses)**:
+Verifies `descartesSpoof`, the witness `1 + 2 * 3^7 = 5^4 * 7`, the Pell witness `313^2 + 313 + 1 = 3 * 181^2`
+(optimality of `A(S_u) = 2` at `α = 5`), the exact identity `σ(3003^2) = 18035199 < 2 * 3003^2`, and `15 < 2 * 3^2`. -/
 theorem descartesSpoof_and_lock_b_product_miracle_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     ¬ Nat.Prime 22021 ∧

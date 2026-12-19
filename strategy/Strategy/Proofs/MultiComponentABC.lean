@@ -5,19 +5,19 @@ public import Strategy.Proofs.RadicalAndSpoof
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Preuves de l'Axe 5 (`Strategy.MultiComponentABCTrack`)
+# Proofs for Track 5 (`Strategy.MultiComponentABCTrack`)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`) tous les jalons de Niveau 1 de
-l'Axe 5 :
-1. `per_component_abc_bound` (`instance : GoalPerComponentABCBound K`) ;
-2. `index_one_effective_q_bound` (`instance : GoalIndexOneEffectiveQBound K`) :
-   `q ^ (10 * e_q - 16) < 128 * K (1 / 6) ^ 12` et `q ^ 4 < 128 * K (1 / 6) ^ 12` quand `d = 1` ;
-3. `graph_indegree_radical_identity` (`instance : GoalGraphInDegreeRadicalIdentity`) ;
-4. `global_multicomponent_abc_bound` (`instance : GoalGlobalMultiComponentABCBound K`) ;
-5. `alpha_one_unique_euler_generator` (`instance : GoalAlphaOneUniqueEulerGenerator`) et
-   `descartesSpoof_violates_unique_generator` ;
-6. `alpha_one_dris_window` (`instance : GoalAlphaOneDrisWindow`) :
-   `v < u`, `4 * s * v ^ 2 ≤ 3 * s * u ^ 2 + 3` et `2 * p < 3 * d + 2`.
+Proves completely in Lean 4 (zero `sorry`, zero `axiom`) all Level 1 milestones of
+Track 5:
+1. `per_component_abc_bound` (`instance : GoalPerComponentABCBound K`);
+2. `index_one_effective_q_bound` (`instance : GoalIndexOneEffectiveQBound K`):
+   `q ^ (10 * e_q - 16) < 128 * K (1 / 6) ^ 12` and `q ^ 4 < 128 * K (1 / 6) ^ 12` when `d = 1`;
+3. `graph_indegree_radical_identity` (`instance : GoalGraphInDegreeRadicalIdentity`);
+4. `global_multicomponent_abc_bound` (`instance : GoalGlobalMultiComponentABCBound K`);
+5. `alpha_one_unique_euler_generator` (`instance : GoalAlphaOneUniqueEulerGenerator`) and
+   `descartesSpoof_violates_unique_generator`;
+6. `alpha_one_dris_window` (`instance : GoalAlphaOneDrisWindow`):
+   `v < u`, `4 * s * v ^ 2 ≤ 3 * s * u ^ 2 + 3`, and `2 * p < 3 * d + 2`.
 -/
 
 public section
@@ -87,9 +87,9 @@ private theorem sigma_prime_pow_pos {q : ℕ} (hq : q.Prime) (e : ℕ) : 0 < σ 
   rw [sigma_one_prime_pow hq]
   exact Finset.sum_pos (fun i _ ↦ pow_pos hq.pos i) ⟨0, Finset.mem_range.mpr (Nat.succ_pos e)⟩
 
-/-- **[Axe 5.1 — Théorème 1 (Borne *abc* par composante primaire)]** :
-Sous `EffectiveABCConjectureStmt K`, pour tout `q ∈ P.m.primeFactors` et `ε > 0`,
-`q ^ (2 * e_q + 1) < K ε * (q * (q - 1) * rad(σ(q ^ (2 * e_q)))) ^ (1 + ε)` et
+/-- **[Track 5.1 — Theorem 1 (*abc* bound per primary component)]**:
+Under `EffectiveABCConjectureStmt K`, for every `q ∈ P.m.primeFactors` and `ε > 0`,
+`q ^ (2 * e_q + 1) < K ε * (q * (q - 1) * rad(σ(q ^ (2 * e_q)))) ^ (1 + ε)` and
 `q ^ (2 * e_q + 1) < K ε * ((q - 1) * rad(n)) ^ (1 + ε)`. -/
 theorem per_component_abc_bound (K : ℝ → ℝ) : GoalPerComponentABCBoundStmt K := by
   intro hABC n hodd hperf P q hq ε hε
@@ -170,9 +170,9 @@ theorem per_component_abc_bound (K : ℝ → ℝ) : GoalPerComponentABCBoundStmt
 
 instance (K : ℝ → ℝ) : GoalPerComponentABCBound K := ⟨per_component_abc_bound K⟩
 
-/-- **[Axe 5.1 — Théorème 2 (Borne *abc* effective sur `q` lorsque `d = 1`)]** :
-Couplage direct de `index_one_forces_square_sigma_component` (Axe 2) et `per_component_abc_bound`
-(Axe 5.1) à `ε = 1 / 6` donnant `q ^ (10 * e_q - 16) < 128 * K (1 / 6) ^ 12` et
+/-- **[Track 5.1 — Theorem 2 (Effective *abc* bound on `q` when `d = 1`)]**:
+Direct coupling of `index_one_forces_square_sigma_component` (Track 2) and `per_component_abc_bound`
+(Track 5.1) at `ε = 1 / 6`, yielding `q ^ (10 * e_q - 16) < 128 * K (1 / 6) ^ 12` and
 `q ^ 4 < 128 * K (1 / 6) ^ 12`. -/
 theorem index_one_effective_q_bound (K : ℝ → ℝ) : GoalIndexOneEffectiveQBoundStmt K := by
   intro hABC n hodd hperf P hd1
@@ -275,7 +275,7 @@ theorem index_one_effective_q_bound (K : ℝ → ℝ) : GoalIndexOneEffectiveQBo
 
 instance (K : ℝ → ℝ) : GoalIndexOneEffectiveQBound K := ⟨index_one_effective_q_bound K⟩
 
-/-- **[Axe 5.1 — Théorème 3 (Identité exacte des degrés entrants dans `G(n)`)]** :
+/-- **[Track 5.1 — Theorem 3 (Exact in-degree identity in `G(n)`)]**:
 `∏ q ∈ P.m.primeFactors, radical (σ 1 (q ^ (2 * v_q(m)))) = ∏ r ∈ n.primeFactors, r ^ inDeg_m(r)`. -/
 theorem graph_indegree_radical_identity : GoalGraphInDegreeRadicalIdentityStmt := by
   intro n hodd hperf P
@@ -342,9 +342,9 @@ private theorem prod_rpow_nonneg {ι : Type*} (s : Finset ι) (f : ι → ℝ) (
     have hfs : 0 ≤ ∏ i ∈ s, f i := Finset.prod_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     rw [Real.mul_rpow hfa hfs, ih (fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))]
 
-/-- **[Axe 5.1 — Théorème 4 (Inégalité globale *abc* multi-composantes)]** :
-Produit des bornes *abc* sur toutes les composantes primaires de `m`, couplant `m ^ 2 * rad(m)`,
-`K ε ^ ω(m)` et `∏_{r ∣ n} r ^ inDeg_m(r)`. -/
+/-- **[Track 5.1 — Theorem 4 (Global multi-component *abc* inequality)]**:
+Product of the *abc* bounds over all primary components of `m`, coupling `m ^ 2 * rad(m)`,
+`K ε ^ ω(m)`, and `∏_{r ∣ n} r ^ inDeg_m(r)`. -/
 theorem global_multicomponent_abc_bound (K : ℝ → ℝ) : GoalGlobalMultiComponentABCBoundStmt K := by
   intro hABC n hodd hperf P ε hε
   have hm_pos : 0 < P.m := Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -425,11 +425,11 @@ private theorem prime_dvd_finset_prod_int {ι : Type*} (s : Finset ι) (f : ι �
     · obtain ⟨i, hi, hri⟩ := ih h2
       exact ⟨i, Finset.mem_insert_of_mem hi, hri⟩
 
-/-- **[Axe 5.2 — Théorème 5a (Unicité anti-*spoof* du premier générateur `q_*` pour `α = 1`)]** :
-Pour tout nombre parfait impair avec `α = 1`, il existe un **unique** `q₀ ∈ P.m.primeFactors`
-tel que `P.p ∣ σ 1 (q₀ ^ (2 * v_{q₀}(m)))`, avec `P.p ‖ σ 1 (q₀ ^ (2 * v_{q₀}(m)))`,
-`2 * P.p < 3 * q₀ ^ (2 * v_{q₀}(m))`, `σ 1 (q ^ (2 * v_q(m))) ∣ P.index` pour tout `q ≠ q₀`,
-et un facteur cyclotomique `Φ_c(q₀)` (`3 ≤ c`) divisible par `P.p`. -/
+/-- **[Track 5.2 — Theorem 5a (Anti-*spoof* uniqueness of the generating prime `q_*` for `α = 1`)]**:
+For every odd perfect number with `α = 1`, there exists a **unique** `q₀ ∈ P.m.primeFactors`
+such that `P.p ∣ σ 1 (q₀ ^ (2 * v_{q₀}(m)))`, with `P.p ‖ σ 1 (q₀ ^ (2 * v_{q₀}(m)))`,
+`2 * P.p < 3 * q₀ ^ (2 * v_{q₀}(m))`, `σ 1 (q ^ (2 * v_q(m))) ∣ P.index` for all `q ≠ q₀`,
+and a cyclotomic factor `Φ_c(q₀)` (`3 ≤ c`) divisible by `P.p`. -/
 theorem alpha_one_unique_euler_generator : GoalAlphaOneUniqueEulerGeneratorStmt := by
   intro n hodd _ P hα1
   have hm_pos : 0 < P.m := Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -542,10 +542,10 @@ theorem alpha_one_unique_euler_generator : GoalAlphaOneUniqueEulerGeneratorStmt 
 
 instance : GoalAlphaOneUniqueEulerGenerator := ⟨alpha_one_unique_euler_generator⟩
 
-/-- **[Axe 5.2 — Théorème 5b (Test anti-*spoof* sur `descartesSpoof`)]** :
-Contrairement à tout vrai nombre parfait impair avec `α = 1`, la base d'Euler formelle `22021` du
-*spoof* de Descartes divise `∏_{q ∈ {3, 7, 11, 13}} σ(q ^ 2)` mais ne divise aucune composante
-individuelle `σ(q ^ 2)` (car `22021 = 19 ^ 2 * 61` se répartit sur `σ(7 ^ 2)`, `σ(11 ^ 2)` et
+/-- **[Track 5.2 — Theorem 5b (Anti-*spoof* test on `descartesSpoof`)]**:
+Unlike any true odd perfect number with `α = 1`, the formal Euler base `22021` of
+Descartes's *spoof* divides `∏_{q ∈ {3, 7, 11, 13}} σ(q ^ 2)` but does not divide any individual
+component `σ(q ^ 2)` (since `22021 = 19 ^ 2 * 61` splits across `σ(7 ^ 2)`, `σ(11 ^ 2)`, and
 `σ(13 ^ 2)`). -/
 theorem descartesSpoof_violates_unique_generator :
     (∀ q ∈ ({3, 7, 11, 13} : Finset ℕ), ¬ (22021 ∣ σ 1 (q ^ 2))) ∧
@@ -573,9 +573,9 @@ theorem descartesSpoof_violates_unique_generator :
     rw [hprod]
     exact ⟨819, by norm_num⟩
 
-/-- **[Axe 5.2 — Théorème 6 (Resserrement de la fenêtre de Dris pour `α = 1`)]** :
-Sous `AcquaahKonyaginUpperBoundStmt`, tout nombre parfait impair avec `α = 1` vérifie
-`P.v < P.u`, `4 * P.s * P.v ^ 2 ≤ 3 * P.s * P.u ^ 2 + 3` et `2 * P.p < 3 * P.index + 2`. -/
+/-- **[Track 5.2 — Theorem 6 (Tightening of the Dris window for `α = 1`)]**:
+Under `AcquaahKonyaginUpperBoundStmt`, every odd perfect number with `α = 1` satisfies
+`P.v < P.u`, `4 * P.s * P.v ^ 2 ≤ 3 * P.s * P.u ^ 2 + 3`, and `2 * P.p < 3 * P.index + 2`. -/
 theorem alpha_one_dris_window : GoalAlphaOneDrisWindowStmt := by
   intro hAK n hodd hperf P hα1
   have ⟨hsq_lt, hlin_lt⟩ := alpha_one_euler_prime_sq_lt_three_m_sq hAK n hodd hperf P hα1
@@ -640,9 +640,9 @@ theorem alpha_one_dris_window : GoalAlphaOneDrisWindowStmt := by
 
 instance : GoalAlphaOneDrisWindow := ⟨alpha_one_dris_window⟩
 
-/-- **[Axe 5.2 — Corollaire inconditionnel de B2]** Pour tout nombre parfait impair avec `α = 1`,
-on a inconditionnellement `P.v < P.u`, `4 * P.s * P.v ^ 2 ≤ 3 * P.s * P.u ^ 2 + 3` et
-`2 * P.p < 3 * P.index + 2` (déchargé via `Assumptions.Proofs.acquaah_konyagin_upper_bound`). -/
+/-- **[Track 5.2 — Unconditional corollary of B2]** For every odd perfect number with `α = 1`,
+we unconditionally have `P.v < P.u`, `4 * P.s * P.v ^ 2 ≤ 3 * P.s * P.u ^ 2 + 3`, and
+`2 * P.p < 3 * P.index + 2` (discharged via `Assumptions.Proofs.acquaah_konyagin_upper_bound`). -/
 theorem alpha_one_dris_window_unconditional
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1) :
     P.v < P.u ∧

@@ -27,7 +27,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_e1g1`) -/
+/-! ### Block 0 — Private helpers (`_e1g1`) -/
 
 private theorem m_pos_e1g1 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -168,15 +168,15 @@ private theorem exists_effective_abc_of_abc_e1g1 (hABC : ABCConjectureStmt) :
   simp only [dite_eq_left, hε]
   exact (hABC ε hε).choose_spec
 
-/-! ### Bloc 1 — Obstructions `100 % ℕ` (`P.s ≠ 1`, `q₀ = 3 ∨ q₀ % 12 = 11`, somme pur-`v` `≤ 1`) -/
+/-! ### Block 1 — `100% ℕ` obstructions (`P.s ≠ 1`, `q₀ = 3 ∨ q₀ % 12 = 11`, pure-`v` sum `≤ 1`) -/
 
-/-- **[Bloc 1 — Thm 1 (`100 % ℕ`, TOUT `ω(d) ≥ 1`)]** :
-Pour tout nombre parfait impair avec `P.α = 1`, `P.m.factorization q₀ = 1` et `g = 1`
-(i.e. `P.p = q₀ ^ 2 + q₀ + 1`) :
-1. **`P.s ≠ 1`** (donc `3 ≤ P.s`) via `q₀ * (q₀ + 1) = 2 * (P.v - 1) * (P.v + 1)` ;
-2. **`q₀ = 3 ∨ q₀ % 12 = 11`** ;
-3. Si `q₀ = 3`, alors `P.p = 13 ∧ P.s = 7 ∧ P.v = 1 ∧ ¬ (5 ∣ n) ∧ 5 ≤ omega P.index` ;
-4. Dès que **`omega P.index ≤ 4`** (donc pour `ω(d) ∈ {3, 4}`), **`q₀ % 12 = 11 ∧ 11 ≤ q₀ ∧ ∀ r, ¬ (q₀ ∣ r ^ 2 + r + 1)`**. -/
+/-- **[Block 1 — Thm 1 (`100% ℕ`, ALL `ω(d) ≥ 1`)]**:
+For every odd perfect number with `P.α = 1`, `P.m.factorization q₀ = 1`, and `g = 1`
+(i.e. `P.p = q₀ ^ 2 + q₀ + 1`):
+1. **`P.s ≠ 1`** (hence `3 ≤ P.s`) via `q₀ * (q₀ + 1) = 2 * (P.v - 1) * (P.v + 1)`;
+2. **`q₀ = 3 ∨ q₀ % 12 = 11`**;
+3. If `q₀ = 3`, then `P.p = 13 ∧ P.s = 7 ∧ P.v = 1 ∧ ¬ (5 ∣ n) ∧ 5 ≤ omega P.index`;
+4. Whenever **`omega P.index ≤ 4`** (hence for `ω(d) ∈ {3, 4}`), **`q₀ % 12 = 11 ∧ 11 ≤ q₀ ∧ ∀ r, ¬ (q₀ ∣ r ^ 2 + r + 1)`**. -/
 theorem alpha_one_e0_one_g_one_s_ne_one_and_mod_twelve
     {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hq₀_m : q₀ ∈ P.m.primeFactors)
@@ -318,11 +318,11 @@ theorem alpha_one_e0_one_g_one_s_ne_one_and_mod_twelve
     have := (hq0_3_imp h3).2.2.2.2; omega
   exact ⟨hq0_11, by omega, not_dvd_phi3_of_prime_mod_three_eq_two hq₀_p (by omega)⟩
 
-/-- **[Bloc 1 — Thm 2 (`100 % ℕ`, TOUT `ω(d) ≥ 1`, via `NagellLjunggren`)]** :
-Pour tout nombre parfait impair avec `P.α = 1`, `P.m.factorization q₀ = 1` et `g = 1` :
-1. Aucun premier pur-`v` `r ∈ P.m.primeFactors \ P.index.primeFactors` ne vérifie `q₀ ^ 2 ∣ σ 1 (r ^ (2 * e_r))` ;
-2. La somme des valuations `q₀`-adiques sur les premiers pur-`v` vaut **au plus `1`** (et `0` pour `q₀ ∈ {3, 11}`) ;
-3. Il existe nécessairement **`q₁ ∈ P.index.primeFactors`** avec `q₁ ≠ q₀`, `q₀ ∣ σ 1 (q₁ ^ (2 * e₁))`, et
+/-- **[Block 1 — Thm 2 (`100% ℕ`, ALL `ω(d) ≥ 1`, via `NagellLjunggren`)]**:
+For every odd perfect number with `P.α = 1`, `P.m.factorization q₀ = 1`, and `g = 1`:
+1. No pure-`v` prime `r ∈ P.m.primeFactors \ P.index.primeFactors` satisfies `q₀ ^ 2 ∣ σ 1 (r ^ (2 * e_r))`;
+2. The sum of `q₀`-adic valuations over pure-`v` primes is **at most `1`** (and `0` for `q₀ ∈ {3, 11}`);
+3. There necessarily exists **`q₁ ∈ P.index.primeFactors`** with `q₁ ≠ q₀`, `q₀ ∣ σ 1 (q₁ ^ (2 * e₁))`, and
    `(q₀ ≠ 3 → 2 ≤ P.m.factorization q₁)`. -/
 theorem alpha_one_e0_one_g_one_pure_v_val_sum_le_one
     {n q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -596,13 +596,13 @@ theorem alpha_one_e0_one_g_one_pure_v_val_sum_le_one
     exact not_dvd_phi3_of_prime_mod_three_eq_two hq₀_p (by omega) q₁ (by convert hdvd_q0 using 1; ring)
   exact ⟨hno_sq, hsum_le1, hsum_zero_3_11, hq₁_ex⟩
 
-/-! ### Bloc 2 — `q₂ ^ 2 + q₂ + 1 = q₁ ^ c` & Fermeture `100 %` `q₀ ^ 2 ∣ σ(q₁ ^ (2 e₁))` (`N = 24`) -/
+/-! ### Block 2 — `q₂ ^ 2 + q₂ + 1 = q₁ ^ c` & `100%` Closure of `q₀ ^ 2 ∣ σ(q₁ ^ (2 e₁))` (`N = 24`) -/
 
-/-- **[Bloc 2 — Thm 3 (`100 % ℕ` + `EffectiveABC` à `N = 24`, ZERO `Poly = 0`)]** :
-Pour tous premiers impairs `q₂, q₁` et tout `c ≥ 1` avec `q₂ ^ 2 + q₂ + 1 = q₁ ^ c` :
-1. **`100 % ℕ`** : `Odd c ∧ q₁ ≠ 3` ;
-2. Sous `EffectiveABCConjectureStmt K`, dès `3 ≤ c`, **`((q₁ ^ c : ℕ) : ℝ) < K (1 / 24) ^ 13`**
-   et `(q₂ : ℝ) < K (1 / 24) ^ 7`. -/
+/-- **[Block 2 — Thm 3 (`100% ℕ` + `EffectiveABC` at `N = 24`, ZERO `Poly = 0`)]**:
+For all odd primes `q₂, q₁` and all `c ≥ 1` with `q₂ ^ 2 + q₂ + 1 = q₁ ^ c`:
+1. **`100% ℕ`**: `Odd c ∧ q₁ ≠ 3`;
+2. Under `EffectiveABCConjectureStmt K`, whenever `3 ≤ c`, **`((q₁ ^ c : ℕ) : ℝ) < K (1 / 24) ^ 13`**
+   and `(q₂ : ℝ) < K (1 / 24) ^ 7`. -/
 theorem phi3_odd_prime_pow_ge_three_effective_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q₂ q₁ c : ℕ} (hq₂ : q₂.Prime) (hq₁ : q₁.Prime) (hq₂_odd : Odd q₂)
@@ -729,13 +729,13 @@ theorem phi3_odd_prime_pow_ge_three_effective_abc
     exact lt_pow_of_pow_lt_pow_e1g1 hK1 (by decide : 0 < 2) hq2_sq (by decide)
   exact ⟨by simpa only [Nat.cast_pow] using hqc13, hq2_7⟩
 
-/-- **[Bloc 2 — Thm 4 (MAÎTRE `EffectiveABC` à `N = 24`, TOUT `e₀ ≥ 1`, TOUT `g ≥ 1`, ZERO `Poly = 0`)]** :
-Pour tout nombre parfait impair avec `P.α = 1`, `P.index.primeFactors = {q₀, q₁, q₂}` (`q₀, q₁, q₂`
-distincts, `P.p ∣ σ 1 (q₀ ^ (2 * e₀))`), dès que **`2 ≤ P.m.factorization q₁`**,
-**`q₀ ^ 2 ∣ σ 1 (q₁ ^ (2 * e₁))`** et **`¬ (q₀ ∣ σ 1 (q₂ ^ (2 * e₂)))`** :
-pour **TOUT `e₂ ≥ 1`** (tant `e₂ = 1` [`c = 1` & `c ≥ 3`] que `2 ≤ e₂`),
+/-- **[Block 2 — Thm 4 (MASTER `EffectiveABC` at `N = 24`, ALL `e₀ ≥ 1`, ALL `g ≥ 1`, ZERO `Poly = 0`)]**:
+For every odd perfect number with `P.α = 1`, `P.index.primeFactors = {q₀, q₁, q₂}` (`q₀, q₁, q₂`
+distinct, `P.p ∣ σ 1 (q₀ ^ (2 * e₀))`), whenever **`2 ≤ P.m.factorization q₁`**,
+**`q₀ ^ 2 ∣ σ 1 (q₁ ^ (2 * e₁))`**, and **`¬ (q₀ ∣ σ 1 (q₂ ^ (2 * e₂)))`**:
+for **ALL `e₂ ≥ 1`** (both `e₂ = 1` [`c = 1` & `c ≥ 3`] and `2 ≤ e₂`),
 **`((q₁ ^ e₁ : ℕ) : ℝ) < K (1 / 24) ^ 20`**, **`(q₀ : ℝ) < K (1 / 24) ^ 21`**,
-**`(q₁ : ℝ) < K (1 / 24) ^ 5`**, **`(q₂ : ℝ) < K (1 / 24) ^ 7`** et
+**`(q₁ : ℝ) < K (1 / 24) ^ 5`**, **`(q₂ : ℝ) < K (1 / 24) ^ 7`**, and
 **`(radical P.index : ℝ) < K (1 / 24) ^ 33`**. -/
 theorem alpha_one_omega_three_sq_preimage_disjoint_complete_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1047,13 +1047,13 @@ theorem alpha_one_omega_three_sq_preimage_disjoint_complete_abc
       lt_of_lt_of_le hq1_4 (pow_le_pow_right₀ hK1 (by decide)),
       lt_of_lt_of_le hq2_2 (pow_le_pow_right₀ hK1 (by decide))⟩
 
-/-! ### Bloc 3 — Fermeture `100 %` `e₀ = 1, ω(d) = 3, q₀ ^ 2 ∣ σ(q₁ ^ (2 e₁))` (4 variantes *abc*) -/
+/-! ### Block 3 — `100%` Closure of `e₀ = 1, ω(d) = 3, q₀ ^ 2 ∣ σ(q₁ ^ (2 e₁))` (4 *abc* variants) -/
 
-/-- **[Bloc 3 — Thm 5 (Finitude 4 variantes *abc*, ZERO `Poly = 0`)]** :
-Fermeture complète sous `EffectiveABC`, `ABC`, `NTermABC` et `BakerExplicitABC` (ZERO `Poly = 0`!)
-de l'ensemble des nombres parfaits impairs avec `P.α = 1`, `omega P.index = 3`, `P.m.factorization q₀ = 1`,
-et un premier `q₁ ∈ P.index.primeFactors` tel que `q₀ ^ 2 ∣ σ 1 (q₁ ^ (2 * e₁))` avec
-(`eulerGeneratorCofactor P q₀ = 1` [tout `e₁, e₂ ≥ 1`] ou `2 ≤ P.m.factorization q₁` [tout `g ≥ 1`]). -/
+/-- **[Block 3 — Thm 5 (Finiteness under 4 *abc* variants, ZERO `Poly = 0`)]**:
+Complete closure under `EffectiveABC`, `ABC`, `NTermABC`, and `BakerExplicitABC` (ZERO `Poly = 0`!)
+of the set of odd perfect numbers with `P.α = 1`, `omega P.index = 3`, `P.m.factorization q₀ = 1`,
+and a prime `q₁ ∈ P.index.primeFactors` such that `q₀ ^ 2 ∣ σ 1 (q₁ ^ (2 * e₁))` with
+(`eulerGeneratorCofactor P q₀ = 1` [all `e₁, e₂ ≥ 1`] or `2 ≤ P.m.factorization q₁` [all `g ≥ 1`]). -/
 theorem alpha_one_omega_three_e0_one_sq_preimage_finite_of_abc :
     let S_cap : Set ℕ :=
       {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n, P.α = 1 ∧
@@ -1188,10 +1188,10 @@ theorem alpha_one_omega_three_e0_one_sq_preimage_finite_of_abc :
     fun K hNT ↦ heff (K 3) (effective_abc_of_nterm_abc K hNT),
     fun hBaker ↦ by obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker; exact heff K hEff⟩
 
-/-- **[Bloc 4 — Thm 6 (Filtre anti-*spoof* `100 % ℕ` & témoins exacts `T25a`)]** :
-Certifie symboliquement (`IMP-04`) que `descartesSpoof` échoue sur la primalité de `22021` et la
-perfection, et valide les témoins concrets `q₀ = 59` (`59 % 12 = 11`, `p = 3541` premier,
-`3542 = 2 * 1771`, `s = 1771 ≠ 1`) et `3 ^ 2 + 3 + 1 = 13` / `18 ^ 2 + 18 + 1 = 7 ^ 3`. -/
+/-- **[Block 4 — Thm 6 (`100% ℕ` anti-*spoof* filter & exact witnesses `T25a`)]**:
+Symbolically certifies (`IMP-04`) that `descartesSpoof` fails both the primality of `22021` and
+perfection, and validates the concrete witnesses `q₀ = 59` (`59 % 12 = 11`, `p = 3541` prime,
+`3542 = 2 * 1771`, `s = 1771 ≠ 1`) and `3 ^ 2 + 3 + 1 = 13` / `18 ^ 2 + 18 + 1 = 7 ^ 3`. -/
 theorem descartesSpoof_and_eo_one_g_one_volet_a_filter :
     ((spoofValue descartesSpoof).natAbs = 22021 * 3003 ^ 2 ∧
       ¬ Nat.Prime 22021 ∧

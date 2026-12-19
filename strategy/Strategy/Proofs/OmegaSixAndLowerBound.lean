@@ -7,12 +7,12 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Borne `ω(n) ≥ 6` sous `5 ∤ n` (Kühnel 1949) et relèvement de la borne inférieure
+# Bound `ω(n) ≥ 6` under `5 ∤ n` (Kühnel 1949) and raising the lower bound
 
-Démontre intégralement en Lean 4 (**100 % sur `ℕ`**, zéro `ℝ`, zéro `sorry`, zéro `axiom`) :
+Proves completely in Lean 4 (**100% over `ℕ`**, zero `ℝ`, zero `sorry`, zero `axiom`):
 
-## Bloc 1 — Kühnel (1949), volet `5 ∤ n`
-- `six_le_omega_of_not_five_dvd` : `¬ (5 ∣ n) → 6 ≤ omega n`.
+## Block 1 — Kühnel (1949), `5 ∤ n` part
+- `six_le_omega_of_not_five_dvd`: `¬ (5 ∣ n) → 6 ≤ omega n`.
 -/
 
 public section
@@ -22,7 +22,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Polynomial
 open scoped sigma
 
-/-! ### Bloc 0 — Socle privé (`_os`) -/
+/-! ### Block 0 — Private foundation (`_os`) -/
 
 private theorem odd_of_dvd_odd_os {a b : ℕ} (hb : Odd b) (hab : a ∣ b) : Odd a := by
   rcases Nat.even_or_odd a with ha_ev | ha_od
@@ -607,7 +607,7 @@ private theorem euler_succ_mem_os {n : ℕ} (hperf : Nat.Perfect n) (P : OddPerf
     exact P.hp_prime.not_dvd_one h1
   exact ⟨hr_mem, hr_ne_p⟩
 
-/-! ### Bloc 1 — Kühnel (1949), volet `5 ∤ n` (`six_le_omega_of_not_five_dvd`) -/
+/-! ### Block 1 — Kühnel (1949), `5 ∤ n` part (`six_le_omega_of_not_five_dvd`) -/
 
 private theorem not_five_primes_three_ge_eleven_os {n q₂ q₃ q₄ q₅ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n)
@@ -2138,8 +2138,8 @@ private theorem not_five_primes_three_seven_eleven_os {n q₄ q₅ : ℕ}
         have hne51 : q₅ ≠ 51 := fun h ↦ by rw [h] at hp5; exact absurd hp5 (by decide)
         omega, hq5_le60⟩, hp5⟩))
 
-/-- **Théorème de Kühnel (1949), volet `5 ∤ n`** : tout nombre parfait impair non divisible par `5`
-possède au moins `6` facteurs premiers distincts. -/
+/-- **Kühnel's theorem (1949), `5 ∤ n` part**: every odd perfect number not divisible by `5`
+has at least `6` distinct prime factors. -/
 theorem six_le_omega_of_not_five_dvd (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (h5 : ¬ (5 ∣ n)) : 6 ≤ omega n := by
   have hω5 : 5 ≤ omega n := sylvester_omega_ge_five n hodd hperf
@@ -2211,10 +2211,10 @@ theorem six_le_omega_of_not_five_dvd (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfe
     · exact not_five_primes_three_seven_nineteen_os hodd hperf h5 hpf h34 h45
 
 
-/-- **[Bloc 3 — Filtre anti-*spoof* sur `descartesSpoof`]** :
-Le *spoof* de Descartes `198585576189 = 3² · 7² · 11² · 13² · 22021¹` vérifie `5 ∤ N`, `ω(N) = 6`,
-et l'inégalité d'abondance des 5 facteurs formels, mais est rejeté par la non-primalité de `22021`,
-la non-perfection, `3003 < 57915`, `819 < 66875`, et `198585576189 < 19538715893697`. -/
+/-- **[Block 3 — Anti-spoof filter on `descartesSpoof`]**:
+Descartes' spoof `198585576189 = 3² · 7² · 11² · 13² · 22021¹` satisfies `5 ∤ N`, `ω(N) = 6`,
+and the abundancy inequality of the 5 formal factors, but is rejected by the non-primality of `22021`,
+non-perfection, `3003 < 57915`, `819 < 66875`, and `198585576189 < 19538715893697`. -/
 theorem descartesSpoof_kuhnel_and_lower_bound_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     ¬ Nat.Prime 22021 ∧

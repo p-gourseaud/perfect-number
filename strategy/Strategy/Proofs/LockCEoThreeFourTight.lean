@@ -6,25 +6,25 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Verrou C (`P.α = 1`, `ω(d) = 3`, `e₀ ∈ {3, 4}`) — Fermetures fines `T13b` Volet A
+# Lock C (`P.α = 1`, `ω(d) = 3`, `e₀ ∈ {3, 4}`) — Tight Closures `T13b` Part A
 
-Formalisation intégrale en Lean 4 (`v4.37.0`, zéro `sorry`, zéro `axiom`, zéro `native_decide`,
-zéro `instance` [`IMP-06`], zéro hypersurface exceptionnelle `Poly = 0`) du **Volet A** de `T13b` :
+Full formalization in Lean 4 (`v4.37.0`, zero `sorry`, zero `axiom`, zero `native_decide`,
+zero `instance` [`IMP-06`], zero exceptional hypersurface `Poly = 0`) of **Part A** of `T13b`:
 
-- **Bloc 1 (`A1` — `e₀ = 3, g_unram = 1`)** :
-  - `abc_witness_seven_and_ten_lt_K` (`1 + 2 * 3 ^ 7 = 5 ^ 4 * 7` ⇒ `7 < K (1 / N)` dès `5 ≤ N`
-    et `10 < K (1 / N)` dès `8 ≤ N`) ;
-  - `alpha_one_e0_three_g_unram_one_iff` (`100 % ℕ` : `g_unram = 1 ↔ g = 1 ∨ g = 7`) ;
-  - `alpha_one_omega_three_e0_three_g7_complete_abc` (`rad(d) < M₂₈ ^ 21 ∧ M₉₆ ^ 13`) et
+- **Block 1 (`A1` — `e₀ = 3, g_unram = 1`)**:
+  - `abc_witness_seven_and_ten_lt_K` (`1 + 2 * 3 ^ 7 = 5 ^ 4 * 7` ⇒ `7 < K (1 / N)` for `5 ≤ N`
+    and `10 < K (1 / N)` for `8 ≤ N`);
+  - `alpha_one_e0_three_g_unram_one_iff` (`100% ℕ`: `g_unram = 1 ↔ g = 1 ∨ g = 7`);
+  - `alpha_one_omega_three_e0_three_g7_complete_abc` (`rad(d) < M₂₈ ^ 21 ∧ M₉₆ ^ 13`) and
     `alpha_one_omega_three_e0_three_g_unram_one_complete_abc` (`rad(d) < M₉₆ ^ 36`).
-- **Bloc 2 (`A2` — `e₀ = 4`, `σ(q₀⁸) = Φ₃(q₀) * Φ₉(q₀)`)** :
-  - `alpha_one_e0_four_cyclotomic_dichotomy` (`gcd Φ₃ Φ₉ ∣ 3`, Cas A / Cas B) ;
-  - `alpha_one_e0_four_case_a_parametric_abc` (Cas A `2 ≤ k ≤ 5` à `N = 2k + 4` et `N = 24`,
-    dont `k = 3 ⇒ rad(d) < M₀ ^ 2`) ;
-  - `alpha_one_omega_three_e0_four_case_b_joint_dvd` (divisibilité jointe et couplage des
-    valuations `c₁ + v_{q₁}(σ(q₂^{2e₂})) ≤ 2e₁` et `c₂ + v_{q₂}(σ(q₁^{2e₁})) ≤ 2e₂`) ;
-  - `alpha_one_omega_three_e0_four_case_b_abc_bounds` (fermeture B0, impossibilité pure `ℕ` B1
-    `(1, 1)`, B2 `(1, 2 ≤ e₂)`, B3 `(3 ≤ e₁, 2 ≤ e₂) ∨ (2 ≤ e₁, 3 ≤ e₂)`, et bonus NL).
+- **Block 2 (`A2` — `e₀ = 4`, `σ(q₀⁸) = Φ₃(q₀) * Φ₉(q₀)`)**:
+  - `alpha_one_e0_four_cyclotomic_dichotomy` (`gcd Φ₃ Φ₉ ∣ 3`, Case A / Case B);
+  - `alpha_one_e0_four_case_a_parametric_abc` (Case A `2 ≤ k ≤ 5` at `N = 2k + 4` and `N = 24`,
+    including `k = 3 ⇒ rad(d) < M₀ ^ 2`);
+  - `alpha_one_omega_three_e0_four_case_b_joint_dvd` (joint divisibility and valuation
+    coupling `c₁ + v_{q₁}(σ(q₂^{2e₂})) ≤ 2e₁` and `c₂ + v_{q₂}(σ(q₁^{2e₁})) ≤ 2e₂`);
+  - `alpha_one_omega_three_e0_four_case_b_abc_bounds` (B0 closure, pure-`ℕ` impossibility B1
+    `(1, 1)`, B2 `(1, 2 ≤ e₂)`, B3 `(3 ≤ e₁, 2 ≤ e₂) ∨ (2 ≤ e₁, 3 ≤ e₂)`, and NL bonus).
 -/
 
 public section
@@ -34,7 +34,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_e34`) & moteur `abc_nat_pow_of_effective_abc` -/
+/-! ### Block 0 — Private helpers (`_e34`) & engine `abc_nat_pow_of_effective_abc` -/
 
 private theorem m_pos_e34 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -175,8 +175,8 @@ private theorem sigma_prime_pow_dvd_index_of_ne_e34 {n q₀ r : ℕ}
   rw [← hr_e]
   exact dvd_trans ⟨σ 1 b, hσ_mul⟩ hσm₀_dvd_d
 
-/-- Helper performance *abc* en puissance entière `N` : ramène `c < K (1 / N) * R ^ (1 + 1 / N)`
-à `(c : ℝ) ^ N < K (1 / N) ^ N * (R : ℝ) ^ (N + 1)` sans aucun `Real.rpow` en aval. -/
+/-- Integer-power `N` performance helper for *abc*: reduces `c < K (1 / N) * R ^ (1 + 1 / N)`
+to `(c : ℝ) ^ N < K (1 / N) ^ N * (R : ℝ) ^ (N + 1)` without any downstream `Real.rpow`. -/
 private theorem abc_nat_pow_of_effective_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {a b c R : ℕ} (N : ℕ) (ha : 0 < a) (hb : 0 < b) (habc : a + b = c) (hcop : Nat.Coprime a b)
@@ -210,11 +210,11 @@ private theorem lt_pow_of_pow_lt_pow_mul_e34
       _ = (M ^ E) ^ a := by rw [← pow_mul]
   exact lt_of_pow_lt_pow_left₀ a (pow_nonneg (by linarith) E) h1
 
-/-! ### Bloc 1 (`A1`) — Témoins `7, 10 < K(1/N)` & fermeture `e₀ = 3, g_unram = 1` -/
+/-! ### Block 1 (`A1`) — Witnesses `7, 10 < K(1/N)` & closure for `e₀ = 3, g_unram = 1` -/
 
-/-- **[Bloc 1 — Thm 1 (`1 + 2 * 3^7 = 5^4 * 7`)]** :
-Sous `EffectiveABCConjectureStmt K`, `(7 : ℝ) < K (1 / N)` pour tout `5 ≤ N`, et
-`(10 : ℝ) < K (1 / N)` pour tout `8 ≤ N`. -/
+/-- **[Block 1 — Thm 1 (`1 + 2 * 3^7 = 5^4 * 7`)]**:
+Under `EffectiveABCConjectureStmt K`, `(7 : ℝ) < K (1 / N)` for all `5 ≤ N`, and
+`(10 : ℝ) < K (1 / N)` for all `8 ≤ N`. -/
 theorem abc_witness_seven_and_ten_lt_K
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) :
     (∀ N : ℕ, 5 ≤ N → (7 : ℝ) < K (1 / (N : ℝ))) ∧
@@ -274,10 +274,10 @@ theorem abc_witness_seven_and_ten_lt_K
           _ = 4375 ^ (8 + k + 1) := by rw [pow_succ]
     simpa only [Nat.cast_ofNat] using hwitness 10 N (by omega) hnat
 
-/-- **[Bloc 1 — Thm 2 (`100 % ℕ`)]** :
-À `e₀ = 3`, `2 * e₀ + 1 = 7` est premier ; ainsi `g ∣ 2 * e₀ + 1` équivaut à `g = 1 ∨ g = 7`, et
-dans toute décomposition LTE `g = g_ram * g_unram`, `g_unram = 1` équivaut à `g = 1 ∨ g = 7`
-(car `7 ∣ σ(q₀⁶)` avec `(7, q₀) = 1` force `q₀ % 7 = 1` par le petit théorème de Fermat). -/
+/-- **[Block 1 — Thm 2 (`100% ℕ`)]**:
+At `e₀ = 3`, `2 * e₀ + 1 = 7` is prime; hence `g ∣ 2 * e₀ + 1` is equivalent to `g = 1 ∨ g = 7`, and
+in any LTE decomposition `g = g_ram * g_unram`, `g_unram = 1` is equivalent to `g = 1 ∨ g = 7`
+(since `7 ∣ σ(q₀⁶)` with `(7, q₀) = 1` forces `q₀ % 7 = 1` by Fermat's little theorem). -/
 theorem alpha_one_e0_three_g_unram_one_iff
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (q₀ : ℕ) (hq₀ : q₀ ∈ P.m.primeFactors)
@@ -343,9 +343,9 @@ theorem alpha_one_e0_three_g_unram_one_iff
           rw [hu7]; exact Nat.mem_primeFactors.mpr ⟨h7_p, dvd_rfl, by decide⟩
         exact hunram_ne1 7 h7_mem hmod1
 
-/-- **[Bloc 1 — Thm 3 (`ω(d) = 3, q₀ = q_max, e₀ = 3, g = 7` sous `EffectiveABC` seul)]** :
-Sans compression ni Nagell–Ljunggren : `g = 7 ∈ {q₁, q₂}` donne `s₁ < q₀`,
-`7 < K (1 / N) ≤ M_N` (dès `N ≥ 5`), et `rad(d) < M₂₈ ^ 21 ∧ rad(d) < M₉₆ ^ 13`. -/
+/-- **[Block 1 — Thm 3 (`ω(d) = 3, q₀ = q_max, e₀ = 3, g = 7` under `EffectiveABC` alone)]**:
+Without compression or Nagell–Ljunggren: `g = 7 ∈ {q₁, q₂}` yields `s₁ < q₀`,
+`7 < K (1 / N) ≤ M_N` (for `N ≥ 5`), and `rad(d) < M₂₈ ^ 21 ∧ rad(d) < M₉₆ ^ 13`. -/
 theorem alpha_one_omega_three_e0_three_g7_complete_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -537,9 +537,9 @@ theorem alpha_one_omega_three_e0_three_g7_complete_abc
     exact lt_pow_of_pow_lt_pow_mul_e34 hM1 (by omega) hrad_pow hE
   exact ⟨hcore 28 21 (by decide) (by decide), hcore 96 13 (by decide) (by decide)⟩
 
-/-- **[Bloc 1 — Thm 4 (`ω(d) = 3, q₀ = q_max, e₀ = 3, g_unram = 1` complet)]** :
-Fermeture complète de `ω(d) = 3, q₀ = q_max, e₀ = 3, g ∣ 2 * e₀ + 1` (équivalent à
-`g_unram = 1`) sous `EffectiveABCConjectureStmt K` seul : `rad(d) < M₉₆ ^ 36`. -/
+/-- **[Block 1 — Thm 4 (`ω(d) = 3, q₀ = q_max, e₀ = 3, g_unram = 1` complete)]**:
+Complete closure of `ω(d) = 3, q₀ = q_max, e₀ = 3, g ∣ 2 * e₀ + 1` (equivalent to
+`g_unram = 1`) under `EffectiveABCConjectureStmt K` alone: `rad(d) < M₉₆ ^ 36`. -/
 theorem alpha_one_omega_three_e0_three_g_unram_one_complete_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -558,13 +558,13 @@ theorem alpha_one_omega_three_e0_three_g_unram_one_complete_abc
     have hM96 : (1 : ℝ) ≤ max (K (1 / 96)) 1 := le_max_right _ _
     exact lt_of_lt_of_le h (pow_le_pow_right₀ hM96 (by decide : 13 ≤ 36))
 
-/-! ### Bloc 2 (`A2`) — `e₀ = 4` (`σ(q₀⁸) = Φ₃(q₀) * Φ₉(q₀)`), Cas A (`k ≤ 5`) & Cas B -/
+/-! ### Block 2 (`A2`) — `e₀ = 4` (`σ(q₀⁸) = Φ₃(q₀) * Φ₉(q₀)`), Case A (`k ≤ 5`) & Case B -/
 
-/-- **[Bloc 2 — Thm 1 (`100 % ℕ`)]** :
-Dichotomie cyclotomique à `e₀ = 4` :
-- `σ 1 (q₀ ^ 8) = (q₀ ^ 2 + q₀ + 1) * (q₀ ^ 6 + q₀ ^ 3 + 1)` ;
-- `Nat.gcd (q₀ ^ 2 + q₀ + 1) (q₀ ^ 6 + q₀ ^ 3 + 1) ∣ 3` ;
-- Cas A (`P.p ∣ Φ₃(q₀)`, alors `Φ₉(q₀) ∣ P.index`) ou Cas B (`P.p ∣ Φ₉(q₀)`, alors `Φ₃(q₀) ∣ P.index`). -/
+/-- **[Block 2 — Thm 1 (`100% ℕ`)]**:
+Cyclotomic dichotomy at `e₀ = 4`:
+- `σ 1 (q₀ ^ 8) = (q₀ ^ 2 + q₀ + 1) * (q₀ ^ 6 + q₀ ^ 3 + 1)`;
+- `Nat.gcd (q₀ ^ 2 + q₀ + 1) (q₀ ^ 6 + q₀ ^ 3 + 1) ∣ 3`;
+- Case A (`P.p ∣ Φ₃(q₀)`, whence `Φ₉(q₀) ∣ P.index`) or Case B (`P.p ∣ Φ₉(q₀)`, whence `Φ₃(q₀) ∣ P.index`). -/
 theorem alpha_one_e0_four_cyclotomic_dichotomy
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (q₀ : ℕ) (hq₀ : q₀ ∈ P.m.primeFactors)
@@ -620,8 +620,8 @@ theorem alpha_one_e0_four_cyclotomic_dichotomy
       hcop.symm.dvd_of_dvd_mul_left ⟨q₀ ^ 6 + q₀ ^ 3 + 1, hpg⟩
     exact ⟨hnp, hp_phi9, dvd_trans hphi3_dvd_g hg_dvd_d⟩
 
-/-- **[Bloc 2 — Thm 2 (`e₀ = 4`, Cas A `P.p ∣ Φ₃(q₀)`, `2 ≤ k ≤ 5`)]** :
-Fermeture paramétrique sous `EffectiveABC` seul à `N = 2 * k + 4` et `N = 24`, dont
+/-- **[Block 2 — Thm 2 (`e₀ = 4`, Case A `P.p ∣ Φ₃(q₀)`, `2 ≤ k ≤ 5`)]**:
+Parametric closure under `EffectiveABC` alone at `N = 2 * k + 4` and `N = 24`, including
 `k = 3 ⇒ rad(d) < M₀ ^ 2`. -/
 theorem alpha_one_e0_four_case_a_parametric_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -757,13 +757,13 @@ theorem alpha_one_e0_four_case_a_parametric_abc
     exact lt_of_pow_lt_pow_left₀ 22 (by positivity) hrad22
   exact ⟨hσ_fac, hmain, hparam, hk5, hk3⟩
 
-/-- **[Bloc 2 — Thm 3 (`e₀ = 4`, Cas B — divisibilité jointe & couplage des valuations)]** :
-Dans `ω(d) = 3, q₀ = q_max, e₀ = 4, P.p ∣ Φ₉(q₀)`, on a :
-- `q₁, q₂ ∈ P.m.primeFactors`, `1 ≤ e₁, e₂` ;
-- `(q₀ ^ 2 + q₀ + 1) * σ(q₁^(2e₁)) * σ(q₂^(2e₂)) ∣ P.index` ;
-- `q₀ ^ 2 + q₀ + 1 = q₁ ^ c₁ * q₂ ^ c₂` avec `c₁ + v_{q₁}(σ(q₂^(2e₂))) ≤ 2e₁` et
-  `c₂ + v_{q₂}(σ(q₁^(2e₁))) ≤ 2e₂` ;
-- supports `(σ(q₁^(2e₁))).primeFactors ⊆ {q₂, q₀}` et `(σ(q₂^(2e₂))).primeFactors ⊆ {q₁, q₀}`. -/
+/-- **[Block 2 — Thm 3 (`e₀ = 4`, Case B — joint divisibility & valuation coupling)]**:
+In `ω(d) = 3, q₀ = q_max, e₀ = 4, P.p ∣ Φ₉(q₀)`, we have:
+- `q₁, q₂ ∈ P.m.primeFactors`, `1 ≤ e₁, e₂`;
+- `(q₀ ^ 2 + q₀ + 1) * σ(q₁^(2e₁)) * σ(q₂^(2e₂)) ∣ P.index`;
+- `q₀ ^ 2 + q₀ + 1 = q₁ ^ c₁ * q₂ ^ c₂` with `c₁ + v_{q₁}(σ(q₂^(2e₂))) ≤ 2e₁` and
+  `c₂ + v_{q₂}(σ(q₁^(2e₁))) ≤ 2e₂`;
+- supports `(σ(q₁^(2e₁))).primeFactors ⊆ {q₂, q₀}` and `(σ(q₂^(2e₂))).primeFactors ⊆ {q₁, q₀}`. -/
 theorem alpha_one_omega_three_e0_four_case_b_joint_dvd
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (q₁ q₂ q₀ : ℕ) (hq₁₂ : q₁ < q₂) (hq₂₀ : q₂ < q₀)
@@ -946,8 +946,8 @@ theorem alpha_one_omega_three_e0_four_case_b_joint_dvd
     · exact dvd_mul_left _ _
   exact ⟨hq₁_m, hq₂_m, he₁_pos, he₂_pos, hjoint_dvd, hphi3_eq, hc1_le, hc2_le, hsupp₁, hsupp₂⟩
 
-/-- Helper privé `e0_four_case_b_e11_impossible_e34` (Sonde E pur `ℕ`) : trichotomie
-`q₁² + q₁ + 1 ∈ {q₂, q₀}` et impossibilité de `q₀ = q₁² + q₁ + 1` avec `q₁ ∣ q₀² + q₀ + 1`. -/
+/-- Private helper `e0_four_case_b_e11_impossible_e34` (Probe E, pure `ℕ`): trichotomy
+`q₁² + q₁ + 1 ∈ {q₂, q₀}` and impossibility of `q₀ = q₁² + q₁ + 1` with `q₁ ∣ q₀² + q₀ + 1`. -/
 private theorem e0_four_case_b_e11_impossible_e34
     {q₁ q₂ q₀ : ℕ} (hq₁ : q₁.Prime) (hq₁_odd : Odd q₁)
     (hq₂ : q₂.Prime) (hq₀ : q₀.Prime) (hq₁₂ : q₁ < q₂) (hq₂₀ : q₂ < q₀)
@@ -1001,9 +1001,9 @@ private theorem e0_four_case_b_e11_impossible_e34
   have h61_pair : 61 = q₁ ∨ 61 = q₂ := hsupp0 61 (by decide) h61_dvd
   omega
 
-/-- Helper privé `abc_phi3_q0_pow_e34` : de `1 + (q₀ - 1) * (q₀² + q₀ + 1) = q₀³` et
-`q₀² + q₀ + 1 = q₁^c₁ * q₂^c₂`, déduit `(q₀ : ℝ)^(N - 2) < K(1/N)^N * ((q₁ * q₂ : ℕ) : ℝ)^(N + 1)`
-pour tout `N ≥ 3`. -/
+/-- Private helper `abc_phi3_q0_pow_e34`: from `1 + (q₀ - 1) * (q₀² + q₀ + 1) = q₀³` and
+`q₀² + q₀ + 1 = q₁^c₁ * q₂^c₂`, deduces `(q₀ : ℝ)^(N - 2) < K(1/N)^N * ((q₁ * q₂ : ℕ) : ℝ)^(N + 1)`
+for all `N ≥ 3`. -/
 private theorem abc_phi3_q0_pow_e34
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q₁ q₂ q₀ c₁ c₂ : ℕ} (N : ℕ) (hq₁ : q₁.Prime) (hq₂ : q₂.Prime) (hq₀ : q₀.Prime)
@@ -1054,7 +1054,7 @@ private theorem abc_phi3_q0_pow_e34
   rw [hL, hR_eq] at hq3N
   exact lt_of_mul_lt_mul_right hq3N (by positivity)
 
-/-- Helper privé *abc* sur `σ(q^(2e))` en puissance entière `N` lorsque `supp(σ(q^(2e))) ⊆ {a, q₀}` :
+/-- Private *abc* helper on `σ(q^(2e))` at integer power `N` when `supp(σ(q^(2e))) ⊆ {a, q₀}`:
 `(q : ℝ)^(2e + 1) * N` vs `K(1/N)^N * (q^2 * a * q₀)^(N + 1)`. -/
 private theorem abc_sigma_pow_pair_e34
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1105,7 +1105,7 @@ private theorem abc_sigma_pow_pair_e34
   rw [hL, hR] at hq_pow
   exact lt_of_mul_lt_mul_right hq_pow (by positivity)
 
-/-- Helper privé pour `B3` : symétrique en `(a, b)` avec `e_a ≥ 3, e_b ≥ 2`, `q₀² + q₀ + 1 = q₁^c₁ * q₂^c₂`. -/
+/-- Private helper for `B3`: symmetric in `(a, b)` with `e_a ≥ 3, e_b ≥ 2`, `q₀² + q₀ + 1 = q₁^c₁ * q₂^c₂`. -/
 private theorem e0_four_case_b_b3_core_e34
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {a b q₁ q₂ q₀ c₁ c₂ e_a e_b : ℕ}
@@ -1283,13 +1283,13 @@ private theorem e0_four_case_b_b3_core_e34
   exact ⟨hcore 24 32 (by decide) (by decide) (by decide) (by decide),
     hcore 96 22 (by decide) (by decide) (by decide) (by decide)⟩
 
-/-- **[Bloc 2 — Thm 4 (`e₀ = 4`, Cas B — fermetures B0, B1 pur `ℕ`, B2, B3, bonus NL)]** :
-Sous `EffectiveABCConjectureStmt K`, dans `ω(d) = 3, q₀ = q_max, e₀ = 4, ¬ (P.p ∣ Φ₃(q₀))` :
-- **B0** (`c₁ = 0 ∨ c₂ = 0`) : `rad(d) < M₀ ^ 14` ;
-- **B1** (`e₁ = 1 ∧ e₂ = 1`) : **`False` (`100 % ℕ`)** ;
-- **B2** (`e₁ = 1 ∧ 2 ≤ e₂`) : `rad(d) < M₀ ^ 14` (et `< M₀ ^ 13` si `1 ≤ c₁ ∧ 1 ≤ c₂`) ;
-- **B3** (`(3 ≤ e₁ ∧ 2 ≤ e₂) ∨ (2 ≤ e₁ ∧ 3 ≤ e₂)`) : `rad(d) < M₀ ^ 32 ∧ rad(d) < M₉₆ ^ 22` ;
-- **Bonus NL** (`e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2))`) : `rad(d) < M₉₆ ^ 21`. -/
+/-- **[Block 2 — Thm 4 (`e₀ = 4`, Case B — closures B0, pure-`ℕ` B1, B2, B3, NL bonus)]**:
+Under `EffectiveABCConjectureStmt K`, in `ω(d) = 3, q₀ = q_max, e₀ = 4, ¬ (P.p ∣ Φ₃(q₀))`:
+- **B0** (`c₁ = 0 ∨ c₂ = 0`): `rad(d) < M₀ ^ 14`;
+- **B1** (`e₁ = 1 ∧ e₂ = 1`): **`False` (`100% ℕ`)**;
+- **B2** (`e₁ = 1 ∧ 2 ≤ e₂`): `rad(d) < M₀ ^ 14` (and `< M₀ ^ 13` if `1 ≤ c₁ ∧ 1 ≤ c₂`);
+- **B3** (`(3 ≤ e₁ ∧ 2 ≤ e₂) ∨ (2 ≤ e₁ ∧ 3 ≤ e₂)`): `rad(d) < M₀ ^ 32 ∧ rad(d) < M₉₆ ^ 22`;
+- **NL Bonus** (`e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2))`): `rad(d) < M₉₆ ^ 21`. -/
 theorem alpha_one_omega_three_e0_four_case_b_abc_bounds
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1587,7 +1587,7 @@ theorem alpha_one_omega_three_e0_four_case_b_abc_bounds
     have hq12_lt : ((q₁ * q₂ : ℕ) : ℝ) < M₉₆ ^ 9 := by
       have h := (alpha_one_omega_three_small_primes_compression K hABC n hodd hperf P hα1
         q₁ q₂ q₀ hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd 96 (by decide))
-      -- Appel direct à Nagell-Ljunggren via `abc_sigma_pow` ou `q₁ < q₂, σ(q₂²) = q₁^a`
+      -- Direct call to Nagell–Ljunggren via `abc_sigma_pow` or `q₁ < q₂, σ(q₂²) = q₁^a`
       clear h
       have heq_nl : 1 + (q₂ - 1) * q₁ ^ a = q₂ ^ 3 := by
         rw [← hS₂_eq]; exact one_add_pred_mul_sigma_one_prime_pow hq₂_p 2
@@ -1669,12 +1669,12 @@ theorem alpha_one_omega_three_e0_four_case_b_abc_bounds
     exact lt_pow_of_pow_lt_pow_mul_e34 hM96_1 (by decide) hrad_94 (by decide)
   exact ⟨hB0, hB1, hB2, hB3, hNL⟩
 
-/-! ### Bloc 3 (`A3`) — Bonus `q₀ = Φ₃(q₁)` & compression raffinée `e₀ = 3` (tout `g ≥ 1`) -/
+/-! ### Block 3 (`A3`) — Bonus `q₀ = Φ₃(q₁)` & refined compression for `e₀ = 3` (all `g ≥ 1`) -/
 
-/-- Helper privé pour `A3.0` (`q₀ = Φ₃(q₁)` et `e_min ≤ e₂`, `3 ≤ e_min`, tout `e₀, g`) :
-de `q₁ + 1 ≤ q₂` et `q₀ = q₁² + q₁ + 1 < (q₁ + 1)² ≤ q₂²`, on obtient `q₁ * q₀ < q₂³` et
-`radical P.index = q₁ * q₂ * q₀ < q₂⁴` (sans facteur `2`), puis par `abc_sigma_pow_pair_e34`
-à `N`, `radical P.index < M_N ^ E` dès que `4 * N ≤ E * ((2 * e_min + 1) * N - 5 * (N + 1))`. -/
+/-- Private helper for `A3.0` (`q₀ = Φ₃(q₁)` and `e_min ≤ e₂`, `3 ≤ e_min`, all `e₀, g`):
+from `q₁ + 1 ≤ q₂` and `q₀ = q₁² + q₁ + 1 < (q₁ + 1)² ≤ q₂²`, we obtain `q₁ * q₀ < q₂³` and
+`radical P.index = q₁ * q₂ * q₀ < q₂⁴` (without a factor of `2`), then by `abc_sigma_pow_pair_e34`
+at `N`, `radical P.index < M_N ^ E` whenever `4 * N ≤ E * ((2 * e_min + 1) * N - 5 * (N + 1))`. -/
 private theorem phi3_q1_e2_ge_three_core_e34
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1794,10 +1794,10 @@ private theorem phi3_q1_e2_ge_three_core_e34
     exact lt_trans h1 h2
   exact lt_pow_of_pow_lt_pow_mul_e34 hM1 hnet_pos hrad_pow hE_ineq
 
-/-- **[Bloc 3 — Thm 1 (`A3.0` — `q₀ = Φ₃(q₁)` avec `3 ≤ e₂`, valable pour TOUT `e₀, g`)]** :
-Sans facteur `2` (`q₁ + 1 ≤ q₂ ⇒ q₁ * q₀ < q₂³ ⇒ rad(d) < q₂⁴`) :
-- pour `3 ≤ e₂` à `N = 24` : `(radical P.index : ℝ) < M₀ ^ 5` ;
-- pour `4 ≤ e₂` à `N = 96` : `(radical P.index : ℝ) < M₉₆ ^ 2`. -/
+/-- **[Block 3 — Thm 1 (`A3.0` — `q₀ = Φ₃(q₁)` with `3 ≤ e₂`, valid for ALL `e₀, g`)]**:
+Without a factor of `2` (`q₁ + 1 ≤ q₂ ⇒ q₁ * q₀ < q₂³ ⇒ rad(d) < q₂⁴`):
+- for `3 ≤ e₂` at `N = 24`: `(radical P.index : ℝ) < M₀ ^ 5`;
+- for `4 ≤ e₂` at `N = 96`: `(radical P.index : ℝ) < M₉₆ ^ 2`. -/
 theorem alpha_one_omega_three_q0_eq_phi3_q1_e2_ge_three_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1819,8 +1819,8 @@ theorem alpha_one_omega_three_q0_eq_phi3_q1_e2_ge_three_abc
       phi3_q1_e2_ge_three_core_e34 K hABC hodd hperf P hα1 hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd
         hq₀_phi3 he2_ge4 (by decide : 3 ≤ 4) (by decide : 2 ≤ 96) (by decide) (by decide)
 
-/-- Helper privé `e0_three_elim_g_pow_e34` : élève `alpha_one_universal_two_eq_abc_elim_g`
-(à `e₀ = 3`, `R' = q₁ * q₂`, `ε = 1 / N`) à la puissance `N ≥ 21`, éliminant tout `Real.rpow` :
+/-- Private helper `e0_three_elim_g_pow_e34`: raises `alpha_one_universal_two_eq_abc_elim_g`
+(at `e₀ = 3`, `R' = q₁ * q₂`, `ε = 1 / N`) to the power `N ≥ 21`, eliminating all `Real.rpow`:
 `(q₀ : ℝ) ^ (N - 20) < M_N ^ (3 * N) * ((q₁ * q₂ : ℕ) : ℝ) ^ (3 * (N + 1))`. -/
 private theorem e0_three_elim_g_pow_e34
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1886,9 +1886,9 @@ private theorem e0_three_elim_g_pow_e34
   rw [hL, hR] at hpowN
   exact lt_of_mul_lt_mul_right hpowN (by positivity)
 
-/-- Helper privé générique de fermeture `e₀ = 3` : combine
-`(q₀ : ℝ) ^ (N - 20) < M ^ (3 * N) * (q₁ * q₂) ^ (3 * (N + 1))` avec
-`((q₁ * q₂ : ℕ) : ℝ) ^ D < M ^ Pm * (q₀ : ℝ) ^ Pq` pour obtenir `(radical P.index : ℝ) < M ^ E`. -/
+/-- Generic private closure helper for `e₀ = 3`: combines
+`(q₀ : ℝ) ^ (N - 20) < M ^ (3 * N) * (q₁ * q₂) ^ (3 * (N + 1))` with
+`((q₁ * q₂ : ℕ) : ℝ) ^ D < M ^ Pm * (q₀ : ℝ) ^ Pq` to obtain `(radical P.index : ℝ) < M ^ E`. -/
 private theorem e0_three_from_q12_pow_e34
     {q₁₂ q₀ rad M : ℝ} (hq₀_pos : 0 < q₀) (hq12_nn : 0 ≤ q₁₂) (hM1 : 1 ≤ M)
     (hrad_eq : rad = q₁₂ * q₀)
@@ -1944,7 +1944,7 @@ private theorem e0_three_from_q12_pow_e34
     rwa [hM_c] at hcomb
   exact lt_pow_of_pow_lt_pow_mul_e34 hM1 (Nat.mul_pos hD_pos hDelta_pos) hrad_fin hE_ineq
 
-/-- Helper privé `sigma_2x2_q12_pow_e34` : résolution symétrique `2 × 2` pour `(e1_min ≤ e₁, e2_min ≤ e₂)` :
+/-- Private helper `sigma_2x2_q12_pow_e34`: symmetric `2 × 2` elimination for `(e1_min ≤ e₁, e2_min ≤ e₂)`:
 `((q₁ * q₂ : ℕ) : ℝ) ^ (A₁ * A₂ - B * B) < M ^ (N * (A₁ + A₂ + 2 * B)) * (q₀ : ℝ) ^ (B * (A₁ + A₂ + 2 * B))`. -/
 private theorem sigma_2x2_q12_pow_e34
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -2066,8 +2066,8 @@ private theorem sigma_2x2_q12_pow_e34
       _ = M ^ (N * (A₁ + A₂ + 2 * B)) * (q₀ : ℝ) ^ (B * (A₁ + A₂ + 2 * B)) := by rw [hM_c, hq_c]
   rwa [hR_eq] at hmul
 
-/-- Helper privé `nl_q1_q2_lt_M96_pow9_e34` : factorisation Nagell–Ljunggren `1 + (q₂ - 1) q₁^a = q₂^3`
-(`3 ≤ a`) pour `e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2))`, donnant `((q₁ * q₂ : ℕ) : ℝ) < M₉₆ ^ 9`. -/
+/-- Private helper `nl_q1_q2_lt_M96_pow9_e34`: Nagell–Ljunggren factorization `1 + (q₂ - 1) q₁^a = q₂^3`
+(`3 ≤ a`) for `e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2))`, yielding `((q₁ * q₂ : ℕ) : ℝ) < M₉₆ ^ 9`. -/
 private theorem nl_q1_q2_lt_M96_pow9_e34
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q₁ q₂ q₀ : ℕ} (hq₁_p : q₁.Prime) (hq₂_p : q₂.Prime) (hq₂_ge3 : 3 ≤ q₂)
@@ -2167,11 +2167,11 @@ private theorem nl_q1_q2_lt_M96_pow9_e34
     exact lt_trans h1 h2
   exact lt_pow_of_pow_lt_pow_mul_e34 hM96_1 (by decide) hq12_29 (by decide)
 
-/-- **[Bloc 3 — Thm 2 (`A3.1–A3.4` — compression raffinée `e₀ = 3` pour TOUT `g ≥ 1`)]** :
-Sous `EffectiveABCConjectureStmt K`, dans `ω(d) = 3, q₀ = q_max, e₀ = 3` (sans `g ∣ 7`) :
-- `5 ≤ e₂`: `(radical P.index : ℝ) < M₉₆ ^ 492 ∧ (radical P.index : ℝ) < M₄₈₀ ^ 56` ;
-- `e₂ = 4 ∧ (e₁ = 1 ∨ 5 ≤ e₁)`: `(radical P.index : ℝ) < M₄₈₀ ^ 141` ;
-- `e₂ = 3 ∧ 7 ≤ e₁`: `(radical P.index : ℝ) < M₄₈₀ ^ 745` ;
+/-- **[Block 3 — Thm 2 (`A3.1–A3.4` — refined compression for `e₀ = 3`, ALL `g ≥ 1`)]**:
+Under `EffectiveABCConjectureStmt K`, in `ω(d) = 3, q₀ = q_max, e₀ = 3` (without `g ∣ 7`):
+- `5 ≤ e₂`: `(radical P.index : ℝ) < M₉₆ ^ 492 ∧ (radical P.index : ℝ) < M₄₈₀ ^ 56`;
+- `e₂ = 4 ∧ (e₁ = 1 ∨ 5 ≤ e₁)`: `(radical P.index : ℝ) < M₄₈₀ ^ 141`;
+- `e₂ = 3 ∧ 7 ≤ e₁`: `(radical P.index : ℝ) < M₄₈₀ ^ 745`;
 - `e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2))`: `(radical P.index : ℝ) < M₉₆ ^ 48`. -/
 theorem alpha_one_omega_three_e0_three_any_g_refined_compression_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -2406,7 +2406,7 @@ theorem alpha_one_omega_three_e0_three_any_g_refined_compression_abc
       (by decide : 21 ≤ 96) (by decide : 0 < 1) hq0_96 hq12_pow1 (by decide) (by decide)
   exact ⟨hA3_1, hA3_2, hA3_3, hA3_4⟩
 
-/-! ### Bloc 4 — Prédicat `IsLockCOmegaThreeCapturedV3`, Enveloppe, Finitude 4-variantes & Anti-*spoof* -/
+/-! ### Block 4 — Predicate `IsLockCOmegaThreeCapturedV3`, Envelope, 4-Variant Finiteness & Anti-*spoof* -/
 
 private theorem exists_effective_abc_of_abc_e34 (hABC : ABCConjectureStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by
@@ -2415,13 +2415,13 @@ private theorem exists_effective_abc_of_abc_e34 (hABC : ABCConjectureStmt) :
   simp only [dite_eq_left, hε]
   exact (hABC ε hε).choose_spec
 
-/-- **[Bloc 4 — Prédicat élargi `T13b` (`IsLockCOmegaThreeCapturedV3`)]** :
-Étend strictement `IsLockCOmegaThreeCapturedV2` (`T12`) sur `P.α = 1 ∧ omega P.index = 3` en
-incorporant toutes les strates Volet A (zéro `Poly = 0`) prouvées dans les Blocs 1–3 :
-- `e₀ = 3, g_unram = 1` (`g ∣ 2 * e₀ + 1`) ;
-- `e₀ = 4` Cas A (`P.p ∣ Φ₃(q₀)`) et Cas B (`c₁ = 0 ∨ c₂ = 0 ∨ e₁ = 1 ∨ (3 ≤ e₁, 2 ≤ e₂) ∨ (2 ≤ e₁, 3 ≤ e₂) ∨ (e₂ = 1, ¬(q₀ ∣ σ(q₂²)))`) ;
-- `q₀ = Φ₃(q₁) ∧ 3 ≤ e₂` (tout `e₀, g`) ;
-- `e₀ = 3` (tout `g ≥ 1`) : `5 ≤ e₂`, `e₂ = 4 ∧ (e₁ = 1 ∨ 5 ≤ e₁)`, `e₂ = 3 ∧ 7 ≤ e₁`, `e₂ = 1 ∧ ¬(q₀ ∣ σ(q₂²))`. -/
+/-- **[Block 4 — Extended predicate `T13b` (`IsLockCOmegaThreeCapturedV3`)]**:
+Strictly extends `IsLockCOmegaThreeCapturedV2` (`T12`) on `P.α = 1 ∧ omega P.index = 3` by
+incorporating all Part A strata (zero `Poly = 0`) proved in Blocks 1–3:
+- `e₀ = 3, g_unram = 1` (`g ∣ 2 * e₀ + 1`);
+- `e₀ = 4` Case A (`P.p ∣ Φ₃(q₀)`) and Case B (`c₁ = 0 ∨ c₂ = 0 ∨ e₁ = 1 ∨ (3 ≤ e₁, 2 ≤ e₂) ∨ (2 ≤ e₁, 3 ≤ e₂) ∨ (e₂ = 1, ¬(q₀ ∣ σ(q₂²)))`);
+- `q₀ = Φ₃(q₁) ∧ 3 ≤ e₂` (all `e₀, g`);
+- `e₀ = 3` (all `g ≥ 1`): `5 ≤ e₂`, `e₂ = 4 ∧ (e₁ = 1 ∨ 5 ≤ e₁)`, `e₂ = 3 ∧ 7 ≤ e₁`, `e₂ = 1 ∧ ¬(q₀ ∣ σ(q₂²))`. -/
 @[expose] def IsLockCOmegaThreeCapturedV3 {n : ℕ} (P : OddPerfectParams n) (q₀ : ℕ) : Prop :=
   IsLockCOmegaThreeCapturedV2 P q₀ ∨
   (P.α = 1 ∧ omega P.index = 3 ∧
@@ -2447,10 +2447,10 @@ incorporant toutes les strates Volet A (zéro `Poly = 0`) prouvées dans les Blo
           (e₂ = 3 ∧ 7 ≤ e₁) ∨
           (e₂ = 1 ∧ ¬ (q₀ ∣ σ 1 (q₂ ^ 2)))))))
 
-/-- **[Bloc 4 — Thm 1 : Enveloppe explicite unifiée `rad(d)` sur `IsLockCOmegaThreeCapturedV3`]** :
-Pour tous `M₀, M₉₆, M₄₈₀` vérifiant `K (1 / 24) < M₀`, `max (K (1 / 96)) 1 ≤ M₉₆` et
-`max (K (1 / 480)) 1 ≤ M₄₈₀`, tout nombre parfait impair satisfaisant `IsLockCOmegaThreeCapturedV3 P q₀`
-vérifie `radical P.index < max (max (9 ^ 21 * M₀ ^ 17) (M₉₆ ^ 169)) (M₄₈₀ ^ 745)`. -/
+/-- **[Block 4 — Thm 1: Unified explicit `rad(d)` envelope on `IsLockCOmegaThreeCapturedV3`]**:
+For all `M₀, M₉₆, M₄₈₀` satisfying `K (1 / 24) < M₀`, `max (K (1 / 96)) 1 ≤ M₉₆`, and
+`max (K (1 / 480)) 1 ≤ M₄₈₀`, every odd perfect number satisfying `IsLockCOmegaThreeCapturedV3 P q₀`
+satisfies `radical P.index < max (max (9 ^ 21 * M₀ ^ 17) (M₉₆ ^ 169)) (M₄₈₀ ^ 745)`. -/
 theorem lock_c_omega_three_captured_v3_explicit_rad_bound
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (M₀ M₉₆ M₄₈₀ : ℕ) (hM₀ : K (1 / 24) < (M₀ : ℝ))
@@ -2540,10 +2540,10 @@ theorem lock_c_omega_three_captured_v3_explicit_rad_bound
       · exact hof_M480 745 (by decide) (ha3_bd.2.2.1 he2_3)
       · exact hof_M96 48 (by decide) (ha3_bd.2.2.2 hnl)
 
-/-- **[Bloc 4 — Thm 2 : Finitude 4-variantes *abc* de toutes les strates `T13b`]** :
-L'union de `IsLockCOmegaThreeCapturedV3` et des familles paramétriques `T12.1` (`k + 1 ≤ 2 e_max`),
-`T12.3` (`3 k + 3 ≤ 2 e₀`, tout `g ≥ 1`), et `e₀ = 4` Cas A (`k ≤ 5, q₀ = q_max, P.p ∣ Φ₃(q₀)`)
-pour `ω(d) ≤ K_d` est finie sous `EffectiveABC`, `ABC`, `NTermABC` et `BakerExplicitABC`. -/
+/-- **[Block 4 — Thm 2: 4-variant *abc* finiteness of all `T13b` strata]**:
+The union of `IsLockCOmegaThreeCapturedV3` and the parametric families `T12.1` (`k + 1 ≤ 2 e_max`),
+`T12.3` (`3 k + 3 ≤ 2 e₀`, all `g ≥ 1`), and `e₀ = 4` Case A (`k ≤ 5, q₀ = q_max, P.p ∣ Φ₃(q₀)`)
+for `ω(d) ≤ K_d` is finite under `EffectiveABC`, `ABC`, `NTermABC`, and `BakerExplicitABC`. -/
 theorem lock_c_e0_three_four_captured_v3_finite_of_abc (K_d : ℕ) :
     let CapturedV3 : Set ℕ :=
       {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
@@ -2642,9 +2642,9 @@ theorem lock_c_e0_three_four_captured_v3_finite_of_abc (K_d : ℕ) :
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact heff K hEff
 
-/-- **[Bloc 4 — Thm 3 : Filtre anti-*spoof* & témoins `T13b` (`100 % ℕ`)]** :
-Certifie symboliquement le témoin `1 + 2 * 3 ^ 7 = 5 ^ 4 * 7` (`7 < K (1 / 5)`, `10 < K (1 / 8)`)
-et `descartesSpoof` (`198585576189 = 22021 * 3003 ^ 2`, `22021` composé avec fuites `19, 61` hors `819`). -/
+/-- **[Block 4 — Thm 3: Anti-*spoof* filter & `T13b` witnesses (`100% ℕ`)]**:
+Symbolically certifies the witness `1 + 2 * 3 ^ 7 = 5 ^ 4 * 7` (`7 < K (1 / 5)`, `10 < K (1 / 8)`)
+and `descartesSpoof` (`198585576189 = 22021 * 3003 ^ 2`, `22021` composite with leaks `19, 61` outside `819`). -/
 theorem descartesSpoof_and_e0_three_four_filter :
     (1 + 2 * 3 ^ 7 = 5 ^ 4 * 7 ∧ 7 ^ 5 * 210 ^ 6 ≤ 4375 ^ 5 ∧ 10 ^ 8 * 210 ^ 9 ≤ 4375 ^ 8) ∧
     (198585576189 = 22021 * 3003 ^ 2 ∧ ¬ Nat.Prime 22021 ∧

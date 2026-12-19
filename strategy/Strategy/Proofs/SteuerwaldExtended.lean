@@ -7,40 +7,40 @@ public import Strategy.Proofs.NagellLjunggren
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Extensions inconditionnelles du théorème de Steuerwald (Kanold 1941, McDaniel 1970, Brauer 1943)
+# Unconditional Extensions of Steuerwald's Theorem (Kanold 1941, McDaniel 1970, Brauer 1943)
 
-Démontre intégralement en Lean 4 (zéro `sorry`, zéro `axiom`, 100 % élémentaire sur `ℕ`) :
+Proves completely in Lean 4 (zero `sorry`, zero `axiom`, 100% elementary over `ℕ`):
 
-## Bloc 1 — Théorème de Kanold (1941) uniforme (`v_q(m) = 2`, soit `n = p ^ α * M ^ 4`)
-- `no_odd_perfect_all_m_factorization_eq_two` : aucun nombre parfait impair ne vérifie
+## Block 1 — Kanold's Theorem (1941), Uniform Case (`v_q(m) = 2`, i.e., `n = p ^ α * M ^ 4`)
+- `no_odd_perfect_all_m_factorization_eq_two`: no odd perfect number satisfies
   `∀ q ∈ P.m.primeFactors, P.m.factorization q = 2`.
 
-## Bloc 2 — Obstruction 3-adique de Kanold–McDaniel (`v_q(m) % 3 = 1`)
-- `three_dvd_of_all_m_factorization_mod_three_eq_one` : si `∀ q ∈ P.m.primeFactors, P.m.factorization q % 3 = 1`,
-  alors `3 ∣ n` (via la borne d'abondance sur le radical et un produit télescopique en `2 ^ (j + 2)`).
-- `four_le_m_factorization_three_of_all_mod_three_eq_one` : sous la même hypothèse,
+## Block 2 — Kanold–McDaniel 3-adic Obstruction (`v_q(m) % 3 = 1`)
+- `three_dvd_of_all_m_factorization_mod_three_eq_one`: if `∀ q ∈ P.m.primeFactors, P.m.factorization q % 3 = 1`,
+  then `3 ∣ n` (via the abundancy bound on the radical and a telescoping product in `2 ^ (j + 2)`).
+- `four_le_m_factorization_three_of_all_mod_three_eq_one`: under the same hypothesis,
   `3 ∈ P.m.primeFactors ∧ 4 ≤ P.m.factorization 3 ∧ 3 ^ 8 ∣ n`.
 
-## Bloc 3 — Brauer (1943), branche `q₀ = 3`
-- `no_odd_perfect_brauer_q0_eq_three` : aucun nombre parfait impair ne vérifie
-  `P.m.factorization 3 = 2` et `∀ q ∈ P.m.primeFactors, q ≠ 3 → P.m.factorization q = 1`.
+## Block 3 — Brauer (1943), Branch `q₀ = 3`
+- `no_odd_perfect_brauer_q0_eq_three`: no odd perfect number satisfies
+  `P.m.factorization 3 = 2` and `∀ q ∈ P.m.primeFactors, q ≠ 3 → P.m.factorization q = 1`.
 
-## Bloc 4 — McDaniel (1970) : `v_q(m) % 9 = 4` et cas uniforme `v_q(m) = 4`
-- `thirteen_le_m_factorization_three_of_all_mod_nine_eq_four` : si `∀ q ∈ P.m.primeFactors, P.m.factorization q % 9 = 4`,
-  alors `3 ∈ P.m.primeFactors`, `13 ≤ P.m.factorization 3` et `3 ^ 26 ∣ n`.
-- `no_odd_perfect_all_m_factorization_eq_four` : aucun nombre parfait impair ne vérifie
+## Block 4 — McDaniel (1970): `v_q(m) % 9 = 4` and Uniform Case `v_q(m) = 4`
+- `thirteen_le_m_factorization_three_of_all_mod_nine_eq_four`: if `∀ q ∈ P.m.primeFactors, P.m.factorization q % 9 = 4`,
+  then `3 ∈ P.m.primeFactors`, `13 ≤ P.m.factorization 3`, and `3 ^ 26 ∣ n`.
+- `no_odd_perfect_all_m_factorization_eq_four`: no odd perfect number satisfies
   `∀ q ∈ P.m.primeFactors, P.m.factorization q = 4`.
 
-## Bloc 5 — Kanold (1941) : `v_q(m) % 15 = 7` et cas uniforme `v_q(m) = 7`
-- `no_odd_perfect_all_m_factorization_mod_fifteen_eq_seven` : aucun nombre parfait impair ne vérifie
+## Block 5 — Kanold (1941): `v_q(m) % 15 = 7` and Uniform Case `v_q(m) = 7`
+- `no_odd_perfect_all_m_factorization_mod_fifteen_eq_seven`: no odd perfect number satisfies
   `∀ q ∈ P.m.primeFactors, P.m.factorization q % 15 = 7`.
-- `no_odd_perfect_all_m_factorization_eq_seven` : aucun nombre parfait impair ne vérifie
+- `no_odd_perfect_all_m_factorization_eq_seven`: no odd perfect number satisfies
   `∀ q ∈ P.m.primeFactors, P.m.factorization q = 7`.
 
-## Bloc 6a — Brauer (1943) : `3 ∣ n` (tout `q₀`) et exclusion `q₀ % 3 ≠ 1`
-- `brauer_three_dvd` : si un unique `q₀ ∈ P.m.primeFactors` a exposant `2` et tous les autres `1`,
-  alors `3 ∣ n`.
-- `no_odd_perfect_brauer_of_not_mod_three_eq_one` : sous les mêmes hypothèses, `q₀ % 3 ≠ 1` est impossible.
+## Block 6a — Brauer (1943): `3 ∣ n` (all `q₀`) and Exclusion `q₀ % 3 ≠ 1`
+- `brauer_three_dvd`: if a unique `q₀ ∈ P.m.primeFactors` has exponent `2` and all others have exponent `1`,
+  then `3 ∣ n`.
+- `no_odd_perfect_brauer_of_not_mod_three_eq_one`: under the same hypotheses, `q₀ % 3 ≠ 1` is impossible.
 -/
 
 public section
@@ -50,7 +50,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Polynomial
 open scoped sigma
 
-/-! ### Auxiliaires communs (`private`) -/
+/-! ### Shared Helpers (`private`) -/
 
 private theorem m_pos {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -172,7 +172,7 @@ private theorem card_ge_five_of_mem {S : Finset ℕ} {a b c d e : ℕ}
       Finset.card_singleton]
   exact hcard ▸ Finset.card_le_card hsub
 
-/-! ### Bloc 1 — Théorème de Kanold (1941) uniforme (`e_q = 2` pour tout `q ∣ m`) -/
+/-! ### Block 1 — Kanold's Theorem (1941), Uniform Case (`e_q = 2` for all `q ∣ m`) -/
 
 private lemma phi5_properties {q : ℕ} (hq : q.Prime) (hq_odd : Odd q) :
     (Polynomial.cyclotomic 5 ℤ).eval (q : ℤ) = ((1 + q + q ^ 2 + q ^ 3 + q ^ 4 : ℕ) : ℤ) ∧
@@ -476,9 +476,9 @@ private lemma kanold_case_five_dvd_m {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfe
   simp only [Finset.mem_insert, Finset.mem_singleton] at hr_in
   rcases hr_in with rfl | rfl | rfl | rfl | rfl <;> norm_num at hr_dvd_M
 
-/-- **[Théorème de Kanold (1941), cas uniforme `e_q = 2` (`v_q(n) = 4`)]** :
-Il n'existe aucun nombre parfait impair `n = p ^ α * m ^ 2` dont tous les facteurs premiers
-de `m` apparaissent avec exposant exact `2` (soit `n = p ^ α * M ^ 4` avec `M` sans facteur carré). -/
+/-- **[Kanold's Theorem (1941), uniform case `e_q = 2` (`v_q(n) = 4`)]**:
+There exists no odd perfect number `n = p ^ α * m ^ 2` in which every prime factor
+of `m` occurs with exact exponent `2` (i.e., `n = p ^ α * M ^ 4` with `M` squarefree). -/
 theorem no_odd_perfect_all_m_factorization_eq_two (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hm2 : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 2) : False := by
   by_cases h5 : 5 ∣ n
@@ -494,7 +494,7 @@ theorem no_odd_perfect_all_m_factorization_eq_two (n : ℕ) (hodd : Odd n) (hper
       exact kanold_case_five_dvd_m hodd hperf P hm2 h5_mem
   · exact kanold_case_not_five_dvd hodd hperf P hm2 h5
 
-/-! ### Auxiliaires communs pour `Φ_3(q) = 1 + q + q ^ 2` -/
+/-! ### Shared Helpers for `Φ_3(q) = 1 + q + q ^ 2` -/
 
 private lemma phi3_eval_eq {q : ℕ} (hq : q.Prime) :
     (Polynomial.cyclotomic 3 ℤ).eval (q : ℤ) = ((1 + q + q ^ 2 : ℕ) : ℤ) := by
@@ -596,7 +596,7 @@ private theorem sigma_prime_pow_dvd_of_succ_dvd {q a b : ℕ} (hq : q.Prime) (hd
   exact Finset.prod_dvd_prod_of_subset _ _ _
     (Finset.erase_subset_erase 1 (Nat.divisors_subset_of_dvd (Nat.succ_ne_zero b) hdvd))
 
-/-! ### Bloc 2 — Obstruction 3-adique de Kanold–McDaniel (`v_q(m) % 3 = 1`) -/
+/-! ### Block 2 — Kanold–McDaniel 3-adic Obstruction (`v_q(m) % 3 = 1`) -/
 
 private theorem pairwise_lt_sort_se (S : Finset ℕ) : (S.sort (· ≤ ·)).Pairwise (· < ·) := by
   have hle : (S.sort (· ≤ ·)).Pairwise (· ≤ ·) := Finset.pairwise_sort S (· ≤ ·)
@@ -629,9 +629,9 @@ private theorem finset_prod_eq_range_sort_prod (S : Finset ℕ) (f : ℕ → ℕ
   have hcoe : (S.toList : Multiset ℕ) = S.val := Finset.coe_toList S
   rw [← hcoe, Multiset.map_coe, Multiset.prod_coe]
 
-/-- **[Bloc 2a — Obstruction 3-adique de Kanold–McDaniel]** :
-Si tous les facteurs premiers `q ∈ P.m.primeFactors` vérifient `P.m.factorization q % 3 = 1`,
-alors `3 ∣ n`. -/
+/-- **[Block 2a — Kanold–McDaniel 3-adic Obstruction]**:
+If every prime factor `q ∈ P.m.primeFactors` satisfies `P.m.factorization q % 3 = 1`,
+then `3 ∣ n`. -/
 theorem three_dvd_of_all_m_factorization_mod_three_eq_one (n : ℕ) (hodd : Odd n)
     (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 3 = 1) : 3 ∣ n := by
@@ -803,7 +803,7 @@ theorem three_dvd_of_all_m_factorization_mod_three_eq_one (n : ℕ) (hodd : Odd 
     have hsq_lt : (2 ^ (m + 1 + 2)) ^ 2 < L[m + 1] ^ 2 := by omega
     have hlt : 2 ^ (m + 1 + 2) < L[m + 1] := lt_of_pow_lt_pow_left₀ 2 (Nat.zero_le _) hsq_lt
     omega
-  -- Produit télescopique sur les indices 1 ≤ j < t
+  -- Telescoping product over indices 1 ≤ j < t
   let N : ℕ → ℕ := fun t ↦ ∏ j ∈ Finset.Ico 1 t, L.getD j 1
   let D : ℕ → ℕ := fun t ↦ ∏ j ∈ Finset.Ico 1 t, (L.getD j 1 - 1)
   have htelesc : ∀ t, 1 ≤ t → t ≤ L.length →
@@ -995,9 +995,9 @@ private theorem contradiction_of_three_factorization_eq_one_and_mod_three_eq_one
       · have h3le := card_ge_three_of_mem h13_S h61_S h97_S (by decide) (by decide) (by decide)
         omega
 
-/-- **[Bloc 2b — Minoration 3-adique `4 ≤ v_3(m)` et `3 ^ 8 ∣ n`]** :
-Si tous les facteurs premiers `q ∈ P.m.primeFactors` vérifient `P.m.factorization q % 3 = 1`,
-alors `3 ∈ P.m.primeFactors`, `4 ≤ P.m.factorization 3` et `3 ^ 8 ∣ n`. -/
+/-- **[Block 2b — 3-adic Lower Bound `4 ≤ v_3(m)` and `3 ^ 8 ∣ n`]**:
+If every prime factor `q ∈ P.m.primeFactors` satisfies `P.m.factorization q % 3 = 1`,
+then `3 ∈ P.m.primeFactors`, `4 ≤ P.m.factorization 3`, and `3 ^ 8 ∣ n`. -/
 theorem four_le_m_factorization_three_of_all_mod_three_eq_one (n : ℕ) (hodd : Odd n)
     (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 3 = 1) :
@@ -1023,11 +1023,11 @@ theorem four_le_m_factorization_three_of_all_mod_three_eq_one (n : ℕ) (hodd : 
     exact dvd_mul_of_dvd_right h38_m2 _
   exact ⟨h3_mem, h4_le, h38_dvd⟩
 
-/-! ### Bloc 3 — Brauer (1943), branche `q₀ = 3` -/
+/-! ### Block 3 — Brauer (1943), Branch `q₀ = 3` -/
 
-/-- **[Bloc 3 — Brauer (1943), branche `q₀ = 3`]** :
-Aucun nombre parfait impair ne vérifie `P.m.factorization 3 = 2` et `P.m.factorization q = 1`
-pour tous les autres facteurs premiers `q ∈ P.m.primeFactors`. -/
+/-- **[Block 3 — Brauer (1943), Branch `q₀ = 3`]**:
+No odd perfect number satisfies `P.m.factorization 3 = 2` and `P.m.factorization q = 1`
+for all other prime factors `q ∈ P.m.primeFactors`. -/
 theorem no_odd_perfect_brauer_q0_eq_three (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (h3 : P.m.factorization 3 = 2)
     (hrest : ∀ q ∈ P.m.primeFactors, q ≠ 3 → P.m.factorization q = 1) : False := by
@@ -1123,7 +1123,7 @@ theorem no_odd_perfect_brauer_q0_eq_three (n : ℕ) (hodd : Odd n) (hperf : Nat.
     (by decide) hr_ne127.symm hr_ne5419.symm
   omega
 
-/-! ### Bloc 4 — McDaniel (1970) : `e_q % 9 = 4` et cas uniforme `e_q = 4` -/
+/-! ### Block 4 — McDaniel (1970): `e_q % 9 = 4` and Uniform Case `e_q = 4` -/
 
 private theorem nine_dvd_sigma_prime_pow_eight_of_mod_three_eq_one {q : ℕ} (hq : q.Prime)
     (hq3 : q % 3 = 1) : 9 ∣ σ 1 (q ^ 8) := by
@@ -1145,9 +1145,9 @@ private theorem nine_dvd_sigma_prime_pow_eight_of_mod_three_eq_one {q : ℕ} (hq
   rw [hσ8]
   exact mul_dvd_mul h3_q h3_q3
 
-/-- **[Bloc 4a — Théorème de McDaniel (1970), minoration 3-adique `13 ≤ v_3(m)` et `3 ^ 26 ∣ n`]** :
-Si tous les facteurs premiers `q ∈ P.m.primeFactors` vérifient `P.m.factorization q % 9 = 4`,
-alors `3 ∈ P.m.primeFactors`, `13 ≤ P.m.factorization 3` et `3 ^ 26 ∣ n`. -/
+/-- **[Block 4a — McDaniel's Theorem (1970), 3-adic lower bound `13 ≤ v_3(m)` and `3 ^ 26 ∣ n`]**:
+If every prime factor `q ∈ P.m.primeFactors` satisfies `P.m.factorization q % 9 = 4`,
+then `3 ∈ P.m.primeFactors`, `13 ≤ P.m.factorization 3`, and `3 ^ 26 ∣ n`. -/
 theorem thirteen_le_m_factorization_three_of_all_mod_nine_eq_four (n : ℕ) (hodd : Odd n)
     (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 9 = 4) :
@@ -1331,9 +1331,9 @@ theorem thirteen_le_m_factorization_three_of_all_mod_nine_eq_four (n : ℕ) (hod
     exact dvd_mul_of_dvd_right h326_m2 _
   exact ⟨h3_mem, h13_le, h326_dvd⟩
 
-/-- **[Bloc 4b — Théorème de McDaniel (1970), cas uniforme `e_q = 4` (`v_q(n) = 8`)]** :
-Il n'existe aucun nombre parfait impair `n = p ^ α * m ^ 2` dont tous les facteurs premiers
-de `m` apparaissent avec exposant exact `4` (soit `n = p ^ α * M ^ 8` avec `M` sans facteur carré). -/
+/-- **[Block 4b — McDaniel's Theorem (1970), uniform case `e_q = 4` (`v_q(n) = 8`)]**:
+There exists no odd perfect number `n = p ^ α * m ^ 2` in which every prime factor
+of `m` occurs with exact exponent `4` (i.e., `n = p ^ α * M ^ 8` with `M` squarefree). -/
 theorem no_odd_perfect_all_m_factorization_eq_four (n : ℕ) (hodd : Odd n)
     (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 4) : False := by
@@ -1343,11 +1343,11 @@ theorem no_odd_perfect_all_m_factorization_eq_four (n : ℕ) (hodd : Odd n)
   have := hm 3 h3_mem
   omega
 
-/-! ### Bloc 5 — Kanold (1941) : `e_q % 15 = 7` et cas uniforme `e_q = 7` -/
+/-! ### Block 5 — Kanold (1941): `e_q % 15 = 7` and Uniform Case `e_q = 7` -/
 
-/-- **[Bloc 5a — Théorème de Kanold (1941), congruence `e_q % 15 = 7`]** :
-Il n'existe aucun nombre parfait impair dont tous les facteurs premiers `q ∈ P.m.primeFactors`
-vérifient `P.m.factorization q % 15 = 7`. -/
+/-- **[Block 5a — Kanold's Theorem (1941), congruence `e_q % 15 = 7`]**:
+There exists no odd perfect number in which every prime factor `q ∈ P.m.primeFactors`
+satisfies `P.m.factorization q % 15 = 7`. -/
 theorem no_odd_perfect_all_m_factorization_mod_fifteen_eq_seven (n : ℕ) (hodd : Odd n)
     (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q % 15 = 7) : False := by
@@ -1425,16 +1425,16 @@ theorem no_odd_perfect_all_m_factorization_mod_fifteen_eq_seven (n : ℕ) (hodd 
     (by decide : Nat.Coprime 15 7).mul_dvd_of_dvd_of_dvd h15_dvd h7_dvd_n
   exact sylvester_not_dvd_105 n hodd hperf h105_dvd
 
-/-- **[Bloc 5b — Théorème de Kanold (1941), cas uniforme `e_q = 7` (`v_q(n) = 14`)]** :
-Il n'existe aucun nombre parfait impair dont tous les facteurs premiers `q ∈ P.m.primeFactors`
-apparaissent avec exposant exact `7`. -/
+/-- **[Block 5b — Kanold's Theorem (1941), uniform case `e_q = 7` (`v_q(n) = 14`)]**:
+There exists no odd perfect number in which every prime factor `q ∈ P.m.primeFactors`
+occurs with exact exponent `7`. -/
 theorem no_odd_perfect_all_m_factorization_eq_seven (n : ℕ) (hodd : Odd n)
     (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hm : ∀ q ∈ P.m.primeFactors, P.m.factorization q = 7) : False :=
   no_odd_perfect_all_m_factorization_mod_fifteen_eq_seven n hodd hperf P
     (fun q hq ↦ by rw [hm q hq])
 
-/-! ### Bloc 6a — Brauer (1943) : `3 ∣ n` (tout `q₀`) et exclusion `q₀ % 3 ≠ 1` -/
+/-! ### Block 6a — Brauer (1943): `3 ∣ n` (all `q₀`) and Exclusion `q₀ % 3 ≠ 1` -/
 
 private theorem prod_ratio_le_pow_of_ge {F : Finset ℕ} {c k : ℕ} (hc : 2 ≤ c)
     (hge : ∀ q ∈ F, c ≤ q) (hcard : F.card ≤ k) :
@@ -1645,9 +1645,9 @@ private theorem brauer_telescoping_A_bound {A : Finset ℕ} {p : ℕ}
       _ ≤ (47 * (L[0]'(by omega) - 1)) * (8 * D L.length) := Nat.mul_le_mul hq0_rat hND_le
       _ = 376 * ((L[0]'(by omega) - 1) * D L.length) := by ring
 
-/-- **[Bloc 6a — Brauer (1943), divisibilité par `3`]** :
-Si un nombre parfait impair `n = p ^ α * m ^ 2` possède un unique facteur premier `q₀` de `m`
-d'exposant `2` et tous les autres d'exposant `1`, alors `3 ∣ n`. -/
+/-- **[Block 6a — Brauer (1943), divisibility by `3`]**:
+If an odd perfect number `n = p ^ α * m ^ 2` has a unique prime factor `q₀` of `m`
+with exponent `2` and all others with exponent `1`, then `3 ∣ n`. -/
 theorem brauer_three_dvd (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) {q₀ : ℕ} (hq₀_mem : q₀ ∈ P.m.primeFactors)
     (hq₀_e : P.m.factorization q₀ = 2)
@@ -2008,10 +2008,10 @@ theorem brauer_three_dvd (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
         _ = 24440 * ((P.p - 1) * ((q₀ - 1) * ∏ q ∈ A, (q - 1))) := by ring
     omega
 
-/-- **[Bloc 6a — Brauer (1943), exclusion `q₀ % 3 ≠ 1`]** :
-Si un nombre parfait impair `n = p ^ α * m ^ 2` possède un unique facteur premier `q₀` de `m`
-d'exposant `2` et tous les autres d'exposant `1`, alors nécessairement `q₀ % 3 = 1`
-(en particulier les branches `q₀ = 3` et `q₀ % 3 = 2` sont impossibles). -/
+/-- **[Block 6a — Brauer (1943), exclusion `q₀ % 3 ≠ 1`]**:
+If an odd perfect number `n = p ^ α * m ^ 2` has a unique prime factor `q₀` of `m`
+with exponent `2` and all others with exponent `1`, then necessarily `q₀ % 3 = 1`
+(in particular, the branches `q₀ = 3` and `q₀ % 3 = 2` are impossible). -/
 theorem no_odd_perfect_brauer_of_not_mod_three_eq_one (n : ℕ) (hodd : Odd n)
     (hperf : Nat.Perfect n) (P : OddPerfectParams n) {q₀ : ℕ}
     (hq₀_mem : q₀ ∈ P.m.primeFactors) (hq₀_e : P.m.factorization q₀ = 2)

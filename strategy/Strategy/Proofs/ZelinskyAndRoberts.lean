@@ -6,28 +6,28 @@ public import Strategy.Proofs.GrunAndMinFac
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Théorèmes de Zelinsky (2019), bornes P₁/P₂/P₃, congruences de Roberts (2008) et `Ω(n)`
+# Theorems of Zelinsky (2019), P₁/P₂/P₃ bounds, congruences of Roberts (2008), and `Ω(n)`
 
-Démontre intégralement en Lean 4 (**100 % sur `ℕ`**, zéro `ℝ`, zéro `sorry`, zéro `axiom`) :
+Fully proves in Lean 4 (**100% over `ℕ`**, zero `ℝ`, zero `sorry`, zero `axiom`):
 
-## Bloc 1 — Théorèmes de Zelinsky (2019) sur `nthLargestPrimeFactor` (inconditionnel)
-- `nthLargestPrimeFactor_spec` : spécification complète de `P_k(n)` ;
-- `zelinsky_second_prime_pow_five_lt` : `P₂(n) ^ 5 < n` ;
-- `zelinsky_first_two_primes_sq_mul_lt` : `P₁(n) ^ 2 * P₂(n) ^ 2 < n` ;
-- `zelinsky_third_prime_pow_six_lt` : `P₃(n) ^ 6 < n` ;
-- `zelinsky_kth_prime_pow_two_mul_sub_one_lt` : `1 ≤ k → P_k(n) ^ (2 * k - 1) < n`.
+## Block 1 — Theorems of Zelinsky (2019) on `nthLargestPrimeFactor` (unconditional)
+- `nthLargestPrimeFactor_spec`: complete specification of `P_k(n)`;
+- `zelinsky_second_prime_pow_five_lt`: `P₂(n) ^ 5 < n`;
+- `zelinsky_first_two_primes_sq_mul_lt`: `P₁(n) ^ 2 * P₂(n) ^ 2 < n`;
+- `zelinsky_third_prime_pow_six_lt`: `P₃(n) ^ 6 < n`;
+- `zelinsky_kth_prime_pow_two_mul_sub_one_lt`: `1 ≤ k → P_k(n) ^ (2 * k - 1) < n`.
 
-## Bloc 2 — Ponts vers Iannucci (1999/2000) et Goto–Ohno (2008)
-- `iannucci_third_prime_lower_bounds` (`101 ^ 6 < n`, `1092315 ≤ P.m`, `α = 1 → 1261297 ≤ P.index`) ;
-- `iannucci_second_prime_lower_bounds` (`10001 ^ 5 < n`, `11551155 ≤ P.m`, `α = 1 → 13338123 ≤ P.index`) ;
-- `goto_ohno_largest_prime_lower_bounds` (`333333333333333334 ≤ n`, `1055723 ≤ P.m`, `α = 1 → 64365959 ≤ P.index`) ;
+## Block 2 — Bridges to Iannucci (1999/2000) and Goto–Ohno (2008)
+- `iannucci_third_prime_lower_bounds` (`101 ^ 6 < n`, `1092315 ≤ P.m`, `α = 1 → 1261297 ≤ P.index`);
+- `iannucci_second_prime_lower_bounds` (`10001 ^ 5 < n`, `11551155 ≤ P.m`, `α = 1 → 13338123 ≤ P.index`);
+- `goto_ohno_largest_prime_lower_bounds` (`333333333333333334 ≤ n`, `1055723 ≤ P.m`, `α = 1 → 64365959 ≤ P.index`);
 - `goto_ohno_and_iannucci_combined_lower_bounds` (`(10^8 + 1)^2 * (10^4 + 1)^2 < n`, `10^24 < n`).
 
-## Bloc 3 — Congruences de Roberts (2008), `bigOmega n` et filtre anti-*spoof*
-- `roberts_touchard_congruence_refinement` ;
-- `euler_s_index_mod_congruences` ;
-- `odd_perfect_bigOmega_identity` ;
-- `odd_perfect_bigOmega_lower_bounds` ;
+## Block 3 — Congruences of Roberts (2008), `bigOmega n`, and anti-spoof filter
+- `roberts_touchard_congruence_refinement`;
+- `euler_s_index_mod_congruences`;
+- `odd_perfect_bigOmega_identity`;
+- `odd_perfect_bigOmega_lower_bounds`;
 - `descartesSpoof_zelinsky_and_roberts_filter`.
 -/
 
@@ -38,7 +38,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_zr`) -/
+/-! ### Block 0 — Private helpers (`_zr`) -/
 
 private theorem m_pos_zr {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -569,10 +569,10 @@ private theorem bigOmega_ge_two_of_not_prime_zr {k : ℕ} (hk : 1 < k) (hnp : ¬
   have hq1 := bigOmega_ge_one_of_ne_one_zr hq_gt1
   omega
 
-/-! ### Bloc 1 — Théorèmes de Zelinsky (2019) sur `nthLargestPrimeFactor` -/
+/-! ### Block 1 — Theorems of Zelinsky (2019) on `nthLargestPrimeFactor` -/
 
-/-- **[Bloc 1 — Théorème 1]** Spécification complète de `nthLargestPrimeFactor n k` pour tout
-nombre parfait impair `n`. -/
+/-- **[Block 1 — Theorem 1]** Complete specification of `nthLargestPrimeFactor n k` for every
+odd perfect number `n`. -/
 theorem nthLargestPrimeFactor_spec (n : ℕ) (hodd : Odd n) (_hperf : Nat.Perfect n) :
     (∀ k : ℕ, (k = 0 ∨ omega n < k) → nthLargestPrimeFactor n k = 0) ∧
     (∀ k : ℕ, 1 ≤ k → k ≤ omega n →
@@ -773,9 +773,9 @@ private theorem sq_add_self_add_one_lt_sq_of_odd_lt_zr {a b : ℕ} (ha : Odd a) 
     omega
   omega
 
-/-- **[Bloc 1 — Théorème 2 (Zelinsky 2019, `P₂(n) ^ 5 < n`)]** :
-Pour tout nombre parfait impair `n`, la puissance cinquième de son deuxième plus grand facteur
-premier vérifie `P₂(n) ^ 5 < n`. -/
+/-- **[Block 1 — Theorem 2 (Zelinsky 2019, `P₂(n) ^ 5 < n`)]**:
+For every odd perfect number `n`, the fifth power of its second largest prime
+factor satisfies `P₂(n) ^ 5 < n`. -/
 theorem zelinsky_second_prime_pow_five_lt (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
     (nthLargestPrimeFactor n 2) ^ 5 < n := by
   have hω5 : 5 ≤ omega n := sylvester_omega_ge_five n hodd hperf
@@ -1106,8 +1106,8 @@ private theorem euler_lt_other_m_of_alpha_one_zr {n q : ℕ} (hodd : Odd n)
     have hsq : P.p ^ 2 < m' ^ 2 := by omega
     exact lt_of_pow_lt_pow_left₀ 2 (Nat.zero_le _) hsq
 
-/-- **[Bloc 1 — Théorème 3 (Zelinsky 2019, `P₁(n) ^ 2 * P₂(n) ^ 2 < n`)]** :
-Pour tout nombre parfait impair `n`, `P₁(n) ^ 2 * P₂(n) ^ 2 < n`. -/
+/-- **[Block 1 — Theorem 3 (Zelinsky 2019, `P₁(n) ^ 2 * P₂(n) ^ 2 < n`)]**:
+For every odd perfect number `n`, `P₁(n) ^ 2 * P₂(n) ^ 2 < n`. -/
 theorem zelinsky_first_two_primes_sq_mul_lt (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
     (nthLargestPrimeFactor n 1) ^ 2 * (nthLargestPrimeFactor n 2) ^ 2 < n := by
   have hω5 : 5 ≤ omega n := sylvester_omega_ge_five n hodd hperf
@@ -1699,8 +1699,8 @@ private theorem third_prime_alpha_one_euler_smallest_zr {n P₁ P₂ : ℕ} (hod
         _ ≤ P₂ ^ 2 * A := Nat.mul_le_mul_left _ hA_ge
         _ = n := hn_A.symm
 
-/-- **[Bloc 1 — Théorème 4 (Zelinsky 2019, `P₃(n) ^ 6 < n`)]** :
-Pour tout nombre parfait impair `n`, `P₃(n) ^ 6 < n`. -/
+/-- **[Block 1 — Theorem 4 (Zelinsky 2019, `P₃(n) ^ 6 < n`)]**:
+For every odd perfect number `n`, `P₃(n) ^ 6 < n`. -/
 theorem zelinsky_third_prime_pow_six_lt (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
     (nthLargestPrimeFactor n 3) ^ 6 < n := by
   have hω5 : 5 ≤ omega n := sylvester_omega_ge_five n hodd hperf
@@ -1876,8 +1876,8 @@ private theorem prod_const_sq_lt_prod_sq_zr (S : Finset ℕ) (c : ℕ) (hS : S.N
     · rw [Finset.not_nonempty_iff_eq_empty.mp hS']
       simpa only [Finset.prod_empty, mul_one] using ha_lt
 
-/-- **[Bloc 1 — Théorème 5 (Zelinsky 2019, général `P_k(n) ^ (2 * k - 1) < n`)]** :
-Pour tout nombre parfait impair `n` et tout `k ≥ 1`, `(nthLargestPrimeFactor n k) ^ (2 * k - 1) < n`. -/
+/-- **[Block 1 — Theorem 5 (Zelinsky 2019, general `P_k(n) ^ (2 * k - 1) < n`)]**:
+For every odd perfect number `n` and every `k ≥ 1`, `(nthLargestPrimeFactor n k) ^ (2 * k - 1) < n`. -/
 theorem zelinsky_kth_prime_pow_two_mul_sub_one_lt (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n)
     (k : ℕ) (hk : 1 ≤ k) :
     (nthLargestPrimeFactor n k) ^ (2 * k - 1) < n := by
@@ -1986,7 +1986,7 @@ theorem zelinsky_kth_prime_pow_two_mul_sub_one_lt (n : ℕ) (hodd : Odd n) (hper
           exact lt_mul_of_one_lt_right (pow_pos hPk_prime.pos _) hPk_prime.one_lt
         omega
 
-/-! ### Bloc 2 — Ponts vers `IannucciThirdPrimeStmt`, `IannucciSecondPrimeStmt`, `GotoOhnoLargestPrimeStmt` -/
+/-! ### Block 2 — Bridges to `IannucciThirdPrimeStmt`, `IannucciSecondPrimeStmt`, `GotoOhnoLargestPrimeStmt` -/
 
 private theorem alpha_one_index_ge_of_m_ge_zr {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) {M₀ D₀ : ℕ}
@@ -2122,9 +2122,9 @@ private theorem m_ge_1155_mul_of_mem_zr {n r : ℕ} (hodd : Odd n) (hperf : Nat.
     _ ≤ 7 * radical P.m := Nat.mul_le_mul_left 7 hrad_ge
     _ ≤ P.m := h7rad
 
-/-- **[Bloc 2 — Théorème 1 (Pont vers Iannucci 2000, `P₃(n) ≥ 101`)]** :
-Sous `IannucciThirdPrimeStmt`, tout nombre parfait impair `n` vérifie `101 ≤ P₃(n)`,
-`101 ^ 6 < n`, `1092315 ≤ P.m`, et lorsque `P.α = 1`, `1261297 ≤ P.index` et
+/-- **[Block 2 — Theorem 1 (Bridge to Iannucci 2000, `P₃(n) ≥ 101`)]**:
+Under `IannucciThirdPrimeStmt`, every odd perfect number `n` satisfies `101 ≤ P₃(n)`,
+`101 ^ 6 < n`, `1092315 ≤ P.m`, and when `P.α = 1`, `1261297 ≤ P.index` and
 `1261297 * P.p < 2 * P.m ^ 2`. -/
 theorem iannucci_third_prime_lower_bounds (hIan3 : IannucciThirdPrimeStmt)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
@@ -2257,9 +2257,9 @@ theorem iannucci_third_prime_lower_bounds (hIan3 : IannucciThirdPrimeStmt)
   refine ⟨hP₃_ge, hn_gt, hm_ge, fun hα1 ↦ ?_⟩
   exact alpha_one_index_ge_of_m_ge_zr hodd hperf P hα1 hm_ge ⟨630648, rfl⟩ (by decide) (by norm_num)
 
-/-- **[Bloc 2 — Théorème 2 (Pont vers Iannucci 1999, `P₂(n) ≥ 10001`)]** :
-Sous `IannucciSecondPrimeStmt`, tout nombre parfait impair `n` vérifie `10001 ≤ P₂(n)`,
-`10001 ^ 5 < n`, `11551155 ≤ P.m`, et lorsque `P.α = 1`, `13338123 ≤ P.index` et
+/-- **[Block 2 — Theorem 2 (Bridge to Iannucci 1999, `P₂(n) ≥ 10001`)]**:
+Under `IannucciSecondPrimeStmt`, every odd perfect number `n` satisfies `10001 ≤ P₂(n)`,
+`10001 ^ 5 < n`, `11551155 ≤ P.m`, and when `P.α = 1`, `13338123 ≤ P.index` and
 `13338123 * P.p < 2 * P.m ^ 2`. -/
 theorem iannucci_second_prime_lower_bounds (hIan2 : IannucciSecondPrimeStmt)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
@@ -2316,10 +2316,10 @@ theorem iannucci_second_prime_lower_bounds (hIan2 : IannucciSecondPrimeStmt)
   refine ⟨hP₂_ge, hn_gt, hm_ge, fun hα1 ↦ ?_⟩
   exact alpha_one_index_ge_of_m_ge_zr hodd hperf P hα1 hm_ge ⟨6669061, rfl⟩ (by decide) (by norm_num)
 
-/-- **[Bloc 2 — Théorème 3 (Pont vers Goto–Ohno 2008, `P₁(n) ≥ 10 ^ 8 + 1`)]** :
-Sous `GotoOhnoLargestPrimeStmt`, tout nombre parfait impair `n` vérifie `10 ^ 8 + 1 ≤ P₁(n)`,
-`(10 ^ 8 + 1) ^ 3 < 3 * n`, `333333333333333334 ≤ n`, `1055723 ≤ P.m`, et lorsque `P.α = 1`,
-`64365959 ≤ P.index` et `64365959 * P.p < 2 * P.m ^ 2`. -/
+/-- **[Block 2 — Theorem 3 (Bridge to Goto–Ohno 2008, `P₁(n) ≥ 10 ^ 8 + 1`)]**:
+Under `GotoOhnoLargestPrimeStmt`, every odd perfect number `n` satisfies `10 ^ 8 + 1 ≤ P₁(n)`,
+`(10 ^ 8 + 1) ^ 3 < 3 * n`, `333333333333333334 ≤ n`, `1055723 ≤ P.m`, and when `P.α = 1`,
+`64365959 ≤ P.index` and `64365959 * P.p < 2 * P.m ^ 2`. -/
 theorem goto_ohno_largest_prime_lower_bounds (hGO : GotoOhnoLargestPrimeStmt)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
     10 ^ 8 + 1 ≤ nthLargestPrimeFactor n 1 ∧
@@ -2389,9 +2389,9 @@ theorem goto_ohno_largest_prime_lower_bounds (hGO : GotoOhnoLargestPrimeStmt)
       _ ≤ P.index * σ 1 (P.p ^ P.α) := Nat.mul_le_mul_right _ hd_ge
   exact ⟨hd_ge, hprod_lt⟩
 
-/-- **[Bloc 2 — Théorème 4 (Borne combinée Goto–Ohno × Iannucci–Zelinsky)]** :
-Sous `GotoOhnoLargestPrimeStmt` et `IannucciSecondPrimeStmt`, tout nombre parfait impair `n`
-vérifie `(10 ^ 8 + 1) ^ 2 * (10 ^ 4 + 1) ^ 2 < n` et `10 ^ 24 < n`. -/
+/-- **[Block 2 — Theorem 4 (Combined Goto–Ohno × Iannucci–Zelinsky bound)]**:
+Under `GotoOhnoLargestPrimeStmt` and `IannucciSecondPrimeStmt`, every odd perfect number `n`
+satisfies `(10 ^ 8 + 1) ^ 2 * (10 ^ 4 + 1) ^ 2 < n` and `10 ^ 24 < n`. -/
 theorem goto_ohno_and_iannucci_combined_lower_bounds
     (hGO : GotoOhnoLargestPrimeStmt) (hIan2 : IannucciSecondPrimeStmt)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
@@ -2405,7 +2405,7 @@ theorem goto_ohno_and_iannucci_combined_lower_bounds
   have h24 : 10 ^ 24 < (10 ^ 8 + 1) ^ 2 * (10 ^ 4 + 1) ^ 2 := by norm_num
   exact ⟨hmul, lt_trans h24 hmul⟩
 
-/-! ### Bloc 3 : Raffinements de Touchard–Roberts, congruences modulo 8/16/48/144 et Ω(n) -/
+/-! ### Block 3: Touchard–Roberts refinements, congruences modulo 8/16/48/144, and Ω(n) -/
 
 private theorem one_add_dvd_sigma_odd_pow_zr {q e : ℕ} (hq : q.Prime) (he : Odd e) :
     q + 1 ∣ σ 1 (q ^ e) := by
@@ -2483,14 +2483,14 @@ private theorem mod_48_or_144_zr {p : ℕ} (hp16 : p % 16 = 1)
   · left; omega
   · right; omega
 
-/-- **[Bloc 3 — Théorème 1 (Raffinement de Touchard par Roberts)]** :
-Pour tout nombre parfait impair `n` et toute paramétrisation `P : OddPerfectParams n` :
-- `n % 12 = 1 ∨ n % 324 = 81 ∨ n % 468 = 117` ;
-- si `¬ (3 ∣ n)`, alors `P.p % 12 = 1`, `n % 12 = 1`, `(n % 24 = 1 ↔ P.p % 8 = 1)` et
-  `(n % 24 = 13 ↔ P.p % 8 = 5)` ;
-- si `3 ∣ n`, alors `n % 36 = 9`, si `P.m.factorization 3 = 1` alors `13 ∣ n`,
-  `n % 468 = 117`, `(P.p = 13 → 7 ∣ n ∧ ¬ (5 ∣ n))` et `(P.p ≠ 13 → n % 6084 = 1521)`,
-  et si `2 ≤ P.m.factorization 3` alors `n % 324 = 81`. -/
+/-- **[Block 3 — Theorem 1 (Roberts's refinement of Touchard's theorem)]**:
+For every odd perfect number `n` and every parameterization `P : OddPerfectParams n`:
+- `n % 12 = 1 ∨ n % 324 = 81 ∨ n % 468 = 117`;
+- if `¬ (3 ∣ n)`, then `P.p % 12 = 1`, `n % 12 = 1`, `(n % 24 = 1 ↔ P.p % 8 = 1)`, and
+  `(n % 24 = 13 ↔ P.p % 8 = 5)`;
+- if `3 ∣ n`, then `n % 36 = 9`; if `P.m.factorization 3 = 1`, then `13 ∣ n`,
+  `n % 468 = 117`, `(P.p = 13 → 7 ∣ n ∧ ¬ (5 ∣ n))`, and `(P.p ≠ 13 → n % 6084 = 1521)`;
+  and if `2 ≤ P.m.factorization 3`, then `n % 324 = 81`. -/
 theorem roberts_touchard_congruence_refinement
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
     (n % 12 = 1 ∨ n % 324 = 81 ∨ n % 468 = 117) ∧
@@ -2659,12 +2659,12 @@ theorem roberts_touchard_congruence_refinement
       exact Or.inr (Or.inl ((h3dvd h3).2.2 hm3_ge2))
   · exact Or.inl (hnot3 h3).2.1
 
-/-- **[Bloc 3 — Théorème 2 (Congruences d'Euler sur s, index, p et α)]** :
-Pour tout nombre parfait impair `n` et toute paramétrisation `P : OddPerfectParams n` :
-- `P.m ^ 2 % 8 = 1` et `n % 8 = P.p % 8` ;
-- `P.index % 4 = P.s % 4` ;
-- `P.s % 4 = 1 ↔ (P.p % 8 = 1 ↔ P.α % 8 = 1)` (et en particulier pour `P.s = 1`) ;
-- si `P.α = 1` et `P.s = 1`, alors `P.p % 48 = 1 ∨ P.p % 144 = 17`. -/
+/-- **[Block 3 — Theorem 2 (Euler congruences on s, index, p, and α)]**:
+For every odd perfect number `n` and every parameterization `P : OddPerfectParams n`:
+- `P.m ^ 2 % 8 = 1` and `n % 8 = P.p % 8`;
+- `P.index % 4 = P.s % 4`;
+- `P.s % 4 = 1 ↔ (P.p % 8 = 1 ↔ P.α % 8 = 1)` (and in particular for `P.s = 1`);
+- if `P.α = 1` and `P.s = 1`, then `P.p % 48 = 1 ∨ P.p % 144 = 17`. -/
 theorem euler_s_index_mod_congruences
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
     P.m ^ 2 % 8 = 1 ∧
@@ -2790,12 +2790,12 @@ theorem euler_s_index_mod_congruences
     have hp_ge5 : 5 ≤ P.p := by have := P.hp4; have := P.hp_prime.two_le; omega
     omega
 
-/-- **[Bloc 3 — Théorème 3 (Identité exacte pour Ω(n))]** :
-Pour tout nombre parfait impair `n` et toute paramétrisation `P : OddPerfectParams n` :
-- `bigOmega n = P.α + 2 * omega n - 2 + 2 * bigOmega (P.m / radical P.m)` ;
-- `1 ≤ bigOmega (P.m / radical P.m)` ;
-- si aucun premier `q₀ ∈ P.m.primeFactors` n'a `P.m.factorization q₀ = 2` avec tous les autres à `1`,
-  alors `2 ≤ bigOmega (P.m / radical P.m)`. -/
+/-- **[Block 3 — Theorem 3 (Exact identity for Ω(n))]**:
+For every odd perfect number `n` and every parameterization `P : OddPerfectParams n`:
+- `bigOmega n = P.α + 2 * omega n - 2 + 2 * bigOmega (P.m / radical P.m)`;
+- `1 ≤ bigOmega (P.m / radical P.m)`;
+- if no prime `q₀ ∈ P.m.primeFactors` has `P.m.factorization q₀ = 2` with all others equal to `1`,
+  then `2 ≤ bigOmega (P.m / radical P.m)`. -/
 theorem odd_perfect_bigOmega_identity
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
     bigOmega n = P.α + 2 * omega n - 2 + 2 * bigOmega (P.m / radical P.m) ∧
@@ -2853,14 +2853,14 @@ theorem odd_perfect_bigOmega_identity
   · rw [hm_fact q]
     simp only [hne, hq, ↓reduceIte]
 
-/-- **[Bloc 3 — Théorème 4 (Minorations de Ω(n) à la Zelinsky)]** :
-Pour tout nombre parfait impair `n` et toute paramétrisation `P : OddPerfectParams n` :
-- `2 * omega n + 1 ≤ bigOmega n` et `11 ≤ bigOmega n` ;
-- si `5 ≤ P.α`, alors `2 * omega n + 5 ≤ bigOmega n` et `15 ≤ bigOmega n` ;
-- si `¬ (3 ∣ n)`, alors `2 * omega n + 3 ≤ bigOmega n`, `19 ≤ bigOmega n` et `17 ≤ bigOmega n` ;
-- sous `¬ (3 ∣ n)` et `¬ (5 ∣ n)`, `33 ≤ bigOmega n` et `31 ≤ bigOmega n` ;
-- sous `¬ (3 ∣ n)`, `¬ (5 ∣ n)` et `¬ (7 ∣ n)`, `57 ≤ bigOmega n` et `55 ≤ bigOmega n` ;
-- si `∀ q ∈ P.m.primeFactors, P.m.factorization q % 3 = 1`, alors `2 * omega n + 5 ≤ bigOmega n` et
+/-- **[Block 3 — Theorem 4 (Zelinsky-style lower bounds on Ω(n))]**:
+For every odd perfect number `n` and every parameterization `P : OddPerfectParams n`:
+- `2 * omega n + 1 ≤ bigOmega n` and `11 ≤ bigOmega n`;
+- if `5 ≤ P.α`, then `2 * omega n + 5 ≤ bigOmega n` and `15 ≤ bigOmega n`;
+- if `¬ (3 ∣ n)`, then `2 * omega n + 3 ≤ bigOmega n`, `19 ≤ bigOmega n`, and `17 ≤ bigOmega n`;
+- under `¬ (3 ∣ n)` and `¬ (5 ∣ n)`, `33 ≤ bigOmega n` and `31 ≤ bigOmega n`;
+- under `¬ (3 ∣ n)`, `¬ (5 ∣ n)`, and `¬ (7 ∣ n)`, `57 ≤ bigOmega n` and `55 ≤ bigOmega n`;
+- if `∀ q ∈ P.m.primeFactors, P.m.factorization q % 3 = 1`, then `2 * omega n + 5 ≤ bigOmega n` and
   `15 ≤ bigOmega n`. -/
 theorem odd_perfect_bigOmega_lower_bounds
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) :
@@ -2941,11 +2941,11 @@ theorem odd_perfect_bigOmega_lower_bounds
     exact ⟨by linarith, by linarith⟩
   exact ⟨h_base, h_11, h_α5, h_not3, h_not35, h_not357, h_mod3⟩
 
-/-- **[Bloc 3 — Théorème 5 (Filtre anti-spoof de Descartes sur Zelinsky et Roberts)]** :
-Le *spoof* de Descartes `198585576189 = 3² · 7² · 11² · 13² · 19² · 61¹` satisfait toutes les
-congruences de Roberts (`198585576189 % 468 = 117`, `% 6084 = 1521`) et les bornes monomiales
-de Zelinsky (`13^5 < n`, `22021^2 * 13^2 < n`, `11^6 < n`, `3 * n < 22021^3`), mais viole
-`Nat.Prime 22021` et vérifie `bigOmega 198585576189 = 11 < 13 = 2 * omega 198585576189 + 1`. -/
+/-- **[Block 3 — Theorem 5 (Descartes anti-spoof filter on Zelinsky and Roberts)]**:
+Descartes's spoof `198585576189 = 3² · 7² · 11² · 13² · 19² · 61¹` satisfies all
+congruences of Roberts (`198585576189 % 468 = 117`, `% 6084 = 1521`) and Zelinsky's monomial
+bounds (`13^5 < n`, `22021^2 * 13^2 < n`, `11^6 < n`, `3 * n < 22021^3`), but violates
+`Nat.Prime 22021` and satisfies `bigOmega 198585576189 = 11 < 13 = 2 * omega 198585576189 + 1`. -/
 theorem descartesSpoof_zelinsky_and_roberts_filter :
     (spoofValue descartesSpoof).natAbs = 198585576189 ∧
     198585576189 % 468 = 117 ∧

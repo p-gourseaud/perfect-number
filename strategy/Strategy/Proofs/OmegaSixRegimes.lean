@@ -5,14 +5,14 @@ import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Kühnel (1949) sur `ω(n) = 5` et `15 ∣ n` — Régime 1 (`P.p ∈ {5, q₃, q₄} ∧ 5 ≤ P.α`)
+# Kühnel (1949) on `ω(n) = 5` and `15 ∣ n` — Regime 1 (`P.p ∈ {5, q₃, q₄} ∧ 5 ≤ P.α`)
 
-Formalise la première tranche de l'élimination des `220` paires de `five_primes_classification_k6`
-(**100 % sur `ℕ` / `ZMod`**, zéro `ℝ`, zéro `sorry`, zéro `axiom`) :
-- **Slice 0** : ponts modulaires (`pow_mod_one_of_dvd_A_k6r`, `pow_mod_pred_of_dvd_B_k6r`),
-  bornes sans facteur carré (`dvd_single_of_no_sq_dvd_k6r`, `dvd_pair_of_no_sq_dvd_k6r`),
-  extracteur de diviseurs premiers impairs en `O(√m)` (`oddPrimeDivsFuelK6R`, `oddPrimeDivsK6R`,
-  `mem_oddPrimeDivsK6R`), et vérificateurs booléens (`checkR35PairK6R`, `checkRGe7EdgeK6R`,
+Formalizes the first slice of the elimination of the `220` pairs from `five_primes_classification_k6`
+(**100% over `ℕ` / `ZMod`**, zero `ℝ`, zero `sorry`, zero `axiom`):
+- **Slice 0**: modular bridges (`pow_mod_one_of_dvd_A_k6r`, `pow_mod_pred_of_dvd_B_k6r`),
+  squarefree bounds (`dvd_single_of_no_sq_dvd_k6r`, `dvd_pair_of_no_sq_dvd_k6r`),
+  `O(√m)` odd prime divisor extractor (`oddPrimeDivsFuelK6R`, `oddPrimeDivsK6R`,
+  `mem_oddPrimeDivsK6R`), and Boolean checkers (`checkR35PairK6R`, `checkRGe7EdgeK6R`,
   `checkRGe7PairK6R`).
 -/
 
@@ -23,7 +23,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Slice 0 — Ponts modulaires `powModK6`, diviseurs sans carré et extracteur `O(√m)` -/
+/-! ### Slice 0 — Modular bridges `powModK6`, squarefree divisors, and `O(√m)` extractor -/
 
 private theorem pow_mod_one_of_dvd_sub_k6r {p r M : ℕ} (hr_lt : r < 2 ^ 32)
     (hp : 2 ≤ p) (hM : 2 ≤ M) (hdvd : M ∣ p ^ r - 1) :
@@ -309,7 +309,7 @@ theorem exists_prime_not_mem_of_one_lt_stripListK6R {ps : List ℕ}
         if q != p then checkRGe7EdgeK6R p q else true
     else true)
 
-/-! ### Slice 1 — Régime 1 : `P.p ∈ {5, q₃, q₄} ∧ 5 ≤ P.α` -/
+/-! ### Slice 1 — Regime 1: `P.p ∈ {5, q₃, q₄} ∧ 5 ≤ P.α` -/
 
 private theorem checkR35_11_13_k6r : checkR35PairK6R 11 13 = true := by decide
 private theorem checkR35_q13_u_k6r :
@@ -1154,7 +1154,7 @@ theorem regime1_euler_alpha_ge_five_contra_k6r {n q₃ q₄ q₅ : ℕ}
   · exact regime1_rge7_contra_k6r hodd hperf P hpf h53 h34 h45 hp_mem hr_p hr_odd hr7
       hA hB hA1 hB1 hcop hAn hBn hpA hpB hchk7
 
-/-! ### Slice 2 — Régime 2 : `P.p = 5 ∧ P.α = 1` -/
+/-! ### Slice 2 — Regime 2: `P.p = 5 ∧ P.α = 1` -/
 
 @[expose] def hasKillerEdgeK6R (ps : List ℕ) (x : ℕ) : Bool :=
   ps.any fun r ↦
@@ -2057,7 +2057,7 @@ theorem regime2_euler_five_alpha_one_contra_k6r {n q₃ q₄ q₅ : ℕ}
               checkRegime2a_ge17_b3_k6r checkRegime2a_ge17_b4_k6r (q₃, q₄, m₅) hmem)
     · exact regime2b_subcase_contra_k6r hodd hperf P hpf h53 h34 h45 hp_eq hα1 hq3_3 hq4_3
 
-/-! ### Slice 3 — Régime 3 : `P.p ∈ {q₃, q₄} ∧ P.α = 1` + Export Régimes 1–3 (`five_primes_forces_euler_eq_q5_k6r`) -/
+/-! ### Slice 3 — Regime 3: `P.p ∈ {q₃, q₄} ∧ P.α = 1` + Export Regimes 1–3 (`five_primes_forces_euler_eq_q5_k6r`) -/
 
 private theorem not_euler_11_or_13_of_five_primes_k6r {n q₃ q₄ q₅ : ℕ}
     (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)

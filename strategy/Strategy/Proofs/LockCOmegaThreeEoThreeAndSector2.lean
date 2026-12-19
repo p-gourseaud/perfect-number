@@ -25,17 +25,17 @@ import Strategy.Proofs.LockCEoOneOmegaThreeCompleteV10
 import Strategy.Proofs.LockCOmegaThreeEoFourComplete
 
 /-!
-# Verrou C (`P.α = 1`, `ω(d) = 3`) — Clôture `100 %` de `e₀ = 3, e₂ ≥ 3` & Secteur 2 (`T28b`)
+# Lock C (`P.α = 1`, `ω(d) = 3`) — `100%` Closure of `e₀ = 3, e₂ ≥ 3` & Sector 2 (`T28b`)
 
-Sous `EffectiveABCConjectureStmt K` seul (`0 Poly = 0`, zéro coût sur `R` et `B` dans
-`AssemblyStatusV10`) :
-1. Socle pur `ℕ` (`not_49_dvd_phi7_pure_nat`, `(e₁, e₂) ∈ {(1,1), (2,2), (3,3)}` impossible,
-   `a₂ = 2`, `e₂ = 4 ∧ b₁ = 2`, `Case 3A` `e₂ = 2`, Secteur 2 pur `ℕ`, dichotomies `e₁ ∈ {5, 6}`) ;
-2. Moteurs exacts *abc* `e₀ = 3` (`Eq1`, `Eq2` à `G = 1`, `q₀ ∣ g + 1`) et Secteur 2 `e₀ ≥ 6` ;
-3. Clôture de `Case 3A` (`e₂ ≥ 2`), `Case 3B` (`a₂ ≥ 2`, tout `e₂ ≤ 4`) et `e₂ = 4` complet ;
-4. Clôture `100 %` de `e₀ = 3, q₀ = q_max, 3 ≤ e₂` (zéro exception !) ;
-5. Clôture profonde du Secteur 2 (`q₀ < q_max, e_max = 1, ω(d) = 3`), pont zéro-coût
-   `AssemblyStatusV10`, finitude 4-variantes *abc* et filtre anti-*spoof*.
+Under `EffectiveABCConjectureStmt K` alone (`0 Poly = 0`, zero cost on `R` and `B` in
+`AssemblyStatusV10`):
+1. Pure `ℕ` foundation (`not_49_dvd_phi7_pure_nat`, `(e₁, e₂) ∈ {(1,1), (2,2), (3,3)}` impossible,
+   `a₂ = 2`, `e₂ = 4 ∧ b₁ = 2`, `Case 3A` `e₂ = 2`, pure `ℕ` Sector 2, dichotomies `e₁ ∈ {5, 6}`);
+2. Exact *abc* engines for `e₀ = 3` (`Eq1`, `Eq2` at `G = 1`, `q₀ ∣ g + 1`) and Sector 2 `e₀ ≥ 6`;
+3. Closure of `Case 3A` (`e₂ ≥ 2`), `Case 3B` (`a₂ ≥ 2`, all `e₂ ≤ 4`), and full `e₂ = 4`;
+4. `100%` closure of `e₀ = 3, q₀ = q_max, 3 ≤ e₂` (zero exceptions!);
+5. Deep closure of Sector 2 (`q₀ < q_max, e_max = 1, ω(d) = 3`), zero-cost
+   `AssemblyStatusV10` bridge, 4-variant *abc* finiteness, and anti-*spoof* filter.
 -/
 
 public section
@@ -45,7 +45,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Auxiliaires privés (`_t28b`) -/
+/-! ### Private helpers (`_t28b`) -/
 
 private theorem m_pos_t28b {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -152,9 +152,9 @@ private theorem not_9_dvd_phi3_t28b (x : ℕ) : ¬ (9 ∣ x ^ 2 + x + 1) := by
   have hcheck : ∀ y : ZMod 9, y ^ 2 + y + 1 ≠ 0 := by decide
   exact hcheck (x : ZMod 9) h0
 
-/-! ### Tranche 1 — Socle pur `ℕ` (`T28b`) -/
+/-! ### Stage 1 — Pure `ℕ` foundation (`T28b`) -/
 
-/-- Pour tout entier `x : ℕ`, `49 ∤ Φ₇(x)`. -/
+/-- For every natural number `x : ℕ`, `49 ∤ Φ₇(x)`. -/
 theorem not_49_dvd_phi7_pure_nat (x : ℕ) :
     ¬ (49 ∣ x ^ 6 + x ^ 5 + x ^ 4 + x ^ 3 + x ^ 2 + x + 1) := by
   intro hdvd
@@ -164,8 +164,8 @@ theorem not_49_dvd_phi7_pure_nat (x : ℕ) :
   have hcheck : ∀ y : ZMod 49, y ^ 6 + y ^ 5 + y ^ 4 + y ^ 3 + y ^ 2 + y + 1 ≠ 0 := by decide
   exact hcheck (x : ZMod 49) h0
 
-/-- Kill pur `ℕ` des paires `(e₁, e₂) ∈ {(1, 1), (2, 2), (3, 3)}` dans `e₀ = 3, q₀ = q_max`
-(tue notamment le dernier tuple `(3, 3, a₂ = 1, b₁ = 2)`). -/
+/-- Pure `ℕ` elimination of the pairs `(e₁, e₂) ∈ {(1, 1), (2, 2), (3, 3)}` in `e₀ = 3, q₀ = q_max`
+(in particular eliminating the final tuple `(3, 3, a₂ = 1, b₁ = 2)`). -/
 theorem omega_three_q0_max_equal_small_exps_impossible_pure_nat
     {q₁ q₂ q₀ e a₂ b₁ : ℕ} (hq₁ : q₁.Prime) (hq₂ : q₂.Prime) (hq₀ : q₀.Prime)
     (hq₁₂ : q₁ < q₂) (hq₂₀ : q₂ < q₀)
@@ -291,7 +291,7 @@ theorem omega_three_q0_max_equal_small_exps_impossible_pure_nat
       · have h0 : 2 * e + 1 = q₀ := (Nat.prime_dvd_prime_iff_eq hℓ_prime hq₀).mp hq0
         omega
 
-/-- Simplification pure `ℕ` pour `a₂ = 2` : `2 * e₂ + 3 ≤ 2 * e₁ + b₁` et
+/-- Pure `ℕ` simplification for `a₂ = 2`: `2 * e₂ + 3 ≤ 2 * e₁ + b₁` and
 `q₁ ^ (2 * e₂ + 3) < 2 * q₂ ^ (2 * e₂ + 2)`. -/
 theorem a2_eq_two_two_mul_e1_add_b1_ge_pure_nat
     {q₁ q₂ q₀ e₁ e₂ b₁ : ℕ} (hq₁ : q₁.Prime) (hq₂ : q₂.Prime)
@@ -366,7 +366,7 @@ theorem a2_eq_two_two_mul_e1_add_b1_ge_pure_nat
       _ = 2 * q₂ ^ (2 * e₂ + 2) := by rw [← pow_add, add_comm]
   omega
 
-/-- Pour `e₂ = 4, b₁ = 2, a₂ ≤ 1`, force `4 ≤ e₁` en pure `ℕ`. -/
+/-- For `e₂ = 4, b₁ = 2, a₂ ≤ 1`, forces `4 ≤ e₁` in pure `ℕ`. -/
 theorem e2_eq_four_b1_eq_two_forces_e1_ge_four_pure_nat
     {q₁ q₂ q₀ e₁ a₂ : ℕ} (hq₁ : q₁.Prime) (hq₂ : q₂.Prime)
     (hq₁_odd : Odd q₁) (hq₂_odd : Odd q₂) (hq₁₂ : q₁ < q₂)
@@ -426,7 +426,7 @@ theorem e2_eq_four_b1_eq_two_forces_e1_ge_four_pure_nat
       omega
     nlinarith
 
-/-- Pour `Case 3A` (`e₂ = 2, a₂ = 1`), `b₁ ≤ 1`, et `e₁ = 1 → b₁ = 0`. -/
+/-- For `Case 3A` (`e₂ = 2, a₂ = 1`), `b₁ ≤ 1`, and `e₁ = 1 → b₁ = 0`. -/
 theorem a2_eq_one_e2_eq_two_b1_pure_nat
     {q₁ q₂ q₀ e₁ b₁ : ℕ} (hq₁ : q₁.Prime) (hq₂ : q₂.Prime) (hq₀ : q₀.Prime)
     (he₁ : 1 ≤ e₁) (hσ1 : σ 1 (q₁ ^ (2 * e₁)) = q₂) (hσ2 : σ 1 (q₂ ^ 4) = q₁ ^ b₁ * q₀) :
@@ -483,7 +483,7 @@ theorem a2_eq_one_e2_eq_two_b1_pure_nat
   rw [hq0_eq] at hq₀
   exact (Nat.not_prime_mul (by decide : 11 ≠ 1) (by decide : 17351 ≠ 1)) hq₀
 
-/-- Secteur 2 (`v = 1, e_b = 1, a_b = 2`) : kill pur `ℕ` étanche via `5 * L^2 + 8 * L + 8 ≡ 5 [8]`. -/
+/-- Sector 2 (`v = 1, e_b = 1, a_b = 2`): watertight pure `ℕ` elimination via `5 * L^2 + 8 * L + 8 ≡ 5 [8]`. -/
 theorem sector2_v1_eb1_ab2_impossible_pure_nat
     {L M qb q₃ : ℕ} (hL_odd : Odd L) (hqb_odd : Odd qb) (hq3_odd : Odd q₃)
     (hqb3 : qb < q₃) (_hqb_ge3 : 3 ≤ qb)
@@ -542,7 +542,7 @@ theorem sector2_v1_eb1_ab2_impossible_pure_nat
     exact hcheck ⟨u, hu⟩
   exact hmod_lhs (hsq ▸ hmod_rhs)
 
-/-- Secteur 2 (`v = 0, u = 1, a₀ ≥ 3`) : borne pure `ℕ` `(q₀ * q_b)^7 < 8 * q₃^6`. -/
+/-- Sector 2 (`v = 0, u = 1, a₀ ≥ 3`): pure `ℕ` bound `(q₀ * q_b)^7 < 8 * q₃^6`. -/
 theorem sector2_v0_u1_a0_ge_three_pure_nat
     {q₀ qb q₃ a₀ ab eb : ℕ} (hqb : qb.Prime)
     (heb : 1 ≤ eb) (ha0 : 3 ≤ a₀) (hab : 1 ≤ ab)
@@ -571,7 +571,7 @@ theorem sector2_v0_u1_a0_ge_three_pure_nat
       _ = q₀ ^ 2 * (8 * q₃ ^ 6) := by ring
   exact Nat.lt_of_mul_lt_mul_left hmul
 
-/-- Secteur 2 (`v = 1, u = 0, a₀ = 2`) : kill pur `ℕ` via `(2q₀ - 1)(2q₀ + 1) = 3^(4eb + 1)`. -/
+/-- Sector 2 (`v = 1, u = 0, a₀ = 2`): pure `ℕ` elimination via `(2q₀ - 1)(2q₀ + 1) = 3^(4eb + 1)`. -/
 theorem sector2_v1_u0_a0_eq_two_impossible_pure_nat
     {q₀ q₃ eb : ℕ} (hq₀ : q₀.Prime) (_heb : 1 ≤ eb)
     (hσ3 : σ 1 (3 ^ (2 * eb)) = q₃) (hphi : q₃ ^ 2 + q₃ + 1 = 3 * q₀ ^ 2) : False := by
@@ -621,7 +621,7 @@ theorem sector2_v1_u0_a0_eq_two_impossible_pure_nat
     rw [hcop.gcd_eq_one] at h3_g
     exact (by decide : ¬ 3 ∣ 1) h3_g
 
-/-- Dichotomies `omega` pour `(e₁ = 5, b₁ = 2, a₂ = 1)` et `(e₁ = 6, b₁ = 3, a₂ = 1)`. -/
+/-- `omega` dichotomies for `(e₁ = 5, b₁ = 2, a₂ = 1)` and `(e₁ = 6, b₁ = 3, a₂ = 1)`. -/
 theorem omega_dichotomy_e1_five_six_pure_nat :
     (∀ g₁ g₂ : ℕ, g₁ ≤ 8 → g₂ ≤ 5 →
       7 * g₁ + 12 * g₂ ≤ 76 ∨ (78 ≤ 7 * g₁ + 12 * g₂ ∧ 1 ≤ g₁ ∧ 1 ≤ g₂)) ∧
@@ -629,7 +629,7 @@ theorem omega_dichotomy_e1_five_six_pure_nat :
       7 * g₁ + 15 * g₂ ≤ 91 ∨ (93 ≤ 7 * g₁ + 15 * g₂ ∧ 1 ≤ g₁ ∧ 1 ≤ g₂)) := by
   constructor <;> intro g₁ g₂ h1 h2 <;> omega
 
-/-! ### Tranche 2 — Moteurs *abc* `e₀ = 3` (`Eq1`, `Eq2`, `q₀ ∣ g + 1`) & combinateurs -/
+/-! ### Stage 2 — `e₀ = 3` *abc* engines (`Eq1`, `Eq2`, `q₀ ∣ g + 1`) & combinators -/
 
 private theorem abc_nat_pow_t28b (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (N : ℕ)
     {a b c R : ℕ} (ha : 0 < a) (hb : 0 < b) (habc : a + b = c) (hcop : Nat.Coprime a b)
@@ -665,7 +665,7 @@ private theorem lt_pow_of_pow_lt_pow_mul_t28b
       _ = (M ^ E) ^ a := by rw [← pow_mul]
   exact lt_of_pow_lt_pow_left₀ a (pow_nonneg (by linarith) E) h1
 
-/-- Moteur exact `Eq1` pour `e₀ = 3` (tout `N ≥ 1`, tout `R_g ≥ rad(g)`). -/
+/-- Exact `Eq1` engine for `e₀ = 3` (all `N ≥ 1`, all `R_g ≥ rad(g)`). -/
 theorem e0_three_eq1_exact_n_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (N : ℕ) (hN : 0 < N)
     {n q₀ R_g : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -726,7 +726,7 @@ theorem e0_three_eq1_exact_n_abc
   rw [hL] at hmul
   exact lt_of_mul_lt_mul_left (lt_trans hmul hR_bd) (by positivity)
 
-/-- Moteur exact `Eq2` (`G = 1`, `g < q₀^2`) pour `e₀ = 3` (tout `N ≥ 7`). -/
+/-- Exact `Eq2` engine (`G = 1`, `g < q₀^2`) for `e₀ = 3` (all `N ≥ 7`). -/
 theorem e0_three_eq2_G1_exact_n_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (N : ℕ) (hN : 7 ≤ N)
     {n q₁ q₂ q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -892,7 +892,7 @@ theorem e0_three_eq2_G1_exact_n_abc
   rw [hexp] at hcomb
   exact lt_of_mul_lt_mul_left hcomb (by positivity)
 
-/-- Moteur unifié `q₀ ∣ g + 1` (`G = q₀` et `g = q₀^2 - q₀ - 1`) à `N = 96` pour `e₀ = 3`. -/
+/-- Unified `q₀ ∣ g + 1` engine (`G = q₀` and `g = q₀^2 - q₀ - 1`) at `N = 96` for `e₀ = 3`. -/
 theorem e0_three_q0_dvd_g_add_one_n96_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n q₁ q₂ q₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1188,7 +1188,7 @@ theorem e0_three_q0_dvd_g_add_one_n96_abc
             rw [← pow_add, ← pow_add]
     exact lt_of_mul_lt_mul_left hfinal (by positivity)
 
-/-- Secteur 2 (`v = 0, u = 1, a₀ = 2, 6 ≤ e₀`, tous `a_b ≥ 1, e_b ≥ 1`) : `rad(d) < M₉₆^15`. -/
+/-- Sector 2 (`v = 0, u = 1, a₀ = 2, 6 ≤ e₀`, all `a_b ≥ 1, e_b ≥ 1`): `rad(d) < M₉₆^15`. -/
 theorem sector2_v0_u1_a0_eq_two_e0_ge_six_n96_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n q₀ qb q₃ ab eb : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)

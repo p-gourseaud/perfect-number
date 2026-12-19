@@ -23,14 +23,14 @@ import Strategy.Proofs.LockCEoOneOmegaThreeVoletAComplete
 import Strategy.Proofs.LockCEoOneOmegaThreeMod3Eq2
 
 /-!
-# Verrou C (`P.α = 1`, `e₀ = 1`, `ω(d) = 3`) — Volet B (`q₀ % 3 = 1`, `B1–B4`) et pont `V10`
+# Lock C (`P.α = 1`, `e₀ = 1`, `ω(d) = 3`) — Part B (`q₀ % 3 = 1`, `B1–B4`) and `V10` bridge
 
-Sous `EffectiveABCConjectureStmt K` seul (`N = 480`, `0 Poly = 0`, zéro coût sur `R` et `B`) :
-1. **`alpha_one_omega_three_e0_one_mod3_eq1_four_splits_n480_abc`** : ferme `4/5` scissions
-   (`B1–B4`) du cas `q₀ % 3 = 1`, `P.index.primeFactors = {q₀, q₁, 3}` avec `rad(d) < K(1/480)^107`.
-2. **`assembly_v10_e0_one_omega_three_bridge_of_partA`** : pont exact vers `AssemblyStatusV10.lean`
-   isolant l'unique scission résiduelle `B5` sur `ResLockCOmegaGe3GGt1V10`.
-3. **`descartesSpoof_t26_v10_filter`** : filtre anti-*spoof* et témoins exacts `100 % ℕ`.
+Under `EffectiveABCConjectureStmt K` alone (`N = 480`, `0 Poly = 0`, zero cost on `R` and `B`):
+1. **`alpha_one_omega_three_e0_one_mod3_eq1_four_splits_n480_abc`**: closes `4/5` splits
+   (`B1–B4`) of the case `q₀ % 3 = 1`, `P.index.primeFactors = {q₀, q₁, 3}` with `rad(d) < K(1/480)^107`.
+2. **`assembly_v10_e0_one_omega_three_bridge_of_partA`**: exact bridge to `AssemblyStatusV10.lean`
+   isolating the unique residual split `B5` on `ResLockCOmegaGe3GGt1V10`.
+3. **`descartesSpoof_t26_v10_filter`**: anti-*spoof* filter and exact `100% ℕ` witnesses.
 -/
 
 public section
@@ -40,7 +40,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Auxiliaires locaux (`_t26c`) -/
+/-! ### Local helpers (`_t26c`) -/
 
 private theorem abc_nat_pow_gcd_t26c (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (N : ℕ) (hN : 0 < N) {a b c R : ℕ}
@@ -1232,9 +1232,9 @@ private theorem b4_split_n480_t26c (K : ℝ → ℝ) (hABC : EffectiveABCConject
         _ < K0 ^ 15380 := hmain
     exact hrad_of_r_er 49 (lt_pow_of_pow_lt_pow_e1o3 hK1 (by decide : 0 < 316) h316 (by decide : 15380 ≤ 49 * 316)) (by decide)
 
-/-- **[Part B — Théorème maître (`q₀ % 3 = 1`, `d.pf = {q₀, q₁, 3}`, 4/5 scissions B1–B4)]** :
-Sous `EffectiveABC` seul à `N = 480`, si `P.α = 1`, `P.index.primeFactors = {q₀, q₁, 3}`, `e₀ = 1`,
-et qu'on n'est PAS dans la scission résiduelle unique `(c₀ = 0, d₀ = 1, Vp = 1)`, alors
+/-- **[Part B — Master theorem (`q₀ % 3 = 1`, `d.pf = {q₀, q₁, 3}`, 4/5 splits B1–B4)]**:
+Under `EffectiveABC` alone at `N = 480`, if `P.α = 1`, `P.index.primeFactors = {q₀, q₁, 3}`, `e₀ = 1`,
+and we are NOT in the unique residual split `(c₀ = 0, d₀ = 1, Vp = 1)`, then
 `(radical P.index : ℝ) < K (1 / 480) ^ 107`. -/
 theorem alpha_one_omega_three_e0_one_mod3_eq1_four_splits_n480_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1336,9 +1336,9 @@ theorem alpha_one_omega_three_e0_one_mod3_eq1_four_splits_n480_abc
     exact b4_split_n480_t26c K hABC hodd P hα1 hq₀_m hp_dvd hpf hne01 hne03 hne13
       hq₀_p hq₀_odd hq₁_p he₁ hd_m2 hm_n hrad_eq hsub_of hc₁_le hσ1_eq hσ3_eq hVp1
 
-/-- **[Filtre anti-*spoof* & témoins `T26` (`100 % ℕ`)]** :
-Certifie `descartesSpoof` (`198585576189`, `¬ Prime 22021`, `¬ Perfect`), les témoins Part A
-(`31^2 + 31 + 1 = 3 * 331`, `¬ Prime 993`), et la famille `B5` (`13^2 + 13 + 1 = 3 * 61`, `σ(3^4) = 11^2`). -/
+/-- **[Anti-*spoof* filter & `T26` witnesses (`100% ℕ`)]**:
+Certifies `descartesSpoof` (`198585576189`, `¬ Prime 22021`, `¬ Perfect`), the Part A witnesses
+(`31^2 + 31 + 1 = 3 * 331`, `¬ Prime 993`), and the `B5` family (`13^2 + 13 + 1 = 3 * 61`, `σ(3^4) = 11^2`). -/
 theorem descartesSpoof_t26_v10_filter :
     ((spoofValue descartesSpoof).natAbs = 198585576189 ∧
       ¬ Nat.Prime 22021 ∧ ¬ Nat.Perfect (spoofValue descartesSpoof).natAbs) ∧

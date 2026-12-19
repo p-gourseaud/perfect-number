@@ -7,38 +7,38 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Verrou C (`P.α = 1`, `3 ≤ ω(d)`) — Fermetures profondes `T12` sous `EffectiveABC` seul
+# Lock C (`P.α = 1`, `3 ≤ ω(d)`) — Deep `T12` closures under `EffectiveABC` alone
 
-Formalisation intégrale en Lean 4 (`v4.37.0`, zéro `sorry`, zéro `axiom`, zéro `native_decide`,
-zéro `instance` [`IMP-06`], zéro hypersurface exceptionnelle `Poly = 0`) des percées **T12** :
+Complete formalization in Lean 4 (`v4.37.0`, zero `sorry`, zero `axiom`, zero `native_decide`,
+zero `instance` [`IMP-06`], zero exceptional hypersurface `Poly = 0`) of the **T12** breakthroughs:
 
-- **Bloc 1 (`T12.1` — Générateur non-maximal `q₀ < q_max`)** :
-  - `alpha_one_non_max_prime_large_exp_effective_abc` : pour tout `ω(d) = k ≥ 2` et `q_max = max(d.pf)`
-    distinct de `q₀` vérifiant `k + 1 ≤ 2 * e_max`, borne explicite sur `q_max` et `radical P.index`
-    à `ε = 1 / (2 * k + 4)` ; spécialisation **`k = 3, 2 ≤ e_max`** à `ε = 1 / 24` :
-    **`(q_max : ℝ) ^ 5 < K (1 / 24) ^ 6`** et **`radical P.index < M₀ ^ 4`** ;
-  - `alpha_one_omega_three_non_max_e_max_one_eisenstein` : descente d'Eisenstein sur
-    `σ 1 (q_max ^ 2) = q_max ^ 2 + q_max + 1` dans le mur résiduel `e_max = 1`.
-- **Bloc 2 (`T12.2` — Compression des petits premiers & `e₀ = 3, g = 1`)** :
-  - `alpha_one_omega_three_small_primes_compression` : pour `d.primeFactors = {q₁, q₂, q₀}`
-    (`q₁ < q₂ < q₀`) et tout `28 ≤ N` (`M := max (K (1 / N)) 1`), dichotomie exhaustive des 5 cas :
-    soit Nagell–Ljunggren (`(q₁ * q₂ : ℝ) < M ^ 9`), soit compression fine
-    **`(q₁ * q₂ : ℝ) < M ^ 2 * (q₀ : ℝ) ^ ((3 : ℝ) / 2)`** ;
-  - `alpha_one_omega_three_e0_three_g1_complete_abc` : ferme **100 % de `ω(d) = 3, q₀ = q_max, e₀ = 3, g = 1`**
-    (à `N = 28` et à `N = 96` : `radical P.index < M₉₆ ^ 36`), éliminant les 5 clauses résiduelles
-    de `IsLockCOmegaThreeCaptured`.
-- **Bloc 3 (`T12.3` — Élimination universelle de `g`, y compris `1 < g_unram`)** :
-  - `alpha_one_universal_two_eq_abc_elim_g` : lemme maître 2-équations **valide pour tout `ω(d) ≥ 2`,
-    tout `q₀ ∈ P.m.primeFactors` (même `q₀ < q_max`), tout `g ≥ 1` (sans `g ∣ 2 e₀ + 1`), et tout `ε > 0`**
-    via `G = gcd(q₀^(2e₀+1), g(q₀-1)-1)` (où `G^(-2ε) ≤ 1` joue en notre faveur) ;
-  - `alpha_one_omega_three_e0_ge_five_any_g_abc` : ferme **100 % de `ω(d) = 3, q₀ = q_max, 5 ≤ e₀`**
-    pour **tout `g ≥ 1`** (à `N = 66` et à `N = 96` : `radical P.index < M₉₆ ^ 169`) ;
-  - `alpha_one_parametric_k_any_g_abc` : ferme **tout `k = ω(d) ≥ 2, q₀ = q_max, 3 * k + 3 ≤ 2 * e₀`**
-    pour **tout `g ≥ 1`** à `ε = 1 / (9 * k + 12)`.
-- **Bloc 4 (`IsLockCOmegaThreeCapturedV2`, finitude 4-variantes & filtre anti-*spoof*)** :
-  - `IsLockCOmegaThreeCapturedV2` (`@[expose]`) + enveloppe unifiée
-    `radical P.index < max (9 ^ 21 * M₀ ^ 17) (M₉₆ ^ 169)` + finitude 4-variantes *abc* +
-    filtre anti-*spoof* `descartesSpoof_and_t12_filter`.
+- **Block 1 (`T12.1` — Non-maximal generator `q₀ < q_max`)**:
+  - `alpha_one_non_max_prime_large_exp_effective_abc`: for all `ω(d) = k ≥ 2` and `q_max = max(d.pf)`
+    distinct from `q₀` satisfying `k + 1 ≤ 2 * e_max`, explicit bound on `q_max` and `radical P.index`
+    at `ε = 1 / (2 * k + 4)`; specialization **`k = 3, 2 ≤ e_max`** at `ε = 1 / 24`:
+    **`(q_max : ℝ) ^ 5 < K (1 / 24) ^ 6`** and **`radical P.index < M₀ ^ 4`**;
+  - `alpha_one_omega_three_non_max_e_max_one_eisenstein`: Eisenstein descent on
+    `σ 1 (q_max ^ 2) = q_max ^ 2 + q_max + 1` in the residual wall `e_max = 1`.
+- **Block 2 (`T12.2` — Small-prime compression & `e₀ = 3, g = 1`)**:
+  - `alpha_one_omega_three_small_primes_compression`: for `d.primeFactors = {q₁, q₂, q₀}`
+    (`q₁ < q₂ < q₀`) and any `28 ≤ N` (`M := max (K (1 / N)) 1`), exhaustive 5-case dichotomy:
+    either Nagell–Ljunggren (`(q₁ * q₂ : ℝ) < M ^ 9`), or sharp compression
+    **`(q₁ * q₂ : ℝ) < M ^ 2 * (q₀ : ℝ) ^ ((3 : ℝ) / 2)`**;
+  - `alpha_one_omega_three_e0_three_g1_complete_abc`: closes **100% of `ω(d) = 3, q₀ = q_max, e₀ = 3, g = 1`**
+    (at `N = 28` and `N = 96`: `radical P.index < M₉₆ ^ 36`), eliminating the 5 residual clauses
+    of `IsLockCOmegaThreeCaptured`.
+- **Block 3 (`T12.3` — Universal elimination of `g`, including `1 < g_unram`)**:
+  - `alpha_one_universal_two_eq_abc_elim_g`: two-equation master lemma **valid for all `ω(d) ≥ 2`,
+    all `q₀ ∈ P.m.primeFactors` (even `q₀ < q_max`), all `g ≥ 1` (without `g ∣ 2 e₀ + 1`), and all `ε > 0`**
+    via `G = gcd(q₀^(2e₀+1), g(q₀-1)-1)` (where `G^(-2ε) ≤ 1` works in our favor);
+  - `alpha_one_omega_three_e0_ge_five_any_g_abc`: closes **100% of `ω(d) = 3, q₀ = q_max, 5 ≤ e₀`**
+    for **all `g ≥ 1`** (at `N = 66` and `N = 96`: `radical P.index < M₉₆ ^ 169`);
+  - `alpha_one_parametric_k_any_g_abc`: closes **all `k = ω(d) ≥ 2, q₀ = q_max, 3 * k + 3 ≤ 2 * e₀`**
+    for **all `g ≥ 1`** at `ε = 1 / (9 * k + 12)`.
+- **Block 4 (`IsLockCOmegaThreeCapturedV2`, 4-variant finiteness & anti-*spoof* filter)**:
+  - `IsLockCOmegaThreeCapturedV2` (`@[expose]`) + unified envelope
+    `radical P.index < max (9 ^ 21 * M₀ ^ 17) (M₉₆ ^ 169)` + 4-variant *abc* finiteness +
+    anti-*spoof* filter `descartesSpoof_and_t12_filter`.
 -/
 
 public section
@@ -48,7 +48,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires privés (`_t12`) -/
+/-! ### Block 0 — Private helpers (`_t12`) -/
 
 private theorem m_pos_t12 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -201,8 +201,8 @@ private theorem sigma_prime_pow_dvd_index_of_ne_t12 {n q₀ r : ℕ}
   rw [← hr_e]
   exact dvd_trans hσ_dvd_σm₀ hσm₀_dvd_d
 
-/-- Lemme générique *abc* sur `1 + (q - 1) * σ 1 (q ^ (2 * e)) = q ^ (2 * e + 1)` lorsque tous
-les facteurs premiers de `σ 1 (q ^ (2 * e))` divisent `R` (`0 < R`). -/
+/-- Generic *abc* lemma for `1 + (q - 1) * σ 1 (q ^ (2 * e)) = q ^ (2 * e + 1)` when all
+prime factors of `σ 1 (q ^ (2 * e))` divide `R` (`0 < R`). -/
 private theorem abc_sigma_prime_pow_general_t12
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q e R : ℕ} (hq : q.Prime) (_he : 1 ≤ e) (hR_pos : 0 < R)
@@ -250,8 +250,8 @@ private theorem abc_sigma_prime_pow_general_t12
   rw [hcast_c] at habc
   exact lt_trans habc (mul_lt_mul_of_pos_left hrpow hK_pos)
 
-/-- Nagell–Ljunggren *abc* à `ε = 1 / N` (`10 ≤ N`) pour `σ 1 (q ^ 2) = q₁ ^ a` (`3 ≤ a`) :
-`(q₁ * q : ℝ) ^ (1 - 8 / N) < K (1 / N) ^ 6`, et en particulier pour `28 ≤ N`,
+/-- Nagell–Ljunggren *abc* bound at `ε = 1 / N` (`10 ≤ N`) for `σ 1 (q ^ 2) = q₁ ^ a` (`3 ≤ a`):
+`(q₁ * q : ℝ) ^ (1 - 8 / N) < K (1 / N) ^ 6`, and in particular for `28 ≤ N`,
 `((q₁ * q : ℕ) : ℝ) < (max (K (1 / N)) 1) ^ 9`. -/
 private theorem nagell_ljunggren_sq_general_N_t12
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -282,7 +282,7 @@ private theorem nagell_ljunggren_sq_general_N_t12
       · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hr1 q₁) q
       · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (hr_p.dvd_of_dvd_pow hrq1) (q - 1)) q
     · exact dvd_mul_of_dvd_right (hr_p.dvd_of_dvd_pow hrq) _
-  -- Identité exacte `B ^ 3 < q ^ 8` (car `(q - 1) ^ 3 * q₁ ^ 3 ≤ (q - 1) ^ 2 * (q ^ 3 - 1) < q ^ 5`)
+  -- Exact inequality `B ^ 3 < q ^ 8` (since `(q - 1) ^ 3 * q₁ ^ 3 ≤ (q - 1) ^ 2 * (q ^ 3 - 1) < q ^ 5`)
   have hB3_lt : B ^ 3 < q ^ 8 := by
     have hq1_3_le : q₁ ^ 3 ≤ q₁ ^ a := Nat.pow_le_pow_right hq₁.pos ha3
     have hmul1 : (q - 1) * q₁ ^ a < q ^ 3 := by omega
@@ -349,18 +349,18 @@ private theorem exists_effective_abc_of_abc_t12 (hABC : ABCConjectureStmt) :
   simp only [dite_eq_left, hε]
   exact (hABC ε hε).choose_spec
 
-/-! ### Bloc 1 (`T12.1`) — Générateur non-maximal `q₀ < q_max` (`k + 1 ≤ 2 * e_max`) -/
+/-! ### Block 1 (`T12.1`) — Non-maximal generator `q₀ < q_max` (`k + 1 ≤ 2 * e_max`) -/
 
-/-- **[Bloc 1 — Thm 1 (`T12.1`)]** : Sous `EffectiveABCConjectureStmt K`, pour tout nombre parfait
-impair à `P.α = 1`, `omega P.index = k ≥ 2`, `q₀ ∈ P.m.primeFactors` générateur de `P.p`, et
-`q_max ∈ P.index.primeFactors` maximal (`∀ q ∈ P.index.primeFactors, q ≤ q_max`) tel que
-`q_max ≠ q₀` et `k + 1 ≤ 2 * P.m.factorization q_max` :
-1. (**Cas général `k ≥ 2`**, `ε = 1 / (2 * k + 4)`) :
-   `(q_max : ℝ) ^ (k + 3) < K (1 / ((2 * k + 4 : ℕ) : ℝ)) ^ (2 * k + 4)` et
-   `(radical P.index : ℝ) ^ (k + 3) < K (1 / ((2 * k + 4 : ℕ) : ℝ)) ^ (k * (2 * k + 4))` ;
-2. (**Spécialisation `k = 3, 2 ≤ e_max`** à `ε = 1 / 24`) :
-   **`(q_max : ℝ) ^ 5 < K (1 / 24) ^ 6`**, et pour tout `M₀` avec `K (1 / 24) < M₀`,
-   **`radical P.index < M₀ ^ 4`** ! -/
+/-- **[Block 1 — Thm 1 (`T12.1`)]**: Under `EffectiveABCConjectureStmt K`, for every odd perfect
+number with `P.α = 1`, `omega P.index = k ≥ 2`, `q₀ ∈ P.m.primeFactors` generating `P.p`, and
+maximal `q_max ∈ P.index.primeFactors` (`∀ q ∈ P.index.primeFactors, q ≤ q_max`) such that
+`q_max ≠ q₀` and `k + 1 ≤ 2 * P.m.factorization q_max`:
+1. (**General case `k ≥ 2`**, `ε = 1 / (2 * k + 4)`):
+   `(q_max : ℝ) ^ (k + 3) < K (1 / ((2 * k + 4 : ℕ) : ℝ)) ^ (2 * k + 4)` and
+   `(radical P.index : ℝ) ^ (k + 3) < K (1 / ((2 * k + 4 : ℕ) : ℝ)) ^ (k * (2 * k + 4))`;
+2. (**Specialization `k = 3, 2 ≤ e_max`** at `ε = 1 / 24`):
+   **`(q_max : ℝ) ^ 5 < K (1 / 24) ^ 6`**, and for every `M₀` with `K (1 / 24) < M₀`,
+   **`radical P.index < M₀ ^ 4`**! -/
 theorem alpha_one_non_max_prime_large_exp_effective_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n k : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -438,7 +438,7 @@ theorem alpha_one_non_max_prime_large_exp_effective_abc
     exact Nat.lt_of_mul_lt_mul_left h1
   have hqm_rpos : (0 : ℝ) < (q_max : ℝ) := by exact_mod_cast hqm_p.pos
   have hqm_ge1 : (1 : ℝ) ≤ (q_max : ℝ) := by exact_mod_cast hqm_p.one_le
-  -- Borne générique `q_max ^ (k + 2) < K ε * (q_max ^ (k + 1)) ^ (1 + ε)`
+  -- Generic bound `q_max ^ (k + 2) < K ε * (q_max ^ (k + 1)) ^ (1 + ε)`
   have hstep_eps : ∀ ε : ℝ, 0 < ε →
       (q_max : ℝ) ^ (k + 2) < K ε * ((q_max : ℝ) ^ (k + 1)) ^ (1 + ε) := by
     intro ε hε
@@ -518,7 +518,7 @@ theorem alpha_one_non_max_prime_large_exp_effective_abc
       exact lt_of_lt_of_le (lt_trans h1 h2) h3
     exact Nat.cast_lt.mp (lt_of_pow_lt_pow_left₀ 5 (by positivity) hrad5)
 
-/-- Descente cubique d'Eisenstein sur le mur résiduel `e_max = 1` (`σ(q_max²) = q_max² + q_max + 1`). -/
+/-- Cubic Eisenstein descent on the residual wall `e_max = 1` (`σ(q_max²) = q_max² + q_max + 1`). -/
 theorem alpha_one_omega_three_non_max_e_max_one_eisenstein
     {n q_max : ℕ} (P : OddPerfectParams n) (hqm_d : q_max ∈ P.index.primeFactors)
     (he1 : P.m.factorization q_max = 1) :
@@ -529,13 +529,13 @@ theorem alpha_one_omega_three_non_max_e_max_one_eisenstein
   have h := t5_cubic_eisenstein_descent (Nat.prime_of_mem_primeFactors hqm_d)
   exact ⟨h.1, h.2.1⟩
 
-/-! ### Bloc 2 (`T12.2`) — Compression des petits premiers (`ω(d) = 3`) & fermeture `e₀ = 3, g = 1` -/
+/-! ### Block 2 (`T12.2`) — Small-prime compression (`ω(d) = 3`) & closure of `e₀ = 3, g = 1` -/
 
-/-- **[Bloc 2 — Thm 2 : Compression des petits premiers (`ω(d) = 3, q₁ < q₂ < q₀`)]** :
-Pour `P.α = 1`, `P.index.primeFactors = {q₁, q₂, q₀}` (`q₁ < q₂ < q₀`), `P.p ∣ σ 1 (q₀ ^ (2 * e₀))`,
-et tout `28 ≤ N`, en posant `M := max (K (1 / N)) 1` :
-- soit Nagell–Ljunggren (`q₂² + q₂ + 1 = q₁ ^ a`, `a ≥ 3`) : **`((q₁ * q₂ : ℕ) : ℝ) < M ^ 9`** ;
-- soit compression uniforme de tous les 5 cas `(e₁, e₂)` :
+/-- **[Block 2 — Thm 2: Small-prime compression (`ω(d) = 3, q₁ < q₂ < q₀`)]**:
+For `P.α = 1`, `P.index.primeFactors = {q₁, q₂, q₀}` (`q₁ < q₂ < q₀`), `P.p ∣ σ 1 (q₀ ^ (2 * e₀))`,
+and any `28 ≤ N`, setting `M := max (K (1 / N)) 1`:
+- either Nagell–Ljunggren (`q₂² + q₂ + 1 = q₁ ^ a`, `a ≥ 3`): **`((q₁ * q₂ : ℕ) : ℝ) < M ^ 9`**;
+- or uniform compression across all 5 cases `(e₁, e₂)`:
   **`((q₁ * q₂ : ℕ) : ℝ) < M ^ 2 * (q₀ : ℝ) ^ ((3 : ℝ) / 2)`**. -/
 theorem alpha_one_omega_three_small_primes_compression
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -610,7 +610,7 @@ theorem alpha_one_omega_three_small_primes_compression
   have hq₁_ge1 : (1 : ℝ) ≤ (q₁ : ℝ) := by exact_mod_cast hq₁_p.one_le
   have hq₂_ge1 : (1 : ℝ) ≤ (q₂ : ℝ) := by exact_mod_cast hq₂_p.one_le
   have hq₀_ge1 : (1 : ℝ) ≤ (q₀ : ℝ) := by exact_mod_cast hq₀_p.one_le
-  -- Borne `q₁ < q₀^(1/2)` si `e₁ = 1` (`q₁² + q₁ + 1 ∈ {q₂, q₀}` donc `q₁² < q₀`).
+  -- Bound `q₁ < q₀^(1/2)` when `e₁ = 1` (`q₁² + q₁ + 1 ∈ {q₂, q₀}`, hence `q₁² < q₀`).
   have he1_q1_sq_lt_q0 : e₁ = 1 → q₁ ^ 2 < q₀ := by
     intro he1
     have hσ1_eq : σ 1 (q₁ ^ (2 * e₁)) = q₁ ^ 2 + q₁ + 1 := by
@@ -653,7 +653,7 @@ theorem alpha_one_omega_three_small_primes_compression
       have := Nat.mul_div_cancel' hr_dvd
       rw [hq_div, mul_one] at this; exact this
     omega
-  -- Borne fine *abc* lorsque `2 ≤ e₁` : `q₁ ^ (3 - 2ε) < M * (q₂ * q₀) ^ (1 + ε)`
+  -- Sharp *abc* bound when `2 ≤ e₁`: `q₁ ^ (3 - 2ε) < M * (q₂ * q₀) ^ (1 + ε)`
   have he1_ge2_abc : 2 ≤ e₁ →
       (q₁ : ℝ) ^ (3 - 2 * ε) < M * ((q₂ : ℝ) * (q₀ : ℝ)) ^ (1 + ε) := by
     intro he1_2
@@ -676,7 +676,7 @@ theorem alpha_one_omega_three_small_primes_compression
       push_cast; ring
     rw [hR_reord] at h2
     exact lt_of_mul_lt_mul_right h2 (by positivity)
-  -- Borne fine *abc* lorsque `2 ≤ e₂` : `q₂ ^ (3 - 2ε) < M * (q₁ * q₀) ^ (1 + ε)`
+  -- Sharp *abc* bound when `2 ≤ e₂`: `q₂ ^ (3 - 2ε) < M * (q₁ * q₀) ^ (1 + ε)`
   have he2_ge2_abc : 2 ≤ e₂ →
       (q₂ : ℝ) ^ (3 - 2 * ε) < M * ((q₁ : ℝ) * (q₀ : ℝ)) ^ (1 + ε) := by
     intro he2_2
@@ -699,7 +699,7 @@ theorem alpha_one_omega_three_small_primes_compression
       push_cast; ring
     rw [hR_reord] at h2
     exact lt_of_mul_lt_mul_right h2 (by positivity)
-  -- Helper pour passer de `(q₁ * q₂) ^ α < M ^ β * q₀ ^ γ` (`0 < α`, `β ≤ 2α`, `γ ≤ (3/2)α`) au but.
+  -- Helper to deduce the goal from `(q₁ * q₂) ^ α < M ^ β * q₀ ^ γ` (`0 < α`, `β ≤ 2α`, `γ ≤ (3/2)α`).
   have hfinish : ∀ α β γ : ℝ, 0 < α → β ≤ 2 * α → γ ≤ (3 / 2 : ℝ) * α →
       ((q₁ * q₂ : ℕ) : ℝ) ^ α < M ^ β * (q₀ : ℝ) ^ γ →
       ((q₁ * q₂ : ℕ) : ℝ) < M ^ 2 * (q₀ : ℝ) ^ ((3 : ℝ) / 2) := by
@@ -717,7 +717,7 @@ theorem alpha_one_omega_three_small_primes_compression
       ← Real.rpow_mul (by positivity), mul_inv_cancel₀ hα.ne', Real.rpow_one] at hinv
     exact hinv
   rcases (by omega : e₂ = 1 ∨ 2 ≤ e₂) with he2_1 | he2_2
-  · -- Branche `e₂ = 1` : `q₂² + q₂ + 1 = q₁^a * q₀^b` avec `b ∈ {0, 1}`
+  · -- Branch `e₂ = 1`: `q₂² + q₂ + 1 = q₁^a * q₀^b` with `b ∈ {0, 1}`
     have hσ2_eq : σ 1 (q₂ ^ (2 * e₂)) = q₂ ^ 2 + q₂ + 1 := by
       rw [he2_1, mul_one]; exact (t5_cubic_eisenstein_descent hq₂_p).1
     set S₂ : ℕ := σ 1 (q₂ ^ (2 * e₂))
@@ -753,7 +753,7 @@ theorem alpha_one_omega_three_small_primes_compression
               Nat.mul_le_mul (pow_pos hq₁_p.pos a) (Nat.pow_le_pow_right hq₀_p.pos (by omega))
       nlinarith
     rcases (by omega : b = 0 ∨ b = 1) with hb0 | hb1
-    · -- `b = 0` : `q₂² + q₂ + 1 = q₁^a` (`a ≥ 3`) → Nagell–Ljunggren !
+    · -- `b = 0`: `q₂² + q₂ + 1 = q₁^a` (`a ≥ 3`) → Nagell–Ljunggren!
       rw [hb0, pow_zero, mul_one] at hS₂_eq
       have ha3 : 3 ≤ a := by
         by_contra hlt
@@ -763,11 +763,11 @@ theorem alpha_one_omega_three_small_primes_compression
       left
       exact nagell_ljunggren_sq_general_N_t12 K hABC hq₂_p (by omega) hq₁_p hq₁₂ ha3
         ((t5_cubic_eisenstein_descent hq₂_p).1.trans hS₂_eq) hN28
-    · -- `b = 1` : `q₂² + q₂ + 1 = q₁^a * q₀`
+    · -- `b = 1`: `q₂² + q₂ + 1 = q₁^a * q₀`
       right
       rw [hb1, pow_one] at hS₂_eq
       rcases (by omega : a = 0 ∨ a = 1 ∨ 2 ≤ a) with ha0 | ha1 | ha2
-      · -- `a = 0` : `q₂² + q₂ + 1 = q₀ ⟹ q₁ * q₂ < q₂² < q₀ < M² * q₀^(3/2)`
+      · -- `a = 0`: `q₂² + q₂ + 1 = q₀ ⟹ q₁ * q₂ < q₂² < q₀ < M² * q₀^(3/2)`
         rw [ha0, pow_zero, one_mul] at hS₂_eq
         have h1 : ((q₁ * q₂ : ℕ) : ℝ) < (q₀ : ℝ) := by
           have : q₁ * q₂ < q₀ := by nlinarith
@@ -778,13 +778,13 @@ theorem alpha_one_omega_three_small_primes_compression
         have h3 : (q₀ : ℝ) ^ ((3 : ℝ) / 2) ≤ M ^ 2 * (q₀ : ℝ) ^ ((3 : ℝ) / 2) :=
           le_mul_of_one_le_left (by positivity) (one_le_pow₀ hM1)
         exact lt_of_lt_of_le h1 (le_trans h2 h3)
-      · -- `a = 1` : `q₂² + q₂ + 1 = q₁ * q₀`, donc `q₂² < q₁ * q₀`
+      · -- `a = 1`: `q₂² + q₂ + 1 = q₁ * q₀`, hence `q₂² < q₁ * q₀`
         rw [ha1, pow_one] at hS₂_eq
         have hq2_sq : (q₂ : ℝ) ^ 2 < (q₁ : ℝ) * (q₀ : ℝ) := by
           have : q₂ ^ 2 < q₁ * q₀ := by omega
           exact_mod_cast this
         rcases (by omega : e₁ = 1 ∨ 2 ≤ e₁) with he1_1 | he1_2
-        · -- `C1`: `q₁² < q₀` et `q₂² < q₁ * q₀ ⟹ (q₁ * q₂) ^ 4 < q₀ ^ 5`
+        · -- `C1`: `q₁² < q₀` and `q₂² < q₁ * q₀ ⟹ (q₁ * q₂) ^ 4 < q₀ ^ 5`
           have hq1_sq : q₁ ^ 2 < q₀ := he1_q1_sq_lt_q0 he1_1
           have hpow4 : ((q₁ * q₂ : ℕ) : ℝ) ^ (4 : ℝ) < M ^ (0 : ℝ) * (q₀ : ℝ) ^ (5 : ℝ) := by
             rw [Real.rpow_zero, one_mul,
@@ -803,7 +803,7 @@ theorem alpha_one_omega_three_small_primes_compression
                 _ = q₀ ^ 5 := by ring
             exact_mod_cast hnat
           exact hfinish 4 0 5 (by norm_num) (by norm_num) (by norm_num) hpow4
-        · -- `C2a_tight`: `q₁^(3-2ε) < M * (q₂*q₀)^(1+ε)` et `q₂² < q₁*q₀`
+        · -- `C2a_tight`: `q₁^(3-2ε) < M * (q₂*q₀)^(1+ε)` and `q₂² < q₁*q₀`
           -- → `q₁^(5 - 5ε) < M^2 * q₀^(3 + 3ε)` → `(q₁*q₂)^(5 - 5ε) < M^3 * q₀^(7 + 2ε)`
           have hq1_abc := he1_ge2_abc he1_2
           have hsq := pow_lt_pow_left₀ hq1_abc (by positivity) (by decide : 2 ≠ 0)
@@ -864,7 +864,7 @@ theorem alpha_one_omega_three_small_primes_compression
               rw [mul_assoc, ← Real.rpow_add hq₀_rpos]; congr 2; ring
             rwa [hL_eq, hR_eq] at h2
           exact hfinish (10 - 10 * ε) 6 (14 + 4 * ε) (by linarith) (by linarith) (by linarith) h10
-      · -- `a ≥ 2` (`C2b`, exact en `ℕ` !): `q₁² * q₀ ≤ q₁^a * q₀ = q₂² + q₂ + 1 < q₂ * q₀ ⟹ q₁² < q₂ ⟹ (q₁*q₂)² < q₀³`
+      · -- `a ≥ 2` (`C2b`, exact in `ℕ`!): `q₁² * q₀ ≤ q₁^a * q₀ = q₂² + q₂ + 1 < q₂ * q₀ ⟹ q₁² < q₂ ⟹ (q₁*q₂)² < q₀³`
         have hq1_2_lt : q₁ ^ 2 < q₂ := by
           have h1 : q₁ ^ 2 * q₀ ≤ q₂ ^ 2 + q₂ + 1 := by
             rw [hS₂_eq]; exact Nat.mul_le_mul_right q₀ (Nat.pow_le_pow_right hq₁_p.pos ha2)
@@ -886,11 +886,11 @@ theorem alpha_one_omega_three_small_primes_compression
               _ < q₀ ^ 3 := Nat.pow_lt_pow_left hq₂₀ (by decide)
           exact_mod_cast hnat
         exact hfinish 2 0 3 (by norm_num) (by norm_num) (by norm_num) hsq
-  · -- Branche `2 ≤ e₂` : `C3` (`e₁ = 1`) et `C4` (`2 ≤ e₁`)
+  · -- Branch `2 ≤ e₂`: `C3` (`e₁ = 1`) and `C4` (`2 ≤ e₁`)
     right
     have hq2_abc := he2_ge2_abc he2_2
     rcases (by omega : e₁ = 1 ∨ 2 ≤ e₁) with he1_1 | he1_2
-    · -- `C3` (`e₁ = 1, 2 ≤ e₂`) : `q₁² < q₀` et `q₂^(3-2ε) < M * (q₁*q₀)^(1+ε)` → `(q₁*q₂)^(6-4ε) < M² * q₀^(6+ε)`
+    · -- `C3` (`e₁ = 1, 2 ≤ e₂`): `q₁² < q₀` and `q₂^(3-2ε) < M * (q₁*q₀)^(1+ε)` → `(q₁*q₂)^(6-4ε) < M² * q₀^(6+ε)`
       have hq1_sq : (q₁ : ℝ) ^ 2 < (q₀ : ℝ) := by exact_mod_cast he1_q1_sq_lt_q0 he1_1
       have hsq := pow_lt_pow_left₀ hq2_abc (by positivity) (by decide : 2 ≠ 0)
       have hq2_6 : (q₂ : ℝ) ^ (6 - 4 * ε) < M ^ 2 * (q₀ : ℝ) ^ (3 + 3 * ε) := by
@@ -928,7 +928,7 @@ theorem alpha_one_omega_three_small_primes_compression
           congr 2; ring
         rwa [hR] at h1
       exact hfinish (6 - 4 * ε) 2 (6 + ε) (by linarith) (by linarith) (by linarith) hprod
-    · -- `C4` (`2 ≤ e₁, 2 ≤ e₂`) : multiplier les deux bornes → `(q₁*q₂)^(2-3ε) < M² * q₀^(2+2ε)`
+    · -- `C4` (`2 ≤ e₁, 2 ≤ e₂`): multiply both bounds → `(q₁*q₂)^(2-3ε) < M² * q₀^(2+2ε)`
       have hq1_abc := he1_ge2_abc he1_2
       have hmul := mul_lt_mul'' hq1_abc hq2_abc (by positivity) (by positivity)
       have hL : (q₁ : ℝ) ^ (3 - 2 * ε) * (q₂ : ℝ) ^ (3 - 2 * ε) =
@@ -954,11 +954,11 @@ theorem alpha_one_omega_three_small_primes_compression
         lt_of_mul_lt_mul_right hmul (by positivity)
       exact hfinish (2 - 3 * ε) 2 (2 + 2 * ε) (by linarith) (by linarith) (by linarith) hnet
 
-/-- **[Bloc 2 — Thm 3 (`T12.2` : fermeture 100 % de `ω(d) = 3, q₀ = q_max, e₀ = 3, g = 1`)]** :
-Sous `EffectiveABCConjectureStmt K`, sans aucune des 5 clauses auxiliaires de `IsLockCOmegaThreeCaptured`,
-pour `P.α = 1`, `P.index.primeFactors = {q₁, q₂, q₀}` (`q₁ < q₂ < q₀`), `e₀ = 3` et `g = 1` :
-- à `N = 28` (`M₂₈ := max (K (1 / 28)) 1`) : `(radical P.index : ℝ) < M₂₈ ^ 684` ;
-- à `N = 96` (`M₉₆ := max (K (1 / 96)) 1`) : **`(radical P.index : ℝ) < M₉₆ ^ 36`**. -/
+/-- **[Block 2 — Thm 3 (`T12.2`: 100% closure of `ω(d) = 3, q₀ = q_max, e₀ = 3, g = 1`)]**:
+Under `EffectiveABCConjectureStmt K`, without any of the 5 auxiliary clauses of `IsLockCOmegaThreeCaptured`,
+for `P.α = 1`, `P.index.primeFactors = {q₁, q₂, q₀}` (`q₁ < q₂ < q₀`), `e₀ = 3`, and `g = 1`:
+- at `N = 28` (`M₂₈ := max (K (1 / 28)) 1`): `(radical P.index : ℝ) < M₂₈ ^ 684`;
+- at `N = 96` (`M₉₆ := max (K (1 / 96)) 1`): **`(radical P.index : ℝ) < M₉₆ ^ 36`**. -/
 theorem alpha_one_omega_three_e0_three_g1_complete_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -985,7 +985,7 @@ theorem alpha_one_omega_three_e0_three_g1_complete_abc
     calc
       q₁ * q₂ * q₀ < (q₀ * q₀) * q₀ := Nat.mul_lt_mul_of_pos_right h12 hq₀_p.pos
       _ = q₀ ^ 3 := by ring
-  -- `P.s ≤ q₁ * q₂` car `g = 1 ⟹ ¬ (q₀ ∣ P.s)` et `P.s.primeFactors ⊆ {q₁, q₂}`
+  -- `P.s ≤ q₁ * q₂` since `g = 1 ⟹ ¬ (q₀ ∣ P.s)` and `P.s.primeFactors ⊆ {q₁, q₂}`
   have hndvd_s : ¬ q₀ ∣ P.s := by
     have hstruct := alpha_one_euler_generator_cofactor_structure n hodd hperf P hα1 q₀ hq₀ hp_dvd
     have hnd := hstruct.2.2.2.2.2.2.2.2.2.2.2.2.2.1
@@ -1031,7 +1031,7 @@ theorem alpha_one_omega_three_e0_three_g1_complete_abc
     rwa [← hs_eq, Finset.prod_insert (by simp only [Finset.mem_singleton]; omega),
       Finset.prod_singleton] at hprod_le
   have hq₀_rpos : (0 : ℝ) < (q₀ : ℝ) := by exact_mod_cast hq₀_p.pos
-  -- Step générique pour `N ∈ {28, 96}`
+  -- Generic step for `N ∈ {28, 96}`
   have hcore : ∀ (N E : ℕ), 28 ≤ N →
       (0 : ℝ) < 14 - (27 / 2 : ℝ) * (1 + 1 / (N : ℝ)) →
       3 * ((2 + 2 * (1 + 1 / (N : ℝ))) / (14 - (27 / 2 : ℝ) * (1 + 1 / (N : ℝ)))) ≤ (E : ℝ) →
@@ -1062,7 +1062,7 @@ theorem alpha_one_omega_three_e0_three_g1_complete_abc
       exact lt_of_lt_of_le (by simpa only [(by decide : 4 * 3 + 2 = 14)] using h1) hR_le
     rcases alpha_one_omega_three_small_primes_compression K hABC n hodd hperf P hα1
         q₁ q₂ q₀ hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd N hN28 with hnl | hcomp
-    · -- Branche NL : `q₁ * q₂ < M ^ 9`
+    · -- NL branch: `q₁ * q₂ < M ^ 9`
       have hq12_rpow := Real.rpow_lt_rpow (Nat.cast_nonneg _) hnl (by linarith : (0 : ℝ) < 1 + ε)
       rw [← Real.rpow_natCast M 9, ← Real.rpow_mul hM_pos.le] at hq12_rpow
       have hlt := lt_trans hq14 (mul_lt_mul_of_pos_right
@@ -1095,7 +1095,7 @@ theorem alpha_one_omega_three_e0_three_g1_complete_abc
       exact lt_of_lt_of_le hprod (by
         rw [← Real.rpow_natCast M E]
         exact Real.rpow_le_rpow_of_exponent_le hM1 hE_nl)
-    · -- Branche compression : `q₁ * q₂ < M ^ 2 * q₀ ^ (3 / 2)`
+    · -- Compression branch: `q₁ * q₂ < M ^ 2 * q₀ ^ (3 / 2)`
       have hq12_rpow := Real.rpow_lt_rpow (Nat.cast_nonneg _) hcomp (by linarith : (0 : ℝ) < 1 + ε)
       rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast M 2,
         ← Real.rpow_mul hM_pos.le, ← Real.rpow_mul hq₀_rpos.le] at hq12_rpow
@@ -1138,7 +1138,7 @@ theorem alpha_one_omega_three_e0_three_g1_complete_abc
   · simpa only [Nat.cast_ofNat] using hcore 28 684 (by decide) (by norm_num) (by norm_num) (by norm_num)
   · simpa only [Nat.cast_ofNat] using hcore 96 36 (by decide) (by norm_num) (by norm_num) (by norm_num)
 
-/-! ### Bloc 3 (`T12.3`) — Élimination universelle de `g` (y compris `1 < g_unram`) -/
+/-! ### Block 3 (`T12.3`) — Universal elimination of `g` (including `1 < g_unram`) -/
 
 private theorem eq1_elim_g_t12
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1367,10 +1367,10 @@ private theorem eq2_elim_g_t12
   have hfin := lt_trans (lt_of_le_of_lt hL_le hmulG) (mul_lt_mul_of_pos_left hrpow (by positivity))
   simpa only [mul_assoc] using hfin
 
-/-- **[Bloc 3 — Thm 4 (`T12.3`, LEMME MAÎTRE UNIVERSEL)]** :
-Sous `EffectiveABCConjectureStmt K`, pour **tout** nombre parfait impair à `P.α = 1`, **tout**
-`q₀ ∈ P.m.primeFactors` avec `P.p ∣ σ 1 (q₀ ^ (2 * e₀))` (**sans supposer `q₀ = q_max` ni
-`g ∣ 2 e₀ + 1`** !), en posant `R' := radical P.index / q₀`, pour tout `ε > 0` :
+/-- **[Block 3 — Thm 4 (`T12.3`, UNIVERSAL MASTER LEMMA)]**:
+Under `EffectiveABCConjectureStmt K`, for **every** odd perfect number with `P.α = 1`, **every**
+`q₀ ∈ P.m.primeFactors` with `P.p ∣ σ 1 (q₀ ^ (2 * e₀))` (**without assuming `q₀ = q_max` or
+`g ∣ 2 e₀ + 1`**!), setting `R' := radical P.index / q₀`, for all `ε > 0`:
 `(q₀ : ℝ) ^ (4 * e₀ + 2) < K ε ^ 3 * (R' : ℝ) ^ (3 + 3 * ε) * (q₀ : ℝ) ^ (((2 * e₀ + 7 : ℕ) : ℝ) + ((4 * e₀ + 8 : ℕ) : ℝ) * ε)`. -/
 theorem alpha_one_universal_two_eq_abc_elim_g
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1442,10 +1442,10 @@ theorem alpha_one_universal_two_eq_abc_elim_g
           rw [hR'_c, hq₀_c]; ring
   rwa [hR_simpl] at hcomb
 
-/-- **[Bloc 3 — Thm 5 (`T12.3` : fermeture 100 % de `ω(d) = 3, q₀ = q_max, 5 ≤ e₀` pour TOUT `g ≥ 1`)]** :
-Sans supposer `g ∣ 2 * e₀ + 1`, pour tout `5 ≤ e₀` :
-- à `N = 66` (`M₆₆ := max (K (1 / 66)) 1`) : `(radical P.index : ℝ) < M₆₆ ^ 3600` ;
-- à `N = 96` (`M₉₆ := max (K (1 / 96)) 1`) : **`(radical P.index : ℝ) < M₉₆ ^ 169`**. -/
+/-- **[Block 3 — Thm 5 (`T12.3`: 100% closure of `ω(d) = 3, q₀ = q_max, 5 ≤ e₀` for ALL `g ≥ 1`)]**:
+Without assuming `g ∣ 2 * e₀ + 1`, for all `5 ≤ e₀`:
+- at `N = 66` (`M₆₆ := max (K (1 / 66)) 1`): `(radical P.index : ℝ) < M₆₆ ^ 3600`;
+- at `N = 96` (`M₉₆ := max (K (1 / 96)) 1`): **`(radical P.index : ℝ) < M₉₆ ^ 169`**. -/
 theorem alpha_one_omega_three_e0_ge_five_any_g_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1499,7 +1499,7 @@ theorem alpha_one_omega_three_e0_ge_five_any_g_abc
         (mul_le_mul_of_nonneg_right hK3 (by positivity)) (by positivity))
     rcases alpha_one_omega_three_small_primes_compression K hABC n hodd hperf P hα1
         q₁ q₂ q₀ hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd N (by omega) with hnl | hcomp
-    · -- Branche NL : `q₁ * q₂ < M ^ 9`
+    · -- NL branch: `q₁ * q₂ < M ^ 9`
       have hq12_rpow := Real.rpow_lt_rpow (Nat.cast_nonneg _) hnl (by linarith : (0 : ℝ) < 3 + 3 * ε)
       rw [← Real.rpow_natCast M 9, ← Real.rpow_mul hM_pos.le] at hq12_rpow
       have hlt := lt_trans huM (mul_lt_mul_of_pos_right
@@ -1534,7 +1534,7 @@ theorem alpha_one_omega_three_e0_ge_five_any_g_abc
       exact lt_of_lt_of_le hprod (by
         rw [← Real.rpow_natCast M E]
         exact Real.rpow_le_rpow_of_exponent_le hM1 hE_nl)
-    · -- Branche compression : `q₁ * q₂ < M ^ 2 * q₀ ^ (3 / 2)`
+    · -- Compression branch: `q₁ * q₂ < M ^ 2 * q₀ ^ (3 / 2)`
       have hq12_rpow := Real.rpow_lt_rpow (Nat.cast_nonneg _) hcomp (by linarith : (0 : ℝ) < 3 + 3 * ε)
       rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast M 2,
         ← Real.rpow_mul hM_pos.le, ← Real.rpow_mul hq₀_rpos.le] at hq12_rpow
@@ -1582,10 +1582,10 @@ theorem alpha_one_omega_three_e0_ge_five_any_g_abc
   · simpa only [Nat.cast_ofNat] using hcore 66 3600 (by decide) (by norm_num) (by norm_num) (by norm_num)
   · simpa only [Nat.cast_ofNat] using hcore 96 169 (by decide) (by norm_num) (by norm_num) (by norm_num)
 
-/-- **[Bloc 3 — Thm 6 (`T12.3` général pour TOUT `k = ω(d) ≥ 2`, TOUT `g ≥ 1`)]** :
-Pour `P.α = 1`, `omega P.index = k ≥ 2`, `q₀ = max(d.pf)` et `3 * k + 3 ≤ 2 * e₀` (sans `g ∣ 2 e₀ + 1`),
-à `N_k := 9 * k + 12` :
-`(q₀ : ℝ) < K (1 / (N_k : ℝ)) ^ (3 * N_k)` et `(radical P.index : ℝ) < K (1 / (N_k : ℝ)) ^ (3 * k * N_k)`. -/
+/-- **[Block 3 — Thm 6 (general `T12.3` for ALL `k = ω(d) ≥ 2`, ALL `g ≥ 1`)]**:
+For `P.α = 1`, `omega P.index = k ≥ 2`, `q₀ = max(d.pf)`, and `3 * k + 3 ≤ 2 * e₀` (without `g ∣ 2 e₀ + 1`),
+at `N_k := 9 * k + 12`:
+`(q₀ : ℝ) < K (1 / (N_k : ℝ)) ^ (3 * N_k)` and `(radical P.index : ℝ) < K (1 / (N_k : ℝ)) ^ (3 * k * N_k)`. -/
 theorem alpha_one_parametric_k_any_g_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (n k : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
@@ -1648,11 +1648,11 @@ theorem alpha_one_parametric_k_any_g_abc
   rw [← Real.rpow_natCast (q₀ : ℝ) (k - 1), ← Real.rpow_mul hq₀_rpos.le] at hR'_rpow
   have hlt := lt_trans hu (mul_lt_mul_of_pos_right
     (mul_lt_mul_of_pos_left hR'_rpow (pow_pos hK_pos 3)) (by positivity))
-  -- Exposant net ≥ `1 / N_k` : `(2 * e₀ - 3 * k - 2) - (4 * e₀ + 3 * k + 5) / N_k ≥ 1 / N_k`
+  -- Net exponent ≥ `1 / N_k`: `(2 * e₀ - 3 * k - 2) - (4 * e₀ + 3 * k + 5) / N_k ≥ 1 / N_k`
   set rhs_exp : ℝ := ((k - 1 : ℕ) : ℝ) * (3 + 3 * ε) +
       (((2 * e₀ + 7 : ℕ) : ℝ) + ((4 * e₀ + 8 : ℕ) : ℝ) * ε)
   have hexp_ge : ε + rhs_exp ≤ ((4 * e₀ + 2 : ℕ) : ℝ) := by
-    -- Multiplier par `N_k > 0` pour conclure en arithmétique linéaire exacte
+    -- Multiply by `N_k > 0` to conclude by exact linear arithmetic
     have hmul : (ε + rhs_exp) * (N_k : ℝ) ≤ ((4 * e₀ + 2 : ℕ) : ℝ) * (N_k : ℝ) := by
       have hεN : ε * (N_k : ℝ) = 1 := one_div_mul_cancel hN_rpos.ne'
       have hkm1 : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
@@ -1675,7 +1675,7 @@ theorem alpha_one_parametric_k_any_g_abc
       have hk_r : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk2
       rw [hN_cast]
       push_cast
-      -- Différence = `(2e₀ - 3k - 2) * (9k + 12) - (4e₀ + 3k + 6)`
+      -- Difference = `(2e₀ - 3k - 2) * (9k + 12) - (4e₀ + 3k + 6)`
       -- = `(2e₀ - 3k - 3) * (9k + 10) + (3k + 2) ≥ 0`
       nlinarith
     exact le_of_mul_le_mul_right hmul hN_rpos
@@ -1701,15 +1701,15 @@ theorem alpha_one_parametric_k_any_g_abc
     exact lt_trans h1 h2
   exact ⟨hq0_lt, hrad_lt⟩
 
-/-! ### Bloc 4 — Prédicat `IsLockCOmegaThreeCapturedV2`, Finitude 4-variantes & Filtre anti-*spoof* -/
+/-! ### Block 4 — Predicate `IsLockCOmegaThreeCapturedV2`, 4-variant finiteness & anti-*spoof* filter -/
 
-/-- **[Bloc 4 — Prédicat élargi `T12` (`IsLockCOmegaThreeCapturedV2`)]** :
-Étend strictement `IsLockCOmegaThreeCaptured` (`AssemblyStatusV4`) sur `P.α = 1 ∧ omega P.index = 3`
-en ajoutant les 3 strates fermées sous `EffectiveABC` seul (zéro hypersurface `Poly = 0`) par **T12** :
-1. `IsLockCOmegaThreeCaptured P q₀` (`T9`) ;
-2. `q₀ = max(d.pf)` avec `e₀ = 3 ∧ g = 1` (**T12.2**, élimine les 5 clauses résiduelles !) ;
-3. `q₀ = max(d.pf)` avec `5 ≤ e₀` pour **tout `g ≥ 1`** (**T12.3**, y compris `1 < g_unram` !) ;
-4. `q₀ < q_max` avec `2 ≤ e_max` pour **tout `e₀ ≥ 1` et tout `g ≥ 1`** (**T12.1** !). -/
+/-- **[Block 4 — Extended `T12` predicate (`IsLockCOmegaThreeCapturedV2`)]**:
+Strictly extends `IsLockCOmegaThreeCaptured` (`AssemblyStatus`) on `P.α = 1 ∧ omega P.index = 3`
+by adding the 3 strata closed under `EffectiveABC` alone (zero `Poly = 0` hypersurface) by **T12**:
+1. `IsLockCOmegaThreeCaptured P q₀` (`T9`);
+2. `q₀ = max(d.pf)` with `e₀ = 3 ∧ g = 1` (**T12.2**, eliminating the 5 residual clauses!);
+3. `q₀ = max(d.pf)` with `5 ≤ e₀` for **all `g ≥ 1`** (**T12.3**, including `1 < g_unram`!);
+4. `q₀ < q_max` with `2 ≤ e_max` for **all `e₀ ≥ 1` and all `g ≥ 1`** (**T12.1**!). -/
 @[expose] def IsLockCOmegaThreeCapturedV2 {n : ℕ} (P : OddPerfectParams n) (q₀ : ℕ) : Prop :=
   IsLockCOmegaThreeCaptured P q₀ ∨
   (P.α = 1 ∧ omega P.index = 3 ∧
@@ -1721,9 +1721,9 @@ en ajoutant les 3 strates fermées sous `EffectiveABC` seul (zéro hypersurface 
         (∀ q ∈ P.index.primeFactors, q ≤ q_max) ∧
         q_max ≠ q₀ ∧ 2 ≤ P.m.factorization q_max)))
 
-/-- **[Bloc 4 — Thm 7 : Enveloppe explicite unifiée `rad(d)` sur `IsLockCOmegaThreeCapturedV2`]** :
-Pour tout `M₀, M₉₆` avec `K (1 / 24) < M₀` et `max (K (1 / 96)) 1 ≤ M₉₆`, tout nombre parfait
-impair satisfaisant `IsLockCOmegaThreeCapturedV2 P q₀` vérifie
+/-- **[Block 4 — Thm 7: Unified explicit `rad(d)` envelope on `IsLockCOmegaThreeCapturedV2`]**:
+For all `M₀, M₉₆` with `K (1 / 24) < M₀` and `max (K (1 / 96)) 1 ≤ M₉₆`, every odd perfect
+number satisfying `IsLockCOmegaThreeCapturedV2 P q₀` satisfies
 `radical P.index < max (9 ^ 21 * M₀ ^ 17) (M₉₆ ^ 169)`. -/
 theorem lock_c_omega_three_captured_v2_explicit_rad_bound
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1736,14 +1736,14 @@ theorem lock_c_omega_three_captured_v2_explicit_rad_bound
   have hM₀_ge1 : 1 ≤ M₀ := Nat.cast_pos.mp (lt_trans hK24_pos hM₀)
   have hM96_ge1 : (1 : ℝ) ≤ (M₉₆ : ℝ) := le_trans (le_max_right _ _) hM₉₆
   rcases hcap with hT9 | ⟨hα1, hω3, hq₀, hp_dvd, hcases⟩
-  · -- Strate `T9` : `radical P.index < 9 ^ 21 * M₀ ^ 17`
+  · -- Stratum `T9`: `radical P.index < 9 ^ 21 * M₀ ^ 17`
     obtain ⟨B₀, hB₀⟩ := exists_nat_gt (K (1 / 6) ^ 6 * ((9 ^ 21 * M₀ ^ 17 : ℕ) : ℝ) ^ 7)
     have h := (alpha_one_omega_three_and_parametric_k_effective_abc_bounds K hABC).1
       M₀ B₀ ((B₀ ^ B₀) ^ 12) hM₀ hB₀ le_rfl n hodd hperf P q₀ hT9
     exact lt_of_lt_of_le h.1 (le_max_left _ _)
   · rcases hcases with ⟨q₁, q₂, hpf_d, hq₁₂, hq₂₀, ⟨he3, hg1⟩ | he5⟩ |
       ⟨q_max, hqm_d, hqm_max, hqm_ne, he2⟩
-    · -- `T12.2` : `e₀ = 3, g = 1` → `rad(d) < M₉₆ ^ 36 ≤ M₉₆ ^ 169`
+    · -- `T12.2`: `e₀ = 3, g = 1` → `rad(d) < M₉₆ ^ 36 ≤ M₉₆ ^ 169`
       have h := (alpha_one_omega_three_e0_three_g1_complete_abc K hABC
         n hodd hperf P hα1 q₁ q₂ q₀ hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd he3 hg1).2
       have h1 : (radical P.index : ℝ) < (M₉₆ : ℝ) ^ 169 := by
@@ -1752,13 +1752,13 @@ theorem lock_c_omega_three_captured_v2_explicit_rad_bound
           _ ≤ (M₉₆ : ℝ) ^ 36 := pow_le_pow_left₀ (by positivity) hM₉₆ 36
           _ ≤ (M₉₆ : ℝ) ^ 169 := pow_le_pow_right₀ hM96_ge1 (by decide : 36 ≤ 169)
       exact lt_of_lt_of_le ((Nat.cast_lt (α := ℝ)).mp (by rw [Nat.cast_pow]; exact h1)) (le_max_right _ _)
-    · -- `T12.3` : `5 ≤ e₀`, tout `g` → `rad(d) < M₉₆ ^ 169`
+    · -- `T12.3`: `5 ≤ e₀`, any `g` → `rad(d) < M₉₆ ^ 169`
       have h := (alpha_one_omega_three_e0_ge_five_any_g_abc K hABC
         n hodd hperf P hα1 q₁ q₂ q₀ hq₁₂ hq₂₀ hpf_d hq₀ hp_dvd he5).2
       have h1 : (radical P.index : ℝ) < (M₉₆ : ℝ) ^ 169 :=
         lt_of_lt_of_le h (pow_le_pow_left₀ (by positivity) hM₉₆ 169)
       exact lt_of_lt_of_le ((Nat.cast_lt (α := ℝ)).mp (by rw [Nat.cast_pow]; exact h1)) (le_max_right _ _)
-    · -- `T12.1` : `q_max ≠ q₀, 2 ≤ e_max` → `rad(d) < M₀ ^ 4 ≤ 9 ^ 21 * M₀ ^ 17`
+    · -- `T12.1`: `q_max ≠ q₀, 2 ≤ e_max` → `rad(d) < M₀ ^ 4 ≤ 9 ^ 21 * M₀ ^ 17`
       have h := (alpha_one_non_max_prime_large_exp_effective_abc K hABC
         n 3 hodd hperf P hα1 (by decide) hω3 q₀ hq₀ hp_dvd q_max hqm_d hqm_max hqm_ne
         (by omega)).2 rfl
@@ -1770,10 +1770,10 @@ theorem lock_c_omega_three_captured_v2_explicit_rad_bound
               Nat.mul_le_mul (by norm_num) (Nat.pow_le_pow_right hM₀_ge1 (by decide : 4 ≤ 17))
       exact lt_of_lt_of_le (lt_of_lt_of_le h4 hle) (le_max_left _ _)
 
-/-- **[Bloc 4 — Thm 8 : Finitude 4-variantes *abc* de toutes les strates `T12`]** :
-L'union de `IsLockCOmegaThreeCapturedV2` et des familles paramétriques `T12.1` (`k + 1 ≤ 2 e_max`)
-et `T12.3` (`3 k + 3 ≤ 2 e₀`, tout `g ≥ 1`) pour `ω(d) ≤ K_d` est finie sous `EffectiveABC`,
-`ABC`, `NTermABC` et `BakerExplicitABC`. -/
+/-- **[Block 4 — Thm 8: 4-variant *abc* finiteness for all `T12` strata]**:
+The union of `IsLockCOmegaThreeCapturedV2` and the parametric families `T12.1` (`k + 1 ≤ 2 e_max`)
+and `T12.3` (`3 k + 3 ≤ 2 e₀`, all `g ≥ 1`) for `ω(d) ≤ K_d` is finite under `EffectiveABC`,
+`ABC`, `NTermABC`, and `BakerExplicitABC`. -/
 theorem lock_c_t12_captured_finite_of_abc (K_d : ℕ) :
     let CapturedT12 : Set ℕ :=
       {n : ℕ | Odd n ∧ Nat.Perfect n ∧ ∃ P : OddPerfectParams n,
@@ -1794,7 +1794,7 @@ theorem lock_c_t12_captured_finite_of_abc (K_d : ℕ) :
     intro K hABC
     obtain ⟨M₀, hM₀⟩ := exists_nat_gt (K (1 / 24))
     obtain ⟨M₉₆, hM₉₆⟩ := exists_nat_gt (max (K (1 / 96)) 1)
-    -- Enveloppe finie sur `k ∈ Finset.Icc 2 K_d` pour `T12.1` et `T12.3`
+    -- Finite envelope over `k ∈ Finset.Icc 2 K_d` for `T12.1` and `T12.3`
     let fR : ℕ → ℕ := fun k ↦
       max (Nat.ceil (K (1 / ((2 * k + 4 : ℕ) : ℝ)) ^ (k * (2 * k + 4))) + 1)
           (Nat.ceil (K (1 / ((9 * k + 12 : ℕ) : ℝ)) ^ (3 * k * (9 * k + 12))) + 1)
@@ -1850,9 +1850,9 @@ theorem lock_c_t12_captured_finite_of_abc (K_d : ℕ) :
   · obtain ⟨K, hEff⟩ := baker_explicit_abc_imp_effective_abc.2 hBaker
     exact heff K hEff
 
-/-- **[Bloc 4 — Thm 9 : Filtre anti-*spoof* & témoins `T12` (`100 % ℕ`)]** :
-Certifie symboliquement `descartesSpoof`, le piège `G > 1` (`q₀ = 5, g = 19, G = 25`),
-le témoin `3 < K (1 / 10)` (`45 ^ 10 * 30 < 64 ^ 10`), et le témoin Pell `(3, 181, 313)`. -/
+/-- **[Block 4 — Thm 9: Anti-*spoof* filter & `T12` witnesses (`100% ℕ`)]**:
+Symbolically certifies `descartesSpoof`, the `G > 1` trap (`q₀ = 5, g = 19, G = 25`),
+the witness `3 < K (1 / 10)` (`45 ^ 10 * 30 < 64 ^ 10`), and the Pell witness `(3, 181, 313)`. -/
 theorem descartesSpoof_and_t12_filter :
     (Nat.gcd (5 ^ 3) (19 * (5 - 1) - 1) = 25 ∧ 1 < 25) ∧
     (45 ^ 10 * 30 < 64 ^ 10) ∧

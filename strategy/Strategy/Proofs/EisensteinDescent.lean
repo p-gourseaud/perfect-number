@@ -7,33 +7,33 @@ public import Strategy.Proofs.CanonicalForm
 public import Strategy.Proofs.LockBFactorization
 
 /-!
-# Descente dans l'anneau des entiers d'Eisenstein `ℤ[ω]` pour le Verrou B et `T5`
+# Descent in the ring of Eisenstein integers `ℤ[ω]` for Lock B and `T5`
 
-Inspiré par l'étude des corps quadratiques imaginaires (`ImaginaryQuadraticField.lean` de
-`external/riemann-hypothesis`, commit `406bf42fd1aa`, Apache-2.0), mais construit **100 % en
-pur Mathlib `v4.37.0`** sans dépendance externe ni instance globale conflictuelle (`IMP-06`).
+Inspired by the study of imaginary quadratic fields (`ImaginaryQuadraticField.lean` from
+`external/riemann-hypothesis`, commit `406bf42fd1aa`, Apache-2.0), but built **100% in
+pure Mathlib `v4.37.0`** with no external dependency and no conflicting global instance (`IMP-06`).
 
-## Contenu (zéro `sorry`, zéro `axiom`, zéro `native_decide`, zéro `instance` globale)
+## Contents (zero `sorry`, zero `axiom`, zero `native_decide`, zero global `instance`)
 
-1. **Bloc 1 — Arithmétique de `ℤ[ω]` (`EisensteinInt`)** :
-   - Structure `EisensteinInt` représentant `a + b * ω` (`ω² + ω + 1 = 0`), conjugaison, norme
-     `N(a, b) = a² - a b + b²`, multiplicativité exacte `N(z w) = N(z) N(w)` ;
-   - **Division euclidienne** `EisensteinInt.exists_div_mod_norm_lt` : pour tout `y ≠ 0`,
-     `∃ q r, x = q * y + r ∧ r.norm < y.norm` ;
-   - **Théorème de Fermat–Euler** `prime_mod_three_eq_one_exists_eisenstein_norm` : tout premier
-     `r ≡ 1 [MOD 3]` (et `r = 3`) est norme d'un entier d'Eisenstein, donc s'écrit
-     `r = u² + u v + v²` (`u, v : ℕ`) et `4 r = A² + 3 B²` ;
-   - Extension par multiplicativité à tout entier positif `M` dont tous les facteurs premiers sont
-     `3` ou `≡ 1 [MOD 3]` (`eisenstein_repr_of_prime_factors`).
-2. **Bloc 2 — Application au Verrou B (`hResB_alpha5` & `hResB_alpha_ge17`)** :
-   - Factorisation normique `Q² ± Q + 1 = N(Q ∓ ω)` ;
-   - `eisenstein_repr_of_dvd_quad_pm_self_add_one` : tout diviseur positif de `Q² ± Q + 1`
-     est représentable par `u² + u v + v²` et `4 M = A² + 3 B²` ;
-   - `lock_b_alpha_mod_six_eq_five_eisenstein_descent` : dans la 3-factorisation de
-     `LockBFactorization` (`P.α % 6 = 5`, couvrant `α = 5` et `17 ≤ α ∧ 3 ∣ k`), les facteurs
-     `s₁`, `s₂` et leur produit `s₁ * s₂` sont des normes d'Eisenstein avec dichotomie exacte
-     `mod 6` selon `P.p % 3`.
-3. **Bloc 3 — Socle cubique `T5` (`σ(q²) = q² + q + 1`) & filtre anti-*spoof*** :
+1. **Block 1 — Arithmetic of `ℤ[ω]` (`EisensteinInt`)**:
+   - Structure `EisensteinInt` representing `a + b * ω` (`ω² + ω + 1 = 0`), conjugation, norm
+     `N(a, b) = a² - a b + b²`, exact multiplicativity `N(z w) = N(z) N(w)`;
+   - **Euclidean division** `EisensteinInt.exists_div_mod_norm_lt`: for every `y ≠ 0`,
+     `∃ q r, x = q * y + r ∧ r.norm < y.norm`;
+   - **Fermat–Euler theorem** `prime_mod_three_eq_one_exists_eisenstein_norm`: every prime
+     `r ≡ 1 [MOD 3]` (and `r = 3`) is the norm of an Eisenstein integer, hence can be written as
+     `r = u² + u v + v²` (`u, v : ℕ`) and `4 r = A² + 3 B²`;
+   - Extension by multiplicativity to every positive integer `M` whose prime factors are all
+     `3` or `≡ 1 [MOD 3]` (`eisenstein_repr_of_prime_factors`).
+2. **Block 2 — Application to Lock B (`hResB_alpha5` & `hResB_alpha_ge17`)**:
+   - Norm factorization `Q² ± Q + 1 = N(Q ∓ ω)`;
+   - `eisenstein_repr_of_dvd_quad_pm_self_add_one`: every positive divisor of `Q² ± Q + 1`
+     is representable as `u² + u v + v²` and `4 M = A² + 3 B²`;
+   - `lock_b_alpha_mod_six_eq_five_eisenstein_descent`: in the 3-factorization of
+     `LockBFactorization` (`P.α % 6 = 5`, covering `α = 5` and `17 ≤ α ∧ 3 ∣ k`), the factors
+     `s₁`, `s₂`, and their product `s₁ * s₂` are Eisenstein norms with an exact
+     `mod 6` dichotomy according to `P.p % 3`.
+3. **Block 3 — Cubic foundation `T5` (`σ(q²) = q² + q + 1`) & anti-*spoof* filter**:
    - `t5_cubic_eisenstein_descent` & `descartesSpoof_and_pell_eisenstein_filter`.
 -/
 
@@ -44,9 +44,9 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset
 open scoped sigma
 
-/-! ### Bloc 1 — Anneau euclidien des entiers d'Eisenstein `ℤ[ω]` -/
+/-! ### Block 1 — Euclidean ring of Eisenstein integers `ℤ[ω]` -/
 
-/-- Entier d'Eisenstein `a + b * ω` où `ω² + ω + 1 = 0` (`ω² = -ω - 1`). -/
+/-- Eisenstein integer `a + b * ω` where `ω² + ω + 1 = 0` (`ω² = -ω - 1`). -/
 @[ext]
 structure EisensteinInt where
   a : ℤ
@@ -55,35 +55,35 @@ structure EisensteinInt where
 
 namespace EisensteinInt
 
-/-- Zéro dans `ℤ[ω]`. -/
+/-- Zero in `ℤ[ω]`. -/
 def zero : EisensteinInt := ⟨0, 0⟩
 
-/-- Unité `1` dans `ℤ[ω]`. -/
+/-- Unity `1` in `ℤ[ω]`. -/
 def one : EisensteinInt := ⟨1, 0⟩
 
-/-- Opposé dans `ℤ[ω]`. -/
+/-- Negation in `ℤ[ω]`. -/
 def neg (z : EisensteinInt) : EisensteinInt := ⟨-z.a, -z.b⟩
 
-/-- Addition dans `ℤ[ω]`. -/
+/-- Addition in `ℤ[ω]`. -/
 def add (z w : EisensteinInt) : EisensteinInt := ⟨z.a + w.a, z.b + w.b⟩
 
-/-- Soustraction dans `ℤ[ω]`. -/
+/-- Subtraction in `ℤ[ω]`. -/
 def sub (z w : EisensteinInt) : EisensteinInt := ⟨z.a - w.a, z.b - w.b⟩
 
-/-- Multiplication dans `ℤ[ω]` (`(a + bω)(c + dω) = (ac - bd) + (ad + bc - bd)ω`). -/
+/-- Multiplication in `ℤ[ω]` (`(a + bω)(c + dω) = (ac - bd) + (ad + bc - bd)ω`). -/
 def mul (z w : EisensteinInt) : EisensteinInt :=
   ⟨z.a * w.a - z.b * w.b, z.a * w.b + z.b * w.a - z.b * w.b⟩
 
-/-- Conjugaison `a + b ω̄ = (a - b) - b ω` (car `ω̄ = -1 - ω`). -/
+/-- Conjugation `a + b ω̄ = (a - b) - b ω` (since `ω̄ = -1 - ω`). -/
 def conj (z : EisensteinInt) : EisensteinInt := ⟨z.a - z.b, -z.b⟩
 
-/-- Norme entière `N(a + b ω) = a² - a b + b²`. -/
+/-- Integer norm `N(a + b ω) = a² - a b + b²`. -/
 def norm (z : EisensteinInt) : ℤ := z.a ^ 2 - z.a * z.b + z.b ^ 2
 
-/-- Norme naturelle `N(z).toNat`. -/
+/-- Natural-number norm `N(z).toNat`. -/
 def natNorm (z : EisensteinInt) : ℕ := z.norm.toNat
 
-/-- Plongement de `ℤ` dans `ℤ[ω]`. -/
+/-- Embedding of `ℤ` into `ℤ[ω]`. -/
 def ofInt (m : ℤ) : EisensteinInt := ⟨m, 0⟩
 
 theorem norm_nonneg (z : EisensteinInt) : 0 ≤ z.norm := by
@@ -152,14 +152,14 @@ theorem norm_ofInt (m : ℤ) : (ofInt m).norm = m ^ 2 := by
   dsimp only [ofInt, norm]
   ring
 
-/-- Division euclidienne dans `ℤ[ω]` : pour tout `y ≠ 0`, il existe `q, r : EisensteinInt`
-tels que `x = q * y + r` et `r.norm < y.norm`. -/
+/-- Euclidean division in `ℤ[ω]`: for every `y ≠ 0`, there exist `q, r : EisensteinInt`
+such that `x = q * y + r` and `r.norm < y.norm`. -/
 theorem exists_div_mod_norm_lt (x y : EisensteinInt) (hy : y ≠ zero) :
     ∃ q r : EisensteinInt, x = add (mul q y) r ∧ r.norm < y.norm := by
   set N : ℤ := y.norm
   have hN : 0 < N := norm_pos_of_ne_zero hy
   set p := mul x y.conj
-  -- Choix des quotients entiers arrondis `q₁, q₂` vérifiant `|2 * (p.a - q₁ * N)| ≤ N`.
+  -- Choose rounded integer quotients `q₁, q₂` satisfying `|2 * (p.a - q₁ * N)| ≤ N`.
   let q₁ : ℤ := (2 * p.a + N) / (2 * N)
   let q₂ : ℤ := (2 * p.b + N) / (2 * N)
   have h2N : 0 < 2 * N := by omega
@@ -203,8 +203,8 @@ theorem exists_div_mod_norm_lt (x y : EisensteinInt) (hy : y ≠ zero) :
     nlinarith
   exact ⟨q, r, hrec, by nlinarith⟩
 
-/-- Toute norme entière `a² - a b + b²` d'un entier d'Eisenstein s'écrit `u² + u v + v²`
-avec deux entiers **naturels** `u, v : ℕ` et vérifie `4 M = A² + 3 B²`. -/
+/-- Every integer norm `a² - a b + b²` of an Eisenstein integer can be written as `u² + u v + v²`
+with two **natural** numbers `u, v : ℕ` and satisfies `4 M = A² + 3 B²`. -/
 theorem exists_nat_form_of_norm {M : ℕ} (z : EisensteinInt) (hz : z.norm = (M : ℤ)) :
     (∃ u v : ℕ, M = u ^ 2 + u * v + v ^ 2) ∧ (∃ A B : ℕ, 4 * M = A ^ 2 + 3 * B ^ 2) := by
   have hquad : (M : ℤ) = z.a ^ 2 - z.a * z.b + z.b ^ 2 := hz.symm
@@ -218,7 +218,7 @@ theorem exists_nat_form_of_norm {M : ℕ} (z : EisensteinInt) (hz : z.norm = (M 
       exact h4
     exact_mod_cast hcast
   have huv : ∃ u v : ℕ, M = u ^ 2 + u * v + v ^ 2 := by
-    -- Réduction par signe de `z.a * z.b`.
+    -- Reduction by the sign of `z.a * z.b`.
     by_cases hab : z.a * z.b ≤ 0
     · refine ⟨z.a.natAbs, z.b.natAbs, ?_⟩
       have hab_eq : |z.a| * |z.b| = -(z.a * z.b) := by
@@ -254,12 +254,12 @@ theorem exists_nat_form_of_norm {M : ℕ} (z : EisensteinInt) (hz : z.norm = (M 
 
 end EisensteinInt
 
-/-! ### Théorème de Fermat–Euler dans `ℤ[ω]` -/
+/-! ### Fermat–Euler theorem in `ℤ[ω]` -/
 
 private theorem exists_zmod_quad_root_of_mod_three_eq_one {r : ℕ} (hr : r.Prime)
     (hmod : r % 3 = 1) : ∃ x : ℤ, (r : ℤ) ∣ x ^ 2 + x + 1 := by
   have : Fact r.Prime := ⟨hr⟩
-  -- `(ZMod r)ˣ` est cyclique d'ordre `r - 1`, divisible par `3`, donc possède un élément d'ordre `3`.
+  -- `(ZMod r)ˣ` is cyclic of order `r - 1`, divisible by `3`, hence contains an element of order `3`.
   have hcard : Fintype.card (ZMod r)ˣ = r - 1 := by
     rw [ZMod.card_units_eq_totient, Nat.totient_prime hr]
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := (ZMod r)ˣ)
@@ -297,15 +297,15 @@ private theorem exists_zmod_quad_root_of_mod_three_eq_one {r : ℕ} (hr : r.Prim
     simpa only [ZMod.natCast_zmod_val] using hy_root
   exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ r).mp hzero
 
-/-- **Théorème de Fermat–Euler dans `ℤ[ω]`** : tout nombre premier `r = 3` ou `r ≡ 1 [MOD 3]` est
-norme d'un entier d'Eisenstein `z : EisensteinInt`. -/
+/-- **Fermat–Euler theorem in `ℤ[ω]`**: every prime `r = 3` or `r ≡ 1 [MOD 3]` is
+the norm of an Eisenstein integer `z : EisensteinInt`. -/
 theorem prime_exists_eisenstein_norm {r : ℕ} (hr : r.Prime) (hmod : r = 3 ∨ r % 3 = 1) :
     ∃ z : EisensteinInt, z.norm = (r : ℤ) := by
   rcases hmod with rfl | hmod1
   · exact ⟨⟨2, 1⟩, by decide⟩
   obtain ⟨x, hx_dvd⟩ := exists_zmod_quad_root_of_mod_three_eq_one hr hmod1
   obtain ⟨k, hk⟩ := hx_dvd
-  -- Idéal engendré par `r` et `x - ω = ⟨x, -1⟩` dans `ℤ[ω]`.
+  -- Ideal generated by `r` and `x - ω = ⟨x, -1⟩` in `ℤ[ω]`.
   let R : EisensteinInt := EisensteinInt.ofInt (r : ℤ)
   let α : EisensteinInt := ⟨x, -1⟩
   let InIdeal : EisensteinInt → Prop := fun z ↦
@@ -326,7 +326,7 @@ theorem prime_exists_eisenstein_norm {r : ℕ} (hr : r.Prime) (hmod : r = 3 ∨ 
     rintro c z ⟨u, v, rfl⟩
     refine ⟨EisensteinInt.mul c u, EisensteinInt.mul c v, ?_⟩
     ext <;> dsimp [EisensteinInt.add, EisensteinInt.mul] <;> ring
-  -- Existence d'un élément non nul de norme minimale dans l'idéal.
+  -- Existence of a nonzero element of minimal norm in the ideal.
   have hex_nat : ∃ m : ℕ, 0 < m ∧ ∃ z : EisensteinInt, InIdeal z ∧ z.natNorm = m := by
     refine ⟨R.natNorm, ?_, R, hR_in, rfl⟩
     have hpos : 0 < R.norm := by
@@ -343,7 +343,7 @@ theorem prime_exists_eisenstein_norm {r : ℕ} (hr : r.Prime) (hmod : r = 3 ∨ 
       rw [← hg_norm, h0]
       rfl
     omega
-  -- Tout élément de l'idéal est divisible par `g` (par division euclidienne et minimalité).
+  -- Every element of the ideal is divisible by `g` (by Euclidean division and minimality).
   have hg_dvd : ∀ z : EisensteinInt, InIdeal z → ∃ q : EisensteinInt, z = EisensteinInt.mul q g := by
     intro z hz_in
     obtain ⟨q, rem, hdiv, hlt⟩ := EisensteinInt.exists_div_mod_norm_lt z g hg_ne
@@ -367,7 +367,7 @@ theorem prime_exists_eisenstein_norm {r : ℕ} (hr : r.Prime) (hmod : r = 3 ∨ 
     refine ⟨q, ?_⟩
     rw [hdiv, hrem_zero]
     ext <;> dsimp [EisensteinInt.add, EisensteinInt.zero] <;> ring
-  -- `g.natNorm ∣ r ^ 2` car `g ∣ R`.
+  -- `g.natNorm ∣ r ^ 2` since `g ∣ R`.
   obtain ⟨qR, hqR⟩ := hg_dvd R hR_in
   have hnorm_dvd_r2 : g.natNorm ∣ r ^ 2 := by
     have h1 := congrArg EisensteinInt.norm hqR
@@ -377,7 +377,7 @@ theorem prime_exists_eisenstein_norm {r : ℕ} (hr : r.Prime) (hmod : r = 3 ∨ 
       simpa only [Nat.cast_pow] using h1
     have hnat : r ^ 2 = qR.natNorm * g.natNorm := by exact_mod_cast hcast
     exact ⟨qR.natNorm, by rw [hnat, mul_comm]⟩
-  -- Exclure `g.natNorm = 1` : sinon `1 ∈ I`, d'où `r ∣ 1` (en multipliant par `α.conj`).
+  -- Rule out `g.natNorm = 1`: otherwise `1 ∈ I`, whence `r ∣ 1` (by multiplying by `α.conj`).
   have hg_ne1 : g.natNorm ≠ 1 := by
     intro hg1
     have hg_norm1 : g.norm = 1 := by
@@ -390,7 +390,7 @@ theorem prime_exists_eisenstein_norm {r : ℕ} (hr : r.Prime) (hmod : r = 3 ∨ 
       rw [← h1]
       exact hmul_in g.conj hg_in
     obtain ⟨u, v, huv⟩ := hone_in
-    -- Multiplier par `α.conj` : `α.conj = u * α.conj * r + v * (x^2 + x + 1) = r * (...)`.
+    -- Multiply by `α.conj`: `α.conj = u * α.conj * r + v * (x^2 + x + 1) = r * (...)`.
     have hαnorm : α.norm = (r : ℤ) * k := by
       dsimp only [α, EisensteinInt.norm]
       linarith
@@ -407,7 +407,7 @@ theorem prime_exists_eisenstein_norm {r : ℕ} (hr : r.Prime) (hmod : r = 3 ∨ 
         rw [EisensteinInt.mul_assoc, EisensteinInt.mul_conj, hαnorm]
       rw [hL, hR'] at h0
       exact h0
-    -- Regarder la composante `b` : `α.conj.b = 1` est multiple de `r`.
+    -- Inspect the `b`-component: `α.conj.b = 1` is a multiple of `r`.
     have hb_eq := congrArg EisensteinInt.b hmul_αc
     rw [EisensteinInt.one_mul, EisensteinInt.mul_ofInt, EisensteinInt.mul_ofInt] at hb_eq
     dsimp only [α, EisensteinInt.conj, EisensteinInt.add] at hb_eq
@@ -416,7 +416,7 @@ theorem prime_exists_eisenstein_norm {r : ℕ} (hr : r.Prime) (hmod : r = 3 ∨ 
       linarith⟩
     have hr_dvd_1_nat : r ∣ 1 := Int.natCast_dvd_natCast.mp hr_dvd_1
     exact hr.not_dvd_one hr_dvd_1_nat
-  -- Exclure `g.natNorm = r ^ 2` : sinon `qR.natNorm = 1`, donc `R ∣ α`, d'où `r ∣ -1`.
+  -- Rule out `g.natNorm = r ^ 2`: otherwise `qR.natNorm = 1`, so `R ∣ α`, whence `r ∣ -1`.
   have hg_ne_r2 : g.natNorm ≠ r ^ 2 := by
     intro hgr2
     have hqR_norm1 : qR.norm = 1 := by
@@ -440,7 +440,7 @@ theorem prime_exists_eisenstein_norm {r : ℕ} (hr : r.Prime) (hmod : r = 3 ∨ 
     dsimp only [α] at hb_eq
     have hr_dvd_1 : (r : ℤ) ∣ 1 := ⟨-(EisensteinInt.mul qα qR.conj).b, by linarith⟩
     exact hr.not_dvd_one (Int.natCast_dvd_natCast.mp hr_dvd_1)
-  -- Comme `r` est premier et `g.natNorm ∣ r ^ 2` avec `g.natNorm ≠ 1` et `≠ r ^ 2`, `g.natNorm = r`.
+  -- Since `r` is prime and `g.natNorm ∣ r ^ 2` with `g.natNorm ≠ 1` and `≠ r ^ 2`, `g.natNorm = r`.
   obtain ⟨k', hk'le, hk'eq⟩ := (Nat.dvd_prime_pow hr).mp hnorm_dvd_r2
   have hk'1 : k' = 1 := by
     have : k' = 0 ∨ k' = 1 ∨ k' = 2 := by omega
@@ -452,8 +452,8 @@ theorem prime_exists_eisenstein_norm {r : ℕ} (hr : r.Prime) (hmod : r = 3 ∨ 
   refine ⟨g, ?_⟩
   rw [← EisensteinInt.natNorm_cast, hk'eq]
 
-/-- Tout entier positif `M` dont tous les facteurs premiers vérifient `r = 3 ∨ r % 3 = 1` est norme
-d'un entier d'Eisenstein, donc s'écrit `M = u² + u v + v²` (`u, v : ℕ`) et `4 M = A² + 3 B²`. -/
+/-- Every positive integer `M` whose prime factors all satisfy `r = 3 ∨ r % 3 = 1` is the norm
+of an Eisenstein integer, hence can be written as `M = u² + u v + v²` (`u, v : ℕ`) and `4 M = A² + 3 B²`. -/
 theorem eisenstein_repr_of_prime_factors {M : ℕ} (hM : 0 < M)
     (hpf : ∀ r : ℕ, r.Prime → r ∣ M → r = 3 ∨ r % 3 = 1) :
     (∃ z : EisensteinInt, z.norm = (M : ℤ)) ∧
@@ -482,9 +482,9 @@ theorem eisenstein_repr_of_prime_factors {M : ℕ} (hM : 0 < M)
   obtain ⟨huv, hAB⟩ := EisensteinInt.exists_nat_form_of_norm z hz
   exact ⟨⟨z, hz⟩, huv, hAB⟩
 
-/-! ### Bloc 2 — Descente dans `ℤ[ω]` sur `Q² ± Q + 1` et le Verrou B (`hResB_alpha5` / `hResB_alpha_ge17`) -/
+/-! ### Block 2 — Descent in `ℤ[ω]` on `Q² ± Q + 1` and Lock B (`hResB_alpha5` / `hResB_alpha_ge17`) -/
 
-/-- Factorisations normiques exactes : `Q² + Q + 1 = N(Q - ω)` et `Q² - Q + 1 = N(Q + ω)`. -/
+/-- Exact norm factorizations: `Q² + Q + 1 = N(Q - ω)` and `Q² - Q + 1 = N(Q + ω)`. -/
 theorem quad_pm_self_add_one_eq_eisenstein_norm (Q : ℤ) :
     Q ^ 2 + Q + 1 = (⟨Q, -1⟩ : EisensteinInt).norm ∧
     Q ^ 2 - Q + 1 = (⟨Q, 1⟩ : EisensteinInt).norm := by
@@ -556,8 +556,8 @@ private theorem prime_dvd_quad_pm_self_add_one_mod_three {Q r : ℕ} (hQ : 1 ≤
   have := hr.two_le
   omega
 
-/-- Tout diviseur positif `M` de `Q² - Q + 1` ou `Q² + Q + 1` (`1 ≤ Q`) est une norme d'Eisenstein,
-s'écrit `M = u² + u v + v²` (`u, v : ℕ`) et `4 M = A² + 3 B²`, et vérifie `M % 6 = 1` dès que
+/-- Every positive divisor `M` of `Q² - Q + 1` or `Q² + Q + 1` (`1 ≤ Q`) is an Eisenstein norm,
+can be written as `M = u² + u v + v²` (`u, v : ℕ`) and `4 M = A² + 3 B²`, and satisfies `M % 6 = 1` whenever
 `¬ (3 ∣ M)`. -/
 theorem eisenstein_repr_of_dvd_quad_pm_self_add_one {Q M : ℕ} (hQ : 1 ≤ Q) (hM : 0 < M)
     (hdvd : M ∣ Q ^ 2 - Q + 1 ∨ M ∣ Q ^ 2 + Q + 1) :
@@ -595,12 +595,12 @@ theorem eisenstein_repr_of_dvd_quad_pm_self_add_one {Q M : ℕ} (hQ : 1 ≤ Q) (
         rw [hM_eq, Nat.mul_mod, hmf_mod6, hq_mod6]
   exact ⟨hpf6, hz, huv, hAB, hmod6⟩
 
-/-- **Descente d'Eisenstein sur le Verrou B (`hResB_alpha5` & `hResB_alpha_ge17`, `P.α % 6 = 5`)** :
-dans la 3-factorisation `Q² - Q + 1 = s₁ * z₁²`, `Q² + Q + 1 = s₂ * z₂²` (`Q = P.p ^ ((P.α + 1) / 6)`),
-les facteurs sans facteur carré `s₁`, `s₂` et leur produit `s₁ * s₂` sont tous représentables
-par la forme normique d'Eisenstein `u² + u v + v²` (et `4 * · = A² + 3 B²`), avec dichotomie
-exacte `mod 6` :
-- `P.p % 3 = 1 → ¬ 3 ∣ s₁ ∧ s₁ % 6 = 1 ∧ 3 ∣ s₂ ∧ s₂ % 6 = 3` ;
+/-- **Eisenstein descent on Lock B (`hResB_alpha5` & `hResB_alpha_ge17`, `P.α % 6 = 5`)**:
+in the 3-factorization `Q² - Q + 1 = s₁ * z₁²`, `Q² + Q + 1 = s₂ * z₂²` (`Q = P.p ^ ((P.α + 1) / 6)`),
+the squarefree factors `s₁`, `s₂`, and their product `s₁ * s₂` are all representable
+by the Eisenstein norm form `u² + u v + v²` (and `4 * · = A² + 3 B²`), with an exact
+`mod 6` dichotomy:
+- `P.p % 3 = 1 → ¬ 3 ∣ s₁ ∧ s₁ % 6 = 1 ∧ 3 ∣ s₂ ∧ s₂ % 6 = 3`;
 - `P.p % 3 = 2 → 3 ∣ s₁ ∧ s₁ % 6 = 3 ∧ ¬ 3 ∣ s₂ ∧ s₂ % 6 = 1`. -/
 theorem lock_b_alpha_mod_six_eq_five_eisenstein_descent {n : ℕ} (P : OddPerfectParams n)
     (hα6 : P.α % 6 = 5)
@@ -714,12 +714,12 @@ theorem lock_b_alpha_mod_six_eq_five_eisenstein_descent {n : ℕ} (P : OddPerfec
     exact ⟨hdvd3_1, hthree_mod6 hs₁_pos hpf1 hdvd3_1, hndvd3_2, hmod6_2 hndvd3_2⟩
   exact ⟨huv₁, hAB₁, huv₂, hAB₂, huv_prod, hAB_prod, hcase1, hcase2⟩
 
-/-! ### Bloc 3 — Socle cubique `T5` (`σ(q²) = q² + q + 1`) & filtre anti-*spoof* -/
+/-! ### Block 3 — Cubic foundation `T5` (`σ(q²) = q² + q + 1`) & anti-*spoof* filter -/
 
-/-- **Descente cubique d'Eisenstein (`T5`)** : pour tout premier `q`, `σ 1 (q ^ 2) = q ^ 2 + q + 1` ;
-tout diviseur positif `M ∣ σ 1 (q ^ 2)` est représentable par `u² + u v + v²` et `4 M = A² + 3 B²`.
-En particulier, si `q % 3 = 1`, alors `3 ∣ σ 1 (q ^ 2)`, `¬ 9 ∣ σ 1 (q ^ 2)`, et le cofacteur
-`M := σ 1 (q ^ 2) / 3` vérifie `M % 6 = 1`, `∃ u v, M = u² + u v + v²` et `∃ A B, 4 M = A² + 3 B²`. -/
+/-- **Cubic Eisenstein descent (`T5`)**: for every prime `q`, `σ 1 (q ^ 2) = q ^ 2 + q + 1`;
+every positive divisor `M ∣ σ 1 (q ^ 2)` is representable as `u² + u v + v²` and `4 M = A² + 3 B²`.
+In particular, if `q % 3 = 1`, then `3 ∣ σ 1 (q ^ 2)`, `¬ 9 ∣ σ 1 (q ^ 2)`, and the cofactor
+`M := σ 1 (q ^ 2) / 3` satisfies `M % 6 = 1`, `∃ u v, M = u² + u v + v²`, and `∃ A B, 4 M = A² + 3 B²`. -/
 theorem t5_cubic_eisenstein_descent {q : ℕ} (hq : q.Prime) :
     σ 1 (q ^ 2) = q ^ 2 + q + 1 ∧
     (∀ M : ℕ, 0 < M → M ∣ σ 1 (q ^ 2) →
@@ -762,17 +762,17 @@ theorem t5_cubic_eisenstein_descent {q : ℕ} (hq : q.Prime) :
     eisenstein_repr_of_dvd_quad_pm_self_add_one hq.one_le hM_pos (Or.inr hM_dvd)
   exact ⟨h3dvd, hnot9, hmod6 hM_ndvd3, huv, hAB⟩
 
-/-- Certification symbolique dans `ℤ[ω]` sur les témoins Verrou B (`p = 313`, `s₁ * s₂ ≥ 219`,
-`73`, `181`) et sur `descartesSpoof` (`σ(7²) = 3 * 19`, `σ(13²) = 3 * 61`). -/
+/-- Symbolic certification in `ℤ[ω]` on the Lock B witnesses (`p = 313`, `s₁ * s₂ ≥ 219`,
+`73`, `181`) and on `descartesSpoof` (`σ(7²) = 3 * 19`, `σ(13²) = 3 * 61`). -/
 theorem descartesSpoof_and_pell_eisenstein_filter :
-    -- Témoins Verrou B : `3`, `73`, `219`, `181` en forme normique `u² + u v + v²` et `4 M = A² + 3 B²`
+    -- Lock B witnesses: `3`, `73`, `219`, `181` in norm form `u² + u v + v²` and `4 M = A² + 3 B²`
     (3 = 1 ^ 2 + 1 * 1 + 1 ^ 2 ∧
       73 = 8 ^ 2 + 8 * 1 + 1 ^ 2 ∧
       219 = 7 ^ 2 + 7 * 10 + 10 ^ 2 ∧
       181 = 11 ^ 2 + 11 * 4 + 4 ^ 2 ∧
       4 * 181 = 26 ^ 2 + 3 * 4 ^ 2 ∧
       313 ^ 2 + 313 + 1 = 3 * 181 ^ 2) ∧
-    -- Témoins `descartesSpoof` (`7² + 7 + 1 = 3 * 19`, `13² + 13 + 1 = 3 * 61`)
+    -- `descartesSpoof` witnesses (`7² + 7 + 1 = 3 * 19`, `13² + 13 + 1 = 3 * 61`)
     (7 ^ 2 + 7 + 1 = 3 * 19 ∧ 19 = 3 ^ 2 + 3 * 2 + 2 ^ 2 ∧
       13 ^ 2 + 13 + 1 = 3 * 61 ∧ 61 = 5 ^ 2 + 5 * 4 + 4 ^ 2) := by
   refine ⟨⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩,

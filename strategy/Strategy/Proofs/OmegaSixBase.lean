@@ -10,19 +10,19 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# Socle pour `ω(n) ≥ 6` sous `15 ∣ n` (Kühnel 1949, passe 1)
+# Foundation for `ω(n) ≥ 6` under `15 ∣ n` (Kühnel 1949, pass 1)
 
-Démontre intégralement en Lean 4 (**100 % sur `ℕ` / `ℤ`**, zéro `ℝ`, zéro `sorry`, zéro `axiom`) :
+Proves completely in Lean 4 (**100% over `ℕ` / `ℤ`**, zero `ℝ`, zero `sorry`, zero `axiom`):
 
-## Bloc A — Socle `_k6`, abondance, découpage cyclotomique et vérificateurs `fuel : ℕ`
-- Helpers arithmétiques et factorisation d'Euler (`_k6`) ;
-- Bornes d'abondance (`abundancy_upper_bound_k6`, `abundancy_upper_bound_five_k6`,
+## Block A — `_k6` foundation, abundancy, cyclotomic splitting, and `fuel : ℕ` checkers
+- Arithmetic helpers and Euler factorization (`_k6`);
+- Abundancy bounds (`abundancy_upper_bound_k6`, `abundancy_upper_bound_five_k6`,
   `abundancy_lower_bound_subset_k6`, `abundancy_bound_three_k6`, `non_euler_has_killer_successor_k6`,
-  `euler_succ_mem_k6`) ;
-- Identité cyclotomique sur `ℕ` (`div_sigma_prime_pow_cyclotomic_k6`), `phi5_not_square_k6`,
-  et congruences de valuation modulo `9` et `25` (`v_mod_three_lt_k6`, `v_mod_five_lt_k6`) ;
-- Vérificateurs `@[expose] def` dirigés par `fuel : ℕ` (`powModFuelK6`, `powModK6`, `isPrimeK6`,
-  `smoothListK6`, `smoothUpToK6`) et leurs théorèmes de correction.
+  `euler_succ_mem_k6`);
+- Cyclotomic identity over `ℕ` (`div_sigma_prime_pow_cyclotomic_k6`), `phi5_not_square_k6`,
+  and valuation congruences modulo `9` and `25` (`v_mod_three_lt_k6`, `v_mod_five_lt_k6`);
+- `fuel : ℕ`-driven `@[expose] def` checkers (`powModFuelK6`, `powModK6`, `isPrimeK6`,
+  `smoothListK6`, `smoothUpToK6`) and their correctness theorems.
 -/
 
 public section
@@ -32,7 +32,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Polynomial
 open scoped sigma
 
-/-! ### Bloc A.1 — Auxiliaires arithmétiques et factorisation d'Euler (`_k6`) -/
+/-! ### Block A.1 — Arithmetic helpers and Euler factorization (`_k6`) -/
 
 theorem odd_of_dvd_odd_k6 {a b : ℕ} (hb : Odd b) (hab : a ∣ b) : Odd a := by
   rcases Nat.even_or_odd a with ha_ev | ha_od
@@ -205,7 +205,7 @@ theorem sigma_one_pow_six_k6 {q : ℕ} (hq : q.Prime) :
     Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
     Finset.sum_range_succ, Finset.sum_range_one, pow_zero, pow_one]
 
-/-! ### Bloc A.2 — Bornes d'abondance et graphe des successeurs (`_k6`) -/
+/-! ### Block A.2 — Abundancy bounds and successor graph (`_k6`) -/
 
 theorem abundancy_upper_bound_k6 {n : ℕ} (hperf : Nat.Perfect n) :
     2 * (∏ q ∈ n.primeFactors, (q - 1)) < ∏ q ∈ n.primeFactors, q :=
@@ -620,7 +620,7 @@ theorem euler_succ_mem_k6 {n : ℕ} (hperf : Nat.Perfect n) (P : OddPerfectParam
     exact P.hp_prime.not_dvd_one h1
   exact ⟨hr_mem, hr_ne_p⟩
 
-/-! ### Bloc A.3 — Découpage cyclotomique sur `ℕ`, `Φ₅` non carré et valuations mod `9` / `25` -/
+/-! ### Block A.3 — Cyclotomic splitting over `ℕ`, non-square `Φ₅`, and valuations mod `9` / `25` -/
 
 theorem div_sigma_prime_pow_cyclotomic_k6 {p r : ℕ} (hp : p.Prime) (hp_odd : Odd p)
     (hr : r.Prime) (hr_odd : Odd r) :
@@ -794,7 +794,7 @@ theorem v_mod_five_lt_k6 {q : ℕ} :
       Nat.add_mod 1 q]
     rcases h5 with h | h | h <;> rw [h]
 
-/-! ### Bloc A.4 — Vérificateurs `Bool` dirigés par `fuel : ℕ` (`@[expose] def`) -/
+/-! ### Block A.4 — `Bool` checkers driven by `fuel : ℕ` (`@[expose] def`) -/
 
 @[expose] def powModFuelK6 : ℕ → ℕ → ℕ → ℕ → ℕ
   | 0, _, _, m => 1 % m
@@ -1165,7 +1165,7 @@ theorem smoothUpToK6_sound {B x : ℕ} (hsmooth : smoothUpToK6 B x = true) :
   exact ⟨hsmooth.1, fun r hr hrx ↦
     prime_le_of_stripUpToFuelK6_eq_one B B 2 x (by decide) r hr hrx hsmooth.2⟩
 
-/-! ### Bloc B.0 — Lemmes cyclotomiques d'ordre `3` et `5` (`M_p, M_{p^2}, M_{p^3}`) -/
+/-! ### Block B.0 — Cyclotomic lemmas of order `3` and `5` (`M_p, M_{p^2}, M_{p^3}`) -/
 
 private theorem three_pairwise_coprime_gt_one_dvd_two_primes_contra_k6 {a b M₁ M₂ M₃ : ℕ}
     (h1 : 1 < M₁) (h2 : 1 < M₂) (h3 : 1 < M₃)
@@ -1971,7 +1971,7 @@ private theorem cyclotomic_five_two_contra_k6 {n q a : ℕ}
     exact honly p hp_mem hp_ne3 hp_ne5 hp_ne_q (prime_dvd_phi5_mod_five_k6 hp hp_ne5 hp_phi)
   exact two_pairwise_coprime_gt_one_dvd_one_prime_contra_k6 hM1_gt1 hM2_gt1 hc12 hprime_in1 hprime_in2
 
-/-! ### Bloc B.1 — Tables exactes (`@[expose] def`) & Classification (`five_primes_classification_k6`) -/
+/-! ### Block B.1 — Exact tables (`@[expose] def`) & Classification (`five_primes_classification_k6`) -/
 
 @[expose] def unboundedPairsGe17K6 : List (ℕ × ℕ) :=
   ([19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109,

@@ -18,19 +18,19 @@ import Strategy.Proofs.OmegaSixComplete
 import Strategy.Proofs.ResidualLocksTight
 
 /-!
-# Verrou C (`P.α = 1`, `e₀ = 1`, `ω(d) = 3`) — Fondations `B5` (`100 % ℕ` & bornes uniformes)
+# Lock C (`P.α = 1`, `e₀ = 1`, `ω(d) = 3`) — `B5` Foundations (`100% ℕ` & uniform bounds)
 
-Module compagnon de `LockCEoOneOmegaThreeB5Complete.lean` (`T27`, zéro `sorry`, zéro `axiom`,
-zéro `native_decide`, zéro `instance`, `0 Poly = 0`).
+Companion module to `LockCEoOneOmegaThreeB5Complete.lean` (`T27`, zero `sorry`, zero `axiom`,
+zero `native_decide`, zero `instance`, `0 Poly = 0`).
 
-Contient :
-1. Auxiliaires partagés (`_b5`) et moteur *abc* à `N = 480` + algèbre de puissances (`IMP-04`) ;
-2. **`sigma_prime_pow_ne_three_pow`** (`100 % ℕ`) : `∀ t.Prime, 1 ≤ e, σ(t^(2e)) ≠ 3^a` ;
-3. **`b1_and_b4_impossible_pure_nat`** (`100 % ℕ`) : élimine `B1` et `B4` sans *abc* ;
-4. **`b5_pure_nat_g_and_r_pow_dvd_p_add_one_trichotomy`** (`100 % ℕ`) : `g = 3 * q₁^b < 3 * x²`,
-   `M₂ < 6 * x⁴` et trichotomie exploitant `r^(2e_r) ∣ (P.p + 1)` ;
-5. **`b5_c1_eq_one_extra_pure_v_q1_bound_n480`** & **`b5_q1_and_three_pow_bounds_n480_abc`** :
-   bornes uniformes `(q₁ : ℝ) < K(1/480)^11` et `((3^(2e₂) : ℕ) : ℝ) < K(1/480)^11` pour tout `B5`.
+Contains:
+1. Shared helpers (`_b5`) and *abc* engine at `N = 480` + power algebra (`IMP-04`);
+2. **`sigma_prime_pow_ne_three_pow`** (`100% ℕ`): `∀ t.Prime, 1 ≤ e, σ(t^(2e)) ≠ 3^a`;
+3. **`b1_and_b4_impossible_pure_nat`** (`100% ℕ`): eliminates `B1` and `B4` without *abc*;
+4. **`b5_pure_nat_g_and_r_pow_dvd_p_add_one_trichotomy`** (`100% ℕ`): `g = 3 * q₁^b < 3 * x²`,
+   `M₂ < 6 * x⁴`, and trichotomy exploiting `r^(2e_r) ∣ (P.p + 1)`;
+5. **`b5_c1_eq_one_extra_pure_v_q1_bound_n480`** & **`b5_q1_and_three_pow_bounds_n480_abc`**:
+   uniform bounds `(q₁ : ℝ) < K(1/480)^11` and `((3^(2e₂) : ℕ) : ℝ) < K(1/480)^11` for all `B5`.
 -/
 
 public section
@@ -40,7 +40,7 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Finset Strategy Strategy.Proofs
 open scoped sigma
 
-/-! ### Bloc 0 — Auxiliaires partagés (`_b5`) -/
+/-! ### Block 0 — Shared helpers (`_b5`) -/
 
 theorem m_pos_b5 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
@@ -261,11 +261,11 @@ theorem sigma_eq_three_primes_b5 {q₀ q₁ q₂ x : ℕ}
   conv_lhs => rw [← hprod, heq, Finset.prod_insert (by simp [hne01, hne02]), Finset.prod_pair hne12]
   ring
 
-/-! ### Théorème 1 — Lemme Nucléaire `100 % ℕ` : `∀ t.Prime, 1 ≤ e, σ(t^(2e)) ≠ 3^a` -/
+/-! ### Theorem 1 — `100% ℕ` Nuclear Lemma: `∀ t.Prime, 1 ≤ e, σ(t^(2e)) ≠ 3^a` -/
 
-/-- **Lemme Nucléaire `100 % ℕ`** : pour tout nombre premier `t` et tout `1 ≤ e`,
-`σ 1 (t ^ (2 * e))` n'est jamais une puissance de `3`.
-Tue instantanément `B1` et `B4` en pur `ℕ` et force `q₁ ∣ σ(t^(2e_t))` en `B5`. -/
+/-- **`100% ℕ` Nuclear Lemma**: for every prime `t` and every `1 ≤ e`,
+`σ 1 (t ^ (2 * e))` is never a power of `3`.
+Instantly eliminates `B1` and `B4` in pure `ℕ` and forces `q₁ ∣ σ(t^(2e_t))` in `B5`. -/
 theorem sigma_prime_pow_ne_three_pow {t e a : ℕ} (ht : t.Prime) (he : 1 ≤ e) :
     σ 1 (t ^ (2 * e)) ≠ 3 ^ a := by
   intro heq
@@ -364,7 +364,7 @@ theorem sigma_prime_pow_ne_three_pow {t e a : ℕ} (ht : t.Prime) (he : 1 ≤ e)
       _ = 3 := pow_one 3
   omega
 
-/-- **Corollaire pur `ℕ`** : élimine instantanément `B1` et `B4` (`d₀ = 0`, zéro *abc*). -/
+/-- **Pure `ℕ` corollary**: instantly eliminates `B1` and `B4` (`d₀ = 0`, zero *abc*). -/
 theorem b1_and_b4_impossible_pure_nat
     {n q₀ q₁ : ℕ} (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq₀_m : q₀ ∈ P.m.primeFactors)
@@ -395,7 +395,7 @@ theorem b1_and_b4_impossible_pure_nat
   rw [hd0, hv1, pow_zero, pow_zero, one_mul, one_mul] at h3
   exact sigma_prime_pow_ne_three_pow hq₁_p he₁ h3
 
-/-! ### Théorème 2 — Dichotomie `100 % ℕ` de `B5` (`g < 3*x²`, `M₂ < 6*x⁴` & trichotomie `r^(2e_r) ∣ P.p + 1`) -/
+/-! ### Theorem 2 — `100% ℕ` Dichotomy of `B5` (`g < 3*x²`, `M₂ < 6*x⁴` & trichotomy `r^(2e_r) ∣ P.p + 1`) -/
 
 private theorem elim_pure_nat_b5
     {x q₀ g L R S_tail C₁ Y f2p : ℕ}
@@ -461,8 +461,8 @@ private theorem elim_pure_nat_b5
     omega
   exact ⟨hMain, hCY2⟩
 
-/-- **Dichotomie `100 % ℕ` de `B5`** : prouve `g = 3 * q₁^b < 3 * x²`, `M₂ < 6 * x⁴`
-et la trichotomie exploitant `r^(2 * e_r) ∣ (P.p + 1)`. -/
+/-- **`100% ℕ` dichotomy of `B5`**: proves `g = 3 * q₁^b < 3 * x²`, `M₂ < 6 * x⁴`,
+and the trichotomy exploiting `r^(2 * e_r) ∣ (P.p + 1)`. -/
 theorem b5_pure_nat_g_and_r_pow_dvd_p_add_one_trichotomy
     {n q₀ q₁ r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hq₀_m : q₀ ∈ P.m.primeFactors)
@@ -731,7 +731,7 @@ theorem b5_pure_nat_g_and_r_pow_dvd_p_add_one_trichotomy
         _ = C₁ * Y ^ 2 := by ring
     exact lt_of_le_of_lt h3 h2
 
-/-! ### Théorème 3 — Borne uniforme `B5` (`c₁ = 1` via `t ≠ r`) : `q₁ < K^11 ∧ 3^(2e₂) < K^11` -/
+/-! ### Theorem 3 — Uniform `B5` bound (`c₁ = 1` via `t ≠ r`): `q₁ < K^11 ∧ 3^(2e₂) < K^11` -/
 
 private theorem b5_c1_eq_one_et1_b5
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
@@ -1315,7 +1315,7 @@ private theorem b5_c1_eq_one_et_ge2_b5
         _ < K0 * K0 ^ 10 := by gcongr
         _ = K0 ^ 11 := by ring
 
-/-- **Borne uniforme `B5` (`c₁ = 1` via `t ≠ r`)** : `(q₁ : ℝ) < K(1/480)^11 ∧ 3^(2e₂) < K(1/480)^11`. -/
+/-- **Uniform `B5` bound (`c₁ = 1` via `t ≠ r`)**: `(q₁ : ℝ) < K(1/480)^11 ∧ 3^(2e₂) < K(1/480)^11`. -/
 theorem b5_c1_eq_one_extra_pure_v_q1_bound_n480
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {q₁ e₂ t et ut wt : ℕ}
@@ -1341,10 +1341,10 @@ theorem b5_c1_eq_one_extra_pure_v_q1_bound_n480
     exact b5_c1_eq_one_et1_b5 K hABC hq₁_p hq₁_ne3 he₂ ht_p hut h2q1 hwt_le hσt
   · exact b5_c1_eq_one_et_ge2_b5 K hABC hq₁_p ht_p ht_ge5 (by omega) hut h2q1 h3wt_lt_q1 hσt
 
-/-! ### Théorème 4 — Borne uniforme `B5` (TOUT `c₁ ≥ 1` via `kuhnel_omega_ge_six` + Lemme Nucléaire) -/
+/-! ### Theorem 4 — Uniform `B5` bound (ALL `c₁ ≥ 1` via `kuhnel_omega_ge_six` + Nuclear Lemma) -/
 
-/-- **Borne uniforme `B5` (tous `c₁ ≥ 1`)** : pour tout cas `B5`,
-`(q₁ : ℝ) < K (1 / 480) ^ 11` et `((3 ^ (2 * P.m.factorization 3) : ℕ) : ℝ) < K (1 / 480) ^ 11`. -/
+/-- **Uniform `B5` bound (all `c₁ ≥ 1`)**: for every `B5` case,
+`(q₁ : ℝ) < K (1 / 480) ^ 11` and `((3 ^ (2 * P.m.factorization 3) : ℕ) : ℝ) < K (1 / 480) ^ 11`. -/
 theorem b5_q1_and_three_pow_bounds_n480_abc
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {n q₀ q₁ r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)

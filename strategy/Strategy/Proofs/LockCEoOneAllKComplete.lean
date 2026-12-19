@@ -19,15 +19,15 @@ public section
 
 namespace Strategy.Proofs
 
-/-! ### Bloc 0 : Points d'évaluation canoniques `@[expose]` et auxiliaires privés (`_ak`) -/
+/-! ### Block 0: Canonical `@[expose]` evaluation points and private helpers (`_ak`) -/
 
-/-- Point d'évaluation canonique standard `Fin k → ℚ` sur `P.index.primeFactors` (`1 / q_i ^ (2 e_i + 1)`).
-Indépendant de `i₀`, `g`, `P.s` et `P.v`. -/
+/-- Standard canonical evaluation point `Fin k → ℚ` on `P.index.primeFactors` (`1 / q_i ^ (2 e_i + 1)`).
+Independent of `i₀`, `g`, `P.s`, and `P.v`. -/
 @[expose] def stdDPoint {n k : ℕ} (P : OddPerfectParams n) (q : Fin k → ℕ) : Fin k → ℚ :=
   fun i ↦ (1 : ℚ) / ((q i : ℚ) ^ (2 * P.m.factorization (q i) + 1))
 
-/-- Point d'évaluation canonique étendu `Fin (k + 1) → ℚ` ajoutant un premier externe
-`r ∈ P.m.primeFactors \ P.index.primeFactors` (`1 / r ^ (2 e_r + 1)` en tête). -/
+/-- Extended canonical evaluation point `Fin (k + 1) → ℚ` adding an external prime
+`r ∈ P.m.primeFactors \ P.index.primeFactors` (with `1 / r ^ (2 e_r + 1)` first). -/
 @[expose] def stdDExtraPoint {n k : ℕ} (P : OddPerfectParams n) (q : Fin k → ℕ) (r : ℕ) :
     Fin (k + 1) → ℚ :=
   Fin.cases ((1 : ℚ) / ((r : ℚ) ^ (2 * P.m.factorization r + 1))) (stdDPoint P q)
@@ -178,10 +178,10 @@ private theorem bound_n_of_rad_bound_ak
     n hodd hperf P hrad
   exact lt_of_le_of_lt hle (Nat.lt_succ_self _)
 
-/-! ### Bloc 1 : Inégalités maîtresses `Fin k` & `Fin (k + 1)` GARDANT `g` (`stdDPoint` / `stdDExtraPoint`) -/
+/-! ### Block 1: Master `Fin k` & `Fin (k + 1)` inequalities KEEPING `g` (`stdDPoint` / `stdDExtraPoint`) -/
 
-/-- **Thm 1 (`Fin k` gardant `g`)** : en gardant le cofacteur `g = eulerGeneratorCofactor P (q i₀)`
-dans `g * P.p = σ 1 (q₀ ^ (2 e₀)) < 2 * q₀ ^ (2 e₀)`, on renforce `lock_c_d_joint_radical_eliminating_p` en :
+/-- **Thm 1 (`Fin k` keeping `g`)**: keeping the cofactor `g = eulerGeneratorCofactor P (q i₀)`
+in `g * P.p = σ 1 (q₀ ^ (2 e₀)) < 2 * q₀ ^ (2 e₀)`, we strengthen `lock_c_d_joint_radical_eliminating_p` to:
 `(g : ℝ) * (B : ℝ) ^ (1 - 3 * η) ≤ 2 * C * (q i₀ : ℝ) ^ (1 + (2 * e₀ + 1) * η)`. -/
 theorem lock_c_d_joint_radical_keeping_g
     (hJ : JointRadicalBoundStmt) (k : ℕ) {η : ℝ} (hη : 0 < η) :
@@ -308,7 +308,7 @@ theorem lock_c_d_joint_radical_keeping_g
             (∏ j ∈ Finset.univ.erase i₀, (q j : ℝ)) ^ 2 := hstep1
   exact le_of_mul_le_mul_right hcombined hfactor_pos
 
-/-- **Thm 2 (`Fin (k + 1)` gardant `g` avec premier externe `r ∈ V_out`)** :
+/-- **Thm 2 (`Fin (k + 1)` keeping `g` with external prime `r ∈ V_out`)**:
 `(g : ℝ) * ((B : ℝ) * (r : ℝ) ^ (2 * e_r - 1)) ^ (1 - 3 * η) ≤ 2 * C * (q i₀ : ℝ) ^ (1 + (2 * e₀ + 1) * η)`. -/
 theorem lock_c_d_extra_joint_radical_keeping_g
     (hJ : JointRadicalBoundStmt) (k : ℕ) {η : ℝ} (hη : 0 < η) :
@@ -362,7 +362,7 @@ theorem lock_c_d_extra_joint_radical_keeping_g
       · dsimp only [a, c, stdDExtraPoint, stdDPoint, Fin.cases_succ, e]; push_cast; rfl
     rwa [heq]
   have hjrb := hbound a b c ha_pos hb_pos hab hcop hne'
-  -- Borne du radical joint : `rad(∏ a_j b_j c_j) ≤ P.p * r ^ 2 * (∏ q_i) ^ 2`
+  -- Joint radical bound: `rad(∏ a_j b_j c_j) ≤ P.p * r ^ 2 * (∏ q_i) ^ 2`
   have hprod_eq : ∏ i : Fin k, q i = radical P.index := by
     unfold radical; rw [← hq_img, Finset.prod_image (fun x _ y _ hxy ↦ hq_inj hxy)]
   have hrad_le : radical (∏ j : Fin (k + 1), a j * b j * c j) ≤ P.p * r ^ 2 * (∏ i : Fin k, q i) ^ 2 := by
@@ -560,10 +560,10 @@ theorem lock_c_d_extra_joint_radical_keeping_g
             (∏ j ∈ Finset.univ.erase i₀, (q j : ℝ)) ^ 2 := hstep1
   exact le_of_mul_le_mul_right hcombined hfactor_pos
 
-/-! ### Bloc 2 : Fermeture 100 % COMPLÈTE de `e₀ = 1` pour TOUT `k : ℕ` (`Cas B` + `Cas A`) ! -/
+/-! ### Block 2: 100% COMPLETE closure of `e₀ = 1` for ALL `k : ℕ` (`Case B` + `Case A`)! -/
 
-/-- Auxiliaire privé : décomposition `P.v = v_in * v_out`, `P.s ≤ B`, `v_in ^ 2 ≤ B_rest`
-et `v_out ^ 2 ≤ ∏_{r ∈ V_out} σ(r ^ (2 e_r))` (en 100 % `ℕ`). -/
+/-- Private helper: decomposition `P.v = v_in * v_out`, `P.s ≤ B`, `v_in ^ 2 ≤ B_rest`,
+and `v_out ^ 2 ≤ ∏_{r ∈ V_out} σ(r ^ (2 e_r))` (in 100% `ℕ`). -/
 private theorem casB_v_split_and_bounds_ak
     {n k : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n)
     (q : Fin k → ℕ) (i₀ : Fin k) (hα1 : P.α = 1)
@@ -768,7 +768,7 @@ private theorem casB_v_split_and_bounds_ak
       Finset.prod_dvd_prod_of_subset _ _ _ hV_sub_er
     rw [hd_prod]
     exact dvd_mul_of_dvd_right hprod_dvd _
-  -- 7. Si ni q i₀ ni aucun q j (j ∈ S_act) ne divise W, alors W ∣ ∏_{j ∈ rest} q_j^(2 e_j), donc v_out^2 ≤ B_rest^2
+  -- 7. If neither q i₀ nor any q j (j ∈ S_act) divides W, then W ∣ ∏_{j ∈ rest} q_j^(2 e_j), so v_out^2 ≤ B_rest^2
   refine ⟨hv_split, hs_le_B, hvin_le, hrest_sq, hvout_le, hW_dvd, fun r hr ↦ (Finset.mem_sdiff.mp hr).2, ?_⟩
   intro hno_q0 hno_act
   set W : ℕ := ∏ r ∈ V_out, σ 1 (r ^ (2 * P.m.factorization r))
@@ -809,10 +809,10 @@ private theorem casB_v_split_and_bounds_ak
   have hrest_pos : 0 < ∏ j ∈ rest, (q j) ^ (2 * e j) := Finset.prod_pos fun j _ ↦ pow_pos (hq_p j).pos _
   exact le_trans hvout_le (le_trans (Nat.le_of_dvd hrest_pos hW_dvd_rest) hrest_sq)
 
-/-- **Thm 3 (PERCÉE MAJEURE — Cas B `e₀ = 1` COMPLET pour TOUT `k : ℕ`, TOUT `g ≥ 1`, TOUS `e_j ≥ 1`)** :
-Sous `JointRadicalBoundStmt` SEUL (utilisant `stdDPoint` sur `Fin k` et `stdDExtraPoint` sur `Fin (k + 1)`),
-tout nombre parfait impair avec `P.α = 1`, `omega P.index = k`, `e₀ = 1` et `∀ r ∈ V_out, ¬(q₀ ∣ σ(r^(2e_r)))`
-vérifie **`(radical P.index : ℝ) < 2 ^ 44 * M ^ 18 ∧ n < B_fin`** ! -/
+/-- **Thm 3 (MAJOR BREAKTHROUGH — COMPLETE Case B `e₀ = 1` for ALL `k : ℕ`, ALL `g ≥ 1`, ALL `e_j ≥ 1`)**:
+Under `JointRadicalBoundStmt` ALONE (using `stdDPoint` on `Fin k` and `stdDExtraPoint` on `Fin (k + 1)`),
+every odd perfect number with `P.α = 1`, `omega P.index = k`, `e₀ = 1`, and `∀ r ∈ V_out, ¬(q₀ ∣ σ(r^(2e_r)))`
+satisfies **`(radical P.index : ℝ) < 2 ^ 44 * M ^ 18 ∧ n < B_fin`**! -/
 theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
     (hJ : JointRadicalBoundStmt) (k : ℕ) :
     ∃ (Poly_std : MvPolynomial (Fin k) ℚ) (Poly_ext : MvPolynomial (Fin (k + 1)) ℚ)
@@ -858,7 +858,7 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
   have hg_ge1_nat : 1 ≤ g := hstruct.1
   have hg_ge1 : (1 : ℝ) ≤ (g : ℝ) := by exact_mod_cast hg_ge1_nat
   have hv_e0 := alpha_one_e0_one_v_index_eq_two hodd hperf P hα1 (hq_m i₀) hp_dvd he0
-  -- 1. Forme entière pure de (★_k) à η = 1/60 : g^20 * B^19 ≤ 2^20 * M^20 * q₀^21
+  -- 1. Pure integer form of (★_k) at η = 1/60: g^20 * B^19 ≤ 2^20 * M^20 * q₀^21
   have hStar1 : (g : ℝ) ^ 20 * (B : ℝ) ^ 19 ≤ (2 : ℝ) ^ 20 * M ^ 20 * (q₀ : ℝ) ^ 21 := by
     have hraw := hJ1 n hodd hperf P q i₀ hα1 hq_inj hq_img hp_dvd hne1
     dsimp only at hraw
@@ -882,7 +882,7 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
     calc (B : ℝ) ^ 19 = 1 * (B : ℝ) ^ 19 := (one_mul _).symm
       _ ≤ (g : ℝ) ^ 20 * (B : ℝ) ^ 19 := mul_le_mul_of_nonneg_right h1 (by positivity)
       _ ≤ (2 : ℝ) ^ 20 * M ^ 20 * (q₀ : ℝ) ^ 21 := hStar1
-  -- 2. Forme entière pure de (★_{k+1}) pour tout r ∈ V_out
+  -- 2. Pure integer form of (★_{k+1}) for all r ∈ V_out
   have hStar2 : ∀ r ∈ P.m.primeFactors \ P.index.primeFactors,
       (B : ℝ) ^ 19 * (r : ℝ) ^ (19 * (2 * P.m.factorization r - 1)) ≤
         (2 : ℝ) ^ 20 * M ^ 20 * (q₀ : ℝ) ^ 21 := by
@@ -914,9 +914,9 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
       _ ≤ (g : ℝ) ^ 20 * ((B : ℝ) ^ 19 * (r : ℝ) ^ (19 * (2 * P.m.factorization r - 1))) :=
           mul_le_mul_of_nonneg_right h1 (by positivity)
       _ ≤ (2 : ℝ) ^ 20 * M ^ 20 * (q₀ : ℝ) ^ 21 := hpow
-  -- 3. Prouver `q₀ < 2^20 * M^8` dans TOUS les sous-cas de Cas B !
+  -- 3. Prove `q₀ < 2^20 * M^8` in ALL subcases of Case B!
   have hq0_lt : (q₀ : ℝ) < (2 : ℝ) ^ 20 * M ^ 8 := by
-    -- D'abord `q₀ ^ 2 ∣ ∏_{j ∈ univ.erase i₀} σ(q_j ^ (2 e_j))`
+    -- First, `q₀ ^ 2 ∣ ∏_{j ∈ univ.erase i₀} σ(q_j ^ (2 e_j))`
     have hq02_dvd_prod : q₀ ^ 2 ∣ ∏ j ∈ Finset.univ.erase i₀, σ 1 ((q j) ^ (2 * e j)) := by
       have hm_ne : P.m ≠ 0 := (m_pos_ak P).ne'
       have hm2_prod : P.m ^ 2 = ∏ r ∈ P.m.primeFactors, r ^ (2 * P.m.factorization r) := by
@@ -974,7 +974,7 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
         rw [Finset.image_erase hq_inj, hq_img]
       rw [← himg_er, Finset.prod_image (fun x _ y _ hxy ↦ hq_inj hxy)] at hq02_d_er
       exact hq02_d_er
-    -- Split `q₀ ^ 2 ∣ ∏_{j ∈ univ.erase i₀} σ(q_j ^ (2 e_j))` en B1 (`a₁ = 2`) ou B2 (`a₁ = a₂ = 1`)
+    -- Split `q₀ ^ 2 ∣ ∏_{j ∈ univ.erase i₀} σ(q_j ^ (2 e_j))` into B1 (`a₁ = 2`) or B2 (`a₁ = a₂ = 1`)
     have hB1_or_B2 :
         (∃ j₁ ∈ Finset.univ.erase i₀, q₀ ^ 2 ∣ σ 1 ((q j₁) ^ (2 * e j₁))) ∨
         (∃ j₁ ∈ Finset.univ.erase i₀, ∃ j₂ ∈ Finset.univ.erase i₀,
@@ -996,7 +996,7 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
           (hq₀_p.dvd_mul.mp hq0_dvd_mul).resolve_left hq0_nd_D1
         obtain ⟨j₂, hj₂, hq0_j2⟩ := (prime_dvd_prod_iff_ak _ _ hq₀_p).mp hq0_dvd_rest
         exact ⟨j₁, hj₁, j₂, Finset.mem_of_mem_erase hj₂, (Finset.mem_erase.mp hj₂).1.symm, ⟨D₁, hD1⟩, hq0_j2⟩
-    -- Auxiliaire unifié pour la fermeture B1b / B2b (tout S_act ⊆ univ.erase i₀ avec e_j = 1 et q₀ < 2 * A_prod)
+    -- Unified helper for closing B1b / B2b (any S_act ⊆ univ.erase i₀ with e_j = 1 and q₀ < 2 * A_prod)
     have hUnified_e1 : ∀ (S_act : Finset (Fin k)),
         S_act ⊆ Finset.univ.erase i₀ →
         (∀ j ∈ S_act, e j = 1) →
@@ -1045,9 +1045,9 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
             ((2 : ℝ) ^ 39 * M ^ 20 * (q₀ : ℝ) ^ 2) * (q₀ : ℝ) ^ 19 := by ring
         rw [hrew, mul_comm ((q₀ : ℝ) ^ 19)] at hmul
         exact lt_of_mul_lt_mul_right hmul (pow_nonneg hq₀_pos.le 19)
-      -- Split: ∃ j ∈ S_act, q j ∣ ∏_{r ∈ V_out} σ(r^(2 e_r)) ou non
+      -- Split: whether ∃ j ∈ S_act, q j ∣ ∏_{r ∈ V_out} σ(r^(2 e_r)) or not
       by_cases hhit : ∃ j ∈ S_act, q j ∣ ∏ r ∈ V_out, σ 1 (r ^ (2 * P.m.factorization r))
-      · -- Branche (ii) : ∃ r ∈ V_out, q_t ∣ σ(r^(2 e_r)) ⇒ Fin (k + 1) ferme avec q₀^11 < 2^213 * M^80 !
+      · -- Branch (ii): ∃ r ∈ V_out, q_t ∣ σ(r^(2 e_r)) ⇒ Fin (k + 1) closes with q₀^11 < 2^213 * M^80!
         obtain ⟨j_t, hj_t, hqt_dvd_W⟩ := hhit
         obtain ⟨r, hrV, hqt_dvd_r⟩ := (prime_dvd_prod_iff_ak V_out _ (hq_p j_t)).mp hqt_dvd_W
         have hr_p : r.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_sdiff.mp hrV).1
@@ -1108,7 +1108,7 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
               (pow_le_pow_right₀ hM1 (by decide : 80 ≤ 8 * 11)) (by positivity) (by positivity)
           exact lt_of_lt_of_le hcancel hle
         exact lt_of_pow_lt_pow_left₀ 11 (by positivity) hq0_11
-      · -- Branche (i) : aucun q_j (j ∈ S_act) ne divise W ⇒ v_out^2 ≤ B_rest^2 ⇒ q₀^11 < 2^156 * M^80 !
+      · -- Branch (i): no q_j (j ∈ S_act) divides W ⇒ v_out^2 ≤ B_rest^2 ⇒ q₀^11 < 2^156 * M^80!
         push Not at hhit
         have hvout_le_Brest2 : v_out ^ 2 ≤ B_rest ^ 2 := by
           refine hvs.2.2.2.2.2.2.2 ?_ hhit
@@ -1151,11 +1151,11 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
               (pow_le_pow_right₀ hM1 (by decide : 80 ≤ 8 * 11)) (by positivity) (by positivity)
           exact lt_of_lt_of_le hcancel hle
         exact lt_of_pow_lt_pow_left₀ 11 (by positivity) hq0_11
-    -- Maintenant on dispatche sur B1 (`a₁ = 2`) vs B2 (`a₁ = a₂ = 1`) !
+    -- Now dispatch on B1 (`a₁ = 2`) vs B2 (`a₁ = a₂ = 1`)!
     rcases hB1_or_B2 with ⟨j₁, hj₁, hq02_j1⟩ | ⟨j₁, hj₁, j₂, hj₂, hj12, hq0_j1, hq0_j2⟩
-    · -- Subcase B1 : q₀ ^ 2 ∣ σ(q₁ ^ (2 e₁))
+    · -- Subcase B1: q₀ ^ 2 ∣ σ(q₁ ^ (2 e₁))
       rcases (by have := he_pos j₁; omega : e j₁ = 1 ∨ 2 ≤ e j₁) with he1 | he1_ge2
-      · -- B1b (`e₁ = 1`) : appliquer `hUnified_e1 {j₁}` !
+      · -- B1b (`e₁ = 1`): apply `hUnified_e1 {j₁}`!
         have hq02_lt : q₀ ^ 2 < 2 * (q j₁) ^ 2 := by
           have h := dvd_sigma_lt_two_mul_pow_ak (hq_p j₁) hq02_j1
           rwa [he1, mul_one] at h
@@ -1172,7 +1172,7 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
         have hsq : (2 * q j₁) ^ 2 ≤ q₀ ^ 2 := Nat.pow_le_pow_left h 2
         have : 2 * (q j₁) ^ 2 ≤ (2 * q j₁) ^ 2 := by nlinarith
         omega
-      · -- B1a (`2 ≤ e₁`) : q₀^6 < 8 * B^4 ⇒ q₀^30 < 2^137 * M^80 ⇒ q₀ < 2^20 * M^8 !
+      · -- B1a (`2 ≤ e₁`): q₀^6 < 8 * B^4 ⇒ q₀^30 < 2^137 * M^80 ⇒ q₀ < 2^20 * M^8!
         have hq06_lt : (q₀ : ℝ) ^ 6 < 8 * (B : ℝ) ^ 4 := by
           have hnat : q₀ ^ 6 < 8 * B ^ 4 := by
             have h1 : q₀ ^ 2 < 2 * (q j₁) ^ (2 * e j₁) := dvd_sigma_lt_two_mul_pow_ak (hq_p j₁) hq02_j1
@@ -1208,9 +1208,9 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
               (pow_le_pow_right₀ hM1 (by decide : 80 ≤ 8 * 30)) (by positivity) (by positivity)
           exact lt_of_lt_of_le hcancel hle
         exact lt_of_pow_lt_pow_left₀ 30 (by positivity) hq0_30
-    · -- Subcase B2 : q₀ ∣ σ(q₁ ^ (2 e₁)) ∧ q₀ ∣ σ(q₂ ^ (2 e₂))
+    · -- Subcase B2: q₀ ∣ σ(q₁ ^ (2 e₁)) ∧ q₀ ∣ σ(q₂ ^ (2 e₂))
       by_cases he12 : e j₁ = 1 ∧ e j₂ = 1
-      · -- B2b (`e₁ = 1 ∧ e₂ = 1`) : appliquer `hUnified_e1 {j₁, j₂}` !
+      · -- B2b (`e₁ = 1 ∧ e₂ = 1`): apply `hUnified_e1 {j₁, j₂}`!
         have hq0_lt1 : q₀ < 2 * (q j₁) ^ 2 := by
           have h := dvd_sigma_lt_two_mul_pow_ak (hq_p j₁) hq0_j1; rwa [he12.1, mul_one] at h
         have hq0_lt2 : q₀ < 2 * (q j₂) ^ 2 := by
@@ -1226,7 +1226,7 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
             _ < 2 * (q j₁) ^ 2 * (2 * (q j₂) ^ 2) := h1
             _ = (2 * (q j₁ * q j₂)) ^ 2 := by ring
         by_contra h; push Not at h; have := Nat.pow_le_pow_left h 2; omega
-      · -- B2a (`2 ≤ e₁ ∨ 2 ≤ e₂`) : q₀^5 < 32 * B^4 ⇒ q₀^11 < 2^175 * M^80 ⇒ q₀ < 2^20 * M^8 !
+      · -- B2a (`2 ≤ e₁ ∨ 2 ≤ e₂`): q₀^5 < 32 * B^4 ⇒ q₀^11 < 2^175 * M^80 ⇒ q₀ < 2^20 * M^8!
         have hB2a_core : ∀ {i₁ i₂ : Fin k}, i₁ ∈ Finset.univ.erase i₀ → i₂ ∈ Finset.univ.erase i₀ →
             i₁ ≠ i₂ → 2 ≤ e i₁ → q₀ ∣ σ 1 ((q i₁) ^ (2 * e i₁)) → q₀ ∣ σ 1 ((q i₂) ^ (2 * e i₂)) →
             (q₀ : ℝ) < (2 : ℝ) ^ 20 * M ^ 8 := by
@@ -1286,7 +1286,7 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
         rcases (by have := he_pos j₁; have := he_pos j₂; omega : 2 ≤ e j₁ ∨ 2 ≤ e j₂) with hge1 | hge2
         · exact hB2a_core hj₁ hj₂ hj12 hge1 hq0_j1 hq0_j2
         · exact hB2a_core hj₂ hj₁ hj12.symm hge2 hq0_j2 hq0_j1
-  -- 4. Conclusion unifiée : B < 2^24 * M^10, rad(d) ≤ q₀ * B < 2^44 * M^18, n < B_fin !
+  -- 4. Unified conclusion: B < 2^24 * M^10, rad(d) ≤ q₀ * B < 2^44 * M^18, n < B_fin!
   have hB_lt : (B : ℝ) < (2 : ℝ) ^ 24 * M ^ 10 := by
     have hB19 : (B : ℝ) ^ 19 < ((2 : ℝ) ^ 24 * M ^ 10) ^ 19 := by
       have hq21 := pow_lt_pow_left₀ hq0_lt hq₀_pos.le (by decide : 21 ≠ 0)
@@ -1318,8 +1318,8 @@ theorem lock_c_any_k_e0_one_casB_complete_of_joint_radical
     Nat.cast_le.mp (le_trans hrad_lt.le (Nat.le_ceil _))
   exact ⟨hrad_lt, hB_fin n hodd hperf P hrad_nat⟩
 
-/-- **Thm 4 (FERMETURE 100 % DE `e₀ = 1` TOUT `k : ℕ`, TOUT `g ≥ 1`)** :
-Combine `T17-D` (`lock_c_any_k_e0_one_extra_v_prime_of_joint_radical`, Cas A) + `Thm 3` (`Cas B`). -/
+/-- **Thm 4 (100% CLOSURE OF `e₀ = 1` FOR ALL `k : ℕ`, ALL `g ≥ 1`)**:
+Combines `T17-D` (`lock_c_any_k_e0_one_extra_v_prime_of_joint_radical`, Case A) + `Thm 3` (`Case B`). -/
 theorem lock_c_any_k_e0_one_complete_of_joint_radical
     (hJ : JointRadicalBoundStmt) (k : ℕ) :
     ∃ (Poly_std : MvPolynomial (Fin k) ℚ) (Poly_ext : MvPolynomial (Fin (k + 1)) ℚ)
@@ -1348,7 +1348,7 @@ theorem lock_c_any_k_e0_one_complete_of_joint_radical
   · push Not at hcasA
     exact lt_of_lt_of_le (hB n ho hp P q i₀ hα1 hq_inj hq_img hp_dvd he0 hcasA hne_std hne_ext).2 (le_max_right _ _)
 
-/-- **Thm 5 (Enveloppe uniforme `k ≤ K_d` pour `e₀ = 1`)**. -/
+/-- **Thm 5 (Uniform envelope `k ≤ K_d` for `e₀ = 1`)**. -/
 theorem lock_c_bounded_omega_d_e0_one_uniform_bound
     (hJ : JointRadicalBoundStmt) (K_d : ℕ) :
     ∃ (Poly_std : ∀ k, MvPolynomial (Fin k) ℚ) (Poly_ext : ∀ k, MvPolynomial (Fin (k + 1)) ℚ)
@@ -1382,12 +1382,12 @@ theorem lock_c_bounded_omega_d_e0_one_uniform_bound
   have hle : B_fn k ≤ B_fin := Finset.le_sup (f := B_fn) (Finset.mem_range.mpr (by omega))
   exact lt_of_lt_of_le hlt hle
 
-/-! ### Bloc 3 : THÉORÈME GLOBAL `ω(P.index) ≤ K_d` — ZÉRO VERROU RÉSIDUEL, ZÉRO `Poly_plane` ! -/
+/-! ### Block 3: GLOBAL THEOREM `ω(P.index) ≤ K_d` — ZERO RESIDUAL LOCK, ZERO `Poly_plane`! -/
 
-/-- **Thm 6 (CLÔTURE TOTALE DE `ω(P.index) ≤ K_d` SOUS `JointRadicalBoundStmt` SEUL — ZÉRO VERROU RÉSIDUEL !)** :
-Pour TOUT `K_d : ℕ`, sous `JointRadicalBoundStmt` SEUL (sans `(K, hABC)` séparé, sans `Poly_plane` !),
-TOUT nombre parfait impair vérifiant **`omega P.index ≤ K_d`** (TOUS `P.α ≥ 1`, TOUS `e₀ ≥ 1`, TOUS `g ≥ 1`,
-TOUS `ω(m), ω(v)`, bande Dris incluse !) échappant aux hypersurfaces propres vérifie **`n < B`** ! -/
+/-- **Thm 6 (TOTAL CLOSURE OF `ω(P.index) ≤ K_d` UNDER `JointRadicalBoundStmt` ALONE — ZERO RESIDUAL LOCK!)**:
+For ALL `K_d : ℕ`, under `JointRadicalBoundStmt` ALONE (without a separate `(K, hABC)`, without `Poly_plane`!),
+EVERY odd perfect number satisfying **`omega P.index ≤ K_d`** (ALL `P.α ≥ 1`, ALL `e₀ ≥ 1`, ALL `g ≥ 1`,
+ALL `ω(m), ω(v)`, including the Dris band!) avoiding the proper hypersurfaces satisfies **`n < B`**! -/
 theorem odd_perfect_bounded_omega_d_complete_of_joint_radical
     (hJ : JointRadicalBoundStmt) (K_d : ℕ) :
     ∃ (Poly_3A : ∀ k : ℕ, MvPolynomial (Fin (k + 1)) ℚ)
@@ -1463,10 +1463,10 @@ theorem odd_perfect_bounded_omega_d_complete_of_joint_radical
   · have hlt := h3A n ho hp P k q hα5 hk_le hq_inj hq_img (hne_3A hα5)
     exact lt_of_lt_of_le hlt (le_trans (le_max_left _ _) (le_max_left _ _))
 
-/-- **Thm 7 (Pont direct `AssemblyStatusV7 / V8 → V9`)** :
-Relève SIMULTANÉMENT `hResC_g1_J` ET `hResC_gt1_J` à **`K_d < omega P.index`** (pour TOUT `K_d : ℕ`,
-TOUS `e₀ ≥ 1`, TOUS `g ≥ 1`, ZÉRO `Poly_plane` !) et vérifie l'alignement définitionnel (`rfl`)
-des points canoniques `stdDPoint` et `stdDExtraPoint`. -/
+/-- **Thm 7 (Direct bridge `AssemblyStatusV7 / V8 → V9`)**:
+Simultaneously lifts `hResC_g1_J` AND `hResC_gt1_J` to **`K_d < omega P.index`** (for ALL `K_d : ℕ`,
+ALL `e₀ ≥ 1`, ALL `g ≥ 1`, ZERO `Poly_plane`!) and verifies the definitional alignment (`rfl`)
+of the canonical points `stdDPoint` and `stdDExtraPoint`. -/
 theorem assembly_v7_volet_b_all_k_bridge
     (hJ : JointRadicalBoundStmt) (K_d : ℕ) :
     ∃ (Poly_3A : ∀ k : ℕ, MvPolynomial (Fin (k + 1)) ℚ)
@@ -1508,7 +1508,7 @@ theorem assembly_v7_volet_b_all_k_bridge
     (fun hα1 ↦ hneE hα1 hle) (fun hα1 ↦ hneB hα1 hle) (fun hα1 ↦ hneA hα1 hle)
   omega
 
-/-- **Thm 8 (Filtre anti-*spoof* `100 % ℕ`)**. -/
+/-- **Thm 8 (Anti-*spoof* filter `100% ℕ`)**. -/
 theorem descartesSpoof_and_all_k_e0_one_filter :
     ((spoofValue descartesSpoof).natAbs = 22021 * 3003 ^ 2 ∧ ¬ Nat.Prime 22021) ∧
     (¬ (22021 ∣ 3 ^ 2 + 3 + 1) ∧ ¬ (22021 ∣ 7 ^ 2 + 7 + 1) ∧

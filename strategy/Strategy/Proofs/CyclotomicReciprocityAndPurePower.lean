@@ -10,18 +10,18 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Réciprocité cyclotomique pure `ℕ` et verrouillage `ALL-PURE-POWER-V_out` (`T20` Bloc 1)
+# Pure `ℕ` Cyclotomic Reciprocity and `ALL-PURE-POWER-V_out` Locking (`T20` Block 1)
 
-Formalise en Lean `v4.37.0` (zéro `sorry`, zéro `axiom`, zéro `instance`) :
-1. `super_cyclotomic_reciprocity_pure_nat` : réciprocité cyclotomique forte pure `ℕ`
-   (`q ^ b ∣ M ^ 2 - M + 1` et `q ^ b * q₀ ^ (2 * a) < q ^ (4 * e + 2)`).
-2. `general_cyclotomic_reciprocity_sq_dvd_pure_nat` : cas `q ^ 2 ∣ Φ₃(q₀)` donnant
+Formalizes in Lean `v4.37.0` (zero `sorry`, zero `axiom`, zero `instance`):
+1. `super_cyclotomic_reciprocity_pure_nat`: pure `ℕ` strong cyclotomic reciprocity
+   (`q ^ b ∣ M ^ 2 - M + 1` and `q ^ b * q₀ ^ (2 * a) < q ^ (4 * e + 2)`).
+2. `general_cyclotomic_reciprocity_sq_dvd_pure_nat`: case `q ^ 2 ∣ Φ₃(q₀)` yielding
    `q < D ∧ 2 * q₀ ^ a < 3 * q ^ (2 * e - 1)` via `5 q² - 6 q - 3` mod `9`.
-3. `modular_bound_of_dvd_phi3_add_cofactor_general_e` : borne modulaire
-   `q₀ ^ (2 * a) < 4 * (g + 3) ^ a * q ^ (4 * e - 1)` pour tout `e ≥ 1`, `a ∈ {1, 2}`.
-4. `lock_c_any_k_all_extra_prime_power_nielsen_bound` : percée `ALL-PURE-POWER-V_out`
-   pour tout `k` sous `EffectiveABCConjectureStmt` seul (sans hypothèse `Poly = 0`).
-5. `descartesSpoof_cyclotomic_reciprocity_filter` : filtre anti-*spoof* `100 % ℕ`.
+3. `modular_bound_of_dvd_phi3_add_cofactor_general_e`: modular bound
+   `q₀ ^ (2 * a) < 4 * (g + 3) ^ a * q ^ (4 * e - 1)` for all `e ≥ 1`, `a ∈ {1, 2}`.
+4. `lock_c_any_k_all_extra_prime_power_nielsen_bound`: `ALL-PURE-POWER-V_out` breakthrough
+   for any `k` under `EffectiveABCConjectureStmt` alone (without a `Poly = 0` hypothesis).
+5. `descartesSpoof_cyclotomic_reciprocity_filter`: `100% ℕ` anti-spoof filter.
 -/
 
 public section
@@ -31,9 +31,9 @@ namespace Strategy.Proofs
 open ArithmeticFunction Assumptions Assumptions.Proofs Strategy Finset
 open scoped sigma
 
-/-- 1a. **Super-Réciprocité Cyclotomique pure `ℕ` (constante `1`, tout `e ≥ 1`, `a ∈ {1, 2}`, `1 ≤ b ≤ 2 e + 1`)** :
-Si `D * q₀ ^ a = σ 1 (q ^ (2 * e))` et `q ^ b ∣ q₀ ^ 2 + q₀ + 1`, alors `q ^ b ∣ M ^ 2 - M + 1`
-(où `M = (q - 1) * D`) et `q ^ b * q₀ ^ (2 * a) < q ^ (4 * e + 2)`. -/
+/-- 1a. **Pure `ℕ` Super-Cyclotomic Reciprocity (constant `1`, all `e ≥ 1`, `a ∈ {1, 2}`, `1 ≤ b ≤ 2 e + 1`)**:
+If `D * q₀ ^ a = σ 1 (q ^ (2 * e))` and `q ^ b ∣ q₀ ^ 2 + q₀ + 1`, then `q ^ b ∣ M ^ 2 - M + 1`
+(where `M = (q - 1) * D`) and `q ^ b * q₀ ^ (2 * a) < q ^ (4 * e + 2)`. -/
 theorem super_cyclotomic_reciprocity_pure_nat
     {q₀ q e a b D : ℕ} (hq : q.Prime) (hq3 : 3 ≤ q) (hq0 : 2 ≤ q₀)
     (_he1 : 1 ≤ e) (ha : a = 1 ∨ a = 2) (_hb1 : 1 ≤ b) (hb_le : b ≤ 2 * e + 1)
@@ -101,9 +101,9 @@ theorem super_cyclotomic_reciprocity_pure_nat
       _ = q ^ (4 * e + 2) := by rw [← pow_mul]; congr 1; ring
   exact ⟨hqb_dvd_nat, hmul_lt⟩
 
-/-- 1b. **Réciprocité `q ^ 2 ∣ q₀ ^ 2 + q₀ + 1` pure `ℕ` (`q < D` exact via `5 q^2 - 6 q - 3` mod `9`)** :
-pour tout `e ≥ 1`, `a ∈ {1, 2}`, `q ≥ 3` premier, `q ^ 2 ∣ q₀ ^ 2 + q₀ + 1 ∧ D * q₀ ^ a = σ 1 (q ^ (2 * e))`
-implique `q < D ∧ 2 * q₀ ^ a < 3 * q ^ (2 * e - 1)`. -/
+/-- 1b. **Pure `ℕ` reciprocity for `q ^ 2 ∣ q₀ ^ 2 + q₀ + 1` (exact `q < D` via `5 q^2 - 6 q - 3` mod `9`)**:
+for all `e ≥ 1`, `a ∈ {1, 2}`, and prime `q ≥ 3`, `q ^ 2 ∣ q₀ ^ 2 + q₀ + 1 ∧ D * q₀ ^ a = σ 1 (q ^ (2 * e))`
+implies `q < D ∧ 2 * q₀ ^ a < 3 * q ^ (2 * e - 1)`. -/
 theorem general_cyclotomic_reciprocity_sq_dvd_pure_nat
     {q₀ q e a D : ℕ} (hq : q.Prime) (hq3 : 3 ≤ q) (he1 : 1 ≤ e) (ha : a = 1 ∨ a = 2)
     (hσ : D * q₀ ^ a = σ 1 (q ^ (2 * e))) (hgb : q ^ 2 ∣ q₀ ^ 2 + q₀ + 1) :
@@ -241,7 +241,7 @@ theorem general_cyclotomic_reciprocity_sq_dvd_pure_nat
     rw [hσ] at h1; linarith
   exact ⟨hq_lt_D, Nat.lt_of_mul_lt_mul_left hq_mul⟩
 
-/-- 1c. **Borne modulaire `q ∣ q₀ ^ 2 + q₀ + 1 + g` pure `ℕ` pour tout `e ≥ 1`, `a ∈ {1, 2}`** :
+/-- 1c. **Pure `ℕ` modular bound for `q ∣ q₀ ^ 2 + q₀ + 1 + g` for all `e ≥ 1`, `a ∈ {1, 2}`**:
 `q₀ ^ (2 * a) < 4 * (g + 3) ^ a * q ^ (4 * e - 1)`. -/
 theorem modular_bound_of_dvd_phi3_add_cofactor_general_e
     {q₀ q e a D g : ℕ} (hq : q.Prime) (hq3 : 3 ≤ q) (he1 : 1 ≤ e) (hg1 : 1 ≤ g)
@@ -342,9 +342,9 @@ theorem modular_bound_of_dvd_phi3_add_cofactor_general_e
         _ = q * (4 * (g + 3) ^ 2 * q ^ (4 * e - 1)) := by rw [← hq4e]; ring
     exact Nat.lt_of_mul_lt_mul_left hq_mul
 
-/-- 2. **Percée `ALL-PURE-POWER-V_out` (`EffectiveABC` seul, tout `k`, zéro `Poly = 0`)** :
-si tout `r ∈ V_out` vérifie `σ 1 (r ^ (2 * e_r)) = q ^ c` (`q ∈ P.index.primeFactors`, `1 ≤ c`),
-alors `n < 2 ^ (4 ^ (1 + k * (R_max + 1)))`. -/
+/-- 2. **`ALL-PURE-POWER-V_out` breakthrough (`EffectiveABC` alone, any `k`, no `Poly = 0`)**:
+if every `r ∈ V_out` satisfies `σ 1 (r ^ (2 * e_r)) = q ^ c` (`q ∈ P.index.primeFactors`, `1 ≤ c`),
+then `n < 2 ^ (4 ^ (1 + k * (R_max + 1)))`. -/
 theorem lock_c_any_k_all_extra_prime_power_nielsen_bound
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (k : ℕ) :
     ∃ B_fin : ℕ, ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n),
@@ -498,10 +498,10 @@ theorem lock_c_any_k_all_extra_prime_power_nielsen_bound
   exact lt_of_lt_of_le (nielsen_upper_bound n hodd hperf)
     (Nat.pow_le_pow_right (by decide) (Nat.pow_le_pow_right (by decide) hω_le))
 
-/-- 3. **Filtre anti-*spoof* `100 % ℕ` pour `CyclotomicReciprocityAndPurePower.lean`** :
-certifie le *spoof* de Descartes (`(spoofValue descartesSpoof).natAbs = 22021 * 3003 ^ 2`,
-`22021` composé, `¬ Nat.Perfect (spoofValue descartesSpoof).natAbs`, `22021 ∤ q² + q + 1`
-pour `q ∈ {3, 7, 11, 13}`) ainsi que des témoins exacts `ℕ` des identités de réciprocité
+/-- 3. **`100% ℕ` anti-spoof filter for `CyclotomicReciprocityAndPurePower.lean`**:
+certifies the Descartes spoof (`(spoofValue descartesSpoof).natAbs = 22021 * 3003 ^ 2`,
+`22021` composite, `¬ Nat.Perfect (spoofValue descartesSpoof).natAbs`, `22021 ∤ q² + q + 1`
+for `q ∈ {3, 7, 11, 13}`) together with exact `ℕ` witnesses of the reciprocity identities
 (`13² + 13 + 1 = 3 · 61`, `3 ∣ 2² - 2 + 1`, `13 ∣ 36² - 36 + 1`, `313² + 313 + 1 = 3 · 181²`). -/
 theorem descartesSpoof_cyclotomic_reciprocity_filter :
     ((spoofValue descartesSpoof).natAbs = 22021 * 3003 ^ 2 ∧
