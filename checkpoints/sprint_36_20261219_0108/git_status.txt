@@ -1,0 +1,11 @@
+ M PROGRESS.md
+ M state/backlog.md
+ M strategy/Strategy/Proofs.lean
+?? checkpoints/sprint_36_20261219_0108/
+?? proofs_or_notes/scripts/sprint_36_trackB_t20_lean_probes.py
+?? proofs_or_notes/scripts/sprint_36_trackB_t21_exact_verify.py
+?? proofs_or_notes/scripts/sprint_36_trackB_t21_lean_probes.py
+?? proofs_or_notes/track_b/sprint_36_trackB_dag.md
+?? reports/sprint_36_blockers.md
+?? reports/sprint_36_progress.md
+?? strategy/Strategy/Proofs/RadicalRegimeTightV4Close.lean
