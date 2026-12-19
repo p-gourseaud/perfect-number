@@ -1184,3 +1184,18 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
 ### Cycle 72 (Sprint 46) — 2026-12-19T05:31:20+01:00 — ÉCHEC DE VALIDATION HÔTE (rollback .lean automatique)
 - Le contrôle hôte `lake build` / `lake env lean` / intégrité a échoué (durée=1502s, A=0, B=3, C=0).
 - Les fichiers `.lean` modifiés ont été restaurés au dernier commit vert ; les notes/scripts `proofs_or_notes/` et les rapports ont été préservés (journal : `logs/lean_run_20261218_2009.log`).
+
+### Cycle 73 (Sprint 47) — 2026-12-19T06:02:13+01:00 — Checkpoint automatique hôte (code=0, durée=1502s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs.lean` (76 lignes, 0 théorèmes/instances ; derniers : (aucun théorème nommé))
+  - `strategy/Strategy/Proofs/LockCEoOneOmegaThreeB5Bounds.lean` (1533 lignes, 29 théorèmes/instances ; derniers : `b5_pure_nat_g_and_r_pow_dvd_p_add_one_trichotomy`, `b5_c1_eq_one_et1_b5`, `b5_c1_eq_one_et_ge2_b5`, `b5_c1_eq_one_extra_pure_v_q1_bound_n480`, `b5_q1_and_three_pow_bounds_n480_abc`)
+  - `strategy/Strategy/Proofs/LockCEoOneOmegaThreeB5Complete.lean` (1395 lignes, 20 théorèmes/instances ; derniers : `alpha_one_omega_three_e0_one_b5_complete_n480_abc`, `alpha_one_omega_three_e0_one_complete_all_g_n480_abc`, `assembly_v10_e0_one_omega_three_complete_bridge`, `alpha_one_omega_three_e0_one_complete_finite_of_abc`, `descartesSpoof_and_b5_complete_filter`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_47_trackB_audit.py`
+  - `proofs_or_notes/scripts/sprint_47_trackB_exact_constants.py`
+  - `proofs_or_notes/scripts/sprint_47_trackB_lean_probe_mod1.py`
+  - `proofs_or_notes/scripts/sprint_47_trackB_lean_probe_mod2.py`
+  - `proofs_or_notes/scripts/sprint_47_trackB_lean_probe_mod2_abc.py`
+  - `proofs_or_notes/track_b/sprint_47_trackB_dag.md`
+- **Rapports de sprint** : `reports/sprint_47_progress.md` et `reports/sprint_47_blockers.md` (journal : `logs/lean_run_20261218_2009.log`).
