@@ -3,7 +3,7 @@
 Cette bibliothèque Lake (`Strategy`, configurée via `srcDir = "strategy"` dans [lakefile.toml](../lakefile.toml)) formalise un **plan d'attaque structuré en théorèmes intermédiaires et en 5 phases** pour traiter l'inexistence des nombres parfaits impairs ([OddPerfect.lean](../PerfectNumber/OddPerfect.lean) : `∀ n : ℕ, Odd n → ¬ Nat.Perfect n`) à partir de `./assumptions/` ([OddPerfect.lean](../assumptions/Assumptions/OddPerfect.lean), [DensityAndMersenne.lean](../assumptions/Assumptions/DensityAndMersenne.lean), [ExternalConjectures.lean](../assumptions/Assumptions/ExternalConjectures.lean)).
 
 - **Zéro `sorry`, zéro `axiom` global** : chaque jalon intermédiaire est encodé comme une proposition transparente (`abbrev Goal...Stmt : Prop`) et une typeclass (`class Goal... : Prop`), exactement sur le modèle de `./assumptions/`.
-- **Réductions logiques machine-vérifiées** : [Strategy/Reductions.lean](Strategy/Reductions.lean), [Proofs/AssemblyStatus.lean](Strategy/Proofs/AssemblyStatus.lean), [Proofs/ResidualLocksTight.lean](Strategy/Proofs/ResidualLocksTight.lean), [Proofs/AssemblyStatusV2.lean](Strategy/Proofs/AssemblyStatusV2.lean), [Proofs/AssemblyStatusV3.lean](Strategy/Proofs/AssemblyStatusV3.lean), [Proofs/AssemblyStatusV4.lean](Strategy/Proofs/AssemblyStatusV4.lean), [Proofs/AssemblyStatusV5.lean](Strategy/Proofs/AssemblyStatusV5.lean) et **[Proofs/AssemblyStatusV6.lean](Strategy/Proofs/AssemblyStatusV6.lean)** **démontrent intégralement en Lean 4** des réductions non tautologiques (anti-`IMP-12`) vers `OddPerfectTarget` (ramenées à **6 verrous résiduels** sous *abc* seul [Volet A, 0 `Poly = 0`] et à **5 verrous seulement sous `JointRadicalBoundStmt` seul** [Volet B, hors `Poly = 0`, plafond `e₀ ≤ 2`]).
+- **Réductions logiques machine-vérifiées** : [Strategy/Reductions.lean](Strategy/Reductions.lean), [Proofs/AssemblyStatus.lean](Strategy/Proofs/AssemblyStatus.lean), ..., [Proofs/AssemblyStatusV10.lean](Strategy/Proofs/AssemblyStatusV10.lean) et **[Proofs/AssemblyStatusV11.lean](Strategy/Proofs/AssemblyStatusV11.lean)** **démontrent intégralement en Lean 4** des réductions non tautologiques (anti-`IMP-12`) vers `OddPerfectTarget` (ramenées à **6 verrous résiduels** sous *abc* seul [Volet A, 0 `Poly = 0`, dont `100 %` de `ω(d) = 3 ∧ e₀ ∈ {1, 4}` et `100 %` de `p % 3 = 2 ∧ 9 ≤ α` clos] et à **5 verrous seulement sous `JointRadicalBoundStmt` seul** [Volet B, `0 Poly_plane`, **`100 %` de `ω(d) ≤ K_d` clos**, `K_d < ω(d)` sur 5/5 verrous]).
 
 **Légende des statuts dans cette feuille de route :**
 - **✅ Prouvé en Lean** : compilé, 0 `sorry`, `#print axioms` limité à `[propext, Classical.choice, Quot.sound]`.
@@ -36,7 +36,7 @@ $$
 
 ---
 
-## 2. État actuel : Runs #1 → #6, Sprints 19–25 & Consolidation v6 (52 modules de preuves, 7 817 jobs, 0 `sorry`) ✅
+## 2. État actuel : Sprints 01–51 & Consolidation **`AssemblyStatusV11`** (`78` modules de preuves, `7 869` jobs, `145 836` lignes Lean, `0 sorry`) ✅
 
 ### A. Hypothèses déjà déchargées dans `./assumptions/Assumptions/Proofs/` (**9/20**, soit 100 % des théorèmes théoriques classiques)
 
@@ -54,7 +54,7 @@ $$
 
 *(Hypothèses restantes non déchargées dans `Assumptions` : 4 résultats calculatoires massifs — Iannucci $P_2, P_3$, Goto–Ohno $P_1 > 10^8$, Ochem–Rao $N > 10^{1500}$, Nielsen $\omega \ge 10$ ; 9 conjectures/conséquences externes dans [ExternalConjectures.lean](../assumptions/Assumptions/ExternalConjectures.lean) — `ABC`, `EffectiveABC`, `BakerExplicitABC`, `NTermABC`, `FourTermABC`, `JointRadicalBound`, `RH`, `GRH`, `EffectiveLinnikERH` ; et 1 énoncé inversé `LucaPomeranceRadicalStmt`, cf. `IMP-08` ci-dessous.)*
 
-### B. Modules de `./strategy/` et bilan des 5 Axes (**52 modules de preuves** + `Reductions.lean`)
+### B. Modules de `./strategy/` et bilan des 5 Axes (**`78` modules de preuves** + `Reductions.lean`)
 
 | Module (Spec / Preuves) | Axe mathématique | Jalons **✅ Prouvés** dans [Proofs.lean](Strategy/Proofs.lean) | Verrous **🔧 / 🔬** restants |
 | :--- | :--- | :--- | :--- |
@@ -97,7 +97,9 @@ flowchart TD
 
     V6["Sprints 19-25 + T14a/T14b -> v6 [OK - +7 modules -> 52 modules]\nHagis-McDaniel cubique complet, rad(n)^8 < n^5 (incond.),\nT13b (LockCJointRadicalV2 + LockCEoThreeFourTight, CapturedV3),\nT14a (Percees 3D & 3E+, Candidat A), AssemblyStatusV6 (7817 jobs, 0 sorry)"]
 
-    PE["Phase E [Ouvert - 6 verrous Volet A / 5 verrous Volet B]\nVolet B (JRB seul) : hResB_alpha5 elimine, plafond e0 <= 2\nMurs : omega(d),|S_p| -> inf ; e0 in {1,2} ; Poly = 0\n-> PerfectNumber.no_odd_perfect"]
+    V11["Sprints 26-51 + T29a/V11 -> v11 [OK - +26 modules -> 78 modules]\nVolet B : 100% omega(d)<=K_d clos (T15a+T17+T21, 0 Poly_plane)\nVolet A : 100% p%3=2 (alpha>=9), 100% omega(d)=3 & e0 in {1,4} (T26-T29a)\nIncond. : 2621440*rad^8<n^5, H2a->31/50, 16 exp. Kanold (7869 jobs, 0 sorry)"]
+
+    PE["Phase E [Ouvert - 6 verrous Volet A / 5 verrous Volet B]\nVolet B (JRB seul) : 100% omega(d)<=K_d clos, K_d < omega(d) sur 5/5\nVolet A (abc seul) : omega(d)=3, q0=q_max -> e0=2 (g=1) / {2,3} (g>1)\nMurs : omega(d),|S_p| -> inf ; Poly = 0 ; T29b-1/2 ; T24a/b\n-> PerfectNumber.no_odd_perfect"]
 
     ASSUMP --> R1
     R1 --> R2
@@ -105,17 +107,18 @@ flowchart TD
     R3 --> R46
     R46 --> NEXT
     NEXT --> V6
-    V6 --> PE
+    V6 --> V11
+    V11 --> PE
 ```
 
-### État précis des verrous résiduels v6 (`AssemblyStatusV6.lean`)
+### État précis des verrous résiduels v11 ([AssemblyStatusV11.lean](Strategy/Proofs/AssemblyStatusV11.lean))
 
 1. **Verrou B résiduel ($\alpha \ge 5$, grand facteur d'Euler $m < p^\alpha$, 3 sous-verrous en Volet A → 2 en Volet B)** :
-   - **Volet A (`EffectiveABC` seul, 0 `Poly = 0`)** : `ResLockBNot3V6`, `ResLockBAlpha5V6` (+ **Candidat A complet** : `v_p ≤ 2`, `3 ≤ |S_p| ≤ 5`, `v_p = 2 → e ≤ 3`, `p % 3 = 2 → 2 ≤ e`, sans hausser `B`), `ResLockBAlphaGe17V6` ;
-   - **Volet B (`JointRadicalBoundStmt` SEUL, hors `Poly = 0`)** : **`hResB_alpha5_J` est 100 % ÉLIMINÉ** (Percée 3D) ; les 2 sous-verrous restants gagnent **`K_d < omega P.index ∧ K_p < (eulerPreimages P).card`**.
-2. **Verrou C résiduel ($p^\alpha < m$, petit facteur d'Euler, 3 sous-verrous — $\omega(d) = 2$ déjà 100 % fermé !)** :
-   - **Volet A (`EffectiveABC` seul, 0 `Poly = 0`)** : `ResLockCAlphaGe5V6` (+ Candidat A à `α = 5`), `ResLockCOmegaGe3G1V6` & `ResLockCOmegaGe3GGt1V6` (+ **`¬ IsLockCOmegaThreeCapturedV3`** : `e₀ = 3, g_unram = 1`, `e₀ = 4` Cas A/B, `q₀ = Φ₃(q₁), 3 ≤ e₂`, compression `M₄₈₀`) ;
-   - **Volet B (`JointRadicalBoundStmt` SEUL, hors `Poly = 0`)** : `hResC_alpha_ge5_J` s'effondre en **`K_d < ω(d) ∧ (α = 5 → p^8 ≤ m) ∧ (|S_p| ≤ K_p → (p^α)^8 ≤ m^5)`** ; les 2 verrous `ω(d) ≥ 3` éliminent **100 % de `ω(d) = 3, q₀ < q_max`** (`Fin 2`), **100 % de `ω(d) ≤ K_d, 3 ≤ e₀`** (Percée 3E+ → plafond **`e₀ ≤ 2`**), et coupes bonus `e₀ = 2`.
+   - **Volet A (`EffectiveABC` seul, 0 `Poly = 0`, coût nul sur `hR_v10` et `B`)** : `ResLockBNot3V11` (**`P.p % 3 = 1` forcé**, `3 ≤ |S_p|`, dominance `S_1^s`), `ResLockBAlpha5V11` (`W ≤ 24`, `v_p ≤ 2`, `3 ≤ |S_p| ≤ 5`, `v_p = 2 → e ≤ 2`), `ResLockBAlphaGe17V11` (**`P.p % 3 = 1` forcé**, `4 ≤ |S_p|`) ;
+   - **Volet B (`JointRadicalBoundStmt` SEUL, `0 Poly_plane`)** : **`hResB_alpha5_J` est 100 % ÉLIMINÉ** ; les 2 sous-verrous restants exigent **`K_d < omega P.index ∧ K_p < (eulerPreimages P).card`**.
+2. **Verrou C résiduel ($p^\alpha < m$, petit facteur d'Euler, 3 sous-verrous — `ω(d) = 2`, `ω(d) = 3 ∧ e₀ = 1`, et `ω(d) = 3 ∧ e₀ = 4` sont 100 % fermés !)** :
+   - **Volet A (`EffectiveABC` seul, `0 Poly = 0`, coût nul sur `hR_v10` et `B`)** : `ResLockCAlphaGe5V11`, `ResLockCOmegaGe3G1V11` (**`e₀ = 1 → 4 ≤ ω(d)`**, **`ω(d) = 3 → 2 ≤ e₀ ∧ e₀ ≠ 4`**, **`ω(d) = 3 ∧ q₀ = q_max → e₀ = 2` unique**) & `ResLockCOmegaGe3GGt1V11` (**`e₀ = 1 → 4 ≤ ω(d)`**, **`ω(d) = 3 → 2 ≤ e₀ ∧ e₀ ≠ 4 ∧ g ≠ 3`**, **`ω(d) = 3 ∧ q₀ = q_max → e₀ ∈ {2, 3}`**) ;
+   - **Volet B (`JointRadicalBoundStmt` SEUL, `0 Poly_plane`)** : **100 % de `ω(d) ≤ K_d` est éliminé** (`T21`) ; les 3 sous-verrous C exigent tous **`K_d < omega P.index`** (`4 ≤ ω(d)`).
 
 ---
 
