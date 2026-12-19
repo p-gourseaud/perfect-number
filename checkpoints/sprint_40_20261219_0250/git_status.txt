@@ -1,0 +1,10 @@
+ M PROGRESS.md
+ M state/backlog.md
+ M strategy/Strategy/Proofs.lean
+?? checkpoints/sprint_40_20261219_0250/
+?? proofs_or_notes/scripts/sprint_40_trackA_v9_verify.py
+?? proofs_or_notes/scripts/sprint_40_trackB_scout.py
+?? proofs_or_notes/scripts/sprint_40_trackB_t24_lean_probes.py
+?? reports/sprint_40_blockers.md
+?? reports/sprint_40_progress.md
+?? strategy/Strategy/Proofs/AssemblyStatusV9.lean

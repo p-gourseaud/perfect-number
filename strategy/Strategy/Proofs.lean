@@ -65,3 +65,4 @@ public import Strategy.Proofs.CyclotomicReciprocityAndPurePower
 public import Strategy.Proofs.AssemblyStatusV8
 public import Strategy.Proofs.LockBProductMiracleAndVoletA
 public import Strategy.Proofs.KanoldUniformExponentsV2
+public import Strategy.Proofs.AssemblyStatusV9
