@@ -1,0 +1,14 @@
+ M PROGRESS.md
+ M strategy/Strategy/Proofs.lean
+ M strategy/Strategy/Proofs/LockCEoOneOmegaThreeVoletAComplete.lean
+?? checkpoints/sprint_45_20261219_0505/
+?? proofs_or_notes/scripts/sprint_45_trackB_b5_exact_audit.py
+?? proofs_or_notes/scripts/sprint_45_trackB_b5_lean_probe.py
+?? proofs_or_notes/scripts/sprint_45_trackB_b5_pure_nat_probe.py
+?? proofs_or_notes/scripts/sprint_45_trackB_b5_scout.py
+?? proofs_or_notes/scripts/sprint_45_trackB_master_verify.py
+?? proofs_or_notes/track_b/sprint_45_trackB_dag.md
+?? reports/sprint_45_blockers.md
+?? reports/sprint_45_progress.md
+?? strategy/Strategy/Proofs/LockCEoOneOmegaThreeCompleteV10.lean
+?? strategy/Strategy/Proofs/LockCEoOneOmegaThreeMod3Eq2.lean

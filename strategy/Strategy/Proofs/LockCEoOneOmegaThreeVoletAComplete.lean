@@ -27,24 +27,24 @@ open scoped sigma
 /-! ### Bloc 0 — Auxiliaires privés (`_e1o3`), algèbre de puissances symbolique (`IMP-04`)
 et élimination exacte de Goormaghtigh (`G = D₀ * q₂^{g₂}`) -/
 
-private theorem m_pos_e1o3 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
+theorem m_pos_e1o3 {n : ℕ} (P : OddPerfectParams n) : 0 < P.m :=
   Nat.mul_pos (Nat.mul_pos P.hs_pos P.hu_pos) P.hv_pos
 
-private theorem index_pos_e1o3 {n : ℕ} (P : OddPerfectParams n) : 0 < P.index :=
+theorem index_pos_e1o3 {n : ℕ} (P : OddPerfectParams n) : 0 < P.index :=
   Nat.mul_pos P.hs_pos (pow_pos P.hu_pos 2)
 
-private theorem sigma_pp_pos_e1o3 {q : ℕ} (hq : q.Prime) (a : ℕ) : 0 < σ 1 (q ^ a) := by
+theorem sigma_pp_pos_e1o3 {q : ℕ} (hq : q.Prime) (a : ℕ) : 0 < σ 1 (q ^ a) := by
   rw [sigma_one_prime_pow hq]
   exact Finset.sum_pos (fun j _ ↦ pow_pos hq.pos j) ⟨0, Finset.mem_range.mpr (Nat.succ_pos a)⟩
 
-private theorem odd_of_dvd_odd_e1o3 {a b : ℕ} (hb : Odd b) (hab : a ∣ b) : Odd a := by
+theorem odd_of_dvd_odd_e1o3 {a b : ℕ} (hb : Odd b) (hab : a ∣ b) : Odd a := by
   rcases Nat.even_or_odd a with ha | ha
   · exfalso
     exact (Nat.not_even_iff_odd.mpr hb)
       (even_iff_two_dvd.mpr (dvd_trans (even_iff_two_dvd.mp ha) hab))
   · exact ha
 
-private theorem sigma_prime_pow_lt_two_pow_e1o3 {q e : ℕ} (hq : q.Prime) :
+theorem sigma_prime_pow_lt_two_pow_e1o3 {q e : ℕ} (hq : q.Prime) :
     σ 1 (q ^ e) < 2 * q ^ e := by
   have hgeom := one_add_pred_mul_sigma_one_prime_pow hq e
   have hq2 : 2 ≤ q := hq.two_le
@@ -58,21 +58,21 @@ private theorem sigma_prime_pow_lt_two_pow_e1o3 {q e : ℕ} (hq : q.Prime) :
     omega
   exact Nat.lt_of_mul_lt_mul_left hmul
 
-private theorem prime_pow_lt_sigma_e1o3 {q e : ℕ} (hq : q.Prime) (he : 1 ≤ e) :
+theorem prime_pow_lt_sigma_e1o3 {q e : ℕ} (hq : q.Prime) (he : 1 ≤ e) :
     q ^ e < σ 1 (q ^ e) := by
   rw [sigma_one_prime_pow hq, Finset.sum_range_succ]
   have hsum_pos : 0 < ∑ i ∈ Finset.range e, q ^ i :=
     Finset.sum_pos (fun i _ ↦ pow_pos hq.pos i) ⟨0, Finset.mem_range.mpr he⟩
   omega
 
-private theorem sigma_m_sq_prod_e1o3 {n : ℕ} (P : OddPerfectParams n) :
+theorem sigma_m_sq_prod_e1o3 {n : ℕ} (P : OddPerfectParams n) :
     σ 1 (P.m ^ 2) = ∏ q ∈ P.m.primeFactors, σ 1 (q ^ (2 * P.m.factorization q)) := by
   have hm20 : P.m ^ 2 ≠ 0 := pow_ne_zero 2 (m_pos_e1o3 P).ne'
   rw [sigma_one_eq_prod_primeFactors hm20, Nat.primeFactors_pow P.m (by decide)]
   refine Finset.prod_congr rfl fun q _ ↦ ?_
   rw [Nat.factorization_pow, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
 
-private theorem factorization_prod_apply_e1o3 (S : Finset ℕ) (f : ℕ → ℕ)
+theorem factorization_prod_apply_e1o3 (S : Finset ℕ) (f : ℕ → ℕ)
     (hf : ∀ x ∈ S, f x ≠ 0) (p : ℕ) :
     (∏ x ∈ S, f x).factorization p = ∑ x ∈ S, (f x).factorization p := by
   classical
@@ -86,7 +86,7 @@ private theorem factorization_prod_apply_e1o3 (S : Finset ℕ) (f : ℕ → ℕ)
     rw [Nat.factorization_mul hfa hfs, add_apply,
       ih (fun x hx ↦ hf x (Finset.mem_insert_of_mem hx))]
 
-private theorem not_dvd_sigma_self_e1o3 {q e : ℕ} (hq : q.Prime) : ¬ q ∣ σ 1 (q ^ e) := by
+theorem not_dvd_sigma_self_e1o3 {q e : ℕ} (hq : q.Prime) : ¬ q ∣ σ 1 (q ^ e) := by
   intro hdvd
   have hgeom := one_add_pred_mul_sigma_one_prime_pow hq e
   have hq_pow : q ∣ q ^ (e + 1) := dvd_pow_self q (Nat.succ_ne_zero e)
@@ -94,7 +94,7 @@ private theorem not_dvd_sigma_self_e1o3 {q e : ℕ} (hq : q.Prime) : ¬ q ∣ σ
   have hq_one : q ∣ 1 := (Nat.dvd_add_left hq_mul).mp (hgeom.symm ▸ hq_pow)
   exact hq.not_dvd_one hq_one
 
-private theorem radical_dvd_of_prime_dvd_e1o3 {a M : ℕ} (hM : 0 < M)
+theorem radical_dvd_of_prime_dvd_e1o3 {a M : ℕ} (hM : 0 < M)
     (h : ∀ r, r.Prime → r ∣ a → r ∣ M) : radical a ∣ M := by
   have hdvd : radical a ∣ radical M := by
     unfold radical
@@ -114,7 +114,7 @@ private theorem radical_dvd_of_prime_dvd_e1o3 {a M : ℕ} (hM : 0 < M)
       _ = M := Nat.prod_factorization_pow_eq_self hM.ne'
   exact dvd_trans hdvd hself
 
-private theorem abc_nat_pow_e1o3 (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
+theorem abc_nat_pow_e1o3 (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     {a b c R : ℕ} (N : ℕ) (ha : 0 < a) (hb : 0 < b) (habc : a + b = c)
     (hcop : Nat.Coprime a b) (hrad : radical (a * b * c) ≤ R) (hN : 0 < N) :
     (c : ℝ) ^ N < K (1 / (N : ℝ)) ^ N * (R : ℝ) ^ (N + 1) := by
@@ -135,7 +135,7 @@ private theorem abc_nat_pow_e1o3 (K : ℝ → ℝ) (hABC : EffectiveABCConjectur
     rw [hexp, Real.rpow_natCast]
   rwa [hR_pow] at hpow
 
-private theorem lt_pow_of_pow_lt_pow_e1o3 {x M : ℝ} {a b E : ℕ}
+theorem lt_pow_of_pow_lt_pow_e1o3 {x M : ℝ} {a b E : ℕ}
     (hM1 : 1 ≤ M) (_ha : 0 < a) (hlt : x ^ a < M ^ b) (hbe : b ≤ E * a) :
     x < M ^ E := by
   have h1 : x ^ a < (M ^ E) ^ a := by
@@ -147,7 +147,7 @@ private theorem lt_pow_of_pow_lt_pow_e1o3 {x M : ℝ} {a b E : ℕ}
 /-- Élimination symbolique sans évaluation de grands exposants (`IMP-04`) :
 de `x ^ a < C₁ * y ^ b` et `y ^ d < C₂ * x ^ e` (`e * b ≤ a * d`), déduit
 `x ^ (a * d - e * b) < C₁ ^ d * C₂ ^ b`. -/
-private theorem real_pow_elim_two_e1o3 {x y C₁ C₂ : ℝ} {a b d e : ℕ}
+theorem real_pow_elim_two_e1o3 {x y C₁ C₂ : ℝ} {a b d e : ℕ}
     (hx : 0 < x) (hy : 0 < y) (hC₁ : 0 < C₁) (_hC₂ : 0 < C₂)
     (hd : 0 < d) (hb : 0 < b) (h1 : x ^ a < C₁ * y ^ b) (h2 : y ^ d < C₂ * x ^ e)
     (hle : e * b ≤ a * d) :
@@ -168,7 +168,7 @@ private theorem real_pow_elim_two_e1o3 {x y C₁ C₂ : ℝ} {a b d e : ℕ}
 /-- Substitution symbolique sans grands littéraux (`IMP-04`) :
 de `x ^ E0 < K ^ EK * y ^ E1 * z ^ E2`, `y ^ a < x`, `z ^ b < y`, déduit
 `x ^ (a * b * E0 - (b * E1 + E2)) < K ^ (a * b * EK)`. -/
-private theorem real_pow_subst_three_e1o3 {x y z K : ℝ} {E0 EK E1 E2 a b : ℕ}
+theorem real_pow_subst_three_e1o3 {x y z K : ℝ} {E0 EK E1 E2 a b : ℕ}
     (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (hK : 0 < K)
     (ha : 0 < a) (hb : 0 < b)
     (hmain : x ^ E0 < K ^ EK * y ^ E1 * z ^ E2)
@@ -200,18 +200,18 @@ private theorem real_pow_subst_three_e1o3 {x y z K : ℝ} {E0 EK E1 E2 a b : ℕ
   rw [hsp, mul_comm (K ^ (a * b * EK))] at h1
   exact lt_of_mul_lt_mul_left h1 (by positivity)
 
-private theorem ten_lt_K_480_e1o3 (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) :
+theorem ten_lt_K_480_e1o3 (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) :
     (10 : ℝ) < K (1 / (480 : ℝ)) := by
   simpa using (abc_witness_seven_and_ten_lt_K K hABC).2 480 (by decide)
 
-private theorem exists_effective_abc_of_abc_e1o3 (hABC : ABCConjectureStmt) :
+theorem exists_effective_abc_of_abc_e1o3 (hABC : ABCConjectureStmt) :
     ∃ K : ℝ → ℝ, EffectiveABCConjectureStmt K := by
   classical
   refine ⟨fun ε ↦ if h : 0 < ε then (hABC ε h).choose else 1, fun ε hε ↦ ?_⟩
   simp only [dite_eq_left, hε]
   exact (hABC ε hε).choose_spec
 
-private theorem sigma_prime_pow_dvd_index_of_ne_q0_e1o3 {n q₀ q : ℕ} (P : OddPerfectParams n)
+theorem sigma_prime_pow_dvd_index_of_ne_q0_e1o3 {n q₀ q : ℕ} (P : OddPerfectParams n)
     (hα1 : P.α = 1) (hq₀_m : q₀ ∈ P.m.primeFactors)
     (hp_dvd : P.p ∣ σ 1 (q₀ ^ (2 * P.m.factorization q₀)))
     (hq_m : q ∈ P.m.primeFactors) (hne : q ≠ q₀) :
@@ -233,7 +233,7 @@ private theorem sigma_prime_pow_dvd_index_of_ne_q0_e1o3 {n q₀ q : ℕ} (P : Od
     rw [← hσ_eq]; exact dvd_trans (mul_dvd_mul_right hp_dvd _) hpair_dvd
   exact (mul_dvd_mul_iff_left P.hp_prime.ne_zero).mp hpmul
 
-private theorem sigma_prime_pow_eq_three_primes_e1o3 {q₀ q₁ q₂ x : ℕ}
+theorem sigma_prime_pow_eq_three_primes_e1o3 {q₀ q₁ q₂ x : ℕ}
     (hne01 : q₀ ≠ q₁) (hne02 : q₀ ≠ q₂) (hne12 : q₁ ≠ q₂)
     (hx_pos : 0 < x) (hsub : x.primeFactors ⊆ {q₀, q₁, q₂}) :
     x = q₀ ^ x.factorization q₀ * q₁ ^ x.factorization q₁ * q₂ ^ x.factorization q₂ := by
@@ -968,7 +968,7 @@ private theorem goormaghtigh_three_prime_case_EA_e1o3
     exact lt_of_mul_lt_mul_left hq0_N hq₀_r.le
 
 /-- Élimination exacte de Goormaghtigh à 3 premiers distincts (`q₁, q₂, r`, avec `G = D₀ * q₂^{g₂}`). -/
-private theorem goormaghtigh_three_prime_elim_e1o3
+theorem goormaghtigh_three_prime_elim_e1o3
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K) (N : ℕ) (hN2 : 2 ≤ N)
     {q₀ q₁ q₂ r e₁ er ar b₁ br : ℕ}
     (hq₀ : q₀.Prime) (hq₁ : q₁.Prime) (hq₂ : q₂.Prime) (hr : r.Prime)
@@ -2036,7 +2036,7 @@ theorem alpha_one_omega_three_split_pure_v_ge_two_n480_abc
     (hpf : P.index.primeFactors = {q₀, q₁, q₂})
     (hne01 : q₀ ≠ q₁) (hne02 : q₀ ≠ q₂) (hne12 : q₁ ≠ q₂)
     (hr_pure : r ∈ P.m.primeFactors \ P.index.primeFactors)
-    (he1 : 2 ≤ P.m.factorization q₁) (her : 2 ≤ P.m.factorization r)
+    (_he1 : 2 ≤ P.m.factorization q₁) (her : 2 ≤ P.m.factorization r)
     (hv1 : (σ 1 (q₁ ^ (2 * P.m.factorization q₁))).factorization q₀ = 1)
     (hv2 : (σ 1 (q₂ ^ (2 * P.m.factorization q₂))).factorization q₀ = 0)
     (hvr : (σ 1 (r ^ (2 * P.m.factorization r))).factorization q₀ = 1)

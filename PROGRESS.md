@@ -1164,3 +1164,19 @@ Ce fichier est la **mémoire persistante sur disque** de la session autonome.
   - `proofs_or_notes/scripts/sprint_44_trackB_t26_verify.py`
   - `proofs_or_notes/scripts/sprint_44_trackB_verify_all.py`
 - **Rapports de sprint** : `reports/sprint_44_progress.md` et `reports/sprint_44_blockers.md` (journal : `logs/lean_run_20261218_2009.log`).
+
+### Cycle 71 (Sprint 45) — 2026-12-19T05:05:40+01:00 — Checkpoint automatique hôte (code=0, durée=1502s)
+- **Statut** : validé par le contrôle hôte (`lake build` + `lake env lean` + zéro primitive interdite), complété automatiquement après fin/timeout du sprint.
+- **Fichiers Lean ajoutés/modifiés (`[PROUVÉ LEAN]`)** :
+  - `strategy/Strategy/Proofs.lean` (74 lignes, 0 théorèmes/instances ; derniers : (aucun théorème nommé))
+  - `strategy/Strategy/Proofs/LockCEoOneOmegaThreeVoletAComplete.lean` (2313 lignes, 29 théorèmes/instances ; derniers : `cyclotomic_phi5_phi7_phi9_pure_nat_obstructions`, `phi3_odd_prime_pow_ge_three_n480_e1o3`, `alpha_one_omega_three_case_I_n480_abc`, `alpha_one_omega_three_split_on_index_n480_abc`, `alpha_one_omega_three_split_pure_v_ge_two_n480_abc`)
+  - `strategy/Strategy/Proofs/LockCEoOneOmegaThreeCompleteV10.lean` (1498 lignes, 22 théorèmes/instances ; derniers : `b4_split_n480_t26c`, `alpha_one_omega_three_e0_one_mod3_eq1_four_splits_n480_abc`, `assembly_v10_e0_one_omega_three_bridge_of_partA`, `assembly_v10_e0_one_omega_three_bridge`, `descartesSpoof_t26_v10_filter`)
+  - `strategy/Strategy/Proofs/LockCEoOneOmegaThreeMod3Eq2.lean` (1261 lignes, 11 théorèmes/instances ; derniers : `case_IIIB_EA_er2_n480`, `alpha_one_omega_three_split_pure_v_c_one_e1_ge_three_n480_abc`, `alpha_one_omega_three_split_pure_v_c_one_e1_eq2_q2_31_n480_abc`, `alpha_one_omega_three_e0_one_mod3_eq2_or_g1_complete_n480_abc`, `alpha_one_omega_three_e0_one_mod3_eq2_or_g1_finite_of_abc`)
+- **Notes / scripts produits par les pistes parallèles (`proofs_or_notes/`)** :
+  - `proofs_or_notes/scripts/sprint_45_trackB_b5_exact_audit.py`
+  - `proofs_or_notes/scripts/sprint_45_trackB_b5_lean_probe.py`
+  - `proofs_or_notes/scripts/sprint_45_trackB_b5_pure_nat_probe.py`
+  - `proofs_or_notes/scripts/sprint_45_trackB_b5_scout.py`
+  - `proofs_or_notes/scripts/sprint_45_trackB_master_verify.py`
+  - `proofs_or_notes/track_b/sprint_45_trackB_dag.md`
+- **Rapports de sprint** : `reports/sprint_45_progress.md` et `reports/sprint_45_blockers.md` (journal : `logs/lean_run_20261218_2009.log`).

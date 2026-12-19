@@ -69,3 +69,6 @@ public import Strategy.Proofs.AssemblyStatusV9
 public import Strategy.Proofs.KanoldUniformExponentsV3
 public import Strategy.Proofs.LockCEoOneGOneVoletADeep
 public import Strategy.Proofs.AssemblyStatusV10
+public import Strategy.Proofs.LockCEoOneOmegaThreeVoletAComplete
+public import Strategy.Proofs.LockCEoOneOmegaThreeMod3Eq2
+public import Strategy.Proofs.LockCEoOneOmegaThreeCompleteV10

@@ -1,0 +1,4 @@
+ PROGRESS.md                                        | 16 +++++++++
+ strategy/Strategy/Proofs.lean                      |  3 ++
+ .../Proofs/LockCEoOneOmegaThreeVoletAComplete.lean | 40 +++++++++++-----------
+ 3 files changed, 39 insertions(+), 20 deletions(-)
