@@ -3,6 +3,7 @@
 [![Lean 4](https://img.shields.io/badge/Lean-v4.37.0-blue.svg)](lean-toolchain)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 [![CI](https://github.com/p-gourseaud/perfect-number/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/github/1504096896.svg)](https://doi.org/10.5281/zenodo.25443766)
 
 Formalization in **Lean `v4.37.0`** + **Mathlib `v4.37.0`** of classical, unconditional, and conditional results surrounding the **perfect number problem** (`Nat.Perfect n`, i.e. $\sigma(n) = 2n$), structured around two strictly separated open conjectures:
 
