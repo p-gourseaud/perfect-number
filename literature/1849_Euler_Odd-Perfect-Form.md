@@ -43,5 +43,5 @@ $$
 
 ## References
 
-1. Euler, L. (1849 [written c. 1747–1750]). *Tractatus de numerorum doctrina capita sedecim, quae supersunt* (Eneström E792). In *Commentationes arithmeticae collectae*, Vol. 2, pp. 503–575, St. Petersburg: Imperial Academy of Sciences. URL (Euler Archive): <https://scholarlycommons.pacific.edu/euler-works/792/>
+1. Euler, L. (1849 [written c. 1747–1750]). *Tractatus de numerorum doctrina capita XVI, quae supersunt* (Eneström E792). In *Commentationes arithmeticae collectae*, Vol. 2, pp. 503–575, St. Petersburg: Imperial Academy of Sciences. URL (Euler Archive): <https://scholarlycommons.pacific.edu/euler-works/792/>
 2. Euler, L. (1849 / 1862 [written February 23, 1747]). *De numeris amicibilibus* (Eneström E798). First published in *Commentationes arithmeticae collectae*, Vol. 2, pp. 627–636 (1849); reprinted in *Opera postuma mathematica et physica*, ed. P.-H. Fuss, Vol. 1, pp. 85–100 (1862). URL (Euler Archive): <https://scholarlycommons.pacific.edu/euler-works/798/>

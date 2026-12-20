@@ -40,4 +40,4 @@ $$
 ## References
 
 1. Euclid, *Elements*, Book IX, Proposition 36 (c. 300 BCE).
-2. Euler, L. (1849 [written c. 1747–1750]). *Tractatus de numerorum doctrina capita sedecim, quae supersunt* (Eneström E792). In *Commentationes arithmeticae collectae*, Vol. 2, pp. 503–575, St. Petersburg: Imperial Academy of Sciences. URL (Euler Archive): <https://scholarlycommons.pacific.edu/euler-works/792/>
+2. Euler, L. (1849 [written c. 1747–1750]). *Tractatus de numerorum doctrina capita XVI, quae supersunt* (Eneström E792). In *Commentationes arithmeticae collectae*, Vol. 2, pp. 503–575, St. Petersburg: Imperial Academy of Sciences. URL (Euler Archive): <https://scholarlycommons.pacific.edu/euler-works/792/>

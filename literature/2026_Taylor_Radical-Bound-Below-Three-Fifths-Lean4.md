@@ -24,7 +24,7 @@ As a conditional corollary under the rational *abc* conjecture, crossing the $3/
 | Result | Exponent $\beta$ in $\operatorname{rad}(N) \ll N^\beta$ | Explicit Constant | Scope | Complementarity |
 | :--- | :---: | :---: | :--- | :--- |
 | Luca & Pomerance (2010) | $17/26 \approx 0.65385$ | $2$ | All perfect $N$ | Early unconditional milestone |
-| Klurman (2016) | $9/14 \approx 0.64286$ | $2$ (odd: $1$) | All perfect $N$ | Improved exponent to $9/14$ |
+| Klurman (2016) | $9/14 \approx 0.64286$ | Implicit ($\ll$) | All perfect $N$ | Improved exponent to $9/14$ |
 | **This repo (`RadicalRegimeTight.lean`)** | **$5/8 = 0.625$** (plus $31/50 = 0.62$ for $\alpha \ge 5$ or Branch H) | **$2^{-21/8}$** ($2^{21}\operatorname{rad}(N)^8 < N^5$ for $N > 33,550,336$; $2,621,440\,\operatorname{rad}(N)^8 < N^5$ for odd $N$) | All perfect $N > 33,550,336$ | **Optimal small explicit constant** (exact dual optimality at the fifth even perfect number $33,550,336 = 2^{12}(2^{13}-1)$) |
 | **Taylor (Dec. 2026)** | **$73/122 \approx 0.59836$** | **$2^{100049/122}$** ($\operatorname{rad}(N)^{122} \le 2^{100049} N^{73}$) | All perfect $N$ | **Best known unconditional asymptotic exponent** ($< 3/5$) |
 
@@ -34,6 +34,6 @@ Because of Taylor's constant $2^{100049}$, the two Lean 4 bounds are complementa
 
 ## Bibliographic References
 
-1. Taylor, B. A. (2026). *A Radical Bound Below Three Fifths for Perfect Numbers* (with Lean 4 formalization). Preprint, December 2026.
-2. Klurman, O. (2016). Radical of perfect numbers and perfect numbers among polynomial values. *International Journal of Number Theory*, 12(3), 585–591. DOI: <https://doi.org/10.1142/S1793042116500366>
+1. Taylor, B. A. (2026, December). *A radical bound below three fifths for perfect numbers*. Hexagon preprint `hexagon:2612.01892v1`. Lean 4 formalization: DOI <https://doi.org/10.5281/zenodo.25171201>; GitHub: <https://github.com/batchatco/opn-radical-threshold>.
+2. Klurman, O. (2016). Radical of perfect numbers and perfect numbers among polynomial values. *International Journal of Number Theory*, 12(3), 585–591. DOI: <https://doi.org/10.1142/S1793042116500378>
 3. Luca, F., & Pomerance, C. (2010). On the radical of a perfect number. *New York Journal of Mathematics*, 16, 23–30. URL: <https://nyjm.albany.edu/j/2010/16-3.html>

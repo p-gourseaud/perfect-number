@@ -1,7 +1,7 @@
 # Theorem 15 — Classification of Odd Spoof Factorizations and Obstruction Barrier
 
 - **Date:** 2022
-- **Authors:** Nickolas Andersen, Spencer Durham, Michael J. Griffin, Jonathan Hales, Paul Jenkins, Ryan Keck, Hankun Ko, Grant Molnar, Eric Moss, Pace P. Nielsen, et al. (BYU Computational Number Theory Group)
+- **Authors:** Nickolas Andersen, Spencer Durham, Michael J. Griffin, Jonathan Hales, Paul Jenkins, Ryan Keck, Hankun Ko, Grant Molnar, Eric Moss, Pace P. Nielsen, Kyle Niendorf, Vandy Tombs, Merrill Warnick, and Dongsheng Wu (BYU Computational Number Theory Group)
 - **Scope:** Odd perfect numbers (fundamental obstruction)
 - **Status in this Lean repository:** Not formalized (computational classification + conceptual framework)
 
@@ -43,4 +43,4 @@ among which is Descartes's example $F = 3^2 \cdot 7^2 \cdot 11^2 \cdot 13^2 \cdo
 
 ## Bibliographic Reference
 
-- Andersen, N., Durham, S., Griffin, M. J., Hales, J., Jenkins, P., Keck, R., Ko, H., Molnar, G., Moss, E., Nielsen, P. P., et al. (2022). Odd, spoof perfect factorizations. *Journal of Number Theory*, 234, 31–47. DOI: <https://doi.org/10.1016/j.jnt.2021.07.028>
+- Andersen, N., Durham, S., Griffin, M. J., Hales, J., Jenkins, P., Keck, R., Ko, H., Molnar, G., Moss, E., Nielsen, P. P., Niendorf, K., Tombs, V., Warnick, M., & Wu, D. (2022). Odd, spoof perfect factorizations. *Journal of Number Theory*, 234, 31–47. DOI: <https://doi.org/10.1016/j.jnt.2021.07.028> (arXiv:2006.10697)

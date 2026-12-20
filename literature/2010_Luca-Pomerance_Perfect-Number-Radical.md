@@ -29,11 +29,11 @@ $$
 \operatorname{rad}(N)^{26} < 2^{26}\, N^{17}.
 $$
 
-**Klurman's Strengthening (2016):** For every perfect number $N$:
+**Klurman's Strengthening (2016):** For every perfect number $N$, Klurman proves the asymptotic bound
 $$
-\operatorname{rad}(N)^{14} < 2^{14}\, N^9
-\qquad \text{(and for odd } N\text{: } \operatorname{rad}(N)^{14} < N^9\text{)}.
+\operatorname{rad}(N) \ll N^{9/14}
 $$
+with an implicit constant. In [RadicalRegimeTight.lean](../strategy/Strategy/Proofs/RadicalRegimeTight.lean), we derive the explicit-constant corollaries $\operatorname{rad}(N)^{14} < 2^{14}\, N^9$ (for all perfect $N$) and $\operatorname{rad}(N)^{14} < N^9$ (for odd perfect $N$) directly from our tighter $5/8$ bound.
 
 ---
 
@@ -47,5 +47,5 @@ $$
 ## Bibliographic References
 
 1. Luca, F., & Pomerance, C. (2010). On the radical of a perfect number. *New York Journal of Mathematics*, 16, 23–30. URL: <https://nyjm.albany.edu/j/2010/16-3.html>
-2. Klurman, O. (2016). Radical of perfect numbers and perfect numbers among polynomial values. *International Journal of Number Theory*, 12(3), 585–591. DOI: <https://doi.org/10.1142/S1793042116500366>
-3. Taylor, B. A. (2026). *A Radical Bound Below Three Fifths for Perfect Numbers* (Lean 4 formalization, $\operatorname{rad}(N)^{122} \le 2^{100049} N^{73}$). See [2026_Taylor_Radical-Bound-Below-Three-Fifths-Lean4.md](2026_Taylor_Radical-Bound-Below-Three-Fifths-Lean4.md).
+2. Klurman, O. (2016). Radical of perfect numbers and perfect numbers among polynomial values. *International Journal of Number Theory*, 12(3), 585–591. DOI: <https://doi.org/10.1142/S1793042116500378>
+3. Taylor, B. A. (2026, December). *A radical bound below three fifths for perfect numbers*. Hexagon preprint `hexagon:2612.01892v1` (Lean 4 formalization, $\operatorname{rad}(N)^{122} \le 2^{100049} N^{73}$). DOI: <https://doi.org/10.5281/zenodo.25171201>; GitHub: <https://github.com/batchatco/opn-radical-threshold>. See [2026_Taylor_Radical-Bound-Below-Three-Fifths-Lean4.md](2026_Taylor_Radical-Bound-Below-Three-Fifths-Lean4.md).

@@ -38,5 +38,4 @@ with complete verification by the Lean 4 kernel (zero `sorry`, standard axioms o
 
 ## Bibliographic References
 
-1. Google DeepMind (2026, October). *AlphaProof Nexus* (study published in *Science*). DOI: <https://doi.org/10.1126/science.aej2213>
-2. Google DeepMind (2026, May). *Advancing Mathematics Research with AI-Driven Formal Proof Search*. Preprint arXiv:2605.22763. DOI: <https://doi.org/10.48550/arXiv.2605.22763>
+1. Tsoukalas, G., Kovsharov, A., Shirobokov, S., et al. (Google DeepMind) (2026, October 8). Advancing mathematics research with AI-driven formal proof search. *Science*. DOI: <https://doi.org/10.1126/science.aej2213> (Preprint: arXiv:2605.22763, May 2026, DOI: <https://doi.org/10.48550/arXiv.2605.22763>).

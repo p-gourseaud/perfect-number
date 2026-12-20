@@ -44,5 +44,5 @@ $$
 
 ## References
 
-1. Lucas, É. (1878). Théorie des fonctions numériques simplement périodiques. *American Journal of Mathematics*, 1(2–4), 184–240 and 289–321. DOI (Part 1): <https://doi.org/10.2307/2369308>; DOI (Part 2): <https://doi.org/10.2307/2369311>
+1. Lucas, É. (1878). Théorie des fonctions numériques simplement périodiques. *American Journal of Mathematics*, 1(2), 184–196; 1(3), 197–240; 1(4), 289–321. DOI (Part 1): <https://doi.org/10.2307/2369308>; DOI (Part 2): <https://doi.org/10.2307/2369311>; DOI (Part 3): <https://doi.org/10.2307/2369373>
 2. Lehmer, D. H. (1930). An extended theory of Lucas' functions. *Annals of Mathematics*, 31(3), 419–448. DOI: <https://doi.org/10.2307/1968235>
