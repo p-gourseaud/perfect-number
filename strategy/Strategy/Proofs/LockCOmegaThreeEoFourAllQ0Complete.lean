@@ -30,7 +30,7 @@ import Strategy.Proofs.LockCOmegaThreeEoThreeAndSector2
 Completes `T28a` (`q₀ = q_max`) and `T12.1` (`2 ≤ e_max`) with the complete closure of **Sector 2**
 (`q₀ < q_max ∧ e_max = 1`) at `e₀ = 4`, under `EffectiveABCConjectureStmt K` alone (`0 Poly = 0`,
 **strictly ZERO cost** on `hR_v10 := max (max (9^21 * M₀^33) (M₉₆^169)) (M₄₈₀^745)` and on `B`
-in `AssemblyStatusV10` / `V11`):
+in `AssemblyStatus.lean`):
 1. Pure `ℕ` foundation for Sector 2 (`sector2_e0_four_caseB_q3_dvd_phi3_impossible_pure_nat`,
    `sector2_v1_eb1_ab1_a0_ne_u_add_three_pure_nat`,
    `sector2_v1_eb1_ab1_e0_four_impossible_pure_nat`);

@@ -760,8 +760,8 @@ theorem lock_c_any_k_e0_ge_three_of_joint_radical
   exact lock_c_any_k_e0_ge_three_effective_abc_and_joint_radical hJ K hABC k
 
 /-- **[Block 2 — Thm 5: Uniform envelope `ω(d) ≤ K_d ∧ 3 ≤ e₀` under `hJ` ALONE]**:
-Definitively lowers the Part B ceiling to **`e₀ ≤ 2`** for all `k ≤ K_d` (ready for
-`AssemblyStatusV6.lean`). -/
+Definitively lowers the Part B ceiling to **`e₀ ≤ 2`** for all `k ≤ K_d` (consumed by
+`AssemblyStatus.lean`). -/
 theorem lock_c_bounded_omega_d_e0_ge_three_uniform_bound
     (hJ : JointRadicalBoundStmt) (K_d : ℕ) :
     ∃ (Poly : ∀ k : ℕ, MvPolynomial (Fin k) ℚ) (B_J : ℕ),

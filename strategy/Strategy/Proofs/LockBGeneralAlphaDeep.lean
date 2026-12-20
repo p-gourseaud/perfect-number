@@ -31,7 +31,7 @@ zero `instance` declarations [`IMP-06`], strictly anti-`IMP-12`) of the theorems
   `ResLockBNot3V7` (`3 ≤ |S_p|`, `77 * v_p < 29 * α + 77`), `ResLockBAlphaGe17V7` (`4 ≤ |S_p|`,
   `3 * v_p ≤ α - 2`), and `5 ≤ |S_p|` for `p ≡ 2 [MOD 3]` once `17 ≤ α`;
 - **Block 4 (`Thm 12–15`)**: Part B JRB upgrade (`(p^α)^7 < m^4` / `(p^α)^11 < m^6`,
-  `0` new `Poly = 0`), 4-variant finiteness, `AssemblyStatusV7` bridge, and anti-spoof filter.
+  `0` new `Poly = 0`), 4-variant finiteness, `AssemblyStatus` bridge, and anti-spoof filter.
 -/
 
 public section
@@ -2256,7 +2256,7 @@ theorem lock_b_p_mod_three_eq_two_card_ge_four_five_abc
       have h1 : (eulerPreimages P).card * (P.α - 1) ≤ 4 * (P.α - 1) := Nat.mul_le_mul_right _ hle4
       omega
 
-/-! ### Block 4 — Part B JRB, 4-variant finiteness, `AssemblyStatusV7` bridge & anti-spoof filter -/
+/-! ### Block 4 — Part B JRB, 4-variant finiteness, `AssemblyStatus` bridge & anti-spoof filter -/
 
 /-- **[Block 4 — Thm 12: Part B JRB upgrade for `9 ≤ P.α` and `17 ≤ P.α` (`0` new `Poly = 0`)]**:
 From `lock_b_eulerPreimages_joint_radical_master`, whenever `(eulerPreimages P).card ≤ K_p` and

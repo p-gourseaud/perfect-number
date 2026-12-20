@@ -9,7 +9,8 @@ set -euo pipefail
 #   2. Strict warning-free compilation (`-DwarningAsError=true`) on entry points
 #   3. Code-only forbidden-primitive audit (strictly 2 open-conjecture `sorry`s;
 #      zero `axiom`, `admit`, `unsafe`, `native_decide`)
-#   4. `#print axioms` purity on Euclid-Euler + all 8 `AssemblyStatus` theorems
+#   4. `#print axioms` purity on Euclid-Euler, EvenPerfect/radical corollaries
+#      & all 8 `AssemblyStatus` master theorems
 #   5. Shell script syntax checks (`bash -n scripts/*.sh`)
 # ==============================================================================
 
@@ -26,6 +27,8 @@ echo "========================================================================"
 echo "[2/5] Checking -DwarningAsError=true on core entry points..."
 echo "========================================================================"
 lake env lean -DwarningAsError=true PerfectNumber/Basic.lean
+lake env lean -DwarningAsError=true assumptions/Assumptions.lean
+lake env lean -DwarningAsError=true strategy/Strategy.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/AssemblyStatus.lean
 echo "[OK] Strict warning-free check passed."
 
@@ -94,13 +97,22 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on Euclid-Euler & 8 master theorems..."
+echo "[4/5] Verifying #print axioms purity on 18 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
 import Assumptions
 import Strategy
 #print axioms PerfectNumber.euclid_euler
+#print axioms PerfectNumber.infinite_even_perfect_iff_infinite_mersenne_primes
+#print axioms PerfectNumber.even_perfect_is_triangular
+#print axioms PerfectNumber.even_perfect_mod_ten
+#print axioms PerfectNumber.even_perfect_mod_nine
+#print axioms PerfectNumber.even_perfect_sum_odd_cubes
+#print axioms PerfectNumber.perfect_not_square
+#print axioms PerfectNumber.sum_inv_divisors_eq_two
+#print axioms Strategy.Proofs.luca_pomerance_perfect_radical_bound
+#print axioms Strategy.Proofs.klurman_perfect_radical_bound
 #print axioms Strategy.Proofs.odd_perfect_unconditional_master_summary
 #print axioms Strategy.Proofs.odd_perfect_lt_bound_of_effective_abc_and_locks
 #print axioms Strategy.Proofs.no_odd_perfect_of_effective_abc_and_locks
@@ -117,8 +129,8 @@ import re, sys
 text = sys.argv[1]
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
-if len(matches) != 9:
-    print(f"[ERROR] Expected 9 #print axioms declarations, found {len(matches)}", file=sys.stderr)
+if len(matches) != 18:
+    print(f"[ERROR] Expected 18 #print axioms declarations, found {len(matches)}", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
@@ -126,7 +138,7 @@ for decl, raw in matches:
     if bad:
         print(f"[ERROR] Non-standard axiom(s) on {decl}: {bad}", file=sys.stderr)
         sys.exit(1)
-print(f"[OK] All {len(matches)} master declarations depend strictly on [propext, Classical.choice, Quot.sound].")
+print(f"[OK] All {len(matches)} verified declarations depend strictly on [propext, Classical.choice, Quot.sound].")
 PY
 
 echo ""

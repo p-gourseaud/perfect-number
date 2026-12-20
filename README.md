@@ -2,7 +2,7 @@
 
 [![Lean 4](https://img.shields.io/badge/Lean-v4.37.0-blue.svg)](lean-toolchain)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
-[![CI](https://github.com/Pierre-Gourseaud/perfect-number/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![CI](https://github.com/p-gourseaud/perfect-number/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 
 Formalization in **Lean `v4.37.0`** + **Mathlib `v4.37.0`** of classical, unconditional, and conditional results surrounding the **perfect number problem** (`Nat.Perfect n`, i.e. $\sigma(n) = 2n$), structured around two strictly separated open conjectures:
 
@@ -13,7 +13,7 @@ Formalization in **Lean `v4.37.0`** + **Mathlib `v4.37.0`** of classical, uncond
 
 The **Euclid–Euler theorem** characterizing even perfect numbers is fully proved in [`PerfectNumber/Basic.lean`](PerfectNumber/Basic.lean).
 
-> **Formal transparency:** only the two open conjectures (`PerfectNumber/OddPerfect.lean:17` and `PerfectNumber/EvenPerfect.lean:364`) contain `sorry`. All **95 core Lean files** (**114,844 lines**, including **61 proof modules** in `strategy/Strategy/Proofs/`) compile with **0 `axiom`**, **0 `admit`**, **0 `unsafe`**, **0 `native_decide`**, and strictly standard axioms `[propext, Classical.choice, Quot.sound]`.
+> **Formal transparency:** only the two open conjectures (`PerfectNumber/OddPerfect.lean:17` and `PerfectNumber/EvenPerfect.lean:364`) contain `sorry`. All **95 core Lean files** (**114,848 lines**, including **61 proof modules** in `strategy/Strategy/Proofs/`) compile with **0 `axiom`**, **0 `admit`**, **0 `unsafe`**, **0 `native_decide`**, and strictly standard axioms `[propext, Classical.choice, Quot.sound]`.
 >
 > **AI assistance disclosure:** this library was built by an independent AI engineer (`Pierre Gourseaud`) with substantial AI assistance from **Gemini 4 Neon (`xhigh`)** orchestrated via Antigravity CLI under deterministic Lean kernel gating and semantic-fidelity audits. See [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) for full methodology and human-responsibility details.
 
@@ -24,7 +24,7 @@ lake exe cache get
 ./scripts/verify_all.sh
 ```
 
-[`scripts/verify_all.sh`](scripts/verify_all.sh) runs the full `lake build`, strict `-DwarningAsError=true` checks on `Basic.lean` and `AssemblyStatus.lean`, a code-only scan confirming strictly 2 `sorry`s and 0 forbidden primitives, `#print axioms` on `PerfectNumber.euclid_euler` and all 8 master theorems of [`AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean), and shell syntax checks.
+[`scripts/verify_all.sh`](scripts/verify_all.sh) runs the full `lake build`, strict `-DwarningAsError=true` checks on `Basic.lean`, `Assumptions.lean`, `Strategy.lean`, and `AssemblyStatus.lean`, a code-only scan confirming strictly 2 `sorry`s and 0 forbidden primitives, `#print axioms` on 18 key & master declarations (Euclid–Euler, `EvenPerfect` and Luca–Pomerance/Klurman corollaries, plus all 8 master theorems of [`AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean)), and shell syntax checks.
 
 ## Key Formalized Results (0 `sorry`, standard axioms)
 
@@ -60,7 +60,7 @@ The conjecture `PerfectNumber.no_odd_perfect` remains open. The irreducible resi
 
 ## Methodology & AI Disclosure
 
-This repository was developed as an AI-assisted formalization and proof-engineering project using **Gemini 4 Neon (`xhigh`)** orchestrated through **Antigravity CLI** (agent specs in [`.agents/agents/`](.agents/agents/), sprint harness in [`scripts/run_autonomous_teamwork.sh`](scripts/run_autonomous_teamwork.sh)). Every proved theorem is deterministically checked by the Lean `v4.37.0` kernel (`0` non-standard axioms), and human-readable statement audits (`IMP-06`, `IMP-08`, `IMP-12`, anti-spoof) are documented transparently in [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md).
+This repository was developed as an AI-assisted formalization and proof-engineering project using **Gemini 4 Neon (`xhigh`)** orchestrated through **Antigravity CLI** (agent specs in [`.agents/agents/`](.agents/agents/), historical sprint harness in [`scripts/run_autonomous_teamwork.sh`](scripts/run_autonomous_teamwork.sh) — whose sprint state files `PROOF_PLAN.md`, `PROGRESS.md`, `state/backlog.md` are preserved on Git tag `archive/pre-cleanup-v11`). Every proved theorem is deterministically checked by the Lean `v4.37.0` kernel (`0` non-standard axioms), and human-readable statement audits (`IMP-06`, `IMP-08`, `IMP-12`, anti-spoof) are documented transparently in [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md).
 
 ## Repository Architecture
 

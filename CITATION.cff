@@ -6,10 +6,10 @@ authors:
   - family-names: "Gourseaud"
     given-names: "Pierre"
 version: "1.0.0"
-date-released: "2026-12-19"
+date-released: "2026-12-20"
 license: Apache-2.0
-repository-code: "https://github.com/Pierre-Gourseaud/perfect-number"
-url: "https://gitlab.com/Pierre-Gourseaud/perfect-number"
+repository-code: "https://github.com/p-gourseaud/perfect-number"
+url: "https://github.com/p-gourseaud/perfect-number"
 keywords:
   - lean4
   - mathlib
@@ -23,7 +23,7 @@ abstract: >-
   A machine-checked Lean 4 (v4.37.0) and Mathlib formalization of classical,
   unconditional, and conditional (under effective abc and JointRadicalBound)
   results surrounding the odd and even perfect number conjectures (95 core
-  modules, 114,844 lines, 0 sorry outside the two open conjectures, standard
+  modules, 114,848 lines, 0 sorry outside the two open conjectures, standard
   axioms only). Developed with substantial AI assistance (Gemini 4 Neon xhigh
   orchestrated via Antigravity CLI) under deterministic Lean kernel gating and
   explicit semantic-fidelity and anti-spoof audits; see AI_DISCLOSURE.md.

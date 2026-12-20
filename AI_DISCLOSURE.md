@@ -7,7 +7,7 @@ This project was developed by **Pierre Gourseaud** (AI Engineer, independent for
 ## 1. AI Tools & Orchestration Used
 
 - **Primary reasoning model**: **Gemini 4 Neon (`xhigh` reasoning effort)** (Google DeepMind) for mathematical proof exploration, lemma decomposition, Lean `v4.37.0` / Mathlib formalization, counterexample script generation, and documentation translation.
-- **Orchestration environment**: **Antigravity CLI** running specialized agent roles defined transparently in [`.agents/agents/`](.agents/agents/) (`proof-planner`, `math-strategist`, `computational-prober`, `lean-prover`, `proof-auditor`) and reproducible sprint orchestration in [`scripts/run_autonomous_teamwork.sh`](scripts/run_autonomous_teamwork.sh).
+- **Orchestration environment**: **Antigravity CLI** running specialized agent roles defined transparently in [`.agents/agents/`](.agents/agents/) (`proof-planner`, `math-strategist`, `computational-prober`, `lean-prover`, `proof-auditor`) and the historical sprint orchestration harness preserved in [`scripts/run_autonomous_teamwork.sh`](scripts/run_autonomous_teamwork.sh) (whose exploratory sprint state files are archived on Git tag `archive/pre-cleanup-v11`).
 - **External formalizations audited (not modified)**: isolated Git submodules for `leanprover-community/riemann-hypothesis` and `openai/math` under [`external/`](external/AUDIT_EXTERNAL_PROOFS.md).
 
 > **Authorship notice**: AI systems are tools and are **not** listed as authors or co-authors. Full responsibility for the repository structure, theorem statements, publication claims, and verification integrity rests with the human author (`Pierre Gourseaud`).
@@ -30,7 +30,7 @@ This project was developed by **Pierre Gourseaud** (AI Engineer, independent for
 In AI-assisted formalization, it is essential to separate **logical soundness** from **semantic fidelity**:
 
 1. **Logical soundness — 100% machine-checked by the Lean `v4.37.0` kernel**:
-   - Every proved theorem in the **95 core `.lean` files** (`114,844` lines) compiles cleanly under `lake build` with **0 `sorry`** (outside the two explicitly open conjectures `PerfectNumber.no_odd_perfect` and `PerfectNumber.infinite_even_perfect`), **0 `axiom`**, **0 `admit`**, **0 `unsafe`**, and **0 `native_decide`**.
+   - Every proved theorem in the **95 core `.lean` files** (`114,848` lines) compiles cleanly under `lake build` with **0 `sorry`** (outside the two explicitly open conjectures `PerfectNumber.no_odd_perfect` and `PerfectNumber.infinite_even_perfect`), **0 `axiom`**, **0 `admit`**, **0 `unsafe`**, and **0 `native_decide`**.
    - Every exported theorem depends exclusively on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]`.
    - Anyone can reproduce the complete verification in one command via [`scripts/verify_all.sh`](scripts/verify_all.sh).
 

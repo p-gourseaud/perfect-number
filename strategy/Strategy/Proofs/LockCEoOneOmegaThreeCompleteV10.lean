@@ -28,7 +28,7 @@ import Strategy.Proofs.LockCEoOneOmegaThreeMod3Eq2
 Under `EffectiveABCConjectureStmt K` alone (`N = 480`, `0 Poly = 0`, zero cost on `R` and `B`):
 1. **`alpha_one_omega_three_e0_one_mod3_eq1_four_splits_n480_abc`**: closes `4/5` splits
    (`B1–B4`) of the case `q₀ % 3 = 1`, `P.index.primeFactors = {q₀, q₁, 3}` with `rad(d) < K(1/480)^107`.
-2. **`assembly_v10_e0_one_omega_three_bridge_of_partA`**: exact bridge to `AssemblyStatusV10.lean`
+2. **`assembly_v10_e0_one_omega_three_bridge_of_partA`**: exact bridge to `AssemblyStatus.lean`
    isolating the unique residual split `B5` on `ResLockCOmegaGe3GGt1V10`.
 3. **`descartesSpoof_t26_v10_filter`**: anti-*spoof* filter and exact `100% ℕ` witnesses.
 -/

@@ -28,14 +28,14 @@ import Strategy.Proofs.LockCOmegaThreeEoFourComplete
 # Lock C (`P.α = 1`, `ω(d) = 3`) — `100%` Closure of `e₀ = 3, e₂ ≥ 3` & Sector 2 (`T28b`)
 
 Under `EffectiveABCConjectureStmt K` alone (`0 Poly = 0`, zero cost on `R` and `B` in
-`AssemblyStatusV10`):
+`AssemblyStatus.lean`):
 1. Pure `ℕ` foundation (`not_49_dvd_phi7_pure_nat`, `(e₁, e₂) ∈ {(1,1), (2,2), (3,3)}` impossible,
    `a₂ = 2`, `e₂ = 4 ∧ b₁ = 2`, `Case 3A` `e₂ = 2`, pure `ℕ` Sector 2, dichotomies `e₁ ∈ {5, 6}`);
 2. Exact *abc* engines for `e₀ = 3` (`Eq1`, `Eq2` at `G = 1`, `q₀ ∣ g + 1`) and Sector 2 `e₀ ≥ 6`;
 3. Closure of `Case 3A` (`e₂ ≥ 2`), `Case 3B` (`a₂ ≥ 2`, all `e₂ ≤ 4`), and full `e₂ = 4`;
 4. `100%` closure of `e₀ = 3, q₀ = q_max, 3 ≤ e₂` (zero exceptions!);
 5. Deep closure of Sector 2 (`q₀ < q_max, e_max = 1, ω(d) = 3`), zero-cost
-   `AssemblyStatusV10` bridge, 4-variant *abc* finiteness, and anti-*spoof* filter.
+   `AssemblyStatus.lean` bridge, 4-variant *abc* finiteness, and anti-*spoof* filter.
 -/
 
 public section

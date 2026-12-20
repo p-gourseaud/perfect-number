@@ -191,8 +191,8 @@ Since every prime divisor of $\sigma(q_i^{2e_i})$ divides $\sigma(m^2) = p d$, *
 ## 5. Prioritized Reuse Roadmap
 
 ### Priority P1 — Immediate Quick Wins (100% pure Mathlib `v4.37.0`, < 1 day each)
-1. **Micro-library `HasLogBound` + `scale_arith` / `scale_split`** (adapted from `external/riemann-hypothesis/src/New/Reduction/Data/Magnitudes.lean`, ~180 lines pure Mathlib): drastically simplify chains of inequalities on `OddPerfectParams` in upcoming modules (`LockCOmegaGeThreeTight` `T12`, `RadicalRegimeTight`, `AssemblyStatusV5`), and leverage **`IntervalDyadicReal.{Exp,Log,Sqrt}`** already present in Mathlib `v4.37.0`.
-2. **Selective adoption of `Speed.lean` tricks**: document in `docs/03-proof-engineering.md` the Lean `v4.37.0` large-numeral `grind` pitfall over `ℝ`, `attribute [simp ←, simp]`, and `IsVoid` for future heavy modules.
+1. **Micro-library `HasLogBound` + `scale_arith` / `scale_split`** (adapted from `external/riemann-hypothesis/src/New/Reduction/Data/Magnitudes.lean`, ~180 lines pure Mathlib): drastically simplify chains of inequalities on `OddPerfectParams` in upcoming modules (`LockCOmegaGeThreeTight` `T12`, `RadicalRegimeTight`, `AssemblyStatus`), and leverage **`IntervalDyadicReal.{Exp,Log,Sqrt}`** already present in Mathlib `v4.37.0`.
+2. **Selective adoption of `Speed.lean` tricks**: document in `docs/LEAN4_GUIDE.md` the Lean `v4.37.0` large-numeral `grind` pitfall over `ℝ`, `attribute [simp ←, simp]`, and `IsVoid` for future heavy modules.
 3. **Statement `JointRadicalBoundStmt` in `assumptions/Assumptions/ExternalConjectures.lean` + verified bridge in `external/bridges/CheckHigherABC.lean`** *(zero recompilation of `openai/math`: `LinearForms/Bounds.lean` is already among the `1,075` modules compiled 100% from source!)*: enables rigorous exploration in Lean `v4.37.0` of the §4.2 avenue on Lock C (`k = 3, e_max = 1`) prior to any heavy porting.
 
 ### Priority P2 — Targeted Algebraic and $p$-Adic Building Blocks (high unconditional leverage, 1–3 sessions)

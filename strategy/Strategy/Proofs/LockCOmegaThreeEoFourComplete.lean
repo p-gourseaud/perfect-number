@@ -23,14 +23,14 @@ import Strategy.Proofs.LockCEoOneOmegaThreeCompleteV10
 # Lock C (`P.α = 1`, `ω(d) = 3`, `q₀ = q_max`, `e₀ = 4`) — Complete `100%` Closure (`T28a`)
 
 Under `EffectiveABCConjectureStmt K` alone (`0 Poly = 0`, zero cost on `R` and `B` in
-`AssemblyStatusV10`):
+`AssemblyStatus.lean`):
 1. **`master_sigma_max_val_ge_two_abc`**: *abc* bound for `σ(q^(2e)) = r^b M^c` with `c ≥ 2`
    (`(q * r * M : ℝ) < 9^21 * max(K(1/24), 1)^29 ∧ < max(K(1/96), 1)^17`);
 2. **`omega_three_q0_max_universal_product_miracle_pure_nat`**: universal `100% ℕ` product miracle
    (`1 ≤ a₀ + b₀`, `g < q₀^2` if `a₀ + b₀ ≤ 2`, and `q₀ ∣ P.v → g = q₀^2 - q₀ - 1`);
 3. **`alpha_one_omega_three_q0_max_e0_four_complete_abc`**: `100%` closure of `e₀ = 4, q₀ = q_max`
    for all `g ≥ 1` and all `e₁, e₂ ≥ 1` (`rad(P.index) < 9^21 * max(K(1/24), 1)^29`);
-4. **`assembly_v10_e0_four_q0_max_bridge`**: exact zero-cost bridge to `AssemblyStatusV10`
+4. **`assembly_v10_e0_four_q0_max_bridge`**: exact zero-cost bridge to `AssemblyStatus.lean`
    eliminating `e₀ = 4, q₀ = q_max` from `ResLockCOmegaGe3G1V10` and `ResLockCOmegaGe3GGt1V10`;
 5. **`alpha_one_omega_three_q0_max_e0_four_finite_of_abc`**: 4-variant *abc* finiteness;
 6. **`descartesSpoof_and_t28a_filter`**: anti-*spoof* filter and exact `100% ℕ` witnesses.

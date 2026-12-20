@@ -97,8 +97,12 @@ abbrev GotoOhnoLargestPrimeStmt : Prop :=
 class AssumeGotoOhnoLargestPrime : Prop where
   out : GotoOhnoLargestPrimeStmt
 
-/-- **Luca–Pomerance theorem (2010)** — For every sufficiently large odd perfect number `n`,
-`rad(n) > 2 * n ^ (1 / 3)`, written without real roots as `8 * n < rad(n) ^ 3`.
+/-- **Historical statement (erratum `IMP-08`)** — Early formalization intended to capture
+Luca–Pomerance (2010), whose inequality direction was inadvertently reversed (`8 * n < rad(n) ^ 3`,
+a lower bound that remains open). Retained unchanged per protected-signature discipline (`AGENTS.md`);
+the **true** unconditional Luca–Pomerance (2010) and Klurman (2016) upper bounds are proved in
+`Strategy.Proofs.RadicalRegimeTight` (`luca_pomerance_perfect_radical_bound`,
+`klurman_perfect_radical_bound`).
 Cf. `literature/2010_Luca-Pomerance_Perfect-Number-Radical.md`. -/
 abbrev LucaPomeranceRadicalStmt : Prop :=
   ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → Odd n → Nat.Perfect n → 8 * n < (radical n) ^ 3

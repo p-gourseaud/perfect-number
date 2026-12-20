@@ -30,7 +30,7 @@ This literature review catalogs the major established scientific results on **pe
 
 ### B. Recent AI + Lean 4 Advances & Cross-Cutting Analysis (October–December 2026, 5 notes)
 
-| Note | Date | Author(s) / Lab | Main Result | Validation Status (as of Dec. 19, 2026) |
+| Note | Date | Author(s) / Lab | Main Result | Validation Status (as of Dec. 20, 2026) |
 | :--- | :--- | :--- | :--- | :--- |
 | [2026_DeepMind_AlphaProof-Nexus-Erdos-Lean4.md](2026_DeepMind_AlphaProof-Nexus-Erdos-Lean4.md) | Oct. 2026 | Google DeepMind | 9 open Erdős problems solved and verified in Lean 4 (*Science*) | **Validated** (peer-reviewed + Lean 4) |
 | [2026_Alpoge-Anthropic_Riemann-Hypothesis-GRH-Lean4.md](2026_Alpoge-Anthropic_Riemann-Hypothesis-GRH-Lean4.md) | Nov. 2026 | Levent Alpöge (Anthropic / Claude) | Lean 4 proof (condensed `490k`-line `v4.37.0` edition) of RH and GRH for Dirichlet $L$-functions | **Confirmed by Lean FRO & Mathlib** (0 `sorry`, verified bridge `CheckRH_GRH.lean`); human review ongoing |
@@ -115,7 +115,7 @@ The breakthroughs of October–December 2026 change the landscape on two fronts 
 1. **Effective *abc* conjecture (`openai/math`, Dec. 12, 2026) — the most promising lever for `no_odd_perfect`**:
    - **Why *abc* is strategic:** unlike purely multiplicative methods blocked by *spoofs*, the *abc* conjecture involves the **true radical** $\operatorname{rad}(abc)$ (the product of the *true* distinct prime factors). Combined with bounds on $\operatorname{rad}(N)$ ([2010_Luca-Pomerance_Perfect-Number-Radical.md](2010_Luca-Pomerance_Perfect-Number-Radical.md)) and the exponential equations arising from $\sigma(p^a) = \frac{p^{a+1}-1}{p-1}$, an **effective** version of *abc* is one of the few theoretical tools capable of fundamentally distinguishing a genuine prime from a *spoof* pseudo-factor.
    - **Limitation for `infinite_even_perfect`:** via [1988_Silverman_Wieferich-and-abc-Conjecture.md](1988_Silverman_Wieferich-and-abc-Conjecture.md), *abc* guarantees infinitely many non-Wieferich primes in base $2$ and a large squarefree part for $2^p - 1$, but **does not suffice** to prove that $2^p - 1$ is prime infinitely often.
-   - **Mandatory caution:** although Andrew Sutherland (MIT) confirmed Lean 4 compilation with zero `sorry`, human review of the exact fidelity of the definitions is still ongoing as of December 16, 2026. Do not import an unverified *abc* axiom into our final proofs.
+   - **Mandatory caution:** although Andrew Sutherland (MIT) confirmed Lean 4 compilation with zero `sorry`, human review of the exact fidelity of the definitions is still ongoing as of December 20, 2026. Do not import an unverified *abc* axiom into our final proofs.
 2. **RH / GRH verified in Lean 4 (Alpöge / Anthropic, Nov. 2026):**
    - Officially confirmed by the Lean FRO & Mathlib Initiative (0 `sorry`, standard axioms). GRH yields effective bounds on the least prime in an arithmetic progression (useful for cyclotomic divisors of $\sigma(p^a)$) and implies Artin's conjecture on the multiplicative orders of $2 \pmod q$, but directly resolves neither `no_odd_perfect` nor `infinite_even_perfect`.
 3. **AlphaProof Nexus methodology (*Science*, Oct. 2026):**
@@ -123,16 +123,15 @@ The breakthroughs of October–December 2026 change the landscape on two fronts 
 
 ---
 
-## 5. Actionable Roadmap for This Lean 4 Repository
+## 5. Formalization Status & Remaining Open Frontiers
 
-1. **Priority 1 (algebraic foundations and congruences in `OddPerfect.lean`):**
-   - [1849_Euler_Odd-Perfect-Form.md](1849_Euler_Odd-Perfect-Form.md) — **Euler's form** ($N = p^\alpha m^2$, $p \equiv \alpha \equiv 1 \pmod 4$) via `Nat.factorization` and `isMultiplicative_sigma`.
-   - [1953_Touchard-Holdener_Odd-Perfect-Congruences.md](1953_Touchard-Holdener_Odd-Perfect-Congruences.md) — **Touchard's theorem** ($N \equiv 1 \pmod{12}$ or $N \equiv 9 \pmod{36}$) via Holdener's (2002) elementary proof.
-   - [1888_Sylvester_Odd-Perfect-Prime-Factors.md](1888_Sylvester_Odd-Perfect-Prime-Factors.md) — **Sylvester** ($105 \nmid N$, then $\omega(N) \ge 4$ and $\omega(N) \ge 5$).
-   - [2012_Acquaah-Konyagin_Largest-Prime-Factor-Upper-Bound.md](2012_Acquaah-Konyagin_Largest-Prime-Factor-Upper-Bound.md) — **Acquaah–Konyagin** ($P_1(N) < (3N)^{1/3}$), a 4-page elementary proof.
-2. **Priority 2 (structural finiteness results and radicals):**
-   - [1913_Dickson_Odd-Perfect-Finiteness.md](1913_Dickson_Odd-Perfect-Finiteness.md) — **Dickson's theorem** (finiteness for fixed $\omega(N) = k$).
-   - [2003_Nielsen_Upper-Bound-omega.md](2003_Nielsen_Upper-Bound-omega.md) — **Nielsen's bound** ($N < 2^{4^k}$).
-   - [2010_Luca-Pomerance_Perfect-Number-Radical.md](2010_Luca-Pomerance_Perfect-Number-Radical.md) — **Bounds on $\operatorname{rad}(N)$** (and conditional exploration under *abc* once the `openai/math` audit has stabilized).
-3. **Even perfect number branch (`EvenPerfect.lean`):**
-   - Elementary properties from Euclid–Euler (triangular numbers, last digit $\in \{6, 8\}$, congruence modulo $9$ for $n > 6$) and certification of `496`, `8128` via `Mathlib.NumberTheory.LucasLehmer`.
+All initial milestones targeted by this literature review have been **formalized and machine-checked in Lean `v4.37.0`** (full mapping in [`docs/THEOREM_INDEX.md`](../docs/THEOREM_INDEX.md)):
+
+1. **Completed algebraic foundations & classical theorems (`PerfectNumber/` & `assumptions/Assumptions/Proofs/`):**
+   - **Even perfect numbers & universal properties**: Euclid–Euler (`Basic.lean`), equivalence with Mersenne primes, triangular form, last digit `6`/`8`, congruence `≡ 1 (mod 9)` for $n > 6$, sum of consecutive odd cubes, certified examples `6`, `28`, `496`, `8128`, `33550336`, `¬ IsSquare n`, `∑ 1/d = 2`, and `¬ IsPrimePow n`.
+   - **Classical odd perfect theorems**: Euler's form, Touchard–Holdener congruence, Sylvester ($105 \nmid N$, $\omega(N) \ge 5$), Dickson finiteness, Nielsen ($N < 2^{4^{\omega(N)}}$), Acquaah–Konyagin ($P_1(N) < (3N)^{1/3}$), Hornfeck–Wirsing zero density, and Silverman (*abc* $\implies$ non-Wieferich primes).
+2. **Completed unconditional structural & radical results (`strategy/Strategy/Proofs/`):**
+   - Kühnel ($\omega(N) \ge 6$), explicit lower bounds ($N \ge 10^{17}$, $m \ge 984{,}555$, $\Omega(N) \ge 15$), Servais–Grün–Perisastri–Norton, Zelinsky–Roberts, 16 uniform exponents (Steuerwald, Kanold, Brauer, McDaniel, Hagis–McDaniel), and named Luca–Pomerance (2010), Klurman (2016), and optimal-constant $5/8$ radical bounds ($2^{21}\operatorname{rad}(N)^8 < N^5$ for all perfect $N > 33{,}550{,}336$).
+3. **Completed conditional reductions & remaining open frontiers ([`strategy/README.md`](../strategy/README.md)):**
+   - Complete closure of the Dris narrow band ($m < p$), $\alpha = 1 \land \omega(d) = 2$, $\alpha = 1 \land \omega(d) = 3 \land e_0 \in \{1, 4\}$, and $9 \le \alpha \land p \equiv 2 \pmod 3$ under effective *abc* alone, plus elimination of `ResLockBAlpha5` and arbitrary bounded $\omega(d) \le K_d$ under `JointRadicalBoundStmt`.
+   - **Open frontiers**: the asymptotic unbounded regime $\omega(d), |S_p| \to \infty$, the unavoidable exceptional hypersurface `Poly = 0` for $k \ge 2$ in `JointRadicalBoundStmt`, and (on the even side) the infinitude of Mersenne primes.

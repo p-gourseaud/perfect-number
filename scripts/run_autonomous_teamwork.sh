@@ -5,6 +5,14 @@ export PYTHONDONTWRITEBYTECODE=1
 # ==============================================================================
 # Autonomous Lean 4 Swarm Session (`OddPerfect`) — High-Velocity & Marathon Mode
 # ==============================================================================
+# Historical sprint orchestration harness preserved for methodological
+# transparency (see `AI_DISCLOSURE.md`). Running this harness requires the
+# exploratory sprint state files (`PROOF_PLAN.md`, `PROGRESS.md`,
+# `state/backlog.md`) that were pruned from `main` during publication cleanup
+# and archived on Git tag `archive/pre-cleanup-v11`. To restore them on a
+# dedicated branch before running:
+#   git checkout archive/pre-cleanup-v11 -- PROOF_PLAN.md PROGRESS.md state/backlog.md
+#
 # Runs bounded sprints (18 min in turbo-2h preset, 35 min in marathon-4h):
 #   - Controlled multi-track parallelism without `.lake/` conflicts:
 #       * Track A (Lean `xhigh`): formalization, targeted builds & auditing
@@ -147,7 +155,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      sed -n '4,44p' "$0"
+      sed -n '5,53p' "$0"
       exit 0
       ;;
     *)
@@ -201,6 +209,10 @@ done
 for req in PROOF_PLAN.md PROGRESS.md AGENTS.md state/backlog.md "$SETTINGS_FILE"; do
   if [[ ! -f "$req" ]]; then
     echo "Error: required file missing: $req" >&2
+    echo "Note: sprint state files (PROOF_PLAN.md, PROGRESS.md, state/backlog.md) were pruned" >&2
+    echo "from 'main' for publication and archived on Git tag 'archive/pre-cleanup-v11'." >&2
+    echo "Restore them on a working branch with:" >&2
+    echo "  git checkout archive/pre-cleanup-v11 -- PROOF_PLAN.md PROGRESS.md state/backlog.md" >&2
     exit 1
   fi
 done

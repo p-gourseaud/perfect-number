@@ -1463,7 +1463,7 @@ theorem odd_perfect_bounded_omega_d_complete_of_joint_radical
   · have hlt := h3A n ho hp P k q hα5 hk_le hq_inj hq_img (hne_3A hα5)
     exact lt_of_lt_of_le hlt (le_trans (le_max_left _ _) (le_max_left _ _))
 
-/-- **Thm 7 (Direct bridge `AssemblyStatusV7 / V8 → V9`)**:
+/-- **Thm 7 (Direct bridge to `AssemblyStatus.lean` Part B)**:
 Simultaneously lifts `hResC_g1_J` AND `hResC_gt1_J` to **`K_d < omega P.index`** (for ALL `K_d : ℕ`,
 ALL `e₀ ≥ 1`, ALL `g ≥ 1`, ZERO `Poly_plane`!) and verifies the definitional alignment (`rfl`)
 of the canonical points `stdDPoint` and `stdDExtraPoint`. -/
