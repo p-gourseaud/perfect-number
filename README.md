@@ -1,9 +1,16 @@
 # perfect-number
 
-[![Lean 4](https://img.shields.io/badge/Lean-v4.37.0-blue.svg)](lean-toolchain)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
-[![CI](https://github.com/p-gourseaud/perfect-number/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
-[![DOI](https://zenodo.org/badge/github/1504096896.svg)](https://doi.org/10.5281/zenodo.25443766)
+[![Lean 4](https://img.shields.io/badge/Lean_4-v4.37.0-3B82F6)](lean-toolchain)
+[![Mathlib](https://img.shields.io/badge/Mathlib-v4.37.0-6366F1)](lake-manifest.json)
+[![CI](https://img.shields.io/github/actions/workflow/status/p-gourseaud/perfect-number/ci.yml?branch=main&logo=githubactions&logoColor=white&label=CI)](https://github.com/p-gourseaud/perfect-number/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/p-gourseaud/perfect-number?logo=github&logoColor=white&label=Release&color=0969DA)](https://github.com/p-gourseaud/perfect-number/releases)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-2EA44F?logo=apache&logoColor=white)](LICENSE)<br>
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25443766-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25443766)
+[![Palomar](https://img.shields.io/badge/Palomar-submission_in_progress-D97706)](https://palomar-registry.org/?repo=p-gourseaud/perfect-number)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0007--6909--4737-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0007-6909-4737)
+<!-- Once the first entry is published on Palomar, replace the temporary Palomar badge above with the live dynamic badge:
+[![Palomar](https://data.palomar-registry.org/badges/repo/p-gourseaud/perfect-number.svg)](https://palomar-registry.org/?repo=p-gourseaud/perfect-number)
+-->
 
 Formalization in **Lean `v4.37.0`** + **Mathlib `v4.37.0`** of classical, unconditional, and conditional results surrounding the **perfect number problem** (`Nat.Perfect n`, i.e. $\sigma(n) = 2n$), structured around two strictly separated open conjectures:
 
@@ -99,4 +106,4 @@ This repository was developed as an AI-assisted formalization and proof-engineer
 
 ## Citation & License
 
-Licensed under the [Apache License 2.0](LICENSE) (matching Mathlib). Citation metadata is provided in [`CITATION.cff`](CITATION.cff).
+Licensed under the [Apache License 2.0](LICENSE) (matching Mathlib). Citation metadata — including the Zenodo Concept DOI [`10.5281/zenodo.25443766`](https://doi.org/10.5281/zenodo.25443766) (all versions; `v1.0.0`: [`10.5281/zenodo.25443767`](https://doi.org/10.5281/zenodo.25443767)) and author ORCID [`0009-0007-6909-4737`](https://orcid.org/0009-0007-6909-4737) — is provided in [`CITATION.cff`](CITATION.cff).

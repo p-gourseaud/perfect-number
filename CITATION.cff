@@ -5,9 +5,17 @@ type: software
 authors:
   - family-names: "Gourseaud"
     given-names: "Pierre"
+    orcid: "https://orcid.org/0009-0007-6909-4737"
 version: "1.0.0"
 date-released: "2026-12-20"
 doi: "10.5281/zenodo.25443766"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25443766"
+    description: "Zenodo Concept DOI (represents all versions; always resolves to latest)"
+  - type: doi
+    value: "10.5281/zenodo.25443767"
+    description: "Zenodo Version DOI (v1.0.0)"
 license: Apache-2.0
 repository-code: "https://github.com/p-gourseaud/perfect-number"
 url: "https://github.com/p-gourseaud/perfect-number"
