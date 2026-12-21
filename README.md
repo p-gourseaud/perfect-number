@@ -48,6 +48,15 @@ For a concise theorem-by-theorem catalog mapping mathematical statements to Lean
 | **Uniform & constrained exponents** | Lean 4 formalization of the exclusion of **16 uniform exponents** $e \in \{1, 2, 3, 4, 5, 7, 10, 12, 13, 16, 17, 25, 31, 34, 49, 62\}$ + infinite class $e_q \equiv 7 \pmod{15}$ + Brauer (1943) + cubic Hagis–McDaniel (covered on paper by Steuerwald 1937, Kanold 1941, McDaniel 1970, Hagis–McDaniel 1972/1975) | [`SteuerwaldExtended.lean`](strategy/Strategy/Proofs/SteuerwaldExtended.lean), [`EvenExponentsTight.lean`](strategy/Strategy/Proofs/EvenExponentsTight.lean), [`KanoldUniformExponents.lean`](strategy/Strategy/Proofs/KanoldUniformExponents.lean), [`V2`](strategy/Strategy/Proofs/KanoldUniformExponentsV2.lean), [`V3`](strategy/Strategy/Proofs/KanoldUniformExponentsV3.lean) |
 | **Structural tooling** | `ω(n) + Ω(g) ≤ Ω(d) + 2`, `σ(t^{2e}) ≠ 3^a`, universal product miracle (`ω(d) = 3, q₀ = q_max`), `49 ∤ Φ₇`, Eisenstein descent in $\mathbb{Z}[\omega]$, dual `Padic.log` LTE criterion | [`LockCEoOneCore.lean`](strategy/Strategy/Proofs/LockCEoOneCore.lean), [`LockCOmegaThreeEoFourComplete.lean`](strategy/Strategy/Proofs/LockCOmegaThreeEoFourComplete.lean), [`EisensteinDescent.lean`](strategy/Strategy/Proofs/EisensteinDescent.lean), [`CyclotomicValuations.lean`](strategy/Strategy/Proofs/CyclotomicValuations.lean) |
 
+<details>
+<summary><strong>Figure:</strong> Quantitative comparison of unconditional radical upper bounds (dual sharpness at <em>n</em><sub>5</sub>, <em>n</em><sub>6</sub>, Descartes anti-spoof filter &amp; exact Taylor crossover at 10<sup>9296.66</sup>)</summary>
+
+![Quantitative comparison of unconditional radical upper bounds for perfect numbers](docs/figures/radical_bounds_comparison.svg)
+
+*Generated reproducibly from exact Lean-verified constants via [`scripts/generate_figures.py`](scripts/generate_figures.py). See also the conditional regime coverage atlas in [`strategy/README.md`](strategy/README.md#3-residual-locks--open-fronts).*
+
+</details>
+
 ### 2. Conditional Reductions under *abc* and `JointRadicalBound`
 
 - **Part A (*abc* alone, 0 `Poly = 0` hypersurface, anti-`IMP-12`)** — `no_odd_perfect_of_effective_abc_and_locks`, `no_odd_perfect_of_nterm_abc_and_locks`, `odd_perfect_bounded_and_finite_of_baker_abc_and_locks`:
@@ -78,15 +87,42 @@ This repository was developed as an AI-assisted formalization and proof-engineer
 ├── PerfectNumber/               # Basic (Euclid–Euler), OddPerfect (conjecture), EvenPerfect (conjecture + Mersenne)
 ├── assumptions/                 # Literature statements (...Stmt / Assume...) + discharged proofs (0 sorry)
 ├── strategy/                    # 5 tracks, 61 proof modules & flat synthesis AssemblyStatus.lean (0 sorry)
-├── docs/                        # LEAN4_GUIDE.md (conventions & audit) and THEOREM_INDEX.md (theorem catalog)
+├── docs/                        # LEAN4_GUIDE.md, THEOREM_INDEX.md & reproducible SVG figures (docs/figures/)
 ├── literature/                  # Chronological literature review (DOIs, theorems, 2026 Lean 4 advances)
 ├── external/                    # Isolated Git submodules (RH/GRH, openai/math abc/HigherABC/ERH) + bridges & audit
-├── scripts/                     # verify_all.sh (one-command audit), verify_external_proofs.sh & swarm runner
+├── scripts/                     # verify_all.sh (one-command audit), verify_external_proofs.sh, generate_figures.py & swarm runner
 ├── AGENTS.md & .agents/         # Rules and configuration for specialized Lean 4 agents
 ├── AI_DISCLOSURE.md             # Full transparency statement on Gemini 4 Neon (xhigh) & human verification
 ├── CITATION.cff & LICENSE       # Citation metadata (v1.0.0) and Apache-2.0 license
 ├── lean-toolchain               # leanprover/lean4:v4.37.0
 └── lakefile.toml                # Lake libraries: PerfectNumber, Assumptions, Strategy
+```
+
+```mermaid
+flowchart LR
+    subgraph Root["Core Library (Lean v4.37.0 - Standard Axioms Only)"]
+        PN["PerfectNumber/ (Euclid-Euler + 2 open sorrys)"]
+        AS["Assumptions/ (Specs + discharged proofs, 0 sorry)"]
+        subgraph Tracks["Strategy/ (5 Tracks, 61 Modules, 0 sorry)"]
+            T4["Track 4: Radical, omega >= 6, n >= 10^17"]
+            T3["Track 3: 16 Uniform Exponents"]
+            T5["Track 5: Dris Band & rad(d) <= R"]
+            T1["Track 1: Lock B (m < p^a)"]
+            T2["Track 2: Lock C (p^a < m, JRB)"]
+        end
+        ASM["AssemblyStatus.lean (Parts 0, A 6 locks, B 5 locks, C, D)"]
+    end
+
+    subgraph Ext["Isolated external/ Submodules (NOT imported by root)"]
+        RH["RH / GRH (v4.37.0)"]
+        ABC["openai/math: abc, HigherABC, ERH (v4.34.1)"]
+    end
+
+    PN --> AS
+    AS --> Tracks
+    T4 & T3 & T5 & T1 & T2 --> ASM
+    RH -. "separate audit bridges" .-> AS
+    ABC -. "separate audit bridges" .-> AS
 ```
 
 ## Documentation and External Verification

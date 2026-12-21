@@ -28,6 +28,10 @@ Imports are ordered by track in [`Strategy/Proofs.lean`](Strategy/Proofs.lean):
 
 ## 3. Residual Locks & Open Fronts
 
+![Conditional coverage atlas of odd perfect numbers under effective abc and JointRadicalBound](../docs/figures/odd_perfect_regime_atlas.svg)
+
+*Generated reproducibly via [`scripts/generate_figures.py`](../scripts/generate_figures.py) directly from the 6→5 residual lock structures in [`AssemblyStatus.lean`](Strategy/Proofs/AssemblyStatus.lean).*
+
 | Flat Lock | Part A (*abc* alone, 0 `Poly = 0`) | Part B (`JRB` alone, 0 `Poly_plane`) |
 | :--- | :--- | :--- |
 | **`ResLockBNot3`** (`9 ≤ α, 3 ∤ k`) | `p % 12 = 1`, `3 ≤ |S_p| ≤ α`, `sA, sB > S` | + `4 ≤ ω(d)`, `K_d < ω(d)`, `K_p < |S_p|` |
