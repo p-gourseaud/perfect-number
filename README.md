@@ -6,11 +6,8 @@
 [![Release](https://img.shields.io/github/v/release/p-gourseaud/perfect-number?logo=github&logoColor=white&label=Release&color=0969DA)](https://github.com/p-gourseaud/perfect-number/releases)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-2EA44F?logo=apache&logoColor=white)](LICENSE)<br>
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25443766-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25443766)
-[![Palomar](https://img.shields.io/badge/Palomar-submission_in_progress-D97706)](https://palomar-registry.org/?repo=p-gourseaud/perfect-number)
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-22-000137.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000137)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0007--6909--4737-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0007-6909-4737)
-<!-- Once the first entry is published on Palomar, replace the temporary Palomar badge above with the live dynamic badge:
-[![Palomar](https://data.palomar-registry.org/badges/repo/p-gourseaud/perfect-number.svg)](https://palomar-registry.org/?repo=p-gourseaud/perfect-number)
--->
 
 Formalization in **Lean `v4.37.0`** + **Mathlib `v4.37.0`** of classical, unconditional, and conditional results surrounding the **perfect number problem** (`Nat.Perfect n`, i.e. $\sigma(n) = 2n$), structured around two strictly separated open conjectures:
 
@@ -124,6 +121,13 @@ flowchart LR
     RH -. "separate audit bridges" .-> AS
     ABC -. "separate audit bridges" .-> AS
 ```
+
+## Standalone Palomar / `lake comparator` Packages
+
+Selected self-contained results from this library are also packaged as standalone Lean 4 (`v4.37.1`) `Challenge`/`Solution` repositories verified by `lake comparator` (Lean kernel + NanoDa + `con-ron`) for registration in the [Palomar registry](https://palomar-registry.org/):
+
+- **Explicit $5/8$ radical bound (unconditional)** — [`p-gourseaud/odd_perfect_radical_pow_eight_tight`](https://github.com/p-gourseaud/odd_perfect_radical_pow_eight_tight) — **Registered as [`PALOMAR-2026-12-22-000137`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000137)** (`v1`).
+- **Effective finiteness under *abc* and `JointRadicalBound` $P = 0$ obstruction** — [`p-gourseaud/odd_perfect_abc_finiteness`](https://github.com/p-gourseaud/odd_perfect_abc_finiteness) — standalone extraction prepared for Palomar submission.
 
 ## Documentation and External Verification
 
