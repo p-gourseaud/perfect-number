@@ -12,7 +12,7 @@ The two open conjectures are **strictly separated**:
 - [`PerfectNumber/EvenPerfect.lean`](PerfectNumber/EvenPerfect.lean): **infinitude of even perfect numbers** (`PerfectNumber.infinite_even_perfect`, equivalence `infinite_even_perfect_iff_infinite_mersenne_primes`).
 - [`PerfectNumber.lean`](PerfectNumber.lean): root entry point.
 - `assumptions/` (Lake library `Assumptions`): literature statements (`...Stmt` / `class Assume... : Prop`) with no global `axiom` and no `sorry`, discharged by `instance` in `assumptions/Assumptions/Proofs/` as soon as they are proved (never imports `Strategy`).
-- `strategy/` (Lake library `Strategy`): 5 tracks, **65 proof modules** (`0 sorry`), and flat master synthesis [`AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean) ([`strategy/README.md`](strategy/README.md)).
+- `strategy/` (Lake library `Strategy`): 5 tracks, **69 proof modules** (`0 sorry`), and flat master synthesis [`AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean) ([`strategy/README.md`](strategy/README.md)).
 
 ## 2. Non-Negotiable Invariants
 
@@ -44,7 +44,7 @@ grep -rnE '\b(sorry|axiom|admit|unsafe|native_decide)\b' PerfectNumber.lean Perf
 | :--- | :--- |
 | Overview, key results, and quick start | [`README.md`](README.md) |
 | Lean `v4.37.0` conventions, Lake, `module` system, and audit | [`docs/LEAN4_GUIDE.md`](docs/LEAN4_GUIDE.md) |
-| `OddPerfect` attack plan, 65 modules, and 6 flat locks | [`strategy/README.md`](strategy/README.md) |
+| `OddPerfect` attack plan, 69 modules, and 6 flat locks | [`strategy/README.md`](strategy/README.md) |
 | Scientific literature review and DOI references | [`literature/README.md`](literature/README.md) |
 | Audit of external submodules (RH/GRH, ERH, *abc*, `HigherABC`) | [`external/AUDIT_EXTERNAL_PROOFS.md`](external/AUDIT_EXTERNAL_PROOFS.md) |
 

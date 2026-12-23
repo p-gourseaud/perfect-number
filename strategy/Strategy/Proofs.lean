@@ -26,6 +26,9 @@ public import Strategy.Proofs.ResidualLocksTight
 public import Strategy.Proofs.GrunAndMinFac
 public import Strategy.Proofs.MinFacMod210
 public import Strategy.Proofs.ZelinskyAndRoberts
+public import Strategy.Proofs.TopPrimesEngine
+public import Strategy.Proofs.TopTwoPrimes
+public import Strategy.Proofs.TopThreePrimes
 public import Strategy.Proofs.SteuerwaldExtended
 public import Strategy.Proofs.EvenExponentsObstructions
 public import Strategy.Proofs.EvenExponentsTight

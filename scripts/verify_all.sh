@@ -33,6 +33,9 @@ lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeEightT
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/AssemblyStatus.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/BigOmegaLinearBounds.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/MinFacMod210.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/TopPrimesEngine.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/TopTwoPrimes.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/TopThreePrimes.lean
 echo "[OK] Strict warning-free check passed."
 
 echo ""
@@ -100,7 +103,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 30 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 36 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -128,6 +131,12 @@ import Strategy
 #print axioms Strategy.Proofs.odd_perfect_not_three_dvd_bigOmega_ge_78_29
 #print axioms Strategy.Proofs.descartesSpoof_violates_51_19
 #print axioms Strategy.Proofs.minFac_mod210_bound_tight
+#print axioms Strategy.Proofs.odd_perfect_top_two_primes_prod_lt
+#print axioms Strategy.Proofs.odd_perfect_top_two_primes_prod_lt_15_31
+#print axioms Strategy.Proofs.odd_perfect_sqfree_gen_largest_prime_lt
+#print axioms Strategy.Proofs.descartesSpoof_top_two_primes_filter
+#print axioms Strategy.Proofs.odd_perfect_top_three_primes_prod_lt
+#print axioms Strategy.Proofs.odd_perfect_top_three_primes_prod_lt_7_12
 #print axioms Strategy.Proofs.odd_perfect_unconditional_master_summary
 #print axioms Strategy.Proofs.odd_perfect_lt_bound_of_effective_abc_and_locks
 #print axioms Strategy.Proofs.no_odd_perfect_of_effective_abc_and_locks
@@ -144,8 +153,8 @@ import re, sys
 text = sys.argv[1]
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
-if len(matches) != 30:
-    print(f"[ERROR] Expected 30 #print axioms declarations, found {len(matches)}", file=sys.stderr)
+if len(matches) != 36:
+    print(f"[ERROR] Expected 36 #print axioms declarations, found {len(matches)}", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
