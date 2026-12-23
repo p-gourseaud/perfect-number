@@ -140,4 +140,36 @@ abbrev NielsenOmegaGeTenStmt : Prop :=
 class AssumeNielsenOmegaGeTen : Prop where
   out : NielsenOmegaGeTenStmt
 
+/-- **Ochem–Rao theorem (2014a, *Math. Comp.* 83(289), 2435–2439)** — Every odd perfect
+number satisfies the linear total-multiplicity bound `Ω(n) ≥ 2 * ω(n) + 51`, which yields
+`Ω(m / rad(m)) ≥ 26` and hence `3 ^ 26 ≤ m / rad(m)` when `α = 1`. -/
+abbrev OchemRao2014OmegaLinearStmt : Prop :=
+  ∀ n : ℕ, Odd n → Nat.Perfect n → 2 * omega n + 51 ≤ bigOmega n
+
+class AssumeOchemRao2014OmegaLinear : Prop where
+  out : OchemRao2014OmegaLinearStmt
+
+/-- **Ochem–Rao theorem (2014b, *Fibonacci Quarterly* 52(3), 215–217)** — If an odd perfect
+number satisfies `rad(n) > √n` (written without real roots as `n < (radical n) ^ 2`), then
+its Euler prime `p` exceeds `10 ^ 60`. -/
+abbrev OchemRao2014RadicalEulerPrimeStmt : Prop :=
+  ∀ n : ℕ, Odd n → Nat.Perfect n → n < (radical n) ^ 2 →
+    ∃ p α m : ℕ, Nat.Prime p ∧ Nat.Coprime p m ∧ p % 4 = 1 ∧ α % 4 = 1 ∧
+      n = p ^ α * m ^ 2 ∧ 10 ^ 60 < p
+
+class AssumeOchemRao2014RadicalEulerPrime : Prop where
+  out : OchemRao2014RadicalEulerPrimeStmt
+
+/-- **Ochem–Rao updated computational bounds** — Extended factor-chain proof-tree bounds
+establishing `n > 10 ^ 2200`, `Ω(n) ≥ 121`, and `Ω(n) ≥ 2 * ω(n) + 55` (yielding
+`Ω(m / rad(m)) ≥ 28` and `3 ^ 28 ≤ m / rad(m)` when `α = 1`). -/
+abbrev OchemRaoUpdatedLowerBoundStmt : Prop :=
+  ∀ n : ℕ, Odd n → Nat.Perfect n →
+    10 ^ 2200 < n ∧
+    121 ≤ bigOmega n ∧
+    2 * omega n + 55 ≤ bigOmega n
+
+class AssumeOchemRaoUpdatedLowerBound : Prop where
+  out : OchemRaoUpdatedLowerBoundStmt
+
 end Assumptions

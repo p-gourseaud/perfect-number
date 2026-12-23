@@ -9,6 +9,7 @@ public import Strategy.Proofs.OmegaSixLowerBoundTight
 public import Strategy.Proofs.RadicalRegimeCore
 public import Strategy.Proofs.RadicalRegimeTight
 public import Strategy.Proofs.RadicalRegimeEightThirteenths
+public import Strategy.Proofs.RadicalRegimeOchemMaster
 public import Strategy.Proofs.LockBTightBounds
 public import Strategy.Proofs.LockBAlphaFiveAndPadicTight
 public import Strategy.Proofs.LockBAlphaFiveJointRadical
@@ -2141,5 +2142,44 @@ theorem odd_perfect_radical_eight_thirteenths_master
      let h1 := odd_perfect_radical_pow_eight_of_ochem_rao n hodd hperf hn
      let h2 := odd_perfect_radical_pow_eight_of_ochem_rao_elementary n hodd hperf hn
      ⟨h1.1, h1.2, h2.1, h2.2⟩⟩
+
+/-- **[Part F — Unconditional `11/18` Radical Bound & Ochem–Rao Parametric Amplification Master]**:
+Bundles the standalone `11/18` odd-perfect radical bounds and Ochem–Rao amplifications from
+`RadicalRegimeOchemMaster` (strictly odd perfect numbers, zero Pocklington checks in the
+`11/18` modules, zero global axioms):
+- `(radical n) ^ 18 < n ^ 11` (kernel-verified zero dependence on `10^17 ≤ n`);
+- `10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11`
+  (beating Taylor's `73/122` throughout `n < 10 ^ 19409.94`);
+- `2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8` (`512×` over `2^21`);
+- `2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5` (`4×` over `2^21`);
+- Ochem–Rao 2012 (`10^1500 ≤ n` alone): `10^91 / 2^303` at `8/13`, `10^171 / 2^569` at `5/8`;
+- Ochem–Rao published (*Math. Comp.* 2012 + 2014a, explicit `...Stmt` hypotheses):
+  `10^127 / 2^422` at `11/18`, `10^175 / 2^582` at `8/13`, `10^223 / 2^741` at `5/8`;
+- Ochem–Rao updated (`10^2200`, `2ω + 55`, explicit `...Stmt` hypothesis):
+  `10^136 / 2^454` at `11/18`, `10^221 / 2^734` at `8/13`, `10^305 / 2^1014` at `5/8`. -/
+theorem odd_perfect_radical_ochem_blast_master
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
+    (radical n) ^ 18 < n ^ 11 ∧
+    (10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11) ∧
+    (2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8) ∧
+    (2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) ∧
+    (10 ^ 1500 ≤ n →
+      10 ^ 91 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 303 * (radical n) ^ 13 < n ^ 8 ∧
+      10 ^ 171 * (radical n) ^ 8 < n ^ 5 ∧ 2 ^ 569 * (radical n) ^ 8 < n ^ 5) ∧
+    (OchemRaoLowerBoundStmt → OchemRao2014OmegaLinearStmt →
+      (10 ^ 127 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 422 * (radical n) ^ 18 < n ^ 11) ∧
+      (10 ^ 175 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 582 * (radical n) ^ 13 < n ^ 8) ∧
+      (10 ^ 223 * (radical n) ^ 8 < n ^ 5 ∧ 2 ^ 741 * (radical n) ^ 8 < n ^ 5)) ∧
+    (OchemRaoUpdatedLowerBoundStmt →
+      (10 ^ 136 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 454 * (radical n) ^ 18 < n ^ 11) ∧
+      (10 ^ 221 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 734 * (radical n) ^ 13 < n ^ 8) ∧
+      (10 ^ 305 * (radical n) ^ 8 < n ^ 5 ∧ 2 ^ 1014 * (radical n) ^ 8 < n ^ 5)) :=
+  ⟨odd_perfect_radical_pow_eighteen_lt_pow_eleven n hodd hperf,
+   odd_perfect_radical_pow_eighteen_tight n hodd hperf,
+   odd_perfect_radical_pow_thirteen_ochem_blast n hodd hperf,
+   odd_perfect_radical_pow_eight_ochem_blast n hodd hperf,
+   fun hn ↦ odd_perfect_radical_of_ochem_rao_1500_only n hodd hperf hn,
+   fun h12 h14 ↦ odd_perfect_radical_of_ochem_rao_2012_2014 n hodd hperf h12 h14,
+   fun hupd ↦ odd_perfect_radical_of_ochem_rao_updated n hodd hperf hupd⟩
 
 end Strategy.Proofs

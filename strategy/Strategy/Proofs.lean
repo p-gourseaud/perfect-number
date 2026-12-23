@@ -40,6 +40,11 @@ public import Strategy.Proofs.OmegaSixLowerBoundTight
 public import Strategy.Proofs.RadicalRegimeCore
 public import Strategy.Proofs.RadicalRegimeTight
 public import Strategy.Proofs.RadicalRegimeEightThirteenths
+public import Strategy.Proofs.RadicalRegimeOchemCore
+public import Strategy.Proofs.RadicalRegimeSubThreeFifthsOuter
+public import Strategy.Proofs.RadicalRegimeInnerC1
+public import Strategy.Proofs.RadicalRegimeInnerC2
+public import Strategy.Proofs.RadicalRegimeOchemMaster
 public import Strategy.Proofs.EisensteinPhi3
 public import Strategy.Proofs.Phi3LinkingMap
 public import Strategy.Proofs.BigOmegaLinearBounds
