@@ -18,7 +18,7 @@ Formalization in **Lean `v4.37.0`** + **Mathlib `v4.37.0`** of classical, uncond
 
 The **Euclid–Euler theorem** characterizing even perfect numbers is fully proved in [`PerfectNumber/Basic.lean`](PerfectNumber/Basic.lean).
 
-> **Formal transparency:** only the two open conjectures (`PerfectNumber/OddPerfect.lean:17` and `PerfectNumber/EvenPerfect.lean:364`) contain `sorry`. All **95 core Lean files** (**114,848 lines**, including **61 proof modules** in `strategy/Strategy/Proofs/`) compile with **0 `axiom`**, **0 `admit`**, **0 `unsafe`**, **0 `native_decide`**, and strictly standard axioms `[propext, Classical.choice, Quot.sound]`.
+> **Formal transparency:** only the two open conjectures (`PerfectNumber/OddPerfect.lean:17` and `PerfectNumber/EvenPerfect.lean:364`) contain `sorry`. All **99 core Lean files** (**118,981 lines**, including **65 proof modules** in `strategy/Strategy/Proofs/`) compile with **0 `axiom`**, **0 `admit`**, **0 `unsafe`**, **0 `native_decide`**, and strictly standard axioms `[propext, Classical.choice, Quot.sound]`.
 >
 > **AI assistance disclosure:** this library was built by an independent AI engineer (`Pierre Gourseaud`) with substantial AI assistance from **Gemini 4 Neon (`xhigh`)** orchestrated via Antigravity CLI under deterministic Lean kernel gating and semantic-fidelity audits. See [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) for full methodology and human-responsibility details.
 
@@ -29,7 +29,7 @@ lake exe cache get
 ./scripts/verify_all.sh
 ```
 
-[`scripts/verify_all.sh`](scripts/verify_all.sh) runs the full `lake build`, strict `-DwarningAsError=true` checks on `Basic.lean`, `Assumptions.lean`, `Strategy.lean`, and `AssemblyStatus.lean`, a code-only scan confirming strictly 2 `sorry`s and 0 forbidden primitives, `#print axioms` on 18 key & master declarations (Euclid–Euler, `EvenPerfect` and Luca–Pomerance/Klurman corollaries, plus all 8 master theorems of [`AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean)), and shell syntax checks.
+[`scripts/verify_all.sh`](scripts/verify_all.sh) runs the full `lake build`, strict `-DwarningAsError=true` checks on `Basic.lean`, `Assumptions.lean`, `Strategy.lean`, `AssemblyStatus.lean`, `BigOmegaLinearBounds.lean`, and `MinFacMod210.lean`, a code-only scan confirming strictly 2 `sorry`s and 0 forbidden primitives, `#print axioms` on 22 key & master declarations (Euclid–Euler, `EvenPerfect`, radical, `Ω(n)/ω(n)` and mod-210 `minFac` bounds, plus all 8 master theorems of [`AssemblyStatus.lean`](strategy/Strategy/Proofs/AssemblyStatus.lean)), and shell syntax checks.
 
 ## Key Formalized Results (0 `sorry`, standard axioms)
 
@@ -40,7 +40,7 @@ For a concise theorem-by-theorem catalog mapping mathematical statements to Lean
 | Domain | Key Result Proved in Lean 4 | Module |
 | :--- | :--- | :--- |
 | **Discharged classics & even corollaries** | Euclid–Euler (triangular form, last digit `6`/`8`, `≡ 1 mod 9`, sum of odd cubes, `496`/`8128`/`33550336`, `¬ IsSquare`, `¬ IsPrimePow`, `∑ 1/d = 2`), Euler (`p^α m^2`), Sylvester (`105 ∤ n`, `ω(n) ≥ 5`), Touchard, Dickson, Acquaah–Konyagin (`p < (3n)^{1/3}`), Nielsen (`n < 2^{4^ω}`), Hornfeck–Wirsing | [`PerfectNumber/EvenPerfect.lean`](PerfectNumber/EvenPerfect.lean), [`assumptions/Assumptions/Proofs/`](assumptions/Assumptions/Proofs.lean) |
-| **Kühnel, Zelinsky & lower bounds** | Complete **`ω(n) ≥ 6`** (Kühnel 1949), **`n ≥ 10^{17}`**, **`m ≥ 984,555`**, `15 · rad(m) ≤ m`, `Ω(n) ≥ 15` (`≥ 19` if `α ≥ 5`), Servais–Grün–Perisastri, Norton (`3/15/105 ∤ n ⇒ ω ≥ 8/15/27`), Zelinsky (`P_k^{2k-1} < n`), Roberts | [`OmegaSixComplete.lean`](strategy/Strategy/Proofs/OmegaSixComplete.lean), [`OmegaSixLowerBoundTight.lean`](strategy/Strategy/Proofs/OmegaSixLowerBoundTight.lean), [`GrunAndMinFac.lean`](strategy/Strategy/Proofs/GrunAndMinFac.lean), [`ZelinskyAndRoberts.lean`](strategy/Strategy/Proofs/ZelinskyAndRoberts.lean) |
+| **Kühnel, Zelinsky, `minFac` & `Ω/ω` bounds** | Complete **`ω(n) ≥ 6`** (Kühnel 1949), **`n ≥ 10^{17}`**, **`m ≥ 984,555`**, `15 · rad(m) ≤ m`, `Ω(n) ≥ 15` (`≥ 19` if `α ≥ 5`), Servais–Grün–Perisastri, Norton (`3/15/105 ∤ n ⇒ ω ≥ 8/15/27`), mod-`210` **`1128 · minFac(n) < 250 · ω(n) + 13113`** (`0.2216 ω`), **new unconditional `Ω/ω` records** **`51 · ω(n) ≤ 19 · Ω(n) + 96`** (general, rejecting Descartes' spoof `305 < 306`) and **`78 · ω(n) ≤ 29 · Ω(n) + 69`** (`3 ∤ n`, strictly dominating Clayton–Hansen 2023), Zelinsky (`P_k^{2k-1} < n`), Roberts | [`OmegaSixComplete.lean`](strategy/Strategy/Proofs/OmegaSixComplete.lean), [`GrunAndMinFac.lean`](strategy/Strategy/Proofs/GrunAndMinFac.lean), [`MinFacMod210.lean`](strategy/Strategy/Proofs/MinFacMod210.lean), [`BigOmegaLinearBounds.lean`](strategy/Strategy/Proofs/BigOmegaLinearBounds.lean), [`ZelinskyAndRoberts.lean`](strategy/Strategy/Proofs/ZelinskyAndRoberts.lean) |
 | **Explicit radical regime** | Named corollaries of **Luca–Pomerance (2010)** (`17/26`) & **Klurman (2016)** (`9/14`), optimal-constant $5/8$ bounds **`2,621,440 · rad(n)^8 < n^5`** (odd) and **`2^{21} · rad(n)^8 < n^5`** for **all perfect $n > 33,550,336$** (tight at $33,550,336$, complementing Taylor's Dec. 2026 asymptotic $73/122$ Lean 4 bound with constant $2^{100049}$), dichotomy $\mathrm{rad}(n)^{50} < n^{31} \lor 327 K^4 \mathrm{rad}(n)^8 < n^5$, and `α ≥ 5 ⇒ rad(n)^{50} < n^{31}` | [`RadicalRegimeTight.lean`](strategy/Strategy/Proofs/RadicalRegimeTight.lean), [`RadicalRegimeCore.lean`](strategy/Strategy/Proofs/RadicalRegimeCore.lean) |
 | **Uniform & constrained exponents** | Lean 4 formalization of the exclusion of **16 uniform exponents** $e \in \{1, 2, 3, 4, 5, 7, 10, 12, 13, 16, 17, 25, 31, 34, 49, 62\}$ + infinite class $e_q \equiv 7 \pmod{15}$ + Brauer (1943) + cubic Hagis–McDaniel (covered on paper by Steuerwald 1937, Kanold 1941, McDaniel 1970, Hagis–McDaniel 1972/1975) | [`SteuerwaldExtended.lean`](strategy/Strategy/Proofs/SteuerwaldExtended.lean), [`EvenExponentsTight.lean`](strategy/Strategy/Proofs/EvenExponentsTight.lean), [`KanoldUniformExponents.lean`](strategy/Strategy/Proofs/KanoldUniformExponents.lean), [`V2`](strategy/Strategy/Proofs/KanoldUniformExponentsV2.lean), [`V3`](strategy/Strategy/Proofs/KanoldUniformExponentsV3.lean) |
 | **Structural tooling** | `ω(n) + Ω(g) ≤ Ω(d) + 2`, `σ(t^{2e}) ≠ 3^a`, universal product miracle (`ω(d) = 3, q₀ = q_max`), `49 ∤ Φ₇`, Eisenstein descent in $\mathbb{Z}[\omega]$, dual `Padic.log` LTE criterion | [`LockCEoOneCore.lean`](strategy/Strategy/Proofs/LockCEoOneCore.lean), [`LockCOmegaThreeEoFourComplete.lean`](strategy/Strategy/Proofs/LockCOmegaThreeEoFourComplete.lean), [`EisensteinDescent.lean`](strategy/Strategy/Proofs/EisensteinDescent.lean), [`CyclotomicValuations.lean`](strategy/Strategy/Proofs/CyclotomicValuations.lean) |
@@ -83,7 +83,7 @@ This repository was developed as an AI-assisted formalization and proof-engineer
 ├── PerfectNumber.lean           # Root entry point
 ├── PerfectNumber/               # Basic (Euclid–Euler), OddPerfect (conjecture), EvenPerfect (conjecture + Mersenne)
 ├── assumptions/                 # Literature statements (...Stmt / Assume...) + discharged proofs (0 sorry)
-├── strategy/                    # 5 tracks, 61 proof modules & flat synthesis AssemblyStatus.lean (0 sorry)
+├── strategy/                    # 5 tracks, 65 proof modules & flat synthesis AssemblyStatus.lean (0 sorry)
 ├── docs/                        # LEAN4_GUIDE.md, THEOREM_INDEX.md & reproducible SVG figures (docs/figures/)
 ├── literature/                  # Chronological literature review (DOIs, theorems, 2026 Lean 4 advances)
 ├── external/                    # Isolated Git submodules (RH/GRH, openai/math abc/HigherABC/ERH) + bridges & audit
@@ -100,7 +100,7 @@ flowchart LR
     subgraph Root["Core Library (Lean v4.37.0 - Standard Axioms Only)"]
         PN["PerfectNumber/ (Euclid-Euler + 2 open sorrys)"]
         AS["Assumptions/ (Specs + discharged proofs, 0 sorry)"]
-        subgraph Tracks["Strategy/ (5 Tracks, 61 Modules, 0 sorry)"]
+        subgraph Tracks["Strategy/ (5 Tracks, 65 Modules, 0 sorry)"]
             T4["Track 4: Radical, omega >= 6, n >= 10^17"]
             T3["Track 3: 16 Uniform Exponents"]
             T5["Track 5: Dris Band & rad(d) <= R"]
@@ -132,7 +132,7 @@ Selected self-contained results from this library are also packaged as standalon
 ## Documentation and External Verification
 
 - **[`docs/THEOREM_INDEX.md`](docs/THEOREM_INDEX.md)**: mathematician-friendly index of all major Lean 4 theorems and their literature status.
-- **[`strategy/README.md`](strategy/README.md)**: detailed map of the 5 tracks, 61 modules, and 6 flat locks.
+- **[`strategy/README.md`](strategy/README.md)**: detailed map of the 5 tracks, 65 modules, and 6 flat locks.
 - **[`docs/LEAN4_GUIDE.md`](docs/LEAN4_GUIDE.md)**: Lean `v4.37.0` conventions, `module` system, guardrails, and audit commands.
 - **[`literature/README.md`](literature/README.md)**: scientific review and DOI references (including Klurman 2016 and Taylor Dec. 2026).
 - **[`AI_DISCLOSURE.md`](AI_DISCLOSURE.md)**: AI assistance disclosure, human accountability, and semantic-fidelity audit design.

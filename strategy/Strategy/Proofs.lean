@@ -24,6 +24,7 @@ public import Strategy.Proofs.ResidualLocksTight
 
 -- Track 4: Lower bounds (`ω(n) ≥ 6`, `n ≥ 10^17`, `m ≥ 984555`), Grün, Zelinsky–Roberts & radical regime
 public import Strategy.Proofs.GrunAndMinFac
+public import Strategy.Proofs.MinFacMod210
 public import Strategy.Proofs.ZelinskyAndRoberts
 public import Strategy.Proofs.SteuerwaldExtended
 public import Strategy.Proofs.EvenExponentsObstructions
@@ -35,6 +36,9 @@ public import Strategy.Proofs.OmegaSixComplete
 public import Strategy.Proofs.OmegaSixLowerBoundTight
 public import Strategy.Proofs.RadicalRegimeCore
 public import Strategy.Proofs.RadicalRegimeTight
+public import Strategy.Proofs.EisensteinPhi3
+public import Strategy.Proofs.Phi3LinkingMap
+public import Strategy.Proofs.BigOmegaLinearBounds
 
 -- Track 3: Kanold uniform exponents (`e ∉ {5, 10, 12, 16, 17, 25, 31, 34, 49, 62}`)
 public import Strategy.Proofs.KanoldUniformExponents
