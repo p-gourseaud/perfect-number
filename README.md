@@ -7,6 +7,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-2EA44F?logo=apache&logoColor=white)](LICENSE)<br>
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25443766-1682D4?logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25443766)
 [![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-22-000137.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000137)
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-23-000143.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000143)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0007--6909--4737-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0007-6909-4737)
 
 Formalization in **Lean `v4.37.0`** + **Mathlib `v4.37.0`** of classical, unconditional, and conditional results surrounding the **perfect number problem** (`Nat.Perfect n`, i.e. $\sigma(n) = 2n$), structured around two strictly separated open conjectures:
@@ -124,10 +125,11 @@ flowchart LR
 
 ## Standalone Palomar / `lake comparator` Packages
 
-Selected self-contained results from this library are also packaged as standalone Lean 4 (`v4.37.1`) `Challenge`/`Solution` repositories verified by `lake comparator` (Lean kernel + NanoDa + `con-ron`) for registration in the [Palomar registry](https://palomar-registry.org/):
+Selected self-contained results from this library are also packaged as standalone Lean 4 `Challenge`/`Solution` repositories verified by `lake comparator` (Lean kernel + independent checkers) for registration in the [Palomar registry](https://palomar-registry.org/):
 
 - **Explicit $5/8$ radical bound (unconditional)** — [`p-gourseaud/odd_perfect_radical_pow_eight_tight`](https://github.com/p-gourseaud/odd_perfect_radical_pow_eight_tight) — **Registered as [`PALOMAR-2026-12-22-000137`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000137)** (`v1`).
-- **Effective finiteness under *abc* and `JointRadicalBound` $P = 0$ obstruction** — [`p-gourseaud/odd_perfect_abc_finiteness`](https://github.com/p-gourseaud/odd_perfect_abc_finiteness) — standalone extraction prepared for Palomar submission.
+- **Effective finiteness under *abc* and `JointRadicalBound` $P = 0$ obstruction** — [`p-gourseaud/odd_perfect_abc_finiteness`](https://github.com/p-gourseaud/odd_perfect_abc_finiteness) — **Registered as [`PALOMAR-2026-12-23-000143`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000143&version=1)** (`v1`).
+- **Elementary $11/18$ odd-perfect radical bounds & Ochem–Rao amplifications** — [`p-gourseaud/odd_perfect_radical_eleven_eighteenths`](https://github.com/p-gourseaud/odd_perfect_radical_eleven_eighteenths) — standalone 52-module `Challenge`/`Solution` package locally verified across all 6 independent kernels via `lake comparator --paranoid` (prepared for Palomar submission).
 
 ## Documentation and External Verification
 
