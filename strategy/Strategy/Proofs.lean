@@ -36,6 +36,7 @@ public import Strategy.Proofs.OmegaSixComplete
 public import Strategy.Proofs.OmegaSixLowerBoundTight
 public import Strategy.Proofs.RadicalRegimeCore
 public import Strategy.Proofs.RadicalRegimeTight
+public import Strategy.Proofs.RadicalRegimeEightThirteenths
 public import Strategy.Proofs.EisensteinPhi3
 public import Strategy.Proofs.Phi3LinkingMap
 public import Strategy.Proofs.BigOmegaLinearBounds

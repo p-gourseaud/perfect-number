@@ -8,6 +8,7 @@ public import Strategy.Proofs.OmegaSixComplete
 public import Strategy.Proofs.OmegaSixLowerBoundTight
 public import Strategy.Proofs.RadicalRegimeCore
 public import Strategy.Proofs.RadicalRegimeTight
+public import Strategy.Proofs.RadicalRegimeEightThirteenths
 public import Strategy.Proofs.LockBTightBounds
 public import Strategy.Proofs.LockBAlphaFiveAndPadicTight
 public import Strategy.Proofs.LockBAlphaFiveJointRadical
@@ -2116,5 +2117,29 @@ theorem descartesSpoof_assembly_status_filter :
     descartesSpoof_and_t28a_filter.2.2.1, descartesSpoof_and_t28a_filter.2.2.2⟩,
    not_49_dvd_phi7_pure_nat 3,
    descartesSpoof_and_t29a_filter.2⟩
+
+/-- **[Part E — Unconditional `8/13` Radical Bound Synthesis for Odd Perfect Numbers]**:
+Bundles the standalone `8/13` odd-perfect theorems from `RadicalRegimeEightThirteenths`
+(zero Pocklington certificates in `RadicalRegimeEightThirteenths` / `H2b`):
+- `(radical n) ^ 13 < n ^ 8` (kernel-verified zero dependence on `10^17 ≤ n`);
+- `2 ^ 21 * (radical n) ^ 13 < n ^ 8` (using `10^17 ≤ n`);
+- `3000000 * (radical n) ^ 8 < n ^ 5` (upgrading `2621440` and `2^21`);
+- Conditional Ochem–Rao (`10^1500 ≤ n`) amplifications (`10^119` & `2^396`, plus
+  `10^115` & `2^383` from the `10^17`-free bound). -/
+theorem odd_perfect_radical_eight_thirteenths_master
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
+    (radical n) ^ 13 < n ^ 8 ∧
+    2 ^ 21 * (radical n) ^ 13 < n ^ 8 ∧
+    3000000 * (radical n) ^ 8 < n ^ 5 ∧
+    (10 ^ 1500 ≤ n →
+      10 ^ 119 * (radical n) ^ 8 < n ^ 5 ∧ 2 ^ 396 * (radical n) ^ 8 < n ^ 5 ∧
+      10 ^ 115 * (radical n) ^ 8 < n ^ 5 ∧ 2 ^ 383 * (radical n) ^ 8 < n ^ 5) :=
+  ⟨odd_perfect_radical_pow_thirteen_lt_pow_eight n hodd hperf,
+   odd_perfect_radical_pow_thirteen_tight n hodd hperf,
+   odd_perfect_radical_pow_eight_upgraded n hodd hperf,
+   fun hn ↦
+     let h1 := odd_perfect_radical_pow_eight_of_ochem_rao n hodd hperf hn
+     let h2 := odd_perfect_radical_pow_eight_of_ochem_rao_elementary n hodd hperf hn
+     ⟨h1.1, h1.2, h2.1, h2.2⟩⟩
 
 end Strategy.Proofs

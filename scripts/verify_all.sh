@@ -29,6 +29,7 @@ echo "========================================================================"
 lake env lean -DwarningAsError=true PerfectNumber/Basic.lean
 lake env lean -DwarningAsError=true assumptions/Assumptions.lean
 lake env lean -DwarningAsError=true strategy/Strategy.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeEightThirteenths.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/AssemblyStatus.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/BigOmegaLinearBounds.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/MinFacMod210.lean
@@ -99,7 +100,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 22 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 30 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -115,6 +116,14 @@ import Strategy
 #print axioms PerfectNumber.sum_inv_divisors_eq_two
 #print axioms Strategy.Proofs.luca_pomerance_perfect_radical_bound
 #print axioms Strategy.Proofs.klurman_perfect_radical_bound
+#print axioms Strategy.Proofs.odd_perfect_radical_pow_thirteen_lt_pow_eight
+#print axioms Strategy.Proofs.odd_perfect_radical_pow_thirteen_tight
+#print axioms Strategy.Proofs.odd_perfect_radical_pow_eight_upgraded
+#print axioms Strategy.Proofs.odd_perfect_radical_pow_eight_of_ochem_rao
+#print axioms Strategy.Proofs.odd_perfect_radical_pow_eight_of_ochem_rao_elementary
+#print axioms Strategy.Proofs.eight_thirteenths_lp_certificates
+#print axioms Strategy.Proofs.descartesSpoof_eight_thirteenths_filter
+#print axioms Strategy.Proofs.odd_perfect_radical_eight_thirteenths_master
 #print axioms Strategy.Proofs.odd_perfect_bigOmega_ge_51_19
 #print axioms Strategy.Proofs.odd_perfect_not_three_dvd_bigOmega_ge_78_29
 #print axioms Strategy.Proofs.descartesSpoof_violates_51_19
@@ -135,8 +144,8 @@ import re, sys
 text = sys.argv[1]
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
-if len(matches) != 22:
-    print(f"[ERROR] Expected 22 #print axioms declarations, found {len(matches)}", file=sys.stderr)
+if len(matches) != 30:
+    print(f"[ERROR] Expected 30 #print axioms declarations, found {len(matches)}", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

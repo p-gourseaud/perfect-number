@@ -102,19 +102,27 @@ def assert_mathematical_invariants() -> dict[str, float]:
     assert 146 * (n_desc**5) < (2**21) * (r_desc**8)
     assert (r_desc**50) < (n_desc**31)
     assert (n_desc**31) < (f_desc**50)
+    # New 8/13 odd-perfect Descartes anti-spoof invariants
+    assert (10**11) * (n_desc**8) < (f_desc**13)
+    assert (r_desc**13) < (n_desc**8) < 220_000 * (r_desc**13)
+    assert 9 * (n_desc**8) < (2**21) * (r_desc**13)
 
     c_taylor = (100_049 / 122) * math.log10(2)
     c_ours_all = -(21 / 8) * math.log10(2)
+    c_ours_813 = -(21 / 13) * math.log10(2)
     c_lp = math.log10(2)
     c_ak = (1 / 6) * math.log10(3)
 
     x_cross_taylor_ours = (c_taylor - c_ours_all) / (5 / 8 - 73 / 122)
+    x_cross_taylor_813 = (c_taylor - c_ours_813) / (8 / 13 - 73 / 122)
     x_cross_taylor_triv = c_taylor / (1.0 - 73 / 122)
     x_cross_taylor_ak = (c_taylor - c_ak) / (2 / 3 - 73 / 122)
     x_cross_taylor_lp = (c_taylor - c_lp) / (17 / 26 - 73 / 122)
 
     assert abs(x_cross_taylor_ours - (401_477 / 13) * math.log10(2)) < 1e-9
     assert 9296.65 < x_cross_taylor_ours < 9296.67
+    assert abs(x_cross_taylor_813 - (1_303_199 / 27) * math.log10(2)) < 1e-9
+    assert 14529.70 < x_cross_taylor_813 < 14529.71
     assert 614.64 < x_cross_taylor_triv < 614.66
     assert 3612.9 < x_cross_taylor_ak < 3613.1
     assert 4443.7 < x_cross_taylor_lp < 4443.9
@@ -122,9 +130,11 @@ def assert_mathematical_invariants() -> dict[str, float]:
     return {
         "c_taylor": c_taylor,
         "c_ours_all": c_ours_all,
+        "c_ours_813": c_ours_813,
         "c_lp": c_lp,
         "c_ak": c_ak,
         "x_cross_taylor_ours": x_cross_taylor_ours,
+        "x_cross_taylor_813": x_cross_taylor_813,
         "x_cross_taylor_triv": x_cross_taylor_triv,
         "x_cross_taylor_ak": x_cross_taylor_ak,
         "x_cross_taylor_lp": x_cross_taylor_lp,
@@ -156,9 +166,9 @@ def generate_radical_bounds_svg(m: dict[str, float]) -> str:
         "</defs>",
         f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="12" fill="{C_BG}" stroke="{C_GRID}" stroke-width="1.5"/>',
         f'<text x="{W / 2}" y="34" text-anchor="middle" font-family="{FONT_SANS}" '
-        f'font-size="18" font-weight="700" fill="{C_INK}">Unconditional Radical Upper Bounds for Perfect Numbers</text>',
+        f'font-size="18" font-weight="700" fill="{C_INK}">Unconditional Radical Upper Bounds for Perfect Numbers (8/13 Odd &amp; 5/8 All)</text>',
         f'<text x="{W / 2}" y="55" text-anchor="middle" font-family="{FONT_SANS}" '
-        f'font-size="12.5" fill="{C_MUTED}">{rich("Effective exponent  log(bound(n)) / log(n)  —  Dual sharpness (n_{5}, n_{6}), Descartes anti-spoof filter, and exact Taylor crossover")}</text>',
+        f'font-size="12.5" fill="{C_MUTED}">{rich("Effective exponent  log(bound(n)) / log(n)  —  New odd-perfect 8/13 bound (2^{21} rad^{13} < n^{8}), Palomar 5/8 sharpness, and Taylor crossover at 10^{14529.7}")}</text>',
     ]
 
     # =========================================================================
@@ -272,23 +282,29 @@ def generate_radical_bounds_svg(m: dict[str, float]) -> str:
         f'font-size="10" fill="{C_TEAL}">Even perfect: rad(n) ≈ √(8n)</text>'
     )
 
-    # Our bound 2^21 rad(n)^8 < n^5
+    # Our new odd-perfect 8/13 bound: 2^21 rad(n)^13 < n^8
+    pts_813_a = [map_a(x, 8 / 13 + m["c_ours_813"] / x) for x in xs_a_valid]
+    lines.append(
+        f'<polyline points="{svg_polyline(pts_813_a)}" fill="none" stroke="{C_BLUE}" '
+        f'stroke-width="2.8"/>'
+    )
+    # Palomar 5/8 bound 2^21 rad(n)^8 < n^5 (all perfect n > n5)
     xs_pre = [ax_min + (m["n5_x"] - ax_min) * i / 30 for i in range(31)]
     pts_ours_pre = [map_a(x, 5 / 8 + m["c_ours_all"] / x) for x in xs_pre]
     pts_ours_post = [map_a(x, 5 / 8 + m["c_ours_all"] / x) for x in xs_a_valid]
     lines.append(
-        f'<polyline points="{svg_polyline(pts_ours_pre)}" fill="none" stroke="{C_BLUE}" '
-        f'stroke-width="2" stroke-dasharray="3,3" stroke-opacity="0.6"/>'
+        f'<polyline points="{svg_polyline(pts_ours_pre)}" fill="none" stroke="#2563EB" '
+        f'stroke-width="1.5" stroke-dasharray="3,3" stroke-opacity="0.5"/>'
     )
     lines.append(
-        f'<polyline points="{svg_polyline(pts_ours_post)}" fill="none" stroke="{C_BLUE}" '
-        f'stroke-width="2.8"/>'
+        f'<polyline points="{svg_polyline(pts_ours_post)}" fill="none" stroke="#2563EB" '
+        f'stroke-width="1.7" stroke-dasharray="5,3"/>'
     )
     # Curve label centered well LEFT of x=17 and BELOW Descartes true rad callout
-    lx_o, ly_o = map_a(13.9, 5 / 8 + m["c_ours_all"] / 13.9)
+    lx_o, ly_o = map_a(14.3, 8 / 13 + m["c_ours_813"] / 14.3)
     lines.append(
-        f'<text x="{lx_o:.1f}" y="{ly_o - 11:.1f}" text-anchor="middle" font-family="{FONT_SANS}" '
-        f'font-size="10.2" font-weight="700" fill="{C_BLUE}">{rich("This work: 2^{21} rad(n)^{8} < n^{5}")}</text>'
+        f'<text x="{lx_o:.1f}" y="{ly_o + 15:.1f}" text-anchor="middle" font-family="{FONT_SANS}" '
+        f'font-size="10.0" font-weight="700" fill="{C_BLUE}">{rich("Odd 8/13: 2^{21} rad^{13} < n^{8}")}</text>'
     )
 
     # Points: n5, n6, n7
@@ -392,15 +408,15 @@ def generate_radical_bounds_svg(m: dict[str, float]) -> str:
 
     lines.append('<g clip-path="url(#clipB)">')
 
-    # Shaded advantage region (our bound sharper)
-    us_adv = [bu_min + (math.log10(m["x_cross_taylor_ours"]) - bu_min) * i / 160 for i in range(161)]
+    # Shaded advantage region (our new 8/13 odd bound sharper than Taylor)
+    us_adv = [bu_min + (math.log10(m["x_cross_taylor_813"]) - bu_min) * i / 160 for i in range(161)]
     poly_b_top = [map_b(10**u, min(by_max, 73 / 122 + m["c_taylor"] / (10**u))) for u in us_adv]
-    poly_b_bot = [map_b(10**u, 5 / 8 + m["c_ours_all"] / (10**u)) for u in reversed(us_adv)]
+    poly_b_bot = [map_b(10**u, 8 / 13 + m["c_ours_813"] / (10**u)) for u in reversed(us_adv)]
     lines.append(f'<polygon points="{svg_polyline(poly_b_top + poly_b_bot)}" fill="{C_BLUE}" fill-opacity="0.09"/>')
 
     # Shaded post-crossover region (Taylor sharper)
-    us_post = [math.log10(m["x_cross_taylor_ours"]) + (bu_max - math.log10(m["x_cross_taylor_ours"])) * i / 60 for i in range(61)]
-    poly_t_top = [map_b(10**u, 5 / 8 + m["c_ours_all"] / (10**u)) for u in us_post]
+    us_post = [math.log10(m["x_cross_taylor_813"]) + (bu_max - math.log10(m["x_cross_taylor_813"])) * i / 60 for i in range(61)]
+    poly_t_top = [map_b(10**u, 8 / 13 + m["c_ours_813"] / (10**u)) for u in us_post]
     poly_t_bot = [map_b(10**u, 73 / 122 + m["c_taylor"] / (10**u)) for u in reversed(us_post)]
     lines.append(f'<polygon points="{svg_polyline(poly_t_top + poly_t_bot)}" fill="{C_VERMILION}" fill-opacity="0.12"/>')
 
@@ -435,7 +451,10 @@ def generate_radical_bounds_svg(m: dict[str, float]) -> str:
     )
 
     pts_ours_b = [map_b(x, 5 / 8 + m["c_ours_all"] / x) for x in xs_b]
-    lines.append(f'<polyline points="{svg_polyline(pts_ours_b)}" fill="none" stroke="{C_BLUE}" stroke-width="2.8"/>')
+    lines.append(f'<polyline points="{svg_polyline(pts_ours_b)}" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="5,3"/>')
+
+    pts_813_b = [map_b(x, 8 / 13 + m["c_ours_813"] / x) for x in xs_b]
+    lines.append(f'<polyline points="{svg_polyline(pts_813_b)}" fill="none" stroke="{C_BLUE}" stroke-width="2.8"/>')
 
     pts_tay_b = [map_b(x, 73 / 122 + m["c_taylor"] / x) for x in xs_b if 73 / 122 + m["c_taylor"] / x <= by_max + 0.08]
     lines.append(f'<polyline points="{svg_polyline(pts_tay_b)}" fill="none" stroke="{C_VERMILION}" stroke-width="2.6"/>')
@@ -443,25 +462,25 @@ def generate_radical_bounds_svg(m: dict[str, float]) -> str:
     # Right-side asymptote labels
     rx_end = bx0 + bw - 6
     _, py_ak_r = map_b(1e5, 2 / 3)
-    _, py_o_r = map_b(1e5, 5 / 8)
+    _, py_813_r = map_b(1e5, 8 / 13)
     _, py_t_r = map_b(1e5, 73 / 122)
-    lines.append(f'<text x="{rx_end}" y="{py_ak_r - 4:.1f}" text-anchor="end" font-family="{FONT_SANS}" font-size="9.3" fill="#64748B">2/3, 17/26, 9/14</text>')
-    lines.append(f'<text x="{rx_end}" y="{py_o_r - 5:.1f}" text-anchor="end" font-family="{FONT_SANS}" font-size="10" font-weight="700" fill="{C_BLUE}">5/8 (0.625)</text>')
+    lines.append(f'<text x="{rx_end}" y="{py_ak_r - 4:.1f}" text-anchor="end" font-family="{FONT_SANS}" font-size="9.3" fill="#64748B">2/3, 17/26, 9/14, 5/8</text>')
+    lines.append(f'<text x="{rx_end}" y="{py_813_r - 6:.1f}" text-anchor="end" font-family="{FONT_SANS}" font-size="10" font-weight="700" fill="{C_BLUE}">8/13 (0.615)</text>')
     lines.append(f'<text x="{rx_end}" y="{py_t_r + 14:.1f}" text-anchor="end" font-family="{FONT_SANS}" font-size="10" font-weight="700" fill="{C_VERMILION}">73/122 (0.598)</text>')
 
     # Shaded region callout (left open area)
     cx_adv, cy_adv = map_b(85.0, 0.84)
     lines.append(
         f'<text x="{cx_adv:.1f}" y="{cy_adv:.1f}" text-anchor="middle" font-family="{FONT_SANS}" '
-        f'font-size="11.5" font-weight="700" fill="{C_BLUE}">This work strictly sharper</text>'
+        f'font-size="11.5" font-weight="700" fill="{C_BLUE}">Odd 8/13 bound strictly sharper</text>'
     )
     lines.append(
         f'<text x="{cx_adv:.1f}" y="{cy_adv + 15:.1f}" text-anchor="middle" font-family="{FONT_SANS}" '
-        f'font-size="10" fill="{C_MUTED}">across 9,289 orders of magnitude</text>'
+        f'font-size="10" fill="{C_MUTED}">+5,233 orders of magnitude over 5/8</text>'
     )
     lines.append(
         f'<text x="{cx_adv:.1f}" y="{cy_adv + 30:.1f}" text-anchor="middle" font-family="{FONT_SANS}" '
-        f'font-size="10" fill="{C_MUTED}">{rich("(3.36×10^{7} < n < 10^{9296.66})")}</text>'
+        f'font-size="10" fill="{C_MUTED}">{rich("(n < 10^{14529.70})")}</text>'
     )
 
     # Landmark 1: Lean bound 10^17
@@ -502,28 +521,28 @@ def generate_radical_bounds_svg(m: dict[str, float]) -> str:
         f'fill="{C_VERMILION}">{rich("(Taylor β_{eff} = 0.763)")}</text>'
     )
 
-    # Landmark 4: Exact crossover 10^9296.66 — callout box cleanly positioned in right-middle open space
-    cx_x, cx_y = map_b(m["x_cross_taylor_ours"], 5 / 8 + m["c_ours_all"] / m["x_cross_taylor_ours"])
+    # Landmark 4: Exact 8/13 crossover 10^14529.70 — callout box cleanly positioned in right-middle open space
+    cx_x, cx_y = map_b(m["x_cross_taylor_813"], 8 / 13 + m["c_ours_813"] / m["x_cross_taylor_813"])
     lines.append(
         f'<line x1="{cx_x:.2f}" y1="{cx_y:.2f}" x2="{cx_x:.2f}" y2="{by0 + bh}" '
         f'stroke="{C_INK}" stroke-width="1.3" stroke-dasharray="4,3"/>'
     )
     lines.append(f'<circle cx="{cx_x:.2f}" cy="{cx_y:.2f}" r="5.5" fill="#FACC15" stroke="{C_INK}" stroke-width="1.8"/>')
 
-    # Put box cleanly in right-middle open space (x: 954..1140, y: 254..298)
-    bx_box, by_box, bw_box, bh_box = 954.0, 254.0, 186.0, 44.0
-    lines.append(f'<line x1="{cx_x + 3:.1f}" y1="{cx_y - 5:.1f}" x2="{bx_box + 56:.1f}" y2="{by_box + bh_box:.1f}" stroke="{C_INK}" stroke-width="1.2"/>')
+    # Put box cleanly in right-middle open space (x: 944..1142, y: 248..292)
+    bx_box, by_box, bw_box, bh_box = 944.0, 248.0, 198.0, 44.0
+    lines.append(f'<line x1="{cx_x:.1f}" y1="{cx_y - 5:.1f}" x2="{bx_box + 88:.1f}" y2="{by_box + bh_box:.1f}" stroke="{C_INK}" stroke-width="1.2"/>')
     lines.append(
         f'<rect x="{bx_box:.1f}" y="{by_box:.1f}" width="{bw_box:.1f}" height="{bh_box:.1f}" rx="6" '
         f'fill="{C_BG}" stroke="{C_INK}" stroke-width="1.15"/>'
     )
     lines.append(
         f'<text x="{bx_box + bw_box / 2:.1f}" y="{by_box + 17.5:.1f}" text-anchor="middle" font-family="{FONT_SANS}" '
-        f'font-size="10.4" font-weight="700" fill="{C_INK}">Exact crossover</text>'
+        f'font-size="10.4" font-weight="700" fill="{C_INK}">Exact 8/13 crossover</text>'
     )
     lines.append(
         f'<text x="{bx_box + bw_box / 2:.1f}" y="{by_box + 34.5:.1f}" text-anchor="middle" font-family="{FONT_SANS}" '
-        f'font-size="10" fill="{C_MUTED}">{rich("n = 2^{401477/13} ≈ 10^{9296.66}")}</text>'
+        f'font-size="10" fill="{C_MUTED}">{rich("n = 2^{1303199/27} ≈ 10^{14529.70}")}</text>'
     )
 
     lines.append("</g>")  # end clipB
@@ -534,11 +553,11 @@ def generate_radical_bounds_svg(m: dict[str, float]) -> str:
     ly = 492
     lines.append(f'<rect x="74" y="{ly - 16}" width="1074" height="36" rx="8" fill="#F8FAFC" stroke="{C_GRID}" stroke-width="1"/>')
     legend_items = [
-        (92, C_BLUE, "2.8", "", "This work: 2^{21} rad(n)^{8} < n^{5} (5/8)"),
-        (344, C_VERMILION, "2.6", "", "Taylor (Dec. 2026): 73/122"),
-        (548, C_PURPLE, "1.6", "3,3", "Klurman (2016): 9/14"),
-        (722, C_SLATE, "1.8", "6,4", "Luca–Pomerance (2010): 17/26"),
-        (946, C_GRAY, "1.6", "8,3,2,3", "Acquaah–Konyagin: 2/3"),
+        (88, C_BLUE, "2.8", "", "Odd 8/13: 2^{21} rad^{13} < n^{8}"),
+        (308, "#2563EB", "1.7", "5,3", "Palomar 5/8: 2^{21} rad^{8} < n^{5}"),
+        (534, C_VERMILION, "2.6", "", "Taylor (Dec. 2026): 73/122"),
+        (736, C_PURPLE, "1.6", "3,3", "Klurman: 9/14"),
+        (870, C_SLATE, "1.8", "6,4", "Luca–Pomerance: 17/26"),
     ]
     for lx, col, sw, dash, text in legend_items:
         da = f' stroke-dasharray="{dash}"' if dash else ""
@@ -844,7 +863,7 @@ def generate_regime_atlas_svg() -> str:
     )
     lines.append(
         f'<text x="40" y="{fy + 54}" font-family="{FONT_SANS}" font-size="10.3" fill="#92400E">'
-        f'{rich("3. Anti-spoof certified on Descartes odd spoof N = 22021 · 3003^{2} = 198,585,576,189 (descartesSpoof_assembly_status_filter) — all 61 modules compile with 0 sorry & standard axioms only.")}</text>'
+        f'{rich("3. Anti-spoof certified on Descartes odd spoof N = 22021 · 3003^{2} = 198,585,576,189 (descartesSpoof_assembly_status_filter) — all 66 modules compile with 0 sorry & standard axioms only.")}</text>'
     )
 
     lines.append("</svg>")
@@ -865,7 +884,8 @@ def main() -> None:
 
     print(f"Generated {p1} ({os.path.getsize(p1)} bytes)")
     print(f"Generated {p2} ({os.path.getsize(p2)} bytes)")
-    print(f"Verified exact Taylor crossover: log10(n) = {metrics['x_cross_taylor_ours']:.4f}")
+    print(f"Verified exact Taylor 5/8 crossover:  log10(n) = {metrics['x_cross_taylor_ours']:.4f}")
+    print(f"Verified exact Taylor 8/13 crossover: log10(n) = {metrics['x_cross_taylor_813']:.4f}")
 
 
 if __name__ == "__main__":
