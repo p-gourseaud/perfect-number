@@ -100,6 +100,7 @@ public import Strategy.Proofs.LockCOmegaThreeEoThreeAndSector2
 public import Strategy.Proofs.LockCOmegaThreeEoFourAllQ0Complete
 public import Strategy.Proofs.LockCPolyVanishingDim3
 public import Strategy.Proofs.LockCMinimalExceptionDim3
+public import Strategy.Proofs.LockCEoThreeQmaxTight
 
 -- Logarithmic-scale automation (`HasLogBound` + `IntervalDyadicReal`) & unconditional 2-log Laurent/p-adic/complex stack
 public import Strategy.Proofs.LogScaleBounds
@@ -111,12 +112,22 @@ public import Strategy.Proofs.LinearForms2Log.OPNApplications
 public import Strategy.Proofs.LinearForms2Log.ComplexTwoLog
 public import Strategy.Proofs.DrisGlobalValuationInvariant
 public import Strategy.Proofs.LinearForms2Log.Pell7AndDrisApplications
+public import Strategy.Proofs.LinearForms2Log.Pell7SkolemSieve
 
--- Voie 3 & Voie 5: second-prime `4/21` world record, fixed-exponent / Pell-7 wall, Baker bridge & Ochem–Rao Wave 2
+-- Voie 3 & Voie 5: second-prime `4/21` world record, fixed-exponent / Pell-7 wall, restrained/Phi3Phi5, Baker bridge & Ochem–Rao Wave 2
 public import Strategy.Proofs.SecondPrimeFourTwentyFirsts
 public import Strategy.Proofs.UniversalFixedExponentAndPell7
+public import Strategy.Proofs.Phi3Phi5Obstruction
+public import Strategy.Proofs.RestrainedBigOmega
+public import Strategy.Proofs.OneRestrainedQ0Three
 public import Strategy.Proofs.Voie5BakerSharpBridge
 public import Strategy.Proofs.Voie5OchemRaoWave2Hybrid
 
--- Unified master synthesis (Parts 0, A, B, C & D)
+-- Voie 2 & Horizon 3: CRT cyclotomic residue density, Super-Norton × Pasten × GRH coupling & Lock B α=5 tight closure
+public import Strategy.Proofs.CyclotomicResidueDensity
+public import Strategy.Proofs.SuperNortonPastenCoupling
+public import Strategy.Proofs.LockBAlphaFiveCardThreeAndFourTight
+
+-- Unified master synthesis (Parts 0, A, B, C, D, E, F, G & H) + Roadmap Master Synthesis (Parts I, J & K)
 public import Strategy.Proofs.AssemblyStatus
+public import Strategy.Proofs.RoadmapMasterSynthesis
