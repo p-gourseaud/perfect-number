@@ -1,6 +1,9 @@
 /.lake
 /external/verify-abc/.lake
 /logs
+/overnight
+/palomar
+/papers
 __pycache__/
 *.pyc
 *.pyo
