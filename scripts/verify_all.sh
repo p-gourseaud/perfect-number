@@ -10,7 +10,7 @@ set -euo pipefail
 #   3. Code-only forbidden-primitive audit (strictly 2 open-conjecture `sorry`s;
 #      zero `axiom`, `admit`, `unsafe`, `native_decide`)
 #   4. `#print axioms` purity on Euclid-Euler, EvenPerfect/radical corollaries
-#      & all 11 `AssemblyStatus` master theorems
+#      & all 12 `AssemblyStatus` master theorems
 #   5. Shell script syntax checks (`bash -n scripts/*.sh`)
 # ==============================================================================
 
@@ -42,6 +42,13 @@ lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC2CSub73Core.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC2CSub73Tight.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeWorldRecord55_92.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeAllPerfect55_92.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeWorldRecord49_82.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalHalfWallUnconditionalRegimes.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeNotThreeDvdNineSixteenths.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeH1Phi5Resultants.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeH1ClassicABC.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalWallHalfJointRadical.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/AssemblyStatus.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/BigOmegaLinearBounds.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/MinFacMod210.lean
@@ -115,7 +122,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 56 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 101 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -177,6 +184,51 @@ import Strategy
 #print axioms Strategy.Proofs.odd_perfect_bounded_of_joint_radical_and_five_locks
 #print axioms Strategy.Proofs.global_captured_odd_perfect_finite_of_abc
 #print axioms Strategy.Proofs.descartesSpoof_assembly_status_filter
+#print axioms Strategy.Proofs.odd_perfect_radical_pow_eightytwo_lt_pow_fortynine
+#print axioms Strategy.Proofs.perfect_radical_pow_eightytwo_lt_pow_fortynine_of_gt_8128
+#print axioms Strategy.Proofs.perfect_radical_pow_eightytwo_lt_two_pow_86_mul_pow_fortynine
+#print axioms Strategy.Proofs.odd_perfect_radical_49_82_beats_55_92_and_taylor
+#print axioms Strategy.Proofs.descartesSpoof_fortynine_eightyseconds_filter
+#print axioms Strategy.Proofs.perfect_radical_49_82_sharpness_witnesses
+#print axioms Strategy.Proofs.perfect_radical_pow_ninetytwo_lt_pow_fiftyfive_of_gt_8128
+#print axioms Strategy.Proofs.perfect_radical_pow_ninetytwo_lt_two_pow_96_mul_pow_fiftyfive
+#print axioms Strategy.Proofs.perfect_radical_55_92_sharpness_witnesses
+#print axioms Strategy.Proofs.odd_perfect_radical_sq_lt_self_of_composite_euler_gen_exp
+#print axioms Strategy.Proofs.odd_perfect_radical_sq_of_euler_gen_exp_four
+#print axioms Strategy.Proofs.odd_perfect_radical_sq_lt_self_of_e2_f_ge_two
+#print axioms Strategy.Proofs.odd_perfect_radical_sq_lt_self_of_non_dominant_sqfree_part
+#print axioms Strategy.Proofs.odd_perfect_radical_sq_lt_self_of_high_omega
+#print axioms Strategy.Proofs.odd_perfect_not_three_dvd_radical_sq_lt_self_of_high_omega
+#print axioms Strategy.Proofs.odd_perfect_tier_C_product_pinch
+#print axioms Strategy.Proofs.no_odd_perfect_euler_prime_eq_phi3_and_two_sq_sub_one
+#print axioms Strategy.Proofs.odd_perfect_not_three_dvd_euler_prime_lt_two_mul_K_pow_four
+#print axioms Strategy.Proofs.odd_perfect_not_three_dvd_radical_pow_twelve_lt_24_mul_pow_seven
+#print axioms Strategy.Proofs.odd_perfect_not_three_dvd_radical_pow_16_lt_const_mul_pow_9
+#print axioms Strategy.Proofs.odd_perfect_not_three_dvd_radical_pow_100_lt_const_mul_pow_57
+#print axioms Strategy.Proofs.odd_perfect_not_three_dvd_radical_pow_seven_lt_pow_four_of_large
+#print axioms Strategy.Proofs.odd_perfect_not_three_dvd_radical_pow_seven_lt_pow_four_of_ochem_rao_stmt
+#print axioms Strategy.Proofs.descartesSpoof_three_dvd
+#print axioms Strategy.Proofs.phi5_resultant_bound_mod_r
+#print axioms Strategy.Proofs.phi5_resultant_bound_mod_r_sq_unified
+#print axioms Strategy.Proofs.odd_perfect_H1_e2_fq_eq_two_tier_C
+#print axioms Strategy.Proofs.odd_perfect_branch_H1_f_ge_one_radical_pow_20_lt_pow_11
+#print axioms Strategy.Proofs.odd_perfect_branch_H1_radical_pow_26_lt_pow_15
+#print axioms Strategy.Proofs.odd_perfect_branch_H1_radical_pow_26_lt_const_mul_pow_15
+#print axioms Strategy.Proofs.odd_perfect_branch_H1_radical_sq_lt_three_mul_of_sq_dvd_h
+#print axioms Strategy.Proofs.odd_perfect_branch_H1_radical_of_exact_dvd_h
+#print axioms Strategy.Proofs.odd_perfect_branch_H1_e_ge_three_of_abc
+#print axioms Strategy.Proofs.odd_perfect_branch_H1_e_eq_three_of_abc
+#print axioms Strategy.Proofs.odd_perfect_branch_H1_e_eq_four_of_abc
+#print axioms Strategy.Proofs.odd_perfect_branch_H1_e_eq_five_of_abc
+#print axioms Strategy.Proofs.master_layered_joint_radical_lt
+#print axioms Strategy.Proofs.odd_perfect_radical_depth_L_of_joint_radical_witness
+#print axioms Strategy.Proofs.odd_perfect_radical_four_sevenths_of_joint_radical
+#print axioms Strategy.Proofs.odd_perfect_radical_six_elevenths_of_joint_radical
+#print axioms Strategy.Proofs.odd_perfect_radical_tier_B_of_joint_radical
+#print axioms Strategy.Proofs.odd_perfect_index_largest_prime_subpoly_of_joint_radical
+#print axioms Strategy.Proofs.odd_perfect_superpoly_of_rad_ge_sqrt_and_P1_gt_p
+#print axioms Strategy.Proofs.descartesSpoof_radical_wall_half_anti_spoof
+#print axioms Strategy.Proofs.odd_perfect_radical_wall_half_wave2_master
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -185,8 +237,8 @@ import re, sys
 text = sys.argv[1]
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
-if len(matches) != 56:
-    print(f"[ERROR] Expected 56 #print axioms declarations, found {len(matches)}", file=sys.stderr)
+if len(matches) != 101:
+    print(f"[ERROR] Expected 101 #print axioms declarations, found {len(matches)}", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

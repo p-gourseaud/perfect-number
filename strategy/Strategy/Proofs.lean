@@ -52,6 +52,13 @@ public import Strategy.Proofs.RadicalRegimeInnerC2ASub73
 public import Strategy.Proofs.RadicalRegimeInnerC2CSub73Core
 public import Strategy.Proofs.RadicalRegimeInnerC2CSub73Tight
 public import Strategy.Proofs.RadicalRegimeWorldRecord55_92
+public import Strategy.Proofs.RadicalRegimeAllPerfect55_92
+public import Strategy.Proofs.RadicalRegimeWorldRecord49_82
+public import Strategy.Proofs.RadicalHalfWallUnconditionalRegimes
+public import Strategy.Proofs.RadicalRegimeNotThreeDvdNineSixteenths
+public import Strategy.Proofs.RadicalRegimeH1Phi5Resultants
+public import Strategy.Proofs.RadicalRegimeH1ClassicABC
+public import Strategy.Proofs.RadicalWallHalfJointRadical
 public import Strategy.Proofs.EisensteinPhi3
 public import Strategy.Proofs.Phi3LinkingMap
 public import Strategy.Proofs.BigOmegaLinearBounds

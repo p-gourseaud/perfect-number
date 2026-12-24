@@ -35,14 +35,14 @@ open scoped sigma
 /-! ### Block 1 — `K`-Preserving Converter, Algebraic Bounds & Saturation Engine -/
 
 /-- Master `K`-preserving converter: from `C₀ * P.p ^ a < D₀ * n ^ b * K ^ c` with
-`c ≤ 2 * a`, `46 * b ≤ 9 * a`, and `D₀ ≤ C₀ * 15 ^ (2 * a - c)`, directly yields
-`(radical n) ^ 92 < n ^ 55`. -/
+`c ≤ 2 * a`, `41 * b ≤ 8 * a`, and `D₀ ≤ C₀ * 15 ^ (2 * a - c)`, directly yields
+`(radical n) ^ 82 < n ^ 49`. -/
 private theorem rad92_of_p_n_K_t {n a b c C₀ D₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
-    (hc_le : c ≤ 2 * a) (hexp : 46 * b ≤ 9 * a)
+    (hc_le : c ≤ 2 * a) (hexp : 41 * b ≤ 8 * a)
     (hconst : D₀ ≤ C₀ * 15 ^ (2 * a - c))
     (hineq : C₀ * P.p ^ a < D₀ * n ^ b * (P.m / radical P.m) ^ c) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   obtain ⟨h15_K, hK2_eq⟩ := K_sq_mul_rad_sq_eq_oc hodd hperf P hα1
   set K : ℕ := P.m / radical P.m
   have hK_pos : 0 < K := by omega
@@ -70,14 +70,25 @@ private theorem rad92_of_p_n_K_t {n a b c C₀ D₀ : ℕ} (hodd : Odd n) (hperf
     have hmul : D₀ * (radical n) ^ (2 * a) < D₀ * n ^ (a + b) :=
       lt_of_le_of_lt (Nat.mul_le_mul_right _ h15_pow) hK_bound
     exact Nat.lt_of_mul_lt_mul_left hmul
-  have hpow92 : ((radical n) ^ 92) ^ (2 * a) < (n ^ 55) ^ (2 * a) := by
-    calc ((radical n) ^ 92) ^ (2 * a) = ((radical n) ^ (2 * a)) ^ 92 := by
-          rw [← pow_mul, ← pow_mul, mul_comm 92 (2 * a)]
-      _ < (n ^ (a + b)) ^ 92 := Nat.pow_lt_pow_left hrad_2a (by decide)
-      _ = n ^ ((a + b) * 92) := by rw [← pow_mul]
-      _ ≤ n ^ (55 * (2 * a)) := Nat.pow_le_pow_right hperf.2 (by omega)
-      _ = (n ^ 55) ^ (2 * a) := by rw [← pow_mul]
-  exact lt_of_pow_lt_pow_left₀ (2 * a) (Nat.zero_le _) hpow92
+  have hpow82 : ((radical n) ^ 82) ^ (2 * a) < (n ^ 49) ^ (2 * a) := by
+    calc ((radical n) ^ 82) ^ (2 * a) = ((radical n) ^ (2 * a)) ^ 82 := by
+          rw [← pow_mul, ← pow_mul, mul_comm 82 (2 * a)]
+      _ < (n ^ (a + b)) ^ 82 := Nat.pow_lt_pow_left hrad_2a (by decide)
+      _ = n ^ ((a + b) * 82) := by rw [← pow_mul]
+      _ ≤ n ^ (49 * (2 * a)) := pow_le_pow_right₀ (Nat.succ_le_of_lt hperf.2) (by omega)
+      _ = (n ^ 49) ^ (2 * a) := by rw [← pow_mul]
+  exact lt_of_pow_lt_pow_left₀ (2 * a) (Nat.zero_le _) hpow82
+
+/-- Upgrade from the stronger `49/82` bound to the legacy `55/92` bound (`49 * 46 ≤ 55 * 41`). -/
+private theorem rad92_of_rad82_t {n : ℕ} (hperf : Nat.Perfect n)
+    (h82 : (radical n) ^ 82 < n ^ 49) : (radical n) ^ 92 < n ^ 55 := by
+  have hpow : ((radical n) ^ 92) ^ 41 < (n ^ 55) ^ 41 := by
+    calc ((radical n) ^ 92) ^ 41 = ((radical n) ^ 82) ^ 46 := by rw [← pow_mul, ← pow_mul]
+      _ < (n ^ 49) ^ 46 := pow_lt_pow_left₀ h82 (Nat.zero_le _) (by decide)
+      _ = n ^ (49 * 46) := by rw [← pow_mul]
+      _ ≤ n ^ (55 * 41) := pow_le_pow_right₀ (Nat.succ_le_of_lt hperf.2) (by decide)
+      _ = (n ^ 55) ^ 41 := by rw [← pow_mul]
+  exact lt_of_pow_lt_pow_left₀ 41 (Nat.zero_le _) hpow
 
 private theorem sigma_one_prime_sq_t {r : ℕ} (hr : r.Prime) :
     σ 1 (r ^ 2) = r ^ 2 + r + 1 := by
@@ -1259,7 +1270,7 @@ private theorem l1_exit4_sub_55_92_t
     (hr₂_dvd_h : r₂ ∣ P.s * P.v ^ 2) (hr₂_sq_ndvd : ¬ (r₂ ^ 2 ∣ P.s * P.v ^ 2))
     (hr₁_ndvd_h : ¬ (r₁ ∣ P.s * P.v ^ 2))
     (hr₂_dvd_r1 : r₂ ∣ r₁ ^ 2 + r₁ + 1) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hq : q.Prime := Nat.prime_of_mem_primeFactors hq_mem
   have hr₁ : r₁.Prime := Nat.prime_of_mem_primeFactors hr₁_mem
   have hr₂ : r₂.Prime := Nat.prime_of_mem_primeFactors hr₂_mem
@@ -1358,7 +1369,7 @@ private theorem l1_exit5_tw3_t
     (hTw3 : P.p * q ≤ 34 * r₂ ^ 2)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 5 * r₂ ^ 2 * u ^ 4 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4 ∨
       P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * u ^ 5 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set K := P.m / radical P.m
   have hp_pos : 0 < P.p := P.hp_prime.pos
   rcases hesc with he_r1 | he_u
@@ -1420,7 +1431,7 @@ private theorem l1_exit5_tw1_t
     (hTw1A : q ^ 2 ≤ 32 * r₁ * r₂) (hTw1B : q ^ 5 < 5037 * r₂ ^ 4)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 5 * r₂ ^ 2 * u ^ 4 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4 ∨
       P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * u ^ 5 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set K := P.m / radical P.m
   have hp_pos : 0 < P.p := P.hp_prime.pos
   rcases hesc with he_r1 | he_u
@@ -1483,7 +1494,7 @@ private theorem l1_exit5_tw2_qr2_t
     (hTw2 : q * r₂ ≤ 4 * r₁ ^ 3) (hQR2 : q ^ 2 * r₁ ≤ 4 * r₂ ^ 2)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 5 * r₂ ^ 2 * u ^ 4 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4 ∨
       P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * u ^ 5 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set K := P.m / radical P.m
   have hp_pos : 0 < P.p := P.hp_prime.pos
   rcases hesc with he_r1 | he_u
@@ -1560,7 +1571,7 @@ private theorem l1_exit5_tw2_special_S0_t
       (r₁ ∣ u ^ 2 + u + 1 ∧
         P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * u ^ 5 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) ∨
       u ∣ r₂ ^ 2 + r₂ + 1) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set K := P.m / radical P.m
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hq_pos : 0 < q := hq.pos; have hr1_pos : 0 < r₁ := hr₁.pos
@@ -1856,7 +1867,7 @@ private theorem l1_tw2_zr_s1_extra_u_t
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hU2 : P.p ≤ 2 * r₂ ^ 2) (hU3 : P.p ^ 5 ≤ 2876 * r₁ ^ 8 * r₂ ^ 4)
     (hr2_u : 2 * r₂ < 3 * u ^ 2) (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
     (hbd : C_u * (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * u ^ 6 * zr ^ 2) < D_u * n ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (C_u ^ 8 * 2 ^ 48) * P.p ^ 83 <
       (D_u ^ 8 * 2 ^ 10 * 2876 ^ 5 * 3 ^ 32) * n ^ 16 * (P.m / radical P.m) ^ 0 := by
@@ -1911,7 +1922,7 @@ private theorem l1_tw2_r1_v1_e_u_t
     (hr2_u : 2 * r₂ < 3 * u ^ 2)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * u ^ 2) < 2 * n)
     (hKu : 2 * u < 3 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set K := P.m / radical P.m
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : 2 ^ 34 * P.p ^ 41 < (2 ^ 15 * 2876 ^ 2 * 3 ^ 26) * n ^ 8 * K ^ 48 := by
@@ -1953,7 +1964,7 @@ private theorem l1_tw2_r1_v1_h_u2_t
     (hr2_u : 2 * r₂ < 3 * u ^ 2)
     (hbd : C_b * (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * u ^ 6) < D_b * n ^ 2)
     (hh : C_h * (r₂ ^ 2 * r₁ ^ 2 * u ^ 2) < D_h * P.p ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (C_b ^ 4 * C_h ^ 4 * 2 ^ 24) * P.p ^ 41 <
       (D_b ^ 4 * D_h ^ 4 * 2 ^ 10 * 2876 ^ 3 * 3 ^ 16) * n ^ 8 * (P.m / radical P.m) ^ 0 := by
@@ -2030,7 +2041,7 @@ private theorem l1_exit5_tw2_zr_W1_or_e2_t
     (hzr_dvd : r₁ ∣ σ 1 (zr ^ (2 * P.m.factorization zr)))
     (hcase : 2 ≤ P.m.factorization zr ∨
       (P.m.factorization zr = 1 ∧ ¬ (zr ∣ P.s * P.v ^ 2))) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set K := P.m / radical P.m
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hq_pos : 0 < q := hq.pos; have hr1_pos : 0 < r₁ := hr₁.pos
@@ -2221,7 +2232,7 @@ private theorem l1_exit5_tw2_zr_S1_t
     (hu_nv1sq : ¬ (u ^ 2 ∣ σ 1 ((∏ w ∈ P.m.primeFactors.filter
       (fun w ↦ P.m.factorization w = 1 ∧ w ^ 2 ∣ P.s * P.v ^ 2), w) ^ 2)))
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hU2 : P.p ≤ 2 * r₂ ^ 2) (hU3 : P.p ^ 5 ≤ 2876 * r₁ ^ 8 * r₂ ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set K := P.m / radical P.m
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hq_pos : 0 < q := hq.pos; have hr1_pos : 0 < r₁ := hr₁.pos
@@ -2527,7 +2538,7 @@ private theorem l1_exit5_tw2_zr_S1_t
         · exact hu_nr2
         · intro h; exact hu.not_dvd_one ((Nat.dvd_add_right (dvd_mul_of_dvd_left (dvd_refl u) (u + 1))).mp
             (by rw [show u * (u + 1) + 1 = u ^ 2 + u + 1 by ring]; exact h))
-      have he_u_kill : 2 * u < 3 * K ^ 4 → (radical n) ^ 92 < n ^ 55 := by
+      have he_u_kill : 2 * u < 3 * K ^ 4 → (radical n) ^ 82 < n ^ 49 := by
         intro hKu
         have hmain : 2 ^ 58 * P.p ^ 82 < (2 ^ 25 * 2876 ^ 5 * 3 ^ 42) * n ^ 16 * K ^ 48 := by
           refine Nat.lt_of_mul_lt_mul_left (a := q ^ 32 * r₁ ^ 40 * r₂ ^ 38 * u ^ 44 * zr ^ 16) ?_
@@ -2791,7 +2802,7 @@ private theorem l1_exit5_tw2_r1_V1_t
     (hu_nv1sq : ¬ (u ^ 2 ∣ σ 1 ((∏ w ∈ P.m.primeFactors.filter
       (fun w ↦ P.m.factorization w = 1 ∧ w ^ 2 ∣ P.s * P.v ^ 2), w) ^ 2)))
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hU2 : P.p ≤ 2 * r₂ ^ 2) (hU3 : P.p ^ 5 ≤ 2876 * r₁ ^ 8 * r₂ ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set K := P.m / radical P.m
   set V₁ := P.m.primeFactors.filter (fun w ↦ P.m.factorization w = 1 ∧ w ^ 2 ∣ P.s * P.v ^ 2)
   set V := ∏ w ∈ V₁, w
@@ -3199,7 +3210,7 @@ private theorem l1_exit5_tw2_r1_V1_t
             have hWS : ∀ {za zb : ℕ}, za.Prime → zb.Prime →
                 za ∈ P.m.primeFactors → P.m.factorization za = 1 → za ∉ S₀ → ¬ (za ∣ P.s * P.v ^ 2) →
                 zb ∈ P.m.primeFactors → P.m.factorization zb = 1 → zb ∉ S₀ → ¬ (zb ^ 2 ∣ P.s * P.v ^ 2) →
-                za ≠ zb → 2 * u < 3 * za ^ 2 → 2 * u < 3 * zb ^ 2 → (radical n) ^ 92 < n ^ 55 := by
+                za ≠ zb → 2 * u < 3 * za ^ 2 → 2 * u < 3 * zb ^ 2 → (radical n) ^ 82 < n ^ 49 := by
               intro za zb hza hzb hza_m hza1 hza_not hza_nh hzb_m hzb1 hzb_not hzb_sq_nh hne hu_a hu_b
               set Sa : Finset ℕ := insert za S₀
               set Sab : Finset ℕ := insert zb Sa
@@ -3334,8 +3345,8 @@ private theorem l1_exit5_tw2_r1_V1_t
 /-- **[Tight `C2-C`, `|L| = 1`, Sub-`55/92` Radical Bound]**:
 For an odd perfect number `n = P.p * P.m ^ 2` (`P.α = 1`, `224 ≤ P.p`) in Case `C2-C` with
 `r₁ ∣ r₂ ^ 2 + r₂ + 1`, `r₂ ∥ h`, `¬ (r₁ ∣ h)`, `r₂ ∣ u ^ 2 + u + 1`, and either Exit 4 (`u = r₁`)
-or Exit 5 (`u ∈ w₁`), we have `(radical n) ^ 92 < n ^ 55`. -/
-theorem odd_perfect_case_C2_C_tight_L1_sub_55_92
+or Exit 5 (`u ∈ w₁`), we have `(radical n) ^ 82 < n ^ 49`. -/
+theorem odd_perfect_case_C2_C_tight_L1_sub_49_82
     {n q r₁ r₂ u : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) (hp224 : 224 ≤ P.p)
     (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
@@ -3351,7 +3362,7 @@ theorem odd_perfect_case_C2_C_tight_L1_sub_55_92
     (hu_exit : u = r₁ ∨
       (u ∈ P.m.primeFactors ∧ P.m.factorization u = 1 ∧
         u ≠ q ∧ u ≠ r₁ ∧ u ≠ r₂ ∧ ¬ (u ∣ P.s * P.v ^ 2))) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   rcases hu_exit with rfl | ⟨hu_mem, hfu1, hu_neq, hu_ner1, hu_ner2, hu_nh⟩
   · exact l1_exit4_sub_55_92_t hodd hperf P hα1 hp224 hq_mem he1 hp_dvd_σq
       hr₁_mem hr₂_mem hr₁_neq hr₂_neq hlt hf₁1 hf₂1 hd1 hd2 hr₂_dvd_h hr₂_sq_ndvd
@@ -3561,6 +3572,29 @@ theorem odd_perfect_case_C2_C_tight_L1_sub_55_92
     · exact l1_exit5_tw3_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos hu.pos
         h2p_q2 hq_r1 hr2_u hTw3 hesc0
 
+/-- **[Tight `C2-C`, `|L| = 1`, Sub-`55/92` Radical Bound]**:
+Legacy `55/92` corollary of `odd_perfect_case_C2_C_tight_L1_sub_49_82`. -/
+theorem odd_perfect_case_C2_C_tight_L1_sub_55_92
+    {n q r₁ r₂ u : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1) (hp224 : 224 ≤ P.p)
+    (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
+    (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
+    (hr₁_mem : r₁ ∈ P.m.primeFactors) (hr₂_mem : r₂ ∈ P.m.primeFactors)
+    (hr₁_neq : r₁ ≠ q) (hr₂_neq : r₂ ≠ q) (hlt : r₁ < r₂)
+    (hf₁1 : P.m.factorization r₁ = 1) (hf₂1 : P.m.factorization r₂ = 1)
+    (hd1 : q ∣ r₁ ^ 2 + r₁ + 1) (hd2 : q ∣ r₂ ^ 2 + r₂ + 1)
+    (hr₂_dvd_h : r₂ ∣ P.s * P.v ^ 2) (hr₂_sq_ndvd : ¬ (r₂ ^ 2 ∣ P.s * P.v ^ 2))
+    (hr₁_ndvd_h : ¬ (r₁ ∣ P.s * P.v ^ 2))
+    (hr₁_dvd_r2 : r₁ ∣ r₂ ^ 2 + r₂ + 1)
+    (hr₂_dvd_u : r₂ ∣ u ^ 2 + u + 1)
+    (hu_exit : u = r₁ ∨
+      (u ∈ P.m.primeFactors ∧ P.m.factorization u = 1 ∧
+        u ≠ q ∧ u ≠ r₁ ∧ u ≠ r₂ ∧ ¬ (u ∣ P.s * P.v ^ 2))) :
+    (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_t hperf (odd_perfect_case_C2_C_tight_L1_sub_49_82 hodd hperf P hα1 hp224
+    hq_mem he1 hp_dvd_σq hr₁_mem hr₂_mem hr₁_neq hr₂_neq hlt hf₁1 hf₂1 hd1 hd2
+    hr₂_dvd_h hr₂_sq_ndvd hr₁_ndvd_h hr₁_dvd_r2 hr₂_dvd_u hu_exit)
+
 /-! ## Section 3: Helper Inequalities & `L2` Exit 4 (`u = r₁`, `t ∣ r₁^2 + r₁ + 1`) -/
 
 private theorem pow_le_pow15₀_t {a k m : ℕ} (h : a ≤ 15 ^ k) : a ^ m ≤ 15 ^ (k * m) := by
@@ -3637,7 +3671,7 @@ private theorem l2_e4_c1_t {n q r₁ r₂ t : ℕ} (hodd : Odd n) (hperf : Nat.P
     (hRes6 : P.p ^ 2 < 286 * t ^ 7)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t) < 2 * n)
     (hKr1 : 2 * r₁ < 3 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : 2 ^ 315 * P.p ^ 289 < (2 ^ 112 * 3 ^ 182 * 286 ^ 22) * n ^ 56 * (P.m / radical P.m) ^ 336 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 266 * r₁ ^ 196 * r₂ ^ 56 * t ^ 154) ?_
     have hstep :=
@@ -3666,42 +3700,38 @@ private theorem l2_e4_c1_t {n q r₁ r₂ t : ℕ} (hodd : Odd n) (hperf : Nat.P
   exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide))
     (le_trans h1 (pow_le_pow_right₀ (by decide) (by decide)))
 
-private theorem l2_e4_c2a_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+private theorem l2_e4_c2a_t
+    {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z)
-    (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
-    (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2) < 2 * n)
-    (hKz : 2 * z < 3 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
-  have hmain : 2 ^ 1379 * P.p ^ 1145 < (2 ^ 448 * 3 ^ 854 * 286 ^ 86) * n ^ 224 * (P.m / radical P.m) ^ 672 := by
-    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616) ?_
-    have hstep :=
-      mul_lt_mul_pow_le_t 168 (mul_lt_mul_pow_le_t 308 (mul_lt_mul_pow_le_t 86 (mul_lt_mul_pow_le_t 378
-        (mul_lt_mul_pow_le_t 224 (mul_lt_mul_pow_le_t 525
-          (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 224 ≠ 0))
-          h2p_q2 (pow_pos hq_pos 2))
-          (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos))
-        (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2)))
-        (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7)))
-        (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2)))
-        (le_of_lt hKz) (lt_trans (Nat.mul_pos (by decide) hz_pos) hKz)
-    have hl : ∀ c2 : ℕ, (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616) * (c2 ^ 1379 * P.p ^ 1145) =
-        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2)) ^ 224 * (c2 * P.p) ^ 525 * q ^ 224 *
-          (c2 * (q * t)) ^ 378 * (P.p ^ 2) ^ 86 * (c2 * r₁) ^ 308 * (c2 * z) ^ 168 := by
+    (hKz : 2 * z < 3 * (P.m / radical P.m) ^ 4)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 553) * P.p ^ 451 < (2 ^ 176 * 3 ^ 346 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 288 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248) ?_
+    have hstep := (mul_lt_mul_pow_le_t 72 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 88 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hKz) (lt_trans (Nat.mul_pos (by decide) hz_pos) hKz))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248) * ((c2 ^ 553) * P.p ^ 451) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2)) ^ 88 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 72 := by
       intro c2; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c2 c3 c286 kK : ℕ, (c2 * n) ^ 224 * (q ^ 2) ^ 525 * (c2 * r₂) ^ 224 * (c3 * r₁ ^ 2) ^ 378 *
-          (c286 * t ^ 7) ^ 86 * (c3 * z ^ 2) ^ 308 * (c3 * kK ^ 4) ^ 168 =
-        (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616) *
-          ((c2 ^ 448 * c3 ^ 854 * c286 ^ 86) * n ^ 224 * kK ^ 672) := by
+    have hr : ∀ c2 c3 c286 kK : ℕ, (c2 * n) ^ 88 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * kK ^ 4) ^ 72 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248) * ((c2 ^ 176 * c3 ^ 346 * c286 ^ 34) * n ^ 88 * kK ^ 288) := by
       intro c2 c3 c286 kK; simp only [mul_pow, ← pow_mul]; ring
     rw [hl 2, ← hr 2 3 286 (P.m / radical P.m)]; exact hstep
   refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have h1 : 3 ^ 854 * 286 ^ 86 ≤ 15 ^ ((854 + 1) / 2 + 3 * 86) := by
-    rw [pow_add]; exact Nat.mul_le_mul (pow3_le_pow15_half_t 854) (pow_le_pow15₀_t (by decide))
-  rw [mul_assoc]
-  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide))
-    (le_trans h1 (pow_le_pow_right₀ (by decide) (by decide)))
+  have hre : 2 ^ 176 * 3 ^ 346 * 286 ^ 34 = (2 ^ 176) * (3 ^ 346 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c286 : ℕ, c2 ^ 176 * c3 ^ 346 * c286 ^ 34 = (c2 ^ 176) * (c3 ^ 346 * c286 ^ 34) := by
+      intro c2 c3 c286; ring
+    exact h 2 3 286
+  have hrest : 3 ^ 346 * 286 ^ 34 ≤ 15 ^ ((346 + 1) / 2 + 3 * 34) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 346) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
 
 private theorem l2_e4_c2b_t {n q r₁ r₂ t z zp : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
@@ -3710,7 +3740,7 @@ private theorem l2_e4_c2b_t {n q r₁ r₂ t z zp : ℕ} (hodd : Odd n) (hperf :
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
     (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) (hz_zp : 2 * z < 3 * zp ^ 2)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : 2 ^ 371 * P.p ^ 289 <
       (2 ^ 112 * 3 ^ 238 * 286 ^ 22) * n ^ 56 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -3749,7 +3779,7 @@ private theorem l2_e4_c2c1_t {n q r₁ r₂ t z zp : ℕ} (hodd : Odd n) (hperf 
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
     (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) (hz_zp : 2 * z < 3 * zp ^ 2)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 5 * zp ^ 2 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : 2 ^ 343 * P.p ^ 289 < (6 ^ 28 * 2 ^ 56 * 3 ^ 210 * 286 ^ 22) * n ^ 56 * (P.m / radical P.m) ^ 112 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 266 * r₁ ^ 196 * r₂ ^ 56 * t ^ 154 * z ^ 168 * zp ^ 56) ?_
     have hstep :=
@@ -3783,46 +3813,114 @@ private theorem l2_e4_c2c1_t {n q r₁ r₂ t z zp : ℕ} (hodd : Odd n) (hperf 
   exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide))
     (le_trans h1 (pow_le_pow_right₀ (by decide) (by decide)))
 
-private theorem l2_e4_c2c2_t {n q r₁ r₂ t z zp : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+private theorem l2_e4_c2c2_e2_t
+    {n q r₁ r₂ t z zp : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
-    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t)
-    (hz_pos : 0 < z) (hzp_pos : 0 < zp)
-    (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
-    (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) (hz_zp : 2 * z < 3 * zp ^ 2)
-    (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 4 * zp ^ 3 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
-  have hmain : 2 ^ 1379 * P.p ^ 1145 < (6 ^ 112 * 2 ^ 224 * 3 ^ 854 * 286 ^ 86) * n ^ 224 * (P.m / radical P.m) ^ 448 := by
-    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 336) ?_
-    have hstep :=
-      mul_lt_mul_pow_le_t 168 (mul_lt_mul_pow_le_t 308 (mul_lt_mul_pow_le_t 86 (mul_lt_mul_pow_le_t 378
-        (mul_lt_mul_pow_le_t 224 (mul_lt_mul_pow_le_t 525
-          (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 112 ≠ 0))
-          h2p_q2 (pow_pos hq_pos 2))
-          (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos))
-        (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2)))
-        (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7)))
-        (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2)))
-        (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))
-    have hl : ∀ c2 : ℕ, (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 336) * (c2 ^ 1379 * P.p ^ 1145) =
-        (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 4 * zp ^ 3) ^ 112 * (c2 * P.p) ^ 525 *
-          q ^ 224 * (c2 * (q * t)) ^ 378 * (P.p ^ 2) ^ 86 * (c2 * r₁) ^ 308 * (c2 * z) ^ 168 := by
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hKzp : 2 * zp < 3 * (P.m / radical P.m) ^ 4)
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 609) * P.p ^ 451 < (2 ^ 176 * 3 ^ 402 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 224 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144) ?_
+    have hstep := (mul_lt_mul_pow_le_t 56 (mul_lt_mul_pow_le_t 72 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 88 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hKzp) (lt_trans (Nat.mul_pos (by decide) hzp_pos) hKzp))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144) * ((c2 ^ 609) * P.p ^ 451) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp)) ^ 88 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 72 * (c2 * zp) ^ 56 := by
       intro c2; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c2 c3 c6 c286 kK : ℕ, (c6 * n ^ 2 * kK ^ 4) ^ 112 * (q ^ 2) ^ 525 * (c2 * r₂) ^ 224 * (c3 * r₁ ^ 2) ^ 378 *
-          (c286 * t ^ 7) ^ 86 * (c3 * z ^ 2) ^ 308 * (c3 * zp ^ 2) ^ 168 =
-        (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 336) *
-          ((c6 ^ 112 * c2 ^ 224 * c3 ^ 854 * c286 ^ 86) * n ^ 224 * kK ^ 448) := by
+    have hr : ∀ c2 c3 c286 kK : ℕ, (c2 * n) ^ 88 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 72 * (c3 * kK ^ 4) ^ 56 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144) * ((c2 ^ 176 * c3 ^ 402 * c286 ^ 34) * n ^ 88 * kK ^ 224) := by
+      intro c2 c3 c286 kK; simp only [mul_pow, ← pow_mul]; ring
+    rw [hl 2, ← hr 2 3 286 (P.m / radical P.m)]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 176 * 3 ^ 402 * 286 ^ 34 = (2 ^ 176) * (3 ^ 402 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c286 : ℕ, c2 ^ 176 * c3 ^ 402 * c286 ^ 34 = (c2 ^ 176) * (c3 ^ 402 * c286 ^ 34) := by
+      intro c2 c3 c286; ring
+    exact h 2 3 286
+  have hrest : 3 ^ 402 * 286 ^ 34 ≤ 15 ^ ((402 + 1) / 2 + 3 * 34) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 402) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e4_c2c2_w1_t
+    {n q r₁ r₂ t z zp z2 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hz2_pos : 0 < z2)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_z2 : 2 * zp < 3 * z2 ^ 2)
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp * z2 ^ 2) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 609) * P.p ^ 451 < (2 ^ 176 * 3 ^ 402 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 0 := by
+    rw [pow_zero, mul_one]
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144 * z2 ^ 112) ?_
+    have hstep := (mul_lt_mul_pow_le_t 56 (mul_lt_mul_pow_le_t 72 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 88 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_z2) (Nat.mul_pos (by decide) (pow_pos hz2_pos 2)))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144 * z2 ^ 112) * ((c2 ^ 609) * P.p ^ 451) * (z2 ^ 64) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp * z2 ^ 2)) ^ 88 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 72 * (c2 * zp) ^ 56 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c286 : ℕ, (c2 * n) ^ 88 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 72 * (c3 * z2 ^ 2) ^ 56 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144 * z2 ^ 112) * ((c2 ^ 176 * c3 ^ 402 * c286 ^ 34) * n ^ 88) := by
+      intro c2 c3 c286; simp only [mul_pow, ← pow_mul]; ring
+    have hdrop : (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144 * z2 ^ 112) * ((2 ^ 609) * P.p ^ 451) ≤ (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144 * z2 ^ 112) * ((2 ^ 609) * P.p ^ 451) * (z2 ^ 64) :=
+      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz2_pos 64)
+    refine lt_of_le_of_lt hdrop ?_
+    rw [hl 2, ← hr 2 3 286]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 176 * 3 ^ 402 * 286 ^ 34 = (2 ^ 176) * (3 ^ 402 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c286 : ℕ, c2 ^ 176 * c3 ^ 402 * c286 ^ 34 = (c2 ^ 176) * (c3 ^ 402 * c286 ^ 34) := by
+      intro c2 c3 c286; ring
+    exact h 2 3 286
+  have hrest : 3 ^ 402 * 286 ^ 34 ≤ 15 ^ ((402 + 1) / 2 + 3 * 34) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 402) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e4_c2c2_s1_z2_t
+    {n q r₁ r₂ t z zp z2 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hz2_pos : 0 < z2)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_z2 : 2 * zp < 3 * z2 ^ 2)
+    (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 4 * zp ^ 2 * z2 ^ 3 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 609) * P.p ^ 451 < (2 ^ 88 * 3 ^ 402 * 6 ^ 44 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 176 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144 * z2 ^ 112) ?_
+    have hstep := (mul_lt_mul_pow_le_t 56 (mul_lt_mul_pow_le_t 72 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 44 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_z2) (Nat.mul_pos (by decide) (pow_pos hz2_pos 2)))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144 * z2 ^ 112) * ((c2 ^ 609) * P.p ^ 451) * (z2 ^ 20) =
+        (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 4 * zp ^ 2 * z2 ^ 3) ^ 44 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 72 * (c2 * zp) ^ 56 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c6 c286 kK : ℕ, (c6 * n ^ 2 * kK ^ 4) ^ 44 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 72 * (c3 * z2 ^ 2) ^ 56 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144 * z2 ^ 112) * ((c2 ^ 88 * c3 ^ 402 * c6 ^ 44 * c286 ^ 34) * n ^ 88 * kK ^ 176) := by
       intro c2 c3 c6 c286 kK; simp only [mul_pow, ← pow_mul]; ring
+    have hdrop : (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144 * z2 ^ 112) * ((2 ^ 609) * P.p ^ 451) ≤ (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 144 * z2 ^ 112) * ((2 ^ 609) * P.p ^ 451) * (z2 ^ 20) :=
+      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz2_pos 20)
+    refine lt_of_le_of_lt hdrop ?_
     rw [hl 2, ← hr 2 3 6 286 (P.m / radical P.m)]; exact hstep
   refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have h1 : 6 ^ 112 * 3 ^ 854 * 286 ^ 86 ≤ 15 ^ (1 * 112 + (854 + 1) / 2 + 3 * 86) := by
+  have hre : 2 ^ 88 * 3 ^ 402 * 6 ^ 44 * 286 ^ 34 = (2 ^ 88) * (3 ^ 402 * 6 ^ 44 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c6 c286 : ℕ, c2 ^ 88 * c3 ^ 402 * c6 ^ 44 * c286 ^ 34 = (c2 ^ 88) * (c3 ^ 402 * c6 ^ 44 * c286 ^ 34) := by
+      intro c2 c3 c6 c286; ring
+    exact h 2 3 6 286
+  have hrest : 3 ^ 402 * 6 ^ 44 * 286 ^ 34 ≤ 15 ^ ((402 + 1) / 2 + 1 * 44 + 3 * 34) := by
     rw [pow_add, pow_add]
-    exact Nat.mul_le_mul (Nat.mul_le_mul (pow_le_pow15₀_t (by decide))
-      (pow3_le_pow15_half_t 854)) (pow_le_pow15₀_t (by decide))
-  have hre : 6 ^ 112 * 2 ^ 224 * 3 ^ 854 * 286 ^ 86 = 2 ^ 224 * (6 ^ 112 * 3 ^ 854 * 286 ^ 86) :=
-    (fun a b c d : ℕ ↦ by ring : ∀ a b c d : ℕ, a * b * c * d = b * (a * c * d)) _ _ _ _
+    exact (Nat.mul_le_mul (Nat.mul_le_mul (pow3_le_pow15_half_t 402) (pow_le_pow15₀_t (k := 1) (by decide) : 6 ^ 44 ≤ 15 ^ (1 * 44))) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
   rw [hre]
-  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide))
-    (le_trans h1 (pow_le_pow_right₀ (by decide) (by decide)))
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
 
 private theorem l2_e4_c3a_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
@@ -3831,7 +3929,7 @@ private theorem l2_e4_c3a_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hperf : Na
     (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z) < 2 * n)
     (hKz : 2 * z < 3 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : 2 ^ 427 * P.p ^ 289 < (2 ^ 112 * 3 ^ 294 * 286 ^ 22) * n ^ 56 * (P.m / radical P.m) ^ 448 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 266 * r₁ ^ 196 * r₂ ^ 56 * t ^ 154 * z ^ 168) ?_
     have hstep :=
@@ -3876,7 +3974,7 @@ private theorem l2_e4_c3b_t {n q r₁ r₂ t z zp : ℕ} (hodd : Odd n) (hperf :
     (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) (hz_zp : 2 * z < 3 * zp ^ 2)
     (hh : 448 * (r₂ * t * z * zp) ≤ 225 * P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 225 * 448 ^ 64) * P.p ^ 83 <
       (2 ^ 96 * 3 ^ 146 * 286 ^ 18 * 225 ^ 64) * n ^ 16 * (P.m / radical P.m) ^ 0 := by
@@ -3917,46 +4015,47 @@ private theorem l2_e4_c3b_t {n q r₁ r₂ t z zp : ℕ} (hodd : Odd n) (hperf :
   rw [hre]
   exact Nat.mul_le_mul h2 (le_trans h1 (pow_le_pow_right₀ (by decide) (by decide)))
 
-private theorem l2_e4_c3c1_t {n q r₁ r₂ t z zp : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+private theorem l2_e4_c3c1_t
+    {n q r₁ r₂ t z zp : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
-    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t)
-    (hz_pos : 0 < z) (hzp_pos : 0 < zp)
-    (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
-    (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2) < 2 * n)
-    (hKzp : 2 * zp < 3 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
-  have hmain : 2 ^ 1939 * P.p ^ 1145 < (2 ^ 448 * 3 ^ 1414 * 286 ^ 86) * n ^ 224 * (P.m / radical P.m) ^ 1344 := by
-    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784) ?_
-    have hstep :=
-      mul_lt_mul_pow_le_t 336 (mul_lt_mul_pow_le_t 392 (mul_lt_mul_pow_le_t 308 (mul_lt_mul_pow_le_t 86
-        (mul_lt_mul_pow_le_t 378 (mul_lt_mul_pow_le_t 224 (mul_lt_mul_pow_le_t 525
-          (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 224 ≠ 0))
-          h2p_q2 (pow_pos hq_pos 2))
-          (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos))
-        (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2)))
-        (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7)))
-        (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2)))
-        (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2)))
-        (le_of_lt hKzp) (lt_trans (Nat.mul_pos (by decide) hzp_pos) hKzp)
-    have hl : ∀ c2 : ℕ, (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784) * (c2 ^ 1939 * P.p ^ 1145) =
-        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2)) ^ 224 * (c2 * P.p) ^ 525 * q ^ 224 *
-          (c2 * (q * t)) ^ 378 * (P.p ^ 2) ^ 86 * (c2 * r₁) ^ 308 * (c2 * z) ^ 392 * (c2 * zp) ^ 336 := by
+    (hKzp : 2 * zp < 3 * (P.m / radical P.m) ^ 4)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 785) * P.p ^ 451 < (2 ^ 176 * 3 ^ 578 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 576 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320) ?_
+    have hstep := (mul_lt_mul_pow_le_t 144 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 88 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hKzp) (lt_trans (Nat.mul_pos (by decide) hzp_pos) hKzp))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320) * ((c2 ^ 785) * P.p ^ 451) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2)) ^ 88 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 160 * (c2 * zp) ^ 144 := by
       intro c2; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c2 c3 c286 kK : ℕ, (c2 * n) ^ 224 * (q ^ 2) ^ 525 * (c2 * r₂) ^ 224 * (c3 * r₁ ^ 2) ^ 378 *
-          (c286 * t ^ 7) ^ 86 * (c3 * z ^ 2) ^ 308 * (c3 * zp ^ 2) ^ 392 * (c3 * kK ^ 4) ^ 336 =
-        (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784) *
-          ((c2 ^ 448 * c3 ^ 1414 * c286 ^ 86) * n ^ 224 * kK ^ 1344) := by
+    have hr : ∀ c2 c3 c286 kK : ℕ, (c2 * n) ^ 88 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 160 * (c3 * kK ^ 4) ^ 144 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320) * ((c2 ^ 176 * c3 ^ 578 * c286 ^ 34) * n ^ 88 * kK ^ 576) := by
       intro c2 c3 c286 kK; simp only [mul_pow, ← pow_mul]; ring
     rw [hl 2, ← hr 2 3 286 (P.m / radical P.m)]; exact hstep
   refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have h3eq : 1414 = 7 * 202 := by decide
-  have h1 : 3 ^ 1414 * 286 ^ 86 ≤ 15 ^ (3 * 202 + 3 * 86) := by
-    rw [h3eq, pow_add]
-    exact Nat.mul_le_mul (pow3_7_le_pow15_t 202) (pow_le_pow15₀_t (by decide))
-  rw [mul_assoc]
-  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide))
-    (le_trans h1 (pow_le_pow_right₀ (by decide) (by decide)))
+  have hre : 2 ^ 176 * 3 ^ 578 * 286 ^ 34 = (2 ^ 176) * (3 ^ 578 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c286 : ℕ, c2 ^ 176 * c3 ^ 578 * c286 ^ 34 = (c2 ^ 176) * (c3 ^ 578 * c286 ^ 34) := by
+      intro c2 c3 c286; ring
+    exact h 2 3 286
+  have hrest : 3 ^ 578 * 286 ^ 34 ≤ 15 ^ ((578 + 1) / 2 + 3 * 34) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 578) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  have h2q : 15 ^ ((578 + 1) / 2 + 3 * 34) ≤ 2 ^ 609 * 15 ^ (2 * 451 - 576) := by
+    refine le_trans (pow_le_pow_right₀ (by decide) (by decide : (578 + 1) / 2 + 3 * 34 ≤ 609 / 4 + (2 * 451 - 576))) ?_
+    rw [pow_add]
+    exact Nat.mul_le_mul_right _ (pow15_le_pow2_quarter_t 609)
+  have h2eq : 176 + 609 = 785 := by decide
+  rw [hre]
+  have hre2 : ∀ x z w : ℕ, x * (z * w) = (x * z) * w := fun _ _ _ ↦ by ring
+  calc 2 ^ 176 * (3 ^ 578 * 286 ^ 34)
+      ≤ 2 ^ 176 * (2 ^ 609 * 15 ^ (2 * 451 - 576)) := Nat.mul_le_mul_left _ (le_trans hrest h2q)
+    _ = 2 ^ 785 * 15 ^ (2 * 451 - 576) := by rw [hre2, ← pow_add, h2eq]
 
 private theorem l2_e4_c3c2_t {n q r₁ r₂ t z zp zpp : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
@@ -3966,7 +4065,7 @@ private theorem l2_e4_c3c2_t {n q r₁ r₂ t z zp zpp : ℕ} (hodd : Odd n) (hp
     (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) (hz_zp : 2 * z < 3 * zp ^ 2)
     (hzp_zpp : 2 * zp < 3 * zpp ^ 2) (hh : 448 * (r₂ * t * z * zpp) ≤ 225 * P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 6695 * 448 ^ 1664) * P.p ^ 2137 <
       (2 ^ 2496 * 3 ^ 4654 * 286 ^ 464 * 225 ^ 1664) * n ^ 416 * (P.m / radical P.m) ^ 0 := by
@@ -4018,210 +4117,428 @@ private theorem l2_e4_c3c2_t {n q r₁ r₂ t z zp zpp : ℕ} (hodd : Odd n) (hp
   rw [hre]
   exact Nat.mul_le_mul h2 (le_trans h1 (pow_le_pow_right₀ (by decide) (by decide)))
 
-private theorem l2_e4_c3c3a_t {n q r₁ r₂ t z zp zpp : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+private theorem l2_e4_c3c3a_e2_t
+    {n q r₁ r₂ t z zp zpp : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
-    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t)
-    (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp)
-    (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
-    (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
     (hzp_zpp : 2 * zp < 3 * zpp ^ 2)
-    (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 5 * zpp ^ 4 <
-      6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
-  have hmain : 2 ^ 1827 * P.p ^ 1145 <
-      (6 ^ 112 * 2 ^ 224 * 3 ^ 1302 * 286 ^ 86) * n ^ 224 * (P.m / radical P.m) ^ 448 := by
-    refine Nat.lt_of_mul_lt_mul_left
-      (a := q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784 * zpp ^ 448) ?_
-    have hstep :=
-      mul_lt_mul_pow_le_t 224 (mul_lt_mul_pow_le_t 392 (mul_lt_mul_pow_le_t 308 (mul_lt_mul_pow_le_t 86
-        (mul_lt_mul_pow_le_t 378 (mul_lt_mul_pow_le_t 224 (mul_lt_mul_pow_le_t 525
-          (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 112 ≠ 0))
-          h2p_q2 (pow_pos hq_pos 2))
-          (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos))
-        (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2)))
-        (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7)))
-        (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2)))
-        (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2)))
-        (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))
-    have hl : ∀ c2 : ℕ, (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784 * zpp ^ 448) *
-          (c2 ^ 1827 * P.p ^ 1145) =
-        (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 5 * zpp ^ 4) ^ 112 *
-          (c2 * P.p) ^ 525 * q ^ 224 * (c2 * (q * t)) ^ 378 * (P.p ^ 2) ^ 86 *
-          (c2 * r₁) ^ 308 * (c2 * z) ^ 392 * (c2 * zp) ^ 224 := by
+    (hKzp : 2 * zp < 3 * (P.m / radical P.m) ^ 4)
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 785) * P.p ^ 451 < (2 ^ 176 * 3 ^ 578 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 224 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 176) ?_
+    have hstep := (mul_lt_mul_pow_le_t 56 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 88 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))) (le_of_lt hKzp) (lt_trans (Nat.mul_pos (by decide) hzp_pos) hKzp))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 176) * ((c2 ^ 785) * P.p ^ 451) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2)) ^ 88 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 160 * (c2 * zp) ^ 88 * (c2 * zp) ^ 56 := by
       intro c2; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c2 c3 c6 c286 kK : ℕ,
-        (c6 * n ^ 2 * kK ^ 4) ^ 112 * (q ^ 2) ^ 525 * (c2 * r₂) ^ 224 * (c3 * r₁ ^ 2) ^ 378 *
-          (c286 * t ^ 7) ^ 86 * (c3 * z ^ 2) ^ 308 * (c3 * zp ^ 2) ^ 392 * (c3 * zpp ^ 2) ^ 224 =
-        (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784 * zpp ^ 448) *
-          ((c6 ^ 112 * c2 ^ 224 * c3 ^ 1302 * c286 ^ 86) * n ^ 224 * kK ^ 448) := by
-      intro c2 c3 c6 c286 kK; simp only [mul_pow, ← pow_mul]; ring
-    rw [hl 2, ← hr 2 3 6 286 (P.m / radical P.m)]; exact hstep
-  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have h1 : 6 ^ 112 * 3 ^ 1302 * 286 ^ 86 ≤ 15 ^ (1 * 112 + (1302 + 1) / 2 + 3 * 86) := by
-    rw [pow_add, pow_add]
-    exact Nat.mul_le_mul (Nat.mul_le_mul (pow_le_pow15₀_t (by decide))
-      (pow3_le_pow15_half_t 1302)) (pow_le_pow15₀_t (by decide))
-  have hre : 6 ^ 112 * 2 ^ 224 * 3 ^ 1302 * 286 ^ 86 = 2 ^ 224 * (6 ^ 112 * 3 ^ 1302 * 286 ^ 86) :=
-    (fun a b c d : ℕ ↦ by ring : ∀ a b c d : ℕ, a * b * c * d = b * (a * c * d)) _ _ _ _
-  rw [hre]
-  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide))
-    (le_trans h1 (pow_le_pow_right₀ (by decide) (by decide)))
-
-private theorem l2_e4_c3c3b1_t {n q r₁ r₂ t z zp zpp : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
-    (P : OddPerfectParams n) (hα1 : P.α = 1)
-    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t)
-    (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp)
-    (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
-    (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) (hz_zp : 2 * z < 3 * zp ^ 2)
-    (hzp_zpp : 2 * zp < 3 * zpp ^ 2) (hKzpp : 2 * zpp < 3 * (P.m / radical P.m) ^ 4)
-    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
-  have hmain : 2 ^ 2163 * P.p ^ 1145 < (2 ^ 448 * 3 ^ 1638 * 286 ^ 86) * n ^ 224 * (P.m / radical P.m) ^ 896 := by
-    refine Nat.lt_of_mul_lt_mul_left
-      (a := q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784 * zpp ^ 672) ?_
-    have hstep :=
-      mul_lt_mul_pow_le_t 224 (mul_lt_mul_pow_le_t 336 (mul_lt_mul_pow_le_t 392 (mul_lt_mul_pow_le_t 308
-        (mul_lt_mul_pow_le_t 86 (mul_lt_mul_pow_le_t 378 (mul_lt_mul_pow_le_t 224 (mul_lt_mul_pow_le_t 525
-          (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 224 ≠ 0))
-          h2p_q2 (pow_pos hq_pos 2))
-          (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos))
-        (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2)))
-        (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7)))
-        (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2)))
-        (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2)))
-        (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2)))
-        (le_of_lt hKzpp) (lt_trans (Nat.mul_pos (by decide) hzpp_pos) hKzpp)
-    have hl : ∀ c2 : ℕ, (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784 * zpp ^ 672) *
-          (c2 ^ 2163 * P.p ^ 1145) =
-        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2)) ^ 224 *
-          (c2 * P.p) ^ 525 * q ^ 224 * (c2 * (q * t)) ^ 378 * (P.p ^ 2) ^ 86 *
-          (c2 * r₁) ^ 308 * (c2 * z) ^ 392 * (c2 * zp) ^ 336 * (c2 * zpp) ^ 224 := by
-      intro c2; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c2 c3 c286 kK : ℕ,
-        (c2 * n) ^ 224 * (q ^ 2) ^ 525 * (c2 * r₂) ^ 224 * (c3 * r₁ ^ 2) ^ 378 *
-          (c286 * t ^ 7) ^ 86 * (c3 * z ^ 2) ^ 308 * (c3 * zp ^ 2) ^ 392 *
-          (c3 * zpp ^ 2) ^ 336 * (c3 * kK ^ 4) ^ 224 =
-        (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784 * zpp ^ 672) *
-          ((c2 ^ 448 * c3 ^ 1638 * c286 ^ 86) * n ^ 224 * kK ^ 896) := by
+    have hr : ∀ c2 c3 c286 kK : ℕ, (c2 * n) ^ 88 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 160 * (c3 * zpp ^ 2) ^ 88 * (c3 * kK ^ 4) ^ 56 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 176) * ((c2 ^ 176 * c3 ^ 578 * c286 ^ 34) * n ^ 88 * kK ^ 224) := by
       intro c2 c3 c286 kK; simp only [mul_pow, ← pow_mul]; ring
     rw [hl 2, ← hr 2 3 286 (P.m / radical P.m)]; exact hstep
   refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have h1 : 3 ^ 1638 * 286 ^ 86 ≤ 15 ^ ((1638 + 1) / 2 + 3 * 86) := by
-    rw [pow_add]; exact Nat.mul_le_mul (pow3_le_pow15_half_t 1638) (pow_le_pow15₀_t (by decide))
-  rw [mul_assoc]
-  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide))
-    (le_trans h1 (pow_le_pow_right₀ (by decide) (by decide)))
-
-private theorem l2_e4_c3c3b2_t {n q r₁ r₂ t z zp zpp z3 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
-    (P : OddPerfectParams n) (hα1 : P.α = 1)
-    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t)
-    (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp) (hz3_pos : 0 < z3)
-    (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
-    (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) (hz_zp : 2 * z < 3 * zp ^ 2)
-    (hzp_zpp : 2 * zp < 3 * zpp ^ 2) (hzpp_z3 : 2 * zpp < 3 * z3 ^ 2)
-    (hh : 448 * (r₂ * t * z * z3) ≤ 225 * P.p)
-    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
-  have hp_pos : 0 < P.p := P.hp_prime.pos
-  have hmain : (2 ^ 2607 * 448 ^ 576) * P.p ^ 736 <
-      (2 ^ 864 * 3 ^ 1903 * 286 ^ 160 * 225 ^ 576) * n ^ 144 * (P.m / radical P.m) ^ 0 := by
-    rw [pow_zero, mul_one]
-    refine Nat.lt_of_mul_lt_mul_left
-      (a := P.p ^ 576 * q ^ 1408 * r₁ ^ 800 * r₂ ^ 720 * t ^ 1120 * z ^ 1026 * zp ^ 612 * zpp ^ 648 * z3 ^ 720) ?_
-    have hstep :=
-      mul_lt_mul_pow_le_t 576 (mul_lt_mul_pow_le_t 360 (mul_lt_mul_pow_le_t 324 (mul_lt_mul_pow_le_t 306
-        (mul_lt_mul_pow_le_t 513 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 400
-          (mul_lt_mul_pow_le_t 720 (mul_lt_mul_pow_le_t 704
-            (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 144 ≠ 0))
-            h2p_q2 (pow_pos hq_pos 2))
-            (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos))
-          (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2)))
-          (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7)))
-          (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2)))
-          (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2)))
-          (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2)))
-          (le_of_lt hzpp_z3) (Nat.mul_pos (by decide) (pow_pos hz3_pos 2)))
-        hh (Nat.mul_pos (by decide) hp_pos)
-    have hl : ∀ c2 c448 : ℕ,
-        (P.p ^ 576 * q ^ 1408 * r₁ ^ 800 * r₂ ^ 720 * t ^ 1120 * z ^ 1026 * zp ^ 612 * zpp ^ 648 * z3 ^ 720) *
-          ((c2 ^ 2607 * c448 ^ 576) * P.p ^ 736) * r₁ =
-        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3)) ^ 144 *
-          (c2 * P.p) ^ 704 * q ^ 720 * (c2 * (q * t)) ^ 400 * (P.p ^ 2) ^ 160 *
-          (c2 * r₁) ^ 513 * (c2 * z) ^ 306 * (c2 * zp) ^ 324 * (c2 * zpp) ^ 360 *
-          (c448 * (r₂ * t * z * z3)) ^ 576 := by
-      intro c2 c448; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c2 c3 c225 c286 : ℕ,
-        (c2 * n) ^ 144 * (q ^ 2) ^ 704 * (c2 * r₂) ^ 720 * (c3 * r₁ ^ 2) ^ 400 *
-          (c286 * t ^ 7) ^ 160 * (c3 * z ^ 2) ^ 513 * (c3 * zp ^ 2) ^ 306 *
-          (c3 * zpp ^ 2) ^ 324 * (c3 * z3 ^ 2) ^ 360 * (c225 * P.p) ^ 576 =
-        (P.p ^ 576 * q ^ 1408 * r₁ ^ 800 * r₂ ^ 720 * t ^ 1120 * z ^ 1026 * zp ^ 612 * zpp ^ 648 * z3 ^ 720) *
-          ((c2 ^ 864 * c3 ^ 1903 * c286 ^ 160 * c225 ^ 576) * n ^ 144) := by
-      intro c2 c3 c225 c286; simp only [mul_pow, ← pow_mul]; ring
-    have hdrop : (P.p ^ 576 * q ^ 1408 * r₁ ^ 800 * r₂ ^ 720 * t ^ 1120 * z ^ 1026 * zp ^ 612 * zpp ^ 648 * z3 ^ 720) *
-          ((2 ^ 2607 * 448 ^ 576) * P.p ^ 736) ≤
-        (P.p ^ 576 * q ^ 1408 * r₁ ^ 800 * r₂ ^ 720 * t ^ 1120 * z ^ 1026 * zp ^ 612 * zpp ^ 648 * z3 ^ 720) *
-          ((2 ^ 2607 * 448 ^ 576) * P.p ^ 736) * r₁ :=
-      le_mul_of_one_le_right (Nat.zero_le _) hr1_pos
-    refine lt_of_le_of_lt hdrop ?_
-    rw [hl 2 448, ← hr 2 3 225 286]; exact hstep
-  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have h1 : 3 ^ 1903 * 286 ^ 160 ≤ 15 ^ ((1903 + 1) / 2 + 3 * 160) := by
-    rw [pow_add]; exact Nat.mul_le_mul (pow3_le_pow15_half_t 1903) (pow_le_pow15₀_t (by decide))
-  have h2 : 2 ^ 864 * 225 ^ 576 ≤ 2 ^ 2607 * 448 ^ 576 :=
-    Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide))
-      (pow_le_pow_left₀ (Nat.zero_le _) (by decide) 576)
-  have hre : 2 ^ 864 * 3 ^ 1903 * 286 ^ 160 * 225 ^ 576 =
-      (2 ^ 864 * 225 ^ 576) * (3 ^ 1903 * 286 ^ 160) :=
-    (fun a b c d : ℕ ↦ by ring : ∀ a b c d : ℕ, a * b * c * d = (a * d) * (b * c)) _ _ _ _
+  have hre : 2 ^ 176 * 3 ^ 578 * 286 ^ 34 = (2 ^ 176) * (3 ^ 578 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c286 : ℕ, c2 ^ 176 * c3 ^ 578 * c286 ^ 34 = (c2 ^ 176) * (c3 ^ 578 * c286 ^ 34) := by
+      intro c2 c3 c286; ring
+    exact h 2 3 286
+  have hrest : 3 ^ 578 * 286 ^ 34 ≤ 15 ^ ((578 + 1) / 2 + 3 * 34) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 578) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
   rw [hre]
-  exact Nat.mul_le_mul h2 (le_trans h1 (pow_le_pow_right₀ (by decide) (by decide)))
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
 
-private theorem l2_e4_c3c3b3_t {n q r₁ r₂ t z zp zpp z3 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+private theorem l2_e4_c3c3a_w1_t
+    {n q r₁ r₂ t z zp zpp z3 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
-    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t)
-    (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp) (hz3_pos : 0 < z3)
-    (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
-    (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) (hz_zp : 2 * z < 3 * zp ^ 2)
-    (hzp_zpp : 2 * zp < 3 * zpp ^ 2) (hzpp_z3 : 2 * zpp < 3 * z3 ^ 2)
-    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
-  have hmain : 2 ^ 2163 * P.p ^ 1145 <
-      (2 ^ 448 * 3 ^ 1638 * 286 ^ 86) * n ^ 224 * (P.m / radical P.m) ^ 0 := by
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp) (hz3_pos : 0 < z3)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_zpp : 2 * zp < 3 * zpp ^ 2)
+    (hzp_z3 : 2 * zp < 3 * z3 ^ 2)
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 785) * P.p ^ 451 < (2 ^ 176 * 3 ^ 578 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
-    refine Nat.lt_of_mul_lt_mul_left
-      (a := q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784 * zpp ^ 672 * z3 ^ 448) ?_
-    have hstep :=
-      mul_lt_mul_pow_le_t 224 (mul_lt_mul_pow_le_t 336 (mul_lt_mul_pow_le_t 392 (mul_lt_mul_pow_le_t 308
-        (mul_lt_mul_pow_le_t 86 (mul_lt_mul_pow_le_t 378 (mul_lt_mul_pow_le_t 224 (mul_lt_mul_pow_le_t 525
-          (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 224 ≠ 0))
-          h2p_q2 (pow_pos hq_pos 2))
-          (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos))
-        (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2)))
-        (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7)))
-        (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2)))
-        (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2)))
-        (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2)))
-        (le_of_lt hzpp_z3) (Nat.mul_pos (by decide) (pow_pos hz3_pos 2))
-    have hl : ∀ c2 : ℕ, (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784 * zpp ^ 672 * z3 ^ 448) *
-          (c2 ^ 2163 * P.p ^ 1145) =
-        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2)) ^ 224 *
-          (c2 * P.p) ^ 525 * q ^ 224 * (c2 * (q * t)) ^ 378 * (P.p ^ 2) ^ 86 *
-          (c2 * r₁) ^ 308 * (c2 * z) ^ 392 * (c2 * zp) ^ 336 * (c2 * zpp) ^ 224 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 112 * z3 ^ 176) ?_
+    have hstep := (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 56 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 88 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))) (le_of_lt hzp_z3) (Nat.mul_pos (by decide) (pow_pos hz3_pos 2)))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 112 * z3 ^ 176) * ((c2 ^ 785) * P.p ^ 451) * (zpp ^ 64) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2)) ^ 88 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 160 * (c2 * zp) ^ 56 * (c2 * zp) ^ 88 := by
       intro c2; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c2 c3 c286 : ℕ,
-        (c2 * n) ^ 224 * (q ^ 2) ^ 525 * (c2 * r₂) ^ 224 * (c3 * r₁ ^ 2) ^ 378 *
-          (c286 * t ^ 7) ^ 86 * (c3 * z ^ 2) ^ 308 * (c3 * zp ^ 2) ^ 392 *
-          (c3 * zpp ^ 2) ^ 336 * (c3 * z3 ^ 2) ^ 224 =
-        (q ^ 1050 * r₁ ^ 756 * r₂ ^ 224 * t ^ 602 * z ^ 616 * zp ^ 784 * zpp ^ 672 * z3 ^ 448) *
-          ((c2 ^ 448 * c3 ^ 1638 * c286 ^ 86) * n ^ 224) := by
+    have hr : ∀ c2 c3 c286 : ℕ, (c2 * n) ^ 88 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 160 * (c3 * zpp ^ 2) ^ 56 * (c3 * z3 ^ 2) ^ 88 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 112 * z3 ^ 176) * ((c2 ^ 176 * c3 ^ 578 * c286 ^ 34) * n ^ 88) := by
       intro c2 c3 c286; simp only [mul_pow, ← pow_mul]; ring
+    have hdrop : (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 112 * z3 ^ 176) * ((2 ^ 785) * P.p ^ 451) ≤ (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 112 * z3 ^ 176) * ((2 ^ 785) * P.p ^ 451) * (zpp ^ 64) :=
+      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hzpp_pos 64)
+    refine lt_of_le_of_lt hdrop ?_
     rw [hl 2, ← hr 2 3 286]; exact hstep
   refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have h1 : 3 ^ 1638 * 286 ^ 86 ≤ 15 ^ ((1638 + 1) / 2 + 3 * 86) := by
-    rw [pow_add]; exact Nat.mul_le_mul (pow3_le_pow15_half_t 1638) (pow_le_pow15₀_t (by decide))
-  rw [mul_assoc]
-  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide))
-    (le_trans h1 (pow_le_pow_right₀ (by decide) (by decide)))
+  have hre : 2 ^ 176 * 3 ^ 578 * 286 ^ 34 = (2 ^ 176) * (3 ^ 578 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c286 : ℕ, c2 ^ 176 * c3 ^ 578 * c286 ^ 34 = (c2 ^ 176) * (c3 ^ 578 * c286 ^ 34) := by
+      intro c2 c3 c286; ring
+    exact h 2 3 286
+  have hrest : 3 ^ 578 * 286 ^ 34 ≤ 15 ^ ((578 + 1) / 2 + 3 * 34) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 578) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e4_c3c3a_s1_t
+    {n q r₁ r₂ t z zp zpp z3 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp) (hz3_pos : 0 < z3)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_zpp : 2 * zp < 3 * zpp ^ 2)
+    (hzp_z3 : 2 * zp < 3 * z3 ^ 2)
+    (hh : 448 * (r₂ * t * z * z3) ≤ 225 * P.p)
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hp_pos : 0 < P.p := P.hp_prime.pos
+  have hmain : (2 ^ 541 * 448 ^ 24) * P.p ^ 287 < (2 ^ 136 * 3 ^ 394 * 225 ^ 24 * 286 ^ 26) * n ^ 56 * (P.m / radical P.m) ^ 0 := by
+    rw [pow_zero, mul_one]
+    refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 24 * q ^ 294 * r₁ ^ 204 * r₂ ^ 80 * t ^ 182 * z ^ 184 * zp ^ 208 * zpp ^ 112 * z3 ^ 80) ?_
+    have hstep := (mul_lt_mul_pow_le_t 24 (mul_lt_mul_pow_le_t 40 (mul_lt_mul_pow_le_t 56 (mul_lt_mul_pow_le_t 104 (mul_lt_mul_pow_le_t 92 (mul_lt_mul_pow_le_t 26 (mul_lt_mul_pow_le_t 102 (mul_lt_mul_pow_le_t 80 (mul_lt_mul_pow_le_t 147 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 56 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))) (le_of_lt hzp_z3) (Nat.mul_pos (by decide) (pow_pos hz3_pos 2))) hh (Nat.mul_pos (by decide) hp_pos))
+    have hl : ∀ c2 c448 : ℕ, (P.p ^ 24 * q ^ 294 * r₁ ^ 204 * r₂ ^ 80 * t ^ 182 * z ^ 184 * zp ^ 208 * zpp ^ 112 * z3 ^ 80) * ((c2 ^ 541 * c448 ^ 24) * P.p ^ 287) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3)) ^ 56 * (c2 * P.p) ^ 147 * (q) ^ 80 * (c2 * (q * t)) ^ 102 * (P.p ^ 2) ^ 26 * (c2 * r₁) ^ 92 * (c2 * z) ^ 104 * (c2 * zp) ^ 56 * (c2 * zp) ^ 40 * (c448 * (r₂ * t * z * z3)) ^ 24 := by
+      intro c2 c448; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c225 c286 : ℕ, (c2 * n) ^ 56 * (q ^ 2) ^ 147 * (c2 * r₂) ^ 80 * (c3 * r₁ ^ 2) ^ 102 * (c286 * t ^ 7) ^ 26 * (c3 * z ^ 2) ^ 92 * (c3 * zp ^ 2) ^ 104 * (c3 * zpp ^ 2) ^ 56 * (c3 * z3 ^ 2) ^ 40 * (c225 * P.p) ^ 24 =
+        (P.p ^ 24 * q ^ 294 * r₁ ^ 204 * r₂ ^ 80 * t ^ 182 * z ^ 184 * zp ^ 208 * zpp ^ 112 * z3 ^ 80) * ((c2 ^ 136 * c3 ^ 394 * c225 ^ 24 * c286 ^ 26) * n ^ 56) := by
+      intro c2 c3 c225 c286; simp only [mul_pow, ← pow_mul]; ring
+    rw [hl 2 448, ← hr 2 3 225 286]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 136 * 3 ^ 394 * 225 ^ 24 * 286 ^ 26 = (2 ^ 136 * 225 ^ 24) * (3 ^ 394 * 286 ^ 26) := by
+    have h : ∀ c2 c3 c225 c286 : ℕ, c2 ^ 136 * c3 ^ 394 * c225 ^ 24 * c286 ^ 26 = (c2 ^ 136 * c225 ^ 24) * (c3 ^ 394 * c286 ^ 26) := by
+      intro c2 c3 c225 c286; ring
+    exact h 2 3 225 286
+  have hrest : 3 ^ 394 * 286 ^ 26 ≤ 15 ^ ((394 + 1) / 2 + 3 * 26) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 394) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 26 ≤ 15 ^ (3 * 26)))
+  rw [hre]
+  exact Nat.mul_le_mul (Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (pow_le_pow_left₀ (Nat.zero_le _) (by decide) 24)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e4_c3c3b1_t
+    {n q r₁ r₂ t z zp zpp : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_zpp : 2 * zp < 3 * zpp ^ 2)
+    (hKzpp : 2 * zpp < 3 * (P.m / radical P.m) ^ 4)
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 897) * P.p ^ 451 < (2 ^ 176 * 3 ^ 690 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 448 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288) ?_
+    have hstep := (mul_lt_mul_pow_le_t 112 (mul_lt_mul_pow_le_t 144 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 88 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))) (le_of_lt hKzpp) (lt_trans (Nat.mul_pos (by decide) hzpp_pos) hKzpp))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288) * ((c2 ^ 897) * P.p ^ 451) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2)) ^ 88 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 160 * (c2 * zp) ^ 144 * (c2 * zpp) ^ 112 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c286 kK : ℕ, (c2 * n) ^ 88 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 160 * (c3 * zpp ^ 2) ^ 144 * (c3 * kK ^ 4) ^ 112 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288) * ((c2 ^ 176 * c3 ^ 690 * c286 ^ 34) * n ^ 88 * kK ^ 448) := by
+      intro c2 c3 c286 kK; simp only [mul_pow, ← pow_mul]; ring
+    rw [hl 2, ← hr 2 3 286 (P.m / radical P.m)]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 176 * 3 ^ 690 * 286 ^ 34 = (2 ^ 176) * (3 ^ 690 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c286 : ℕ, c2 ^ 176 * c3 ^ 690 * c286 ^ 34 = (c2 ^ 176) * (c3 ^ 690 * c286 ^ 34) := by
+      intro c2 c3 c286; ring
+    exact h 2 3 286
+  have hrest : 3 ^ 690 * 286 ^ 34 ≤ 15 ^ ((690 + 1) / 2 + 3 * 34) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 690) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e4_c3c3b2_t
+    {n q r₁ r₂ t z zp zpp z3 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp) (hz3_pos : 0 < z3)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_zpp : 2 * zp < 3 * zpp ^ 2)
+    (hzpp_z3 : 2 * zpp < 3 * z3 ^ 2)
+    (hh : 448 * (r₂ * t * z * z3) ≤ 225 * P.p)
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hp_pos : 0 < P.p := P.hp_prime.pos
+  have hmain : (2 ^ 529 * 448 ^ 136) * P.p ^ 123 < (2 ^ 184 * 3 ^ 386 * 225 ^ 136 * 286 ^ 34) * n ^ 24 * (P.m / radical P.m) ^ 0 := by
+    rw [pow_zero, mul_one]
+    refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 136 * q ^ 286 * r₁ ^ 156 * r₂ ^ 160 * t ^ 238 * z ^ 216 * zp ^ 112 * zpp ^ 128 * z3 ^ 160) ?_
+    have hstep := (mul_lt_mul_pow_le_t 136 (mul_lt_mul_pow_le_t 80 (mul_lt_mul_pow_le_t 64 (mul_lt_mul_pow_le_t 56 (mul_lt_mul_pow_le_t 108 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 78 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 143 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 24 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))) (le_of_lt hzpp_z3) (Nat.mul_pos (by decide) (pow_pos hz3_pos 2))) hh (Nat.mul_pos (by decide) hp_pos))
+    have hl : ∀ c2 c448 : ℕ, (P.p ^ 136 * q ^ 286 * r₁ ^ 156 * r₂ ^ 160 * t ^ 238 * z ^ 216 * zp ^ 112 * zpp ^ 128 * z3 ^ 160) * ((c2 ^ 529 * c448 ^ 136) * P.p ^ 123) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3)) ^ 24 * (c2 * P.p) ^ 143 * (q) ^ 160 * (c2 * (q * t)) ^ 78 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 108 * (c2 * z) ^ 56 * (c2 * zp) ^ 64 * (c2 * zpp) ^ 80 * (c448 * (r₂ * t * z * z3)) ^ 136 := by
+      intro c2 c448; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c225 c286 : ℕ, (c2 * n) ^ 24 * (q ^ 2) ^ 143 * (c2 * r₂) ^ 160 * (c3 * r₁ ^ 2) ^ 78 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 108 * (c3 * zp ^ 2) ^ 56 * (c3 * zpp ^ 2) ^ 64 * (c3 * z3 ^ 2) ^ 80 * (c225 * P.p) ^ 136 =
+        (P.p ^ 136 * q ^ 286 * r₁ ^ 156 * r₂ ^ 160 * t ^ 238 * z ^ 216 * zp ^ 112 * zpp ^ 128 * z3 ^ 160) * ((c2 ^ 184 * c3 ^ 386 * c225 ^ 136 * c286 ^ 34) * n ^ 24) := by
+      intro c2 c3 c225 c286; simp only [mul_pow, ← pow_mul]; ring
+    rw [hl 2 448, ← hr 2 3 225 286]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 184 * 3 ^ 386 * 225 ^ 136 * 286 ^ 34 = (2 ^ 184 * 225 ^ 136) * (3 ^ 386 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c225 c286 : ℕ, c2 ^ 184 * c3 ^ 386 * c225 ^ 136 * c286 ^ 34 = (c2 ^ 184 * c225 ^ 136) * (c3 ^ 386 * c286 ^ 34) := by
+      intro c2 c3 c225 c286; ring
+    exact h 2 3 225 286
+  have hrest : 3 ^ 386 * 286 ^ 34 ≤ 15 ^ ((386 + 1) / 2 + 3 * 34) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 386) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  have h2q : 15 ^ ((386 + 1) / 2 + 3 * 34) ≤ 2 ^ 345 * 15 ^ (2 * 123 - 0) := by
+    refine le_trans (pow_le_pow_right₀ (by decide) (by decide : (386 + 1) / 2 + 3 * 34 ≤ 345 / 4 + (2 * 123 - 0))) ?_
+    rw [pow_add]
+    exact Nat.mul_le_mul_right _ (pow15_le_pow2_quarter_t 345)
+  have h2eq : 184 + 345 = 529 := by decide
+  have hre2 : ∀ x y z w : ℕ, (x * z * y) * w = (x * y) * (z * w) := fun _ _ _ _ ↦ by ring
+  rw [hre, ← h2eq, pow_add, hre2]
+  exact Nat.mul_le_mul
+    (Nat.mul_le_mul_left _ (pow_le_pow_left₀ (Nat.zero_le _) (by decide : 225 ≤ 448) 136))
+    (le_trans hrest h2q)
+
+private theorem l2_e4_c3c3b3_zp_t
+    {n q r₁ r₂ t z zp zpp z3 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp) (hz3_pos : 0 < z3)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_zpp : 2 * zp < 3 * zpp ^ 2)
+    (hzpp_z3 : 2 * zpp < 3 * z3 ^ 2)
+    (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 5 * zpp ^ 4 * z3 ^ 4 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 765) * P.p ^ 451 < (2 ^ 88 * 3 ^ 558 * 6 ^ 44 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 176 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 200 * z3 ^ 48) ?_
+    have hstep := (mul_lt_mul_pow_le_t 24 (mul_lt_mul_pow_le_t 100 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 44 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))) (le_of_lt hzpp_z3) (Nat.mul_pos (by decide) (pow_pos hz3_pos 2)))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 200 * z3 ^ 48) * ((c2 ^ 765) * P.p ^ 451) * (z3 ^ 128) =
+        (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 5 * zpp ^ 4 * z3 ^ 4) ^ 44 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 160 * (c2 * zp) ^ 100 * (c2 * zpp) ^ 24 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c6 c286 kK : ℕ, (c6 * n ^ 2 * kK ^ 4) ^ 44 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 160 * (c3 * zpp ^ 2) ^ 100 * (c3 * z3 ^ 2) ^ 24 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 200 * z3 ^ 48) * ((c2 ^ 88 * c3 ^ 558 * c6 ^ 44 * c286 ^ 34) * n ^ 88 * kK ^ 176) := by
+      intro c2 c3 c6 c286 kK; simp only [mul_pow, ← pow_mul]; ring
+    have hdrop : (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 200 * z3 ^ 48) * ((2 ^ 765) * P.p ^ 451) ≤ (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 200 * z3 ^ 48) * ((2 ^ 765) * P.p ^ 451) * (z3 ^ 128) :=
+      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz3_pos 128)
+    refine lt_of_le_of_lt hdrop ?_
+    rw [hl 2, ← hr 2 3 6 286 (P.m / radical P.m)]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 88 * 3 ^ 558 * 6 ^ 44 * 286 ^ 34 = (2 ^ 88) * (3 ^ 558 * 6 ^ 44 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c6 c286 : ℕ, c2 ^ 88 * c3 ^ 558 * c6 ^ 44 * c286 ^ 34 = (c2 ^ 88) * (c3 ^ 558 * c6 ^ 44 * c286 ^ 34) := by
+      intro c2 c3 c6 c286; ring
+    exact h 2 3 6 286
+  have hrest : 3 ^ 558 * 6 ^ 44 * 286 ^ 34 ≤ 15 ^ ((558 + 1) / 2 + 1 * 44 + 3 * 34) := by
+    rw [pow_add, pow_add]
+    exact (Nat.mul_le_mul (Nat.mul_le_mul (pow3_le_pow15_half_t 558) (pow_le_pow15₀_t (k := 1) (by decide) : 6 ^ 44 ≤ 15 ^ (1 * 44))) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e4_c3c3b3_zpp_t
+    {n q r₁ r₂ t z zp zpp z3 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp) (hz3_pos : 0 < z3)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_zpp : 2 * zp < 3 * zpp ^ 2)
+    (hzpp_z3 : 2 * zpp < 3 * z3 ^ 2)
+    (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 5 * z3 ^ 4 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 853) * P.p ^ 451 < (2 ^ 88 * 3 ^ 646 * 6 ^ 44 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 176 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 136) ?_
+    have hstep := (mul_lt_mul_pow_le_t 68 (mul_lt_mul_pow_le_t 144 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 44 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))) (le_of_lt hzpp_z3) (Nat.mul_pos (by decide) (pow_pos hz3_pos 2)))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 136) * ((c2 ^ 853) * P.p ^ 451) * (z3 ^ 40) =
+        (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 5 * z3 ^ 4) ^ 44 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 160 * (c2 * zp) ^ 144 * (c2 * zpp) ^ 68 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c6 c286 kK : ℕ, (c6 * n ^ 2 * kK ^ 4) ^ 44 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 160 * (c3 * zpp ^ 2) ^ 144 * (c3 * z3 ^ 2) ^ 68 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 136) * ((c2 ^ 88 * c3 ^ 646 * c6 ^ 44 * c286 ^ 34) * n ^ 88 * kK ^ 176) := by
+      intro c2 c3 c6 c286 kK; simp only [mul_pow, ← pow_mul]; ring
+    have hdrop : (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 136) * ((2 ^ 853) * P.p ^ 451) ≤ (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 136) * ((2 ^ 853) * P.p ^ 451) * (z3 ^ 40) :=
+      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz3_pos 40)
+    refine lt_of_le_of_lt hdrop ?_
+    rw [hl 2, ← hr 2 3 6 286 (P.m / radical P.m)]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 88 * 3 ^ 646 * 6 ^ 44 * 286 ^ 34 = (2 ^ 88) * (3 ^ 646 * 6 ^ 44 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c6 c286 : ℕ, c2 ^ 88 * c3 ^ 646 * c6 ^ 44 * c286 ^ 34 = (c2 ^ 88) * (c3 ^ 646 * c6 ^ 44 * c286 ^ 34) := by
+      intro c2 c3 c6 c286; ring
+    exact h 2 3 6 286
+  have hrest : 3 ^ 646 * 6 ^ 44 * 286 ^ 34 ≤ 15 ^ ((646 + 1) / 2 + 1 * 44 + 3 * 34) := by
+    rw [pow_add, pow_add]
+    exact (Nat.mul_le_mul (Nat.mul_le_mul (pow3_le_pow15_half_t 646) (pow_le_pow15₀_t (k := 1) (by decide) : 6 ^ 44 ≤ 15 ^ (1 * 44))) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e4_c3c3b3_z3_e2_t
+    {n q r₁ r₂ t z zp zpp z3 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp) (hz3_pos : 0 < z3)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_zpp : 2 * zp < 3 * zpp ^ 2)
+    (hzpp_z3 : 2 * zpp < 3 * z3 ^ 2)
+    (hKz3 : 2 * z3 < 3 * (P.m / radical P.m) ^ 4)
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 945) * P.p ^ 451 < (2 ^ 176 * 3 ^ 738 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 192 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224) ?_
+    have hstep := (mul_lt_mul_pow_le_t 48 (mul_lt_mul_pow_le_t 112 (mul_lt_mul_pow_le_t 144 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 88 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))) (le_of_lt hzpp_z3) (Nat.mul_pos (by decide) (pow_pos hz3_pos 2))) (le_of_lt hKz3) (lt_trans (Nat.mul_pos (by decide) hz3_pos) hKz3))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224) * ((c2 ^ 945) * P.p ^ 451) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2)) ^ 88 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 160 * (c2 * zp) ^ 144 * (c2 * zpp) ^ 112 * (c2 * z3) ^ 48 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c286 kK : ℕ, (c2 * n) ^ 88 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 160 * (c3 * zpp ^ 2) ^ 144 * (c3 * z3 ^ 2) ^ 112 * (c3 * kK ^ 4) ^ 48 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224) * ((c2 ^ 176 * c3 ^ 738 * c286 ^ 34) * n ^ 88 * kK ^ 192) := by
+      intro c2 c3 c286 kK; simp only [mul_pow, ← pow_mul]; ring
+    rw [hl 2, ← hr 2 3 286 (P.m / radical P.m)]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 176 * 3 ^ 738 * 286 ^ 34 = (2 ^ 176) * (3 ^ 738 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c286 : ℕ, c2 ^ 176 * c3 ^ 738 * c286 ^ 34 = (c2 ^ 176) * (c3 ^ 738 * c286 ^ 34) := by
+      intro c2 c3 c286; ring
+    exact h 2 3 286
+  have hrest : 3 ^ 738 * 286 ^ 34 ≤ 15 ^ ((738 + 1) / 2 + 3 * 34) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 738) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e4_c3c3b3_z3_w1_t
+    {n q r₁ r₂ t z zp zpp z3 z4 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp) (hz3_pos : 0 < z3) (hz4_pos : 0 < z4)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_zpp : 2 * zp < 3 * zpp ^ 2)
+    (hzpp_z3 : 2 * zpp < 3 * z3 ^ 2)
+    (hz3_z4 : 2 * z3 < 3 * z4 ^ 2)
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4 ^ 2) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 945) * P.p ^ 451 < (2 ^ 176 * 3 ^ 738 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 0 := by
+    rw [pow_zero, mul_one]
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 96) ?_
+    have hstep := (mul_lt_mul_pow_le_t 48 (mul_lt_mul_pow_le_t 112 (mul_lt_mul_pow_le_t 144 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 88 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))) (le_of_lt hzpp_z3) (Nat.mul_pos (by decide) (pow_pos hz3_pos 2))) (le_of_lt hz3_z4) (Nat.mul_pos (by decide) (pow_pos hz4_pos 2)))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 96) * ((c2 ^ 945) * P.p ^ 451) * (z4 ^ 80) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4 ^ 2)) ^ 88 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 160 * (c2 * zp) ^ 144 * (c2 * zpp) ^ 112 * (c2 * z3) ^ 48 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c286 : ℕ, (c2 * n) ^ 88 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 160 * (c3 * zpp ^ 2) ^ 144 * (c3 * z3 ^ 2) ^ 112 * (c3 * z4 ^ 2) ^ 48 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 96) * ((c2 ^ 176 * c3 ^ 738 * c286 ^ 34) * n ^ 88) := by
+      intro c2 c3 c286; simp only [mul_pow, ← pow_mul]; ring
+    have hdrop : (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 96) * ((2 ^ 945) * P.p ^ 451) ≤ (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 96) * ((2 ^ 945) * P.p ^ 451) * (z4 ^ 80) :=
+      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz4_pos 80)
+    refine lt_of_le_of_lt hdrop ?_
+    rw [hl 2, ← hr 2 3 286]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 176 * 3 ^ 738 * 286 ^ 34 = (2 ^ 176) * (3 ^ 738 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c286 : ℕ, c2 ^ 176 * c3 ^ 738 * c286 ^ 34 = (c2 ^ 176) * (c3 ^ 738 * c286 ^ 34) := by
+      intro c2 c3 c286; ring
+    exact h 2 3 286
+  have hrest : 3 ^ 738 * 286 ^ 34 ≤ 15 ^ ((738 + 1) / 2 + 3 * 34) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 738) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e4_c3c3b3_z3_s1_z3_t
+    {n q r₁ r₂ t z zp zpp z3 z4 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp) (hz3_pos : 0 < z3) (hz4_pos : 0 < z4)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_zpp : 2 * zp < 3 * zpp ^ 2)
+    (hzpp_z3 : 2 * zpp < 3 * z3 ^ 2)
+    (hz3_z4 : 2 * z3 < 3 * z4 ^ 2)
+    (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 4 * z3 ^ 5 * z4 ^ 2 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 901) * P.p ^ 451 < (2 ^ 88 * 3 ^ 694 * 6 ^ 44 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 176 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 8) ?_
+    have hstep := (mul_lt_mul_pow_le_t 4 (mul_lt_mul_pow_le_t 112 (mul_lt_mul_pow_le_t 144 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 44 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))) (le_of_lt hzpp_z3) (Nat.mul_pos (by decide) (pow_pos hz3_pos 2))) (le_of_lt hz3_z4) (Nat.mul_pos (by decide) (pow_pos hz4_pos 2)))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 8) * ((c2 ^ 901) * P.p ^ 451) * (z4 ^ 80) =
+        (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 4 * z3 ^ 5 * z4 ^ 2) ^ 44 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 160 * (c2 * zp) ^ 144 * (c2 * zpp) ^ 112 * (c2 * z3) ^ 4 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c6 c286 kK : ℕ, (c6 * n ^ 2 * kK ^ 4) ^ 44 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 160 * (c3 * zpp ^ 2) ^ 144 * (c3 * z3 ^ 2) ^ 112 * (c3 * z4 ^ 2) ^ 4 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 8) * ((c2 ^ 88 * c3 ^ 694 * c6 ^ 44 * c286 ^ 34) * n ^ 88 * kK ^ 176) := by
+      intro c2 c3 c6 c286 kK; simp only [mul_pow, ← pow_mul]; ring
+    have hdrop : (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 8) * ((2 ^ 901) * P.p ^ 451) ≤ (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 8) * ((2 ^ 901) * P.p ^ 451) * (z4 ^ 80) :=
+      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz4_pos 80)
+    refine lt_of_le_of_lt hdrop ?_
+    rw [hl 2, ← hr 2 3 6 286 (P.m / radical P.m)]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 88 * 3 ^ 694 * 6 ^ 44 * 286 ^ 34 = (2 ^ 88) * (3 ^ 694 * 6 ^ 44 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c6 c286 : ℕ, c2 ^ 88 * c3 ^ 694 * c6 ^ 44 * c286 ^ 34 = (c2 ^ 88) * (c3 ^ 694 * c6 ^ 44 * c286 ^ 34) := by
+      intro c2 c3 c6 c286; ring
+    exact h 2 3 6 286
+  have hrest : 3 ^ 694 * 6 ^ 44 * 286 ^ 34 ≤ 15 ^ ((694 + 1) / 2 + 1 * 44 + 3 * 34) := by
+    rw [pow_add, pow_add]
+    exact (Nat.mul_le_mul (Nat.mul_le_mul (pow3_le_pow15_half_t 694) (pow_le_pow15₀_t (k := 1) (by decide) : 6 ^ 44 ≤ 15 ^ (1 * 44))) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e4_c3c3b3_z3_s1_z4_t
+    {n q r₁ r₂ t z zp zpp z3 z4 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hz_pos : 0 < z) (hzp_pos : 0 < zp) (hzpp_pos : 0 < zpp) (hz3_pos : 0 < z3) (hz4_pos : 0 < z4)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hq_2r2 : q < 2 * r₂)
+    (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
+    (hRes6 : P.p ^ 2 < 286 * t ^ 7)
+    (hr1_z : 2 * r₁ < 3 * z ^ 2)
+    (hz_zp : 2 * z < 3 * zp ^ 2)
+    (hzp_zpp : 2 * zp < 3 * zpp ^ 2)
+    (hzpp_z3 : 2 * zpp < 3 * z3 ^ 2)
+    (hz3_z4 : 2 * z3 < 3 * z4 ^ 2)
+    (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 4 * z3 ^ 4 * z4 ^ 3 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 945) * P.p ^ 451 < (2 ^ 88 * 3 ^ 738 * 6 ^ 44 * 286 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 176 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 96) ?_
+    have hstep := (mul_lt_mul_pow_le_t 48 (mul_lt_mul_pow_le_t 112 (mul_lt_mul_pow_le_t 144 (mul_lt_mul_pow_le_t 160 (mul_lt_mul_pow_le_t 124 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 150 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 207 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 44 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_2r2) (Nat.mul_pos (by decide) hr2_pos)) (le_of_lt hqt_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) (le_of_lt hRes6) (Nat.mul_pos (by decide) (pow_pos ht_pos 7))) (le_of_lt hr1_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_zp) (Nat.mul_pos (by decide) (pow_pos hzp_pos 2))) (le_of_lt hzp_zpp) (Nat.mul_pos (by decide) (pow_pos hzpp_pos 2))) (le_of_lt hzpp_z3) (Nat.mul_pos (by decide) (pow_pos hz3_pos 2))) (le_of_lt hz3_z4) (Nat.mul_pos (by decide) (pow_pos hz4_pos 2)))
+    have hl : ∀ c2 : ℕ, (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 96) * ((c2 ^ 945) * P.p ^ 451) * (z4 ^ 36) =
+        (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 4 * z3 ^ 4 * z4 ^ 3) ^ 44 * (c2 * P.p) ^ 207 * (q) ^ 88 * (c2 * (q * t)) ^ 150 * (P.p ^ 2) ^ 34 * (c2 * r₁) ^ 124 * (c2 * z) ^ 160 * (c2 * zp) ^ 144 * (c2 * zpp) ^ 112 * (c2 * z3) ^ 48 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c6 c286 kK : ℕ, (c6 * n ^ 2 * kK ^ 4) ^ 44 * (q ^ 2) ^ 207 * (c2 * r₂) ^ 88 * (c3 * r₁ ^ 2) ^ 150 * (c286 * t ^ 7) ^ 34 * (c3 * z ^ 2) ^ 124 * (c3 * zp ^ 2) ^ 160 * (c3 * zpp ^ 2) ^ 144 * (c3 * z3 ^ 2) ^ 112 * (c3 * z4 ^ 2) ^ 48 =
+        (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 96) * ((c2 ^ 88 * c3 ^ 738 * c6 ^ 44 * c286 ^ 34) * n ^ 88 * kK ^ 176) := by
+      intro c2 c3 c6 c286 kK; simp only [mul_pow, ← pow_mul]; ring
+    have hdrop : (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 96) * ((2 ^ 945) * P.p ^ 451) ≤ (q ^ 414 * r₁ ^ 300 * r₂ ^ 88 * t ^ 238 * z ^ 248 * zp ^ 320 * zpp ^ 288 * z3 ^ 224 * z4 ^ 96) * ((2 ^ 945) * P.p ^ 451) * (z4 ^ 36) :=
+      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz4_pos 36)
+    refine lt_of_le_of_lt hdrop ?_
+    rw [hl 2, ← hr 2 3 6 286 (P.m / radical P.m)]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 88 * 3 ^ 738 * 6 ^ 44 * 286 ^ 34 = (2 ^ 88) * (3 ^ 738 * 6 ^ 44 * 286 ^ 34) := by
+    have h : ∀ c2 c3 c6 c286 : ℕ, c2 ^ 88 * c3 ^ 738 * c6 ^ 44 * c286 ^ 34 = (c2 ^ 88) * (c3 ^ 738 * c6 ^ 44 * c286 ^ 34) := by
+      intro c2 c3 c6 c286; ring
+    exact h 2 3 6 286
+  have hrest : 3 ^ 738 * 6 ^ 44 * 286 ^ 34 ≤ 15 ^ ((738 + 1) / 2 + 1 * 44 + 3 * 34) := by
+    rw [pow_add, pow_add]
+    exact (Nat.mul_le_mul (Nat.mul_le_mul (pow3_le_pow15_half_t 738) (pow_le_pow15₀_t (k := 1) (by decide) : 6 ^ 44 ≤ 15 ^ (1 * 44))) (pow_le_pow15₀_t (k := 3) (by decide) : 286 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
 
 /-- Structural helper for `L2 Exit 4` Case 2: `r₁ ∣ z^2+z+1`, `z ∈ W₁`. -/
 private theorem l2_e4_case2_z_W1_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
@@ -4245,7 +4562,7 @@ private theorem l2_e4_case2_z_W1_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hpe
     (ht_dvd_r1 : t ∣ r₁ ^ 2 + r₁ + 1) (hr₁_dvd_z : r₁ ∣ z ^ 2 + z + 1)
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
     (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_dvd_q : P.p ∣ q ^ 2 + q + 1 := by
     rwa [he1, mul_one, sigma_one_prime_sq_t hq] at hp_dvd_σq
   set S₀ : Finset ℕ := {q, r₁, r₂, t}
@@ -4313,9 +4630,13 @@ private theorem l2_e4_case2_z_W1_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hpe
       · exact hS₁ w hw1
     by_cases hzp_h : zp ∣ P.s * P.v ^ 2
     · -- Case 2c: `zp ∈ S_{s₁}` ⇒ escape on `S₂` has `x'' ∈ {z, zp}`!
+      have hS₂_p : ∀ w ∈ S₂, w.Prime := fun w hw ↦ Nat.prime_of_mem_primeFactors (hS₂ w hw).1
       have hdB2_val : (∏ w ∈ S₂, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₂, w) ^ 2) =
           q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp := by
         rw [dB_insert_s1_t hzp_p hzp_not1 hzp_h (hzp_notV1 hzp1) hS₁_p, hdB1_val]; ring
+      have hbase2 : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp) < 2 * n := by
+        rw [← hdB2_val]; exact unitary_base_n_bound_t hodd hperf P hα1 S₂ hS₂
+      obtain ⟨_, _, _, _, _, hA2_mem⟩ := unitary_v1_sigma_eq_t hodd hperf P hα1 S₂ hS₂
       obtain ⟨_, hdB2_eq, ⟨x2, hx2_mem, z2, hz2A, hx2z2⟩, hbound2, _⟩ :=
         master_unitary_v1_escape_bound hodd hperf P hα1 S₂ hS₂
       have hx2_or : x2 = z ∨ x2 = zp := by
@@ -4352,15 +4673,85 @@ private theorem l2_e4_case2_z_W1_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hpe
                 Nat.mul_le_mul_right z (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw
         exact l2_e4_c2c1_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
           h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hesc
-      · rw [hx2] at hraw
-        have hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 4 * zp ^ 3 <
-            6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
-          calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 4 * zp ^ 3
-              = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp)) ^ 2 * zp := by ring
-            _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp)) ^ 2 * zp :=
-                Nat.mul_le_mul_right zp (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw
-        exact l2_e4_c2c2_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
-          h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hesc
+      · rw [hx2] at hx2z2
+        obtain ⟨hz2_m, hz2_not2, hz2_notV1⟩ := hA2_mem z2 hz2A
+        have hz2_p : z2.Prime := Nat.prime_of_mem_primeFactors hz2_m
+        have hz2_odd : Odd z2 := odd_of_mem_m_primeFactors_oc hodd P hz2_m
+        have hz2_ge1 : 1 ≤ P.m.factorization z2 :=
+          (hz2_p.dvd_iff_one_le_factorization (m_pos_oc P).ne').mp (Nat.dvd_of_mem_primeFactors hz2_m)
+        by_cases hz2_1 : P.m.factorization z2 = 1
+        · have hzp_dvd_z2 : zp ∣ z2 ^ 2 + z2 + 1 := by
+            rwa [hz2_1, mul_one, sigma_one_prime_sq_t hz2_p] at hx2z2
+          have hzp_z2 : 2 * zp < 3 * z2 ^ 2 :=
+            two_mul_lt_three_sq_of_dvd_quad_t hz2_p hz2_odd hzp_dvd_z2
+          set S₃ : Finset ℕ := insert z2 S₂
+          have hS₃ : ∀ w ∈ S₃, w ∈ P.m.primeFactors ∧ P.m.factorization w = 1 ∧
+              ¬ (w ^ 2 ∣ P.s * P.v ^ 2) := by
+            intro w hw; rcases Finset.mem_insert.mp hw with hw | hw2
+            · rw [hw]; exact ⟨hz2_m, hz2_1, hz2_notV1 hz2_1⟩
+            · exact hS₂ w hw2
+          by_cases hz2_h : z2 ∣ P.s * P.v ^ 2
+          · have hdB3_val : (∏ w ∈ S₃, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₃, w) ^ 2) =
+                q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp * z2 := by
+              rw [dB_insert_s1_t hz2_p hz2_not2 hz2_h (hz2_notV1 hz2_1) hS₂_p, hdB2_val]; ring
+            obtain ⟨_, hdB3_eq, ⟨x3, hx3_mem, z3, hz3A, hx3z3⟩, hbound3, _⟩ :=
+              master_unitary_v1_escape_bound hodd hperf P hα1 S₃ hS₃
+            have hx3_or : x3 = z ∨ x3 = z2 := by
+              simp only [S₃, S₂, S₁, S₀, Finset.mem_insert, Finset.mem_singleton] at hx3_mem
+              rcases hx3_mem with hx | hx | hx | hx | hx | hx | hx | hx
+              · exfalso; rw [hx] at hx3z3
+                exact escape_prime_not_p_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀] : q ∈ S₃) hp_dvd_q hz3A hx3z3
+              · exact Or.inr hx
+              · exfalso; rw [hx] at hx3z3
+                have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃] : z2 ∈ S₃) hzp_dvd_z2
+                exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂]) hzp_h hsat hz3A hx3z3
+              · exact Or.inl hx
+              · exfalso; rw [hx] at hx3z3
+                have hsat := sq_dvd_sigma_B_of_two_mem_S0_t hodd hperf P hα1 S₃ hS₃
+                  (by simp [S₃, S₂, S₁, S₀] : r₁ ∈ S₃) (by simp [S₃, S₂, S₁, S₀] : r₂ ∈ S₃) (ne_of_lt hlt) hd1 hd2
+                exact escape_prime_not_sat_w1_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀]) hq_nh hsat hz3A hx3z3
+              · exfalso; rw [hx] at hx3z3
+                have hsat := sq_dvd_sigma_B_of_two_mem_S0_t hodd hperf P hα1 S₃ hS₃
+                  (by simp [S₃, S₂, S₁, S₀] : r₂ ∈ S₃) (by simp [S₃, S₂, S₁] : z ∈ S₃) hz_ner2.symm hr₁_dvd_r2 hr₁_dvd_z
+                exact escape_prime_not_sat_w1_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀]) hr₁_nh hsat hz3A hx3z3
+              · exfalso; rw [hx] at hx3z3
+                have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀] : t ∈ S₃) hr₂_dvd_t
+                exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀]) hr₂_h hsat hz3A hx3z3
+              · exfalso; rw [hx] at hx3z3
+                have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀] : r₁ ∈ S₃) ht_dvd_r1
+                exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀]) ht_h hsat hz3A hx3z3
+            have hraw3 := (hbound3 x3 z3 hz3A hx3z3).1
+            rw [hdB3_eq, hdB3_val] at hraw3
+            rcases hx3_or with hx3 | hx3
+            · rw [hx3] at hraw3
+              have hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 5 * zp ^ 2 <
+                  6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
+                calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 5 * zp ^ 2
+                    ≤ (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 5 * zp ^ 2) * z2 ^ 2 :=
+                      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz2_p.pos 2)
+                  _ = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp * z2)) ^ 2 * z := by ring
+                  _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp * z2)) ^ 2 * z :=
+                      Nat.mul_le_mul_right z (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw3
+              exact l2_e4_c2c1_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+                h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hesc
+            · rw [hx3] at hraw3
+              have hesc3 : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 4 * zp ^ 2 * z2 ^ 3 <
+                  6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
+                calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 4 * zp ^ 2 * z2 ^ 3
+                    = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp * z2)) ^ 2 * z2 := by ring
+                  _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp * z2)) ^ 2 * z2 :=
+                      Nat.mul_le_mul_right z2 (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw3
+              exact l2_e4_c2c2_s1_z2_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos hz2_p.pos
+                h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_z2 hesc3
+          · have hdB3_val : (∏ w ∈ S₃, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₃, w) ^ 2) =
+                q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp * z2 ^ 2 := by
+              rw [dB_insert_w1_t hz2_p hz2_not2 hz2_h hS₂_p, hdB2_val]; ring
+            have hbase3 : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp * z2 ^ 2) < 2 * n := by
+              rw [← hdB3_val]; exact unitary_base_n_bound_t hodd hperf P hα1 S₃ hS₃
+            exact l2_e4_c2c2_w1_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos hz2_p.pos
+              h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_z2 hbase3
+        · exact l2_e4_c2c2_e2_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+            h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp (e_ge_two_K_bound_t hodd P hz2_m (by omega) hx2z2) hbase2
     · -- Case 2b: `zp ∈ W₁`
       have hdB2_val : (∏ w ∈ S₂, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₂, w) ^ 2) =
           q ^ 2 * r₁ ^ 2 * r₂ * t * z ^ 2 * zp ^ 2 := by
@@ -4394,7 +4785,7 @@ private theorem l2_e4_case3_z_S1_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hpe
     (ht_dvd_r1 : t ∣ r₁ ^ 2 + r₁ + 1) (hr₁_dvd_z : r₁ ∣ z ^ 2 + z + 1)
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hqt_r1 : 2 * (q * t) < 3 * r₁ ^ 2)
     (hRes6 : P.p ^ 2 < 286 * t ^ 7) (hr1_z : 2 * r₁ < 3 * z ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_dvd_q : P.p ∣ q ^ 2 + q + 1 := by
     rwa [he1, mul_one, sigma_one_prime_sq_t hq] at hp_dvd_σq
   set S₀ : Finset ℕ := {q, r₁, r₂, t}
@@ -4555,7 +4946,7 @@ private theorem l2_e4_case3_z_S1_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hpe
           have hbase3 : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2) < 2 * n := by
             rw [← hdB3_val]; exact unitary_base_n_bound_t hodd hperf P hα1 S₃ hS₃
           obtain ⟨_, _, _, _, _, hA3_mem⟩ := unitary_v1_sigma_eq_t hodd hperf P hα1 S₃ hS₃
-          obtain ⟨_, hdB3_eq, ⟨x3, hx3_mem, z3, hz3A, hx3z3⟩, hbound3, _⟩ :=
+          obtain ⟨_, _, ⟨x3, hx3_mem, z3, hz3A, hx3z3⟩, _, _⟩ :=
             master_unitary_v1_escape_bound hodd hperf P hα1 S₃ hS₃
           have hx3_or : x3 = zp ∨ x3 = zpp := by
             simp only [S₃, S₂, S₁, S₀, Finset.mem_insert, Finset.mem_singleton] at hx3_mem
@@ -4582,17 +4973,47 @@ private theorem l2_e4_case3_z_S1_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hpe
               have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀] : r₁ ∈ S₃) ht_dvd_r1
               exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀]) ht_h hsat hz3A hx3z3
           rcases hx3_or with hx3 | hx3
-          · have hraw := (hbound3 x3 z3 hz3A hx3z3).1
-            rw [hx3, hdB3_eq, hdB3_val] at hraw
-            have hp_le : P.p ^ 2 ≤ P.p * (P.p + 1) := p_sq_le_p_mul_succ_t P.p
-            have hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 5 * zpp ^ 4 <
-                6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
-              calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 5 * zpp ^ 4
-                  = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2)) ^ 2 * zp := by ring
-                _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2)) ^ 2 * zp :=
-                    Nat.mul_le_mul_right zp (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw
-            exact l2_e4_c3c3a_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos hzpp_p.pos
-              h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hesc
+          · rw [hx3] at hx3z3
+            obtain ⟨hz3_m, hz3_not3, hz3_notV1⟩ := hA3_mem z3 hz3A
+            have hz3_p : z3.Prime := Nat.prime_of_mem_primeFactors hz3_m
+            have hz3_odd : Odd z3 := odd_of_mem_m_primeFactors_oc hodd P hz3_m
+            have hz3_ge1 : 1 ≤ P.m.factorization z3 :=
+              (hz3_p.dvd_iff_one_le_factorization (m_pos_oc P).ne').mp (Nat.dvd_of_mem_primeFactors hz3_m)
+            by_cases hz3_1 : P.m.factorization z3 = 1
+            · have hzp_dvd_z3 : zp ∣ z3 ^ 2 + z3 + 1 := by
+                rwa [hz3_1, mul_one, sigma_one_prime_sq_t hz3_p] at hx3z3
+              have hzp_z3 : 2 * zp < 3 * z3 ^ 2 :=
+                two_mul_lt_three_sq_of_dvd_quad_t hz3_p hz3_odd hzp_dvd_z3
+              set S₄ : Finset ℕ := insert z3 S₃
+              have hS₄ : ∀ w ∈ S₄, w ∈ P.m.primeFactors ∧ P.m.factorization w = 1 ∧
+                  ¬ (w ^ 2 ∣ P.s * P.v ^ 2) := by
+                intro w hw; rcases Finset.mem_insert.mp hw with hw | hw3
+                · rw [hw]; exact ⟨hz3_m, hz3_1, hz3_notV1 hz3_1⟩
+                · exact hS₃ w hw3
+              by_cases hz3_h : z3 ∣ P.s * P.v ^ 2
+              · have hcop : Nat.Coprime (r₂ * t * z) z3 :=
+                  (((Nat.coprime_primes hr₂ hz3_p).mpr (fun h ↦ hz3_not3 (by simp [S₃, S₂, S₁, S₀, h.symm]))).mul_left
+                    ((Nat.coprime_primes ht hz3_p).mpr (fun h ↦ hz3_not3 (by simp [S₃, S₂, S₁, S₀, h.symm])))).mul_left
+                    ((Nat.coprime_primes hz hz3_p).mpr (fun h ↦ hz3_not3 (by simp [S₃, S₂, S₁, h.symm])))
+                have hh : 448 * (r₂ * t * z * z3) ≤ 225 * P.p :=
+                  h_prod_bound_t P hα1 hp224 (hcop.mul_dvd_of_dvd_of_dvd hr2tz_dvd_h hz3_h)
+                have hdB4_val : (∏ w ∈ S₄, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₄, w) ^ 2) =
+                    q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 := by
+                  rw [dB_insert_s1_t hz3_p hz3_not3 hz3_h (hz3_notV1 hz3_1) hS₃_p, hdB3_val]; ring
+                have hbase4 : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3) < 2 * n := by
+                  rw [← hdB4_val]; exact unitary_base_n_bound_t hodd hperf P hα1 S₄ hS₄
+                exact l2_e4_c3c3a_s1_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+                  hzpp_p.pos hz3_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzp_z3 hh hbase4
+              · have hdB4_val : (∏ w ∈ S₄, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₄, w) ^ 2) =
+                    q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 := by
+                  rw [dB_insert_w1_t hz3_p hz3_not3 hz3_h hS₃_p, hdB3_val]; ring
+                have hbase4 : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2) < 2 * n := by
+                  rw [← hdB4_val]; exact unitary_base_n_bound_t hodd hperf P hα1 S₄ hS₄
+                exact l2_e4_c3c3a_w1_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+                  hzpp_p.pos hz3_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzp_z3 hbase4
+            · exact l2_e4_c3c3a_e2_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos hzpp_p.pos
+                h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp
+                (e_ge_two_K_bound_t hodd P hz3_m (by omega) hx3z3) hbase3
           · rw [hx3] at hx3z3
             obtain ⟨hz3_m, hz3_not3, hz3_notV1⟩ := hA3_mem z3 hz3A
             have hz3_p : z3.Prime := Nat.prime_of_mem_primeFactors hz3_m
@@ -4624,13 +5045,164 @@ private theorem l2_e4_case3_z_S1_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hpe
                   rw [← hdB4_val]; exact unitary_base_n_bound_t hodd hperf P hα1 S₄ hS₄
                 exact l2_e4_c3c3b2_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
                   hzpp_p.pos hz3_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzpp_z3 hh hbase4
-              · have hdB4_val : (∏ w ∈ S₄, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₄, w) ^ 2) =
+              · have hS₄_p : ∀ w ∈ S₄, w.Prime := fun w hw ↦ Nat.prime_of_mem_primeFactors (hS₄ w hw).1
+                have hdB4_val : (∏ w ∈ S₄, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₄, w) ^ 2) =
                     q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 := by
                   rw [dB_insert_w1_t hz3_p hz3_not3 hz3_h hS₃_p, hdB3_val]; ring
                 have hbase4 : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2) < 2 * n := by
                   rw [← hdB4_val]; exact unitary_base_n_bound_t hodd hperf P hα1 S₄ hS₄
-                exact l2_e4_c3c3b3_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
-                  hzpp_p.pos hz3_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzpp_z3 hbase4
+                obtain ⟨_, _, _, _, _, hA4_mem⟩ := unitary_v1_sigma_eq_t hodd hperf P hα1 S₄ hS₄
+                obtain ⟨_, hdB4_eq, ⟨x4, hx4_mem, z4, hz4A, hx4z4⟩, hbound4, _⟩ :=
+                  master_unitary_v1_escape_bound hodd hperf P hα1 S₄ hS₄
+                have hx4_tri : x4 = zp ∨ x4 = zpp ∨ x4 = z3 := by
+                  simp only [S₄, S₃, S₂, S₁, S₀, Finset.mem_insert, Finset.mem_singleton] at hx4_mem
+                  rcases hx4_mem with hx | hx | hx | hx | hx | hx | hx | hx | hx
+                  · exfalso; rw [hx] at hx4z4
+                    exact escape_prime_not_p_t hodd hperf P hα1 S₄ hS₄ (by simp [S₄, S₃, S₂, S₁, S₀] : q ∈ S₄) hp_dvd_q hz4A hx4z4
+                  · exact Or.inr (Or.inr hx)
+                  · exact Or.inr (Or.inl hx)
+                  · exact Or.inl hx
+                  · exfalso; rw [hx] at hx4z4
+                    have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₄ hS₄ (by simp [S₄, S₃, S₂] : zp ∈ S₄) hz_dvd_zp
+                    exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₄ hS₄ (by simp [S₄, S₃, S₂, S₁]) hz_h hsat hz4A hx4z4
+                  · exfalso; rw [hx] at hx4z4
+                    have hsat := sq_dvd_sigma_B_of_two_mem_S0_t hodd hperf P hα1 S₄ hS₄
+                      (by simp [S₄, S₃, S₂, S₁, S₀] : r₁ ∈ S₄) (by simp [S₄, S₃, S₂, S₁, S₀] : r₂ ∈ S₄) (ne_of_lt hlt) hd1 hd2
+                    exact escape_prime_not_sat_w1_t hodd hperf P hα1 S₄ hS₄ (by simp [S₄, S₃, S₂, S₁, S₀]) hq_nh hsat hz4A hx4z4
+                  · exfalso; rw [hx] at hx4z4
+                    have hsat := sq_dvd_sigma_B_of_two_mem_S0_t hodd hperf P hα1 S₄ hS₄
+                      (by simp [S₄, S₃, S₂, S₁, S₀] : r₂ ∈ S₄) (by simp [S₄, S₃, S₂, S₁] : z ∈ S₄) hz_ner2.symm hr₁_dvd_r2 hr₁_dvd_z
+                    exact escape_prime_not_sat_w1_t hodd hperf P hα1 S₄ hS₄ (by simp [S₄, S₃, S₂, S₁, S₀]) hr₁_nh hsat hz4A hx4z4
+                  · exfalso; rw [hx] at hx4z4
+                    have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₄ hS₄ (by simp [S₄, S₃, S₂, S₁, S₀] : t ∈ S₄) hr₂_dvd_t
+                    exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₄ hS₄ (by simp [S₄, S₃, S₂, S₁, S₀]) hr₂_h hsat hz4A hx4z4
+                  · exfalso; rw [hx] at hx4z4
+                    have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₄ hS₄ (by simp [S₄, S₃, S₂, S₁, S₀] : r₁ ∈ S₄) ht_dvd_r1
+                    exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₄ hS₄ (by simp [S₄, S₃, S₂, S₁, S₀]) ht_h hsat hz4A hx4z4
+                have hp_le : P.p ^ 2 ≤ P.p * (P.p + 1) := p_sq_le_p_mul_succ_t P.p
+                rcases hx4_tri with hx4 | hx4 | hx4
+                · have hraw4 := (hbound4 x4 z4 hz4A hx4z4).1
+                  rw [hx4, hdB4_eq, hdB4_val] at hraw4
+                  have hesc4 : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 5 * zpp ^ 4 * z3 ^ 4 <
+                      6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
+                    calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 5 * zpp ^ 4 * z3 ^ 4
+                        = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2)) ^ 2 * zp := by ring
+                      _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2)) ^ 2 * zp :=
+                          Nat.mul_le_mul_right zp (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw4
+                  exact l2_e4_c3c3b3_zp_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+                    hzpp_p.pos hz3_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzpp_z3 hesc4
+                · have hraw4 := (hbound4 x4 z4 hz4A hx4z4).1
+                  rw [hx4, hdB4_eq, hdB4_val] at hraw4
+                  have hesc4 : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 5 * z3 ^ 4 <
+                      6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
+                    calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 5 * z3 ^ 4
+                        = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2)) ^ 2 * zpp := by ring
+                      _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2)) ^ 2 * zpp :=
+                          Nat.mul_le_mul_right zpp (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw4
+                  exact l2_e4_c3c3b3_zpp_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+                    hzpp_p.pos hz3_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzpp_z3 hesc4
+                · rw [hx4] at hx4z4
+                  obtain ⟨hz4_m, hz4_not4, hz4_notV1⟩ := hA4_mem z4 hz4A
+                  have hz4_p : z4.Prime := Nat.prime_of_mem_primeFactors hz4_m
+                  have hz4_odd : Odd z4 := odd_of_mem_m_primeFactors_oc hodd P hz4_m
+                  have hz4_ge1 : 1 ≤ P.m.factorization z4 :=
+                    (hz4_p.dvd_iff_one_le_factorization (m_pos_oc P).ne').mp (Nat.dvd_of_mem_primeFactors hz4_m)
+                  by_cases hz4_1 : P.m.factorization z4 = 1
+                  · have hz3_dvd_z4 : z3 ∣ z4 ^ 2 + z4 + 1 := by
+                      rwa [hz4_1, mul_one, sigma_one_prime_sq_t hz4_p] at hx4z4
+                    have hz3_z4 : 2 * z3 < 3 * z4 ^ 2 :=
+                      two_mul_lt_three_sq_of_dvd_quad_t hz4_p hz4_odd hz3_dvd_z4
+                    set S₅ : Finset ℕ := insert z4 S₄
+                    have hS₅ : ∀ w ∈ S₅, w ∈ P.m.primeFactors ∧ P.m.factorization w = 1 ∧
+                        ¬ (w ^ 2 ∣ P.s * P.v ^ 2) := by
+                      intro w hw; rcases Finset.mem_insert.mp hw with hw | hw4
+                      · rw [hw]; exact ⟨hz4_m, hz4_1, hz4_notV1 hz4_1⟩
+                      · exact hS₄ w hw4
+                    by_cases hz4_h : z4 ∣ P.s * P.v ^ 2
+                    · have hdB5_val : (∏ w ∈ S₅, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₅, w) ^ 2) =
+                          q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4 := by
+                        rw [dB_insert_s1_t hz4_p hz4_not4 hz4_h (hz4_notV1 hz4_1) hS₄_p, hdB4_val]; ring
+                      obtain ⟨_, hdB5_eq, ⟨x5, hx5_mem, z5, hz5A, hx5z5⟩, hbound5, _⟩ :=
+                        master_unitary_v1_escape_bound hodd hperf P hα1 S₅ hS₅
+                      have hx5_quad : x5 = zp ∨ x5 = zpp ∨ x5 = z3 ∨ x5 = z4 := by
+                        simp only [S₅, S₄, S₃, S₂, S₁, S₀, Finset.mem_insert, Finset.mem_singleton] at hx5_mem
+                        rcases hx5_mem with hx | hx | hx | hx | hx | hx | hx | hx | hx | hx
+                        · exfalso; rw [hx] at hx5z5
+                          exact escape_prime_not_p_t hodd hperf P hα1 S₅ hS₅ (by simp [S₅, S₄, S₃, S₂, S₁, S₀] : q ∈ S₅) hp_dvd_q hz5A hx5z5
+                        · exact Or.inr (Or.inr (Or.inr hx))
+                        · exact Or.inr (Or.inr (Or.inl hx))
+                        · exact Or.inr (Or.inl hx)
+                        · exact Or.inl hx
+                        · exfalso; rw [hx] at hx5z5
+                          have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₅ hS₅ (by simp [S₅, S₄, S₃, S₂] : zp ∈ S₅) hz_dvd_zp
+                          exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₅ hS₅ (by simp [S₅, S₄, S₃, S₂, S₁]) hz_h hsat hz5A hx5z5
+                        · exfalso; rw [hx] at hx5z5
+                          have hsat := sq_dvd_sigma_B_of_two_mem_S0_t hodd hperf P hα1 S₅ hS₅
+                            (by simp [S₅, S₄, S₃, S₂, S₁, S₀] : r₁ ∈ S₅) (by simp [S₅, S₄, S₃, S₂, S₁, S₀] : r₂ ∈ S₅) (ne_of_lt hlt) hd1 hd2
+                          exact escape_prime_not_sat_w1_t hodd hperf P hα1 S₅ hS₅ (by simp [S₅, S₄, S₃, S₂, S₁, S₀]) hq_nh hsat hz5A hx5z5
+                        · exfalso; rw [hx] at hx5z5
+                          have hsat := sq_dvd_sigma_B_of_two_mem_S0_t hodd hperf P hα1 S₅ hS₅
+                            (by simp [S₅, S₄, S₃, S₂, S₁, S₀] : r₂ ∈ S₅) (by simp [S₅, S₄, S₃, S₂, S₁] : z ∈ S₅) hz_ner2.symm hr₁_dvd_r2 hr₁_dvd_z
+                          exact escape_prime_not_sat_w1_t hodd hperf P hα1 S₅ hS₅ (by simp [S₅, S₄, S₃, S₂, S₁, S₀]) hr₁_nh hsat hz5A hx5z5
+                        · exfalso; rw [hx] at hx5z5
+                          have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₅ hS₅ (by simp [S₅, S₄, S₃, S₂, S₁, S₀] : t ∈ S₅) hr₂_dvd_t
+                          exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₅ hS₅ (by simp [S₅, S₄, S₃, S₂, S₁, S₀]) hr₂_h hsat hz5A hx5z5
+                        · exfalso; rw [hx] at hx5z5
+                          have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₅ hS₅ (by simp [S₅, S₄, S₃, S₂, S₁, S₀] : r₁ ∈ S₅) ht_dvd_r1
+                          exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₅ hS₅ (by simp [S₅, S₄, S₃, S₂, S₁, S₀]) ht_h hsat hz5A hx5z5
+                      have hraw5 := (hbound5 x5 z5 hz5A hx5z5).1
+                      rw [hdB5_eq, hdB5_val] at hraw5
+                      rcases hx5_quad with hx5 | hx5 | hx5 | hx5
+                      · rw [hx5] at hraw5
+                        have hesc4 : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 5 * zpp ^ 4 * z3 ^ 4 <
+                            6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
+                          calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 5 * zpp ^ 4 * z3 ^ 4
+                              ≤ (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 5 * zpp ^ 4 * z3 ^ 4) * z4 ^ 2 :=
+                                le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz4_p.pos 2)
+                            _ = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4)) ^ 2 * zp := by ring
+                            _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4)) ^ 2 * zp :=
+                                Nat.mul_le_mul_right zp (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw5
+                        exact l2_e4_c3c3b3_zp_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+                          hzpp_p.pos hz3_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzpp_z3 hesc4
+                      · rw [hx5] at hraw5
+                        have hesc4 : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 5 * z3 ^ 4 <
+                            6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
+                          calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 5 * z3 ^ 4
+                              ≤ (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 5 * z3 ^ 4) * z4 ^ 2 :=
+                                le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz4_p.pos 2)
+                            _ = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4)) ^ 2 * zpp := by ring
+                            _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4)) ^ 2 * zpp :=
+                                Nat.mul_le_mul_right zpp (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw5
+                        exact l2_e4_c3c3b3_zpp_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+                          hzpp_p.pos hz3_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzpp_z3 hesc4
+                      · rw [hx5] at hraw5
+                        have hesc5 : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 4 * z3 ^ 5 * z4 ^ 2 <
+                            6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
+                          calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 4 * z3 ^ 5 * z4 ^ 2
+                              = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4)) ^ 2 * z3 := by ring
+                            _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4)) ^ 2 * z3 :=
+                                Nat.mul_le_mul_right z3 (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw5
+                        exact l2_e4_c3c3b3_z3_s1_z3_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+                          hzpp_p.pos hz3_p.pos hz4_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzpp_z3 hz3_z4 hesc5
+                      · rw [hx5] at hraw5
+                        have hesc5 : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 4 * z3 ^ 4 * z4 ^ 3 <
+                            6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
+                          calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * z ^ 2 * zp ^ 4 * zpp ^ 4 * z3 ^ 4 * z4 ^ 3
+                              = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4)) ^ 2 * z4 := by ring
+                            _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4)) ^ 2 * z4 :=
+                                Nat.mul_le_mul_right z4 (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw5
+                        exact l2_e4_c3c3b3_z3_s1_z4_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+                          hzpp_p.pos hz3_p.pos hz4_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzpp_z3 hz3_z4 hesc5
+                    · have hdB5_val : (∏ w ∈ S₅, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₅, w) ^ 2) =
+                          q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4 ^ 2 := by
+                        rw [dB_insert_w1_t hz4_p hz4_not4 hz4_h hS₄_p, hdB4_val]; ring
+                      have hbase5 : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * z * zp ^ 2 * zpp ^ 2 * z3 ^ 2 * z4 ^ 2) < 2 * n := by
+                        rw [← hdB5_val]; exact unitary_base_n_bound_t hodd hperf P hα1 S₅ hS₅
+                      exact l2_e4_c3c3b3_z3_w1_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+                        hzpp_p.pos hz3_p.pos hz4_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzpp_z3 hz3_z4 hbase5
+                  · exact l2_e4_c3c3b3_z3_e2_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos
+                      hzpp_p.pos hz3_p.pos h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp hzpp_z3
+                      (e_ge_two_K_bound_t hodd P hz4_m (by omega) hx4z4) hbase4
             · exact l2_e4_c3c3b1_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos hzp_p.pos hzpp_p.pos
                 h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hz_zp hzp_zpp
                 (e_ge_two_K_bound_t hodd P hz3_m (by omega) hx3z3) hbase3
@@ -4639,7 +5211,7 @@ private theorem l2_e4_case3_z_S1_t {n q r₁ r₂ t z : ℕ} (hodd : Odd n) (hpe
   · exact l2_e4_c3a_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hz.pos
       h2p_q2 hq_2r2 hqt_r1 hRes6 hr1_z hbase1 (e_ge_two_K_bound_t hodd P hzp_m (by omega) hx1zp)
 
-/-- Complete `L2 Exit 4` (`u = r₁`, `t ∣ r₁^2 + r₁ + 1`): `(radical n) ^ 92 < n ^ 55`. -/
+/-- Complete `L2 Exit 4` (`u = r₁`, `t ∣ r₁^2 + r₁ + 1`): `(radical n) ^ 82 < n ^ 49`. -/
 private theorem l2_exit4_sub_55_92_t
     {n q r₁ r₂ t : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) (hp224 : 224 ≤ P.p)
@@ -4655,7 +5227,7 @@ private theorem l2_exit4_sub_55_92_t
     (ht_neq : t ≠ q) (ht_ner1 : t ≠ r₁) (ht_ner2 : t ≠ r₂)
     (ht_dvd_h : t ∣ P.s * P.v ^ 2) (ht_sq_ndvd : ¬ (t ^ 2 ∣ P.s * P.v ^ 2))
     (hr₂_dvd_t : r₂ ∣ t ^ 2 + t + 1) (ht_dvd_r1 : t ∣ r₁ ^ 2 + r₁ + 1) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hq : q.Prime := Nat.prime_of_mem_primeFactors hq_mem
   have hr₁ : r₁.Prime := Nat.prime_of_mem_primeFactors hr₁_mem
   have hr₂ : r₂.Prime := Nat.prime_of_mem_primeFactors hr₂_mem
@@ -4777,7 +5349,7 @@ private theorem l2_e5_tw3_t
     (hr2_t : 2 * r₂ < 3 * t ^ 2)
     (hh : 448 * (r₂ * t) ≤ 225 * P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 71 * 448 ^ 64) * P.p ^ 41 < (2 ^ 8 * 3 ^ 36 * 34 ^ 54 * 225 ^ 64) * n ^ 8 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -4821,7 +5393,7 @@ private theorem l2_e5_tw1_xr1_t
     (hr2_t : 2 * r₂ < 3 * t ^ 2)
     (ht_u : 2 * t < 3 * u ^ 2)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 5 * r₂ ^ 2 * t ^ 2 * u ^ 4 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 43) * P.p ^ 41 < (3 ^ 18 * 6 ^ 4 * 32 ^ 16) * n ^ 8 * (P.m / radical P.m) ^ 16 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 50 * r₁ ^ 20 * r₂ ^ 16 * t ^ 16 * u ^ 16) ?_
     have hstep := (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 16 (mul_lt_mul_pow_le_t 2 (mul_lt_mul_pow_le_t 25 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 4 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) (le_of_lt hq_r1) (Nat.mul_pos (by decide) (pow_pos hr1_pos 2))) hTw1A (Nat.mul_pos (Nat.mul_pos (by decide) hr1_pos) hr2_pos)) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2)))
@@ -4855,28 +5427,28 @@ private theorem l2_e5_tw1_e2_t
     (hr2_t : 2 * r₂ < 3 * t ^ 2)
     (ht_u : 2 * t < 3 * u ^ 2)
     (hKu : 2 * u < 3 * (P.m / radical P.m) ^ 4)
-    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
-  have hmain : (2 ^ 823) * P.p ^ 655 < (2 ^ 128 * 3 ^ 424 * 32 ^ 256 * 5037 ^ 6) * n ^ 128 * (P.m / radical P.m) ^ 384 := by
-    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 798 * r₁ ^ 256 * r₂ ^ 280 * t ^ 304 * u ^ 352) ?_
-    have hstep := (mul_lt_mul_pow_le_t 96 (mul_lt_mul_pow_le_t 176 (mul_lt_mul_pow_le_t 152 (mul_lt_mul_pow_le_t 6 (mul_lt_mul_pow_le_t 256 (mul_lt_mul_pow_le_t 399 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 128 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hTw1A (Nat.mul_pos (Nat.mul_pos (by decide) hr1_pos) hr2_pos)) (le_of_lt hTw1B) (Nat.mul_pos (by decide) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hKu) (lt_trans (Nat.mul_pos (by decide) hu_pos) hKu))
-    have hl : ∀ c2 : ℕ, (q ^ 798 * r₁ ^ 256 * r₂ ^ 280 * t ^ 304 * u ^ 352) * ((c2 ^ 823) * P.p ^ 655) =
-        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2)) ^ 128 * (c2 * P.p) ^ 399 * (q ^ 2) ^ 256 * (q ^ 5) ^ 6 * (c2 * r₂) ^ 152 * (c2 * t) ^ 176 * (c2 * u) ^ 96 := by
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 261) * P.p ^ 205 < (2 ^ 40 * 3 ^ 136 * 32 ^ 80 * 5037 ^ 2) * n ^ 40 * (P.m / radical P.m) ^ 128 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 250 * r₁ ^ 80 * r₂ ^ 88 * t ^ 96 * u ^ 112) ?_
+    have hstep := (mul_lt_mul_pow_le_t 32 (mul_lt_mul_pow_le_t 56 (mul_lt_mul_pow_le_t 48 (mul_lt_mul_pow_le_t 2 (mul_lt_mul_pow_le_t 80 (mul_lt_mul_pow_le_t 125 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 40 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hTw1A (Nat.mul_pos (Nat.mul_pos (by decide) hr1_pos) hr2_pos)) (le_of_lt hTw1B) (Nat.mul_pos (by decide) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hKu) (lt_trans (Nat.mul_pos (by decide) hu_pos) hKu))
+    have hl : ∀ c2 : ℕ, (q ^ 250 * r₁ ^ 80 * r₂ ^ 88 * t ^ 96 * u ^ 112) * ((c2 ^ 261) * P.p ^ 205) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2)) ^ 40 * (c2 * P.p) ^ 125 * (q ^ 2) ^ 80 * (q ^ 5) ^ 2 * (c2 * r₂) ^ 48 * (c2 * t) ^ 56 * (c2 * u) ^ 32 := by
       intro c2; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c2 c3 c32 c5037 kK : ℕ, (c2 * n) ^ 128 * (q ^ 2) ^ 399 * (c32 * r₁ * r₂) ^ 256 * (c5037 * r₂ ^ 4) ^ 6 * (c3 * t ^ 2) ^ 152 * (c3 * u ^ 2) ^ 176 * (c3 * kK ^ 4) ^ 96 =
-        (q ^ 798 * r₁ ^ 256 * r₂ ^ 280 * t ^ 304 * u ^ 352) * ((c2 ^ 128 * c3 ^ 424 * c32 ^ 256 * c5037 ^ 6) * n ^ 128 * kK ^ 384) := by
+    have hr : ∀ c2 c3 c32 c5037 kK : ℕ, (c2 * n) ^ 40 * (q ^ 2) ^ 125 * (c32 * r₁ * r₂) ^ 80 * (c5037 * r₂ ^ 4) ^ 2 * (c3 * t ^ 2) ^ 48 * (c3 * u ^ 2) ^ 56 * (c3 * kK ^ 4) ^ 32 =
+        (q ^ 250 * r₁ ^ 80 * r₂ ^ 88 * t ^ 96 * u ^ 112) * ((c2 ^ 40 * c3 ^ 136 * c32 ^ 80 * c5037 ^ 2) * n ^ 40 * kK ^ 128) := by
       intro c2 c3 c32 c5037 kK; simp only [mul_pow, ← pow_mul]; ring
     rw [hl 2, ← hr 2 3 32 5037 (P.m / radical P.m)]; exact hstep
   refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have hre : 2 ^ 128 * 3 ^ 424 * 32 ^ 256 * 5037 ^ 6 = (2 ^ 823) * (2 ^ 585 * 3 ^ 424 * 5037 ^ 6) := by
-    have h : ∀ c2 c3 c5037 : ℕ, c2 ^ 128 * c3 ^ 424 * (c2 ^ 5) ^ 256 * c5037 ^ 6 = (c2 ^ 823) * (c2 ^ 585 * c3 ^ 424 * c5037 ^ 6) := by
+  have hre : 2 ^ 40 * 3 ^ 136 * 32 ^ 80 * 5037 ^ 2 = (2 ^ 261) * (2 ^ 179 * 3 ^ 136 * 5037 ^ 2) := by
+    have h : ∀ c2 c3 c5037 : ℕ, c2 ^ 40 * c3 ^ 136 * (c2 ^ 5) ^ 80 * c5037 ^ 2 = (c2 ^ 261) * (c2 ^ 179 * c3 ^ 136 * c5037 ^ 2) := by
       intro c2 c3 c5037; simp only [← pow_mul]; ring
     have h32 : (32 : ℕ) = 2 ^ 5 := by decide
     rw [h32]
     exact h 2 3 5037
-  have hrest : 2 ^ 585 * 3 ^ 424 * 5037 ^ 6 ≤ 15 ^ ((585 + 2) / 3 + (424 + 1) / 2 + 4 * 6) := by
+  have hrest : 2 ^ 179 * 3 ^ 136 * 5037 ^ 2 ≤ 15 ^ ((179 + 2) / 3 + (136 + 1) / 2 + 4 * 2) := by
     rw [pow_add, pow_add]
-    exact (Nat.mul_le_mul (Nat.mul_le_mul (pow2_le_pow15_third_t 585) (pow3_le_pow15_half_t 424)) (pow_le_pow15₀_t (k := 4) (by decide) : 5037 ^ 6 ≤ 15 ^ (4 * 6)))
+    exact (Nat.mul_le_mul (Nat.mul_le_mul (pow2_le_pow15_third_t 179) (pow3_le_pow15_half_t 136)) (pow_le_pow15₀_t (k := 4) (by decide) : 5037 ^ 2 ≤ 15 ^ (4 * 2)))
   rw [hre]
   exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
 
@@ -4891,7 +5463,7 @@ private theorem l2_e5_tw1_zW1_t
     (ht_u : 2 * t < 3 * u ^ 2)
     (hu_z : 2 * u < 3 * z ^ 2)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * z ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 1436) * P.p ^ 1072 < (2 ^ 208 * 3 ^ 780 * 32 ^ 416 * 5037 ^ 13) * n ^ 208 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 1312 * r₁ ^ 416 * r₂ ^ 468 * t ^ 520 * u ^ 624 * z ^ 416) ?_
@@ -4931,7 +5503,7 @@ private theorem l2_e5_tw1_zS1_t
     (hu_z : 2 * u < 3 * z ^ 2)
     (hh : 448 * (r₂ * t * z) ≤ 225 * P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * z) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 105 * 448 ^ 24) * P.p ^ 41 < (2 ^ 8 * 3 ^ 56 * 32 ^ 16 * 225 ^ 24 * 5037 ^ 10) * n ^ 8 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -4967,7 +5539,7 @@ private theorem l2_e5_tw2_qr2_t
     (hr2_t : 2 * r₂ < 3 * t ^ 2)
     (hh : 448 * (r₂ * t) ≤ 225 * P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 253 * 448 ^ 120) * P.p ^ 103 < (2 ^ 20 * 3 ^ 70 * 4 ^ 192 * 225 ^ 120) * n ^ 20 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -5007,7 +5579,7 @@ private theorem l2_e5_tw2_r1_k_t
     (h2pr1_q2 : 2 * P.p * r₁ < q ^ 2)
     (hh : 448 * (r₂ * t) ≤ 225 * P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 205 * 448 ^ 8) * P.p ^ 193 < (2 ^ 175 * 3 ^ 68 * 4 ^ 67 * 225 ^ 8) * n ^ 32 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -5043,7 +5615,7 @@ private theorem l2_e5_tw2_r1_t_t
     (ht_u : 2 * t < 3 * u ^ 2)
     (hr1r2_t : 2 * (r₁ * r₂) < 3 * t ^ 2)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 5 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 972) * P.p ^ 1505 < (2 ^ 81 * 3 ^ 684 * 6 ^ 144 * 2876 ^ 112) * n ^ 288 * (P.m / radical P.m) ^ 576 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 576 * r₁ ^ 896 * r₂ ^ 610 * t ^ 648 * u ^ 720) ?_
     have hstep := (mul_lt_mul_pow_le_t 324 (mul_lt_mul_pow_le_t 360 (mul_lt_mul_pow_le_t 112 (mul_lt_mul_pow_le_t 81 (mul_lt_mul_pow_le_t 288 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 144 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU2 (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1r2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2)))
@@ -5078,7 +5650,7 @@ private theorem l2_e5_tw2_r1_u_t
     (hr2_t : 2 * r₂ < 3 * t ^ 2)
     (hr1t_u : 2 * (r₁ * t) < 3 * u ^ 2)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 5 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 108) * P.p ^ 169 < (2 ^ 8 * 3 ^ 76 * 6 ^ 16 * 2876 ^ 13) * n ^ 32 * (P.m / radical P.m) ^ 64 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 64 * r₁ ^ 104 * r₂ ^ 68 * t ^ 72 * u ^ 80) ?_
     have hstep := (mul_lt_mul_pow_le_t 40 (mul_lt_mul_pow_le_t 36 (mul_lt_mul_pow_le_t 13 (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 32 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 16 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU2 (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt hr1t_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2)))
@@ -5111,7 +5683,7 @@ private theorem l2_e5_tw2_r1_V1_t
     (ht_u : 2 * t < 3 * u ^ 2)
     (hv1 : r₂ * t * r₁ < P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 36) * P.p ^ 41 < (2 ^ 24 * 3 ^ 28 * 2876 ^ 5) * n ^ 8 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -5145,27 +5717,27 @@ private theorem l2_e5_tw2_r1sq_e2_t
     (ht_u : 2 * t < 3 * u ^ 2)
     (hqr1sq_r2 : 2 * (q * r₁ ^ 2) < 3 * r₂ ^ 2)
     (hKu : 2 * u < 3 * (P.m / radical P.m) ^ 4)
-    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
-  have hmain : (2 ^ 1097) * P.p ^ 655 < (2 ^ 128 * 3 ^ 698 * 4 ^ 268) * n ^ 128 * (P.m / radical P.m) ^ 384 := by
-    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 798 * r₁ ^ 804 * r₂ ^ 548 * t ^ 304 * u ^ 352) ?_
-    have hstep := (mul_lt_mul_pow_le_t 96 (mul_lt_mul_pow_le_t 274 (mul_lt_mul_pow_le_t 176 (mul_lt_mul_pow_le_t 152 (mul_lt_mul_pow_le_t 268 (mul_lt_mul_pow_le_t 399 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 128 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hTw2 (Nat.mul_pos (by decide) (pow_pos hr1_pos 3))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hqr1sq_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hKu) (lt_trans (Nat.mul_pos (by decide) hu_pos) hKu))
-    have hl : ∀ c2 : ℕ, (q ^ 798 * r₁ ^ 804 * r₂ ^ 548 * t ^ 304 * u ^ 352) * ((c2 ^ 1097) * P.p ^ 655) =
-        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2)) ^ 128 * (c2 * P.p) ^ 399 * (q * r₂) ^ 268 * (c2 * r₂) ^ 152 * (c2 * t) ^ 176 * (c2 * (q * r₁ ^ 2)) ^ 274 * (c2 * u) ^ 96 := by
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 347) * P.p ^ 205 < (2 ^ 40 * 3 ^ 222 * 4 ^ 84) * n ^ 40 * (P.m / radical P.m) ^ 128 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 250 * r₁ ^ 252 * r₂ ^ 172 * t ^ 96 * u ^ 112) ?_
+    have hstep := (mul_lt_mul_pow_le_t 32 (mul_lt_mul_pow_le_t 86 (mul_lt_mul_pow_le_t 56 (mul_lt_mul_pow_le_t 48 (mul_lt_mul_pow_le_t 84 (mul_lt_mul_pow_le_t 125 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 40 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hTw2 (Nat.mul_pos (by decide) (pow_pos hr1_pos 3))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hqr1sq_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hKu) (lt_trans (Nat.mul_pos (by decide) hu_pos) hKu))
+    have hl : ∀ c2 : ℕ, (q ^ 250 * r₁ ^ 252 * r₂ ^ 172 * t ^ 96 * u ^ 112) * ((c2 ^ 347) * P.p ^ 205) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2)) ^ 40 * (c2 * P.p) ^ 125 * (q * r₂) ^ 84 * (c2 * r₂) ^ 48 * (c2 * t) ^ 56 * (c2 * (q * r₁ ^ 2)) ^ 86 * (c2 * u) ^ 32 := by
       intro c2; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c2 c3 c4 kK : ℕ, (c2 * n) ^ 128 * (q ^ 2) ^ 399 * (c4 * r₁ ^ 3) ^ 268 * (c3 * t ^ 2) ^ 152 * (c3 * u ^ 2) ^ 176 * (c3 * r₂ ^ 2) ^ 274 * (c3 * kK ^ 4) ^ 96 =
-        (q ^ 798 * r₁ ^ 804 * r₂ ^ 548 * t ^ 304 * u ^ 352) * ((c2 ^ 128 * c3 ^ 698 * c4 ^ 268) * n ^ 128 * kK ^ 384) := by
+    have hr : ∀ c2 c3 c4 kK : ℕ, (c2 * n) ^ 40 * (q ^ 2) ^ 125 * (c4 * r₁ ^ 3) ^ 84 * (c3 * t ^ 2) ^ 48 * (c3 * u ^ 2) ^ 56 * (c3 * r₂ ^ 2) ^ 86 * (c3 * kK ^ 4) ^ 32 =
+        (q ^ 250 * r₁ ^ 252 * r₂ ^ 172 * t ^ 96 * u ^ 112) * ((c2 ^ 40 * c3 ^ 222 * c4 ^ 84) * n ^ 40 * kK ^ 128) := by
       intro c2 c3 c4 kK; simp only [mul_pow, ← pow_mul]; ring
     rw [hl 2, ← hr 2 3 4 (P.m / radical P.m)]; exact hstep
   refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have hre : 2 ^ 128 * 3 ^ 698 * 4 ^ 268 = (2 ^ 664) * (3 ^ 698) := by
-    have h : ∀ c2 c3 : ℕ, c2 ^ 128 * c3 ^ 698 * (c2 ^ 2) ^ 268 = (c2 ^ 664) * (c3 ^ 698) := by
+  have hre : 2 ^ 40 * 3 ^ 222 * 4 ^ 84 = (2 ^ 208) * (3 ^ 222) := by
+    have h : ∀ c2 c3 : ℕ, c2 ^ 40 * c3 ^ 222 * (c2 ^ 2) ^ 84 = (c2 ^ 208) * (c3 ^ 222) := by
       intro c2 c3; simp only [← pow_mul]; ring
     have h4 : (4 : ℕ) = 2 ^ 2 := by decide
     rw [h4]
     exact h 2 3
-  have hrest : 3 ^ 698 ≤ 15 ^ ((698 + 1) / 2) := by
-    exact (pow3_le_pow15_half_t 698)
+  have hrest : 3 ^ 222 ≤ 15 ^ ((222 + 1) / 2) := by
+    exact (pow3_le_pow15_half_t 222)
   rw [hre]
   exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
 
@@ -5180,7 +5752,7 @@ private theorem l2_e5_tw2_r1sq_zW1_t
     (hqr1sq_r2 : 2 * (q * r₁ ^ 2) < 3 * r₂ ^ 2)
     (hu_z : 2 * u < 3 * z ^ 2)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * z ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 1891) * P.p ^ 1072 < (2 ^ 208 * 3 ^ 1235 * 4 ^ 442) * n ^ 208 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 1312 * r₁ ^ 1326 * r₂ ^ 910 * t ^ 520 * u ^ 624 * z ^ 416) ?_
@@ -5219,7 +5791,7 @@ private theorem l2_e5_tw2_r1sq_zS1_t
     (hu_z : 2 * u < 3 * z ^ 2)
     (hh : 448 * (r₂ * t * z) ≤ 225 * P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * z) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 151 * 448 ^ 24) * P.p ^ 41 < (2 ^ 8 * 3 ^ 102 * 4 ^ 36 * 225 ^ 24) * n ^ 8 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -5255,7 +5827,7 @@ private theorem l2_e5_tw2_zr_e2_t
     (ht_u : 2 * t < 3 * u ^ 2)
     (hKr1 : 2 * r₁ < 3 * (P.m / radical P.m) ^ 4)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 32) * P.p ^ 41 < (2 ^ 10 * 3 ^ 24 * 2876 ^ 3) * n ^ 8 * (P.m / radical P.m) ^ 32 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 16 * r₁ ^ 24 * r₂ ^ 16 * t ^ 16 * u ^ 16) ?_
     have hstep := (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 3 (mul_lt_mul_pow_le_t 2 (mul_lt_mul_pow_le_t 8 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 8 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU2 (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hKr1) (lt_trans (Nat.mul_pos (by decide) hr1_pos) hKr1))
@@ -5288,7 +5860,7 @@ private theorem l2_e5_tw2_zr_W1_u_t
     (ht_u : 2 * t < 3 * u ^ 2)
     (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 5 * zr ^ 4 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 70) * P.p ^ 83 < (2 ^ 5 * 3 ^ 54 * 6 ^ 8 * 2876 ^ 6) * n ^ 16 * (P.m / radical P.m) ^ 32 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 32 * r₁ ^ 48 * r₂ ^ 34 * t ^ 36 * u ^ 40 * zr ^ 32) ?_
     have hstep := (mul_lt_mul_pow_le_t 16 (mul_lt_mul_pow_le_t 20 (mul_lt_mul_pow_le_t 18 (mul_lt_mul_pow_le_t 6 (mul_lt_mul_pow_le_t 5 (mul_lt_mul_pow_le_t 16 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 8 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU2 (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2)))
@@ -5321,7 +5893,7 @@ private theorem l2_e5_tw2_zr_W1_zr_t
     (ht_u : 2 * t < 3 * u ^ 2)
     (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 5 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 136) * P.p ^ 167 < (2 ^ 6 * 3 ^ 104 * 6 ^ 16 * 2876 ^ 13) * n ^ 32 * (P.m / radical P.m) ^ 64 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 64 * r₁ ^ 104 * r₂ ^ 64 * t ^ 64 * u ^ 64 * zr ^ 80) ?_
     have hstep := (mul_lt_mul_pow_le_t 40 (mul_lt_mul_pow_le_t 32 (mul_lt_mul_pow_le_t 32 (mul_lt_mul_pow_le_t 13 (mul_lt_mul_pow_le_t 6 (mul_lt_mul_pow_le_t 32 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 16 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU2 (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2)))
@@ -5355,7 +5927,7 @@ private theorem l2_e5_tw2_zs_V1_t
     (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
     (hv1 : r₂ * t * zr ^ 2 < P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 104) * P.p ^ 83 < (2 ^ 38 * 3 ^ 88 * 2876 ^ 9) * n ^ 16 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -5391,7 +5963,7 @@ private theorem l2_e5_tw2_zs_k_t
     (h2pzr_q2 : 2 * P.p * zr < q ^ 2)
     (hh : 448 * (r₂ * t * zr) ≤ 225 * P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 661 * 448 ^ 20) * P.p ^ 434 < (2 ^ 389 * 3 ^ 367 * 4 ^ 119 * 225 ^ 20) * n ^ 80 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -5428,7 +6000,7 @@ private theorem l2_e5_tw2_zs_t_t
     (hr2zr_t : 2 * (r₂ * zr) < 3 * t ^ 2)
     (hh : 448 * (r₂ * t * zr) ≤ 225 * P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 552 * 448 ^ 32) * P.p ^ 657 < (2 ^ 178 * 3 ^ 424 * 225 ^ 32 * 2876 ^ 51) * n ^ 128 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -5463,7 +6035,7 @@ private theorem l2_e5_tw2_zs_u_t
     (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
     (htzr_u : 2 * (t * zr) < 3 * u ^ 2)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 5 * zr ^ 2 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 1296) * P.p ^ 1505 < (2 ^ 81 * 3 ^ 1008 * 6 ^ 144 * 2876 ^ 112) * n ^ 288 * (P.m / radical P.m) ^ 576 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 576 * r₁ ^ 896 * r₂ ^ 610 * t ^ 648 * u ^ 720 * zr ^ 648) ?_
     have hstep := (mul_lt_mul_pow_le_t 360 (mul_lt_mul_pow_le_t 324 (mul_lt_mul_pow_le_t 324 (mul_lt_mul_pow_le_t 112 (mul_lt_mul_pow_le_t 81 (mul_lt_mul_pow_le_t 288 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 144 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU2 (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt htzr_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2)))
@@ -5499,29 +6071,26 @@ private theorem l2_e5_tw2_zs_r2_e2_t
     (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
     (hqr1zr_r2 : 2 * (q * r₁ * zr) < 3 * r₂ ^ 2)
     (hKu : 2 * u < 3 * (P.m / radical P.m) ^ 4)
-    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
-  have hmain : (2 ^ 10829) * P.p ^ 7992 < (2 ^ 1560 * 3 ^ 8957 * 2876 ^ 600) * n ^ 1560 * (P.m / radical P.m) ^ 9360 := by
-    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 3744 * r₁ ^ 4800 * r₂ ^ 3700 * t ^ 4290 * u ^ 5460 * zr ^ 2184) ?_
-    have hstep := (mul_lt_mul_pow_le_t 2340 (mul_lt_mul_pow_le_t 650 (mul_lt_mul_pow_le_t 1092 (mul_lt_mul_pow_le_t 2730 (mul_lt_mul_pow_le_t 2145 (mul_lt_mul_pow_le_t 600 (mul_lt_mul_pow_le_t 1872 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 1560 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt hqr1zr_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hKu) (lt_trans (Nat.mul_pos (by decide) hu_pos) hKu))
-    have hl : ∀ c2 : ℕ, (q ^ 3744 * r₁ ^ 4800 * r₂ ^ 3700 * t ^ 4290 * u ^ 5460 * zr ^ 2184) * ((c2 ^ 10829) * P.p ^ 7992) * (q ^ 26 * r₁ ^ 62 * r₂ ^ 5 * zr ^ 26) =
-        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr)) ^ 1560 * (c2 * P.p) ^ 1872 * (P.p ^ 5) ^ 600 * (c2 * r₂) ^ 2145 * (c2 * t) ^ 2730 * (c2 * r₁) ^ 1092 * (c2 * (q * r₁ * zr)) ^ 650 * (c2 * u) ^ 2340 := by
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 1208) * P.p ^ 943 < (2 ^ 184 * 3 ^ 988 * 2876 ^ 71) * n ^ 184 * (P.m / radical P.m) ^ 960 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256) ?_
+    have hstep := (mul_lt_mul_pow_le_t 240 (mul_lt_mul_pow_le_t 72 (mul_lt_mul_pow_le_t 128 (mul_lt_mul_pow_le_t 304 (mul_lt_mul_pow_le_t 244 (mul_lt_mul_pow_le_t 71 (mul_lt_mul_pow_le_t 220 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 184 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt hqr1zr_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hKu) (lt_trans (Nat.mul_pos (by decide) hu_pos) hKu))
+    have hl : ∀ c2 : ℕ, (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256) * ((c2 ^ 1208) * P.p ^ 943) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr)) ^ 184 * (c2 * P.p) ^ 220 * (P.p ^ 5) ^ 71 * (c2 * r₂) ^ 244 * (c2 * t) ^ 304 * (c2 * r₁) ^ 128 * (c2 * (q * r₁ * zr)) ^ 72 * (c2 * u) ^ 240 := by
       intro c2; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c2 c3 c2876 kK : ℕ, (c2 * n) ^ 1560 * (q ^ 2) ^ 1872 * (c2876 * r₁ ^ 8 * r₂ ^ 4) ^ 600 * (c3 * t ^ 2) ^ 2145 * (c3 * u ^ 2) ^ 2730 * (c3 * zr ^ 2) ^ 1092 * (c3 * r₂ ^ 2) ^ 650 * (c3 * kK ^ 4) ^ 2340 =
-        (q ^ 3744 * r₁ ^ 4800 * r₂ ^ 3700 * t ^ 4290 * u ^ 5460 * zr ^ 2184) * ((c2 ^ 1560 * c3 ^ 8957 * c2876 ^ 600) * n ^ 1560 * kK ^ 9360) := by
+    have hr : ∀ c2 c3 c2876 kK : ℕ, (c2 * n) ^ 184 * (q ^ 2) ^ 220 * (c2876 * r₁ ^ 8 * r₂ ^ 4) ^ 71 * (c3 * t ^ 2) ^ 244 * (c3 * u ^ 2) ^ 304 * (c3 * zr ^ 2) ^ 128 * (c3 * r₂ ^ 2) ^ 72 * (c3 * kK ^ 4) ^ 240 =
+        (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256) * ((c2 ^ 184 * c3 ^ 988 * c2876 ^ 71) * n ^ 184 * kK ^ 960) := by
       intro c2 c3 c2876 kK; simp only [mul_pow, ← pow_mul]; ring
-    have hdrop : (q ^ 3744 * r₁ ^ 4800 * r₂ ^ 3700 * t ^ 4290 * u ^ 5460 * zr ^ 2184) * ((2 ^ 10829) * P.p ^ 7992) ≤ (q ^ 3744 * r₁ ^ 4800 * r₂ ^ 3700 * t ^ 4290 * u ^ 5460 * zr ^ 2184) * ((2 ^ 10829) * P.p ^ 7992) * (q ^ 26 * r₁ ^ 62 * r₂ ^ 5 * zr ^ 26) :=
-      le_mul_of_one_le_right (Nat.zero_le _) (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (pow_pos hq_pos 26) (pow_pos hr1_pos 62)) (pow_pos hr2_pos 5)) (pow_pos hzr_pos 26))
-    refine lt_of_le_of_lt hdrop ?_
     rw [hl 2, ← hr 2 3 2876 (P.m / radical P.m)]; exact hstep
   refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have hre : 2 ^ 1560 * 3 ^ 8957 * 2876 ^ 600 = (2 ^ 1560) * (3 ^ 8957 * 2876 ^ 600) := by
-    have h : ∀ c2 c3 c2876 : ℕ, c2 ^ 1560 * c3 ^ 8957 * c2876 ^ 600 = (c2 ^ 1560) * (c3 ^ 8957 * c2876 ^ 600) := by
+  have hre : 2 ^ 184 * 3 ^ 988 * 2876 ^ 71 = (2 ^ 184) * (3 ^ 988 * 2876 ^ 71) := by
+    have h : ∀ c2 c3 c2876 : ℕ, c2 ^ 184 * c3 ^ 988 * c2876 ^ 71 = (c2 ^ 184) * (c3 ^ 988 * c2876 ^ 71) := by
       intro c2 c3 c2876; ring
     exact h 2 3 2876
-  have hrest : 3 ^ 8957 * 2876 ^ 600 ≤ 15 ^ ((8957 + 1) / 2 + 3 * 600) := by
+  have hrest : 3 ^ 988 * 2876 ^ 71 ≤ 15 ^ ((988 + 1) / 2 + 3 * 71) := by
     rw [pow_add]
-    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 8957) (pow_le_pow15₀_t (k := 3) (by decide) : 2876 ^ 600 ≤ 15 ^ (3 * 600)))
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 988) (pow_le_pow15₀_t (k := 3) (by decide) : 2876 ^ 71 ≤ 15 ^ (3 * 71)))
   rw [hre]
   exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
 
@@ -5537,7 +6106,7 @@ private theorem l2_e5_tw2_zs_r2_zW1_u_t
     (hqr1zr_r2 : 2 * (q * r₁ * zr) < 3 * r₂ ^ 2)
     (hu_z : 2 * u < 3 * z ^ 2)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 5 * zr ^ 2 * z ^ 4 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 5103) * P.p ^ 4078 < (3 ^ 4149 * 6 ^ 396 * 2876 ^ 308) * n ^ 792 * (P.m / radical P.m) ^ 1584 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 1908 * r₁ ^ 2464 * r₂ ^ 1880 * t ^ 2178 * u ^ 2772 * zr ^ 1116 * z ^ 1584) ?_
     have hstep := (mul_lt_mul_pow_le_t 792 (mul_lt_mul_pow_le_t 324 (mul_lt_mul_pow_le_t 558 (mul_lt_mul_pow_le_t 1386 (mul_lt_mul_pow_le_t 1089 (mul_lt_mul_pow_le_t 308 (mul_lt_mul_pow_le_t 954 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 396 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt hqr1zr_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hu_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2)))
@@ -5562,7 +6131,7 @@ private theorem l2_e5_tw2_zs_r2_zW1_u_t
   rw [hre]
   exact Nat.mul_le_mul (one_le_pow₀ (by decide : 1 ≤ 2)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
 
-private theorem l2_e5_tw2_zs_r2_zW1_z_t
+private theorem l2_e5_tw2_zs_r2_zW1_z_e2_t
     {n q r₁ r₂ t u zr z : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hu_pos : 0 < u) (hzr_pos : 0 < zr) (hz_pos : 0 < z)
@@ -5573,29 +6142,142 @@ private theorem l2_e5_tw2_zs_r2_zW1_z_t
     (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
     (hqr1zr_r2 : 2 * (q * r₁ * zr) < 3 * r₂ ^ 2)
     (hu_z : 2 * u < 3 * z ^ 2)
-    (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 5 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
-  have hmain : (2 ^ 1343) * P.p ^ 1064 < (3 ^ 1095 * 6 ^ 104 * 2876 ^ 80) * n ^ 208 * (P.m / radical P.m) ^ 416 := by
-    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 496 * r₁ ^ 640 * r₂ ^ 480 * t ^ 546 * u ^ 676 * zr ^ 288 * z ^ 520) ?_
-    have hstep := (mul_lt_mul_pow_le_t 260 (mul_lt_mul_pow_le_t 80 (mul_lt_mul_pow_le_t 144 (mul_lt_mul_pow_le_t 338 (mul_lt_mul_pow_le_t 273 (mul_lt_mul_pow_le_t 80 (mul_lt_mul_pow_le_t 248 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 104 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt hqr1zr_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hu_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2)))
-    have hl : ∀ c2 : ℕ, (q ^ 496 * r₁ ^ 640 * r₂ ^ 480 * t ^ 546 * u ^ 676 * zr ^ 288 * z ^ 520) * ((c2 ^ 1343) * P.p ^ 1064) * (r₂) =
-        (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 5) ^ 104 * (c2 * P.p) ^ 248 * (P.p ^ 5) ^ 80 * (c2 * r₂) ^ 273 * (c2 * t) ^ 338 * (c2 * r₁) ^ 144 * (c2 * (q * r₁ * zr)) ^ 80 * (c2 * u) ^ 260 := by
+    (hKz : 2 * z < 3 * (P.m / radical P.m) ^ 4)
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 1320) * P.p ^ 943 < (2 ^ 184 * 3 ^ 1100 * 2876 ^ 71) * n ^ 184 * (P.m / radical P.m) ^ 448 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480) ?_
+    have hstep := (mul_lt_mul_pow_le_t 112 (mul_lt_mul_pow_le_t 240 (mul_lt_mul_pow_le_t 72 (mul_lt_mul_pow_le_t 128 (mul_lt_mul_pow_le_t 304 (mul_lt_mul_pow_le_t 244 (mul_lt_mul_pow_le_t 71 (mul_lt_mul_pow_le_t 220 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 184 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt hqr1zr_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hu_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hKz) (lt_trans (Nat.mul_pos (by decide) hz_pos) hKz))
+    have hl : ∀ c2 : ℕ, (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480) * ((c2 ^ 1320) * P.p ^ 943) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2)) ^ 184 * (c2 * P.p) ^ 220 * (P.p ^ 5) ^ 71 * (c2 * r₂) ^ 244 * (c2 * t) ^ 304 * (c2 * r₁) ^ 128 * (c2 * (q * r₁ * zr)) ^ 72 * (c2 * u) ^ 240 * (c2 * z) ^ 112 := by
       intro c2; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c3 c6 c2876 kK : ℕ, (c6 * n ^ 2 * kK ^ 4) ^ 104 * (q ^ 2) ^ 248 * (c2876 * r₁ ^ 8 * r₂ ^ 4) ^ 80 * (c3 * t ^ 2) ^ 273 * (c3 * u ^ 2) ^ 338 * (c3 * zr ^ 2) ^ 144 * (c3 * r₂ ^ 2) ^ 80 * (c3 * z ^ 2) ^ 260 =
-        (q ^ 496 * r₁ ^ 640 * r₂ ^ 480 * t ^ 546 * u ^ 676 * zr ^ 288 * z ^ 520) * ((c3 ^ 1095 * c6 ^ 104 * c2876 ^ 80) * n ^ 208 * kK ^ 416) := by
+    have hr : ∀ c2 c3 c2876 kK : ℕ, (c2 * n) ^ 184 * (q ^ 2) ^ 220 * (c2876 * r₁ ^ 8 * r₂ ^ 4) ^ 71 * (c3 * t ^ 2) ^ 244 * (c3 * u ^ 2) ^ 304 * (c3 * zr ^ 2) ^ 128 * (c3 * r₂ ^ 2) ^ 72 * (c3 * z ^ 2) ^ 240 * (c3 * kK ^ 4) ^ 112 =
+        (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480) * ((c2 ^ 184 * c3 ^ 1100 * c2876 ^ 71) * n ^ 184 * kK ^ 448) := by
+      intro c2 c3 c2876 kK; simp only [mul_pow, ← pow_mul]; ring
+    rw [hl 2, ← hr 2 3 2876 (P.m / radical P.m)]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 184 * 3 ^ 1100 * 2876 ^ 71 = (2 ^ 184) * (3 ^ 1100 * 2876 ^ 71) := by
+    have h : ∀ c2 c3 c2876 : ℕ, c2 ^ 184 * c3 ^ 1100 * c2876 ^ 71 = (c2 ^ 184) * (c3 ^ 1100 * c2876 ^ 71) := by
+      intro c2 c3 c2876; ring
+    exact h 2 3 2876
+  have hrest : 3 ^ 1100 * 2876 ^ 71 ≤ 15 ^ ((1100 + 1) / 2 + 3 * 71) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 1100) (pow_le_pow15₀_t (k := 3) (by decide) : 2876 ^ 71 ≤ 15 ^ (3 * 71)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e5_tw2_zs_r2_zW1_z_w1_t
+    {n q r₁ r₂ t u zr z z2 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hu_pos : 0 < u) (hzr_pos : 0 < zr) (hz_pos : 0 < z) (hz2_pos : 0 < z2)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hU3 : P.p ^ 5 ≤ 2876 * r₁ ^ 8 * r₂ ^ 4)
+    (hr2_t : 2 * r₂ < 3 * t ^ 2)
+    (ht_u : 2 * t < 3 * u ^ 2)
+    (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
+    (hqr1zr_r2 : 2 * (q * r₁ * zr) < 3 * r₂ ^ 2)
+    (hu_z : 2 * u < 3 * z ^ 2)
+    (hz_z2 : 2 * z < 3 * z2 ^ 2)
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 * z2 ^ 2) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 695) * P.p ^ 451 < (2 ^ 88 * 3 ^ 590 * 2876 ^ 34) * n ^ 88 * (P.m / radical P.m) ^ 0 := by
+    rw [pow_zero, mul_one]
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 210 * r₁ ^ 272 * r₂ ^ 208 * t ^ 240 * u ^ 306 * zr ^ 124 * z ^ 262 * z2 ^ 176) ?_
+    have hstep := (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 131 (mul_lt_mul_pow_le_t 36 (mul_lt_mul_pow_le_t 62 (mul_lt_mul_pow_le_t 153 (mul_lt_mul_pow_le_t 120 (mul_lt_mul_pow_le_t 34 (mul_lt_mul_pow_le_t 105 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 88 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt hqr1zr_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hu_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_z2) (Nat.mul_pos (by decide) (pow_pos hz2_pos 2)))
+    have hl : ∀ c2 : ℕ, (q ^ 210 * r₁ ^ 272 * r₂ ^ 208 * t ^ 240 * u ^ 306 * zr ^ 124 * z ^ 262 * z2 ^ 176) * ((c2 ^ 695) * P.p ^ 451) * (q ^ 2 * r₁ ^ 2 * t * u * z ^ 2) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 * z2 ^ 2)) ^ 88 * (c2 * P.p) ^ 105 * (P.p ^ 5) ^ 34 * (c2 * r₂) ^ 120 * (c2 * t) ^ 153 * (c2 * r₁) ^ 62 * (c2 * (q * r₁ * zr)) ^ 36 * (c2 * u) ^ 131 * (c2 * z) ^ 88 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c2 c3 c2876 : ℕ, (c2 * n) ^ 88 * (q ^ 2) ^ 105 * (c2876 * r₁ ^ 8 * r₂ ^ 4) ^ 34 * (c3 * t ^ 2) ^ 120 * (c3 * u ^ 2) ^ 153 * (c3 * zr ^ 2) ^ 62 * (c3 * r₂ ^ 2) ^ 36 * (c3 * z ^ 2) ^ 131 * (c3 * z2 ^ 2) ^ 88 =
+        (q ^ 210 * r₁ ^ 272 * r₂ ^ 208 * t ^ 240 * u ^ 306 * zr ^ 124 * z ^ 262 * z2 ^ 176) * ((c2 ^ 88 * c3 ^ 590 * c2876 ^ 34) * n ^ 88) := by
+      intro c2 c3 c2876; simp only [mul_pow, ← pow_mul]; ring
+    have hdrop : (q ^ 210 * r₁ ^ 272 * r₂ ^ 208 * t ^ 240 * u ^ 306 * zr ^ 124 * z ^ 262 * z2 ^ 176) * ((2 ^ 695) * P.p ^ 451) ≤ (q ^ 210 * r₁ ^ 272 * r₂ ^ 208 * t ^ 240 * u ^ 306 * zr ^ 124 * z ^ 262 * z2 ^ 176) * ((2 ^ 695) * P.p ^ 451) * (q ^ 2 * r₁ ^ 2 * t * u * z ^ 2) :=
+      le_mul_of_one_le_right (Nat.zero_le _) (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (pow_pos hq_pos 2) (pow_pos hr1_pos 2)) ht_pos) hu_pos) (pow_pos hz_pos 2))
+    refine lt_of_le_of_lt hdrop ?_
+    rw [hl 2, ← hr 2 3 2876]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 2 ^ 88 * 3 ^ 590 * 2876 ^ 34 = (2 ^ 88) * (3 ^ 590 * 2876 ^ 34) := by
+    have h : ∀ c2 c3 c2876 : ℕ, c2 ^ 88 * c3 ^ 590 * c2876 ^ 34 = (c2 ^ 88) * (c3 ^ 590 * c2876 ^ 34) := by
+      intro c2 c3 c2876; ring
+    exact h 2 3 2876
+  have hrest : 3 ^ 590 * 2876 ^ 34 ≤ 15 ^ ((590 + 1) / 2 + 3 * 34) := by
+    rw [pow_add]
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 590) (pow_le_pow15₀_t (k := 3) (by decide) : 2876 ^ 34 ≤ 15 ^ (3 * 34)))
+  rw [hre]
+  exact Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e5_tw2_zs_r2_zW1_z_s1_z_t
+    {n q r₁ r₂ t u zr z z2 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hu_pos : 0 < u) (hzr_pos : 0 < zr) (hz_pos : 0 < z) (hz2_pos : 0 < z2)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hU3 : P.p ^ 5 ≤ 2876 * r₁ ^ 8 * r₂ ^ 4)
+    (hr2_t : 2 * r₂ < 3 * t ^ 2)
+    (ht_u : 2 * t < 3 * u ^ 2)
+    (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
+    (hqr1zr_r2 : 2 * (q * r₁ * zr) < 3 * r₂ ^ 2)
+    (hu_z : 2 * u < 3 * z ^ 2)
+    (hz_z2 : 2 * z < 3 * z2 ^ 2)
+    (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 5 * z2 ^ 2 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 1228) * P.p ^ 943 < (3 ^ 1008 * 6 ^ 92 * 2876 ^ 71) * n ^ 184 * (P.m / radical P.m) ^ 368 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480 * z2 ^ 40) ?_
+    have hstep := (mul_lt_mul_pow_le_t 20 (mul_lt_mul_pow_le_t 240 (mul_lt_mul_pow_le_t 72 (mul_lt_mul_pow_le_t 128 (mul_lt_mul_pow_le_t 304 (mul_lt_mul_pow_le_t 244 (mul_lt_mul_pow_le_t 71 (mul_lt_mul_pow_le_t 220 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 92 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt hqr1zr_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hu_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_z2) (Nat.mul_pos (by decide) (pow_pos hz2_pos 2)))
+    have hl : ∀ c2 : ℕ, (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480 * z2 ^ 40) * ((c2 ^ 1228) * P.p ^ 943) * (z2 ^ 144) =
+        (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 5 * z2 ^ 2) ^ 92 * (c2 * P.p) ^ 220 * (P.p ^ 5) ^ 71 * (c2 * r₂) ^ 244 * (c2 * t) ^ 304 * (c2 * r₁) ^ 128 * (c2 * (q * r₁ * zr)) ^ 72 * (c2 * u) ^ 240 * (c2 * z) ^ 20 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c3 c6 c2876 kK : ℕ, (c6 * n ^ 2 * kK ^ 4) ^ 92 * (q ^ 2) ^ 220 * (c2876 * r₁ ^ 8 * r₂ ^ 4) ^ 71 * (c3 * t ^ 2) ^ 244 * (c3 * u ^ 2) ^ 304 * (c3 * zr ^ 2) ^ 128 * (c3 * r₂ ^ 2) ^ 72 * (c3 * z ^ 2) ^ 240 * (c3 * z2 ^ 2) ^ 20 =
+        (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480 * z2 ^ 40) * ((c3 ^ 1008 * c6 ^ 92 * c2876 ^ 71) * n ^ 184 * kK ^ 368) := by
       intro c3 c6 c2876 kK; simp only [mul_pow, ← pow_mul]; ring
-    have hdrop : (q ^ 496 * r₁ ^ 640 * r₂ ^ 480 * t ^ 546 * u ^ 676 * zr ^ 288 * z ^ 520) * ((2 ^ 1343) * P.p ^ 1064) ≤ (q ^ 496 * r₁ ^ 640 * r₂ ^ 480 * t ^ 546 * u ^ 676 * zr ^ 288 * z ^ 520) * ((2 ^ 1343) * P.p ^ 1064) * (r₂) :=
-      le_mul_of_one_le_right (Nat.zero_le _) (hr2_pos)
+    have hdrop : (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480 * z2 ^ 40) * ((2 ^ 1228) * P.p ^ 943) ≤ (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480 * z2 ^ 40) * ((2 ^ 1228) * P.p ^ 943) * (z2 ^ 144) :=
+      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz2_pos 144)
     refine lt_of_le_of_lt hdrop ?_
     rw [hl 2, ← hr 3 6 2876 (P.m / radical P.m)]; exact hstep
   refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have hre : 3 ^ 1095 * 6 ^ 104 * 2876 ^ 80 = (1) * (3 ^ 1095 * 6 ^ 104 * 2876 ^ 80) := by
-    have h : ∀ c3 c6 c2876 : ℕ, c3 ^ 1095 * c6 ^ 104 * c2876 ^ 80 = (1) * (c3 ^ 1095 * c6 ^ 104 * c2876 ^ 80) := by
+  have hre : 3 ^ 1008 * 6 ^ 92 * 2876 ^ 71 = (1) * (3 ^ 1008 * 6 ^ 92 * 2876 ^ 71) := by
+    have h : ∀ c3 c6 c2876 : ℕ, c3 ^ 1008 * c6 ^ 92 * c2876 ^ 71 = (1) * (c3 ^ 1008 * c6 ^ 92 * c2876 ^ 71) := by
       intro c3 c6 c2876; ring
     exact h 3 6 2876
-  have hrest : 3 ^ 1095 * 6 ^ 104 * 2876 ^ 80 ≤ 15 ^ ((1095 + 1) / 2 + 1 * 104 + 3 * 80) := by
+  have hrest : 3 ^ 1008 * 6 ^ 92 * 2876 ^ 71 ≤ 15 ^ ((1008 + 1) / 2 + 1 * 92 + 3 * 71) := by
     rw [pow_add, pow_add]
-    exact (Nat.mul_le_mul (Nat.mul_le_mul (pow3_le_pow15_half_t 1095) (pow_le_pow15₀_t (k := 1) (by decide) : 6 ^ 104 ≤ 15 ^ (1 * 104))) (pow_le_pow15₀_t (k := 3) (by decide) : 2876 ^ 80 ≤ 15 ^ (3 * 80)))
+    exact (Nat.mul_le_mul (Nat.mul_le_mul (pow3_le_pow15_half_t 1008) (pow_le_pow15₀_t (k := 1) (by decide) : 6 ^ 92 ≤ 15 ^ (1 * 92))) (pow_le_pow15₀_t (k := 3) (by decide) : 2876 ^ 71 ≤ 15 ^ (3 * 71)))
+  rw [hre]
+  exact Nat.mul_le_mul (one_le_pow₀ (by decide : 1 ≤ 2)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+
+private theorem l2_e5_tw2_zs_r2_zW1_z_s1_z2_t
+    {n q r₁ r₂ t u zr z z2 : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_pos : 0 < q) (hr1_pos : 0 < r₁) (hr2_pos : 0 < r₂) (ht_pos : 0 < t) (hu_pos : 0 < u) (hzr_pos : 0 < zr) (hz_pos : 0 < z) (hz2_pos : 0 < z2)
+    (h2p_q2 : 2 * P.p ≤ q ^ 2)
+    (hU3 : P.p ^ 5 ≤ 2876 * r₁ ^ 8 * r₂ ^ 4)
+    (hr2_t : 2 * r₂ < 3 * t ^ 2)
+    (ht_u : 2 * t < 3 * u ^ 2)
+    (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
+    (hqr1zr_r2 : 2 * (q * r₁ * zr) < 3 * r₂ ^ 2)
+    (hu_z : 2 * u < 3 * z ^ 2)
+    (hz_z2 : 2 * z < 3 * z2 ^ 2)
+    (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 4 * z2 ^ 3 < 6 * n ^ 2 * (P.m / radical P.m) ^ 4)
+    : (radical n) ^ 82 < n ^ 49 := by
+  have hmain : (2 ^ 1320) * P.p ^ 943 < (3 ^ 1100 * 6 ^ 92 * 2876 ^ 71) * n ^ 184 * (P.m / radical P.m) ^ 368 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480 * z2 ^ 224) ?_
+    have hstep := (mul_lt_mul_pow_le_t 112 (mul_lt_mul_pow_le_t 240 (mul_lt_mul_pow_le_t 72 (mul_lt_mul_pow_le_t 128 (mul_lt_mul_pow_le_t 304 (mul_lt_mul_pow_le_t 244 (mul_lt_mul_pow_le_t 71 (mul_lt_mul_pow_le_t 220 (pow_lt_pow_left₀ hesc (Nat.zero_le _) (by decide : 92 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt hqr1zr_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hu_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) (le_of_lt hz_z2) (Nat.mul_pos (by decide) (pow_pos hz2_pos 2)))
+    have hl : ∀ c2 : ℕ, (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480 * z2 ^ 224) * ((c2 ^ 1320) * P.p ^ 943) * (z2 ^ 52) =
+        (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 4 * z2 ^ 3) ^ 92 * (c2 * P.p) ^ 220 * (P.p ^ 5) ^ 71 * (c2 * r₂) ^ 244 * (c2 * t) ^ 304 * (c2 * r₁) ^ 128 * (c2 * (q * r₁ * zr)) ^ 72 * (c2 * u) ^ 240 * (c2 * z) ^ 112 := by
+      intro c2; simp only [mul_pow, ← pow_mul]; ring
+    have hr : ∀ c3 c6 c2876 kK : ℕ, (c6 * n ^ 2 * kK ^ 4) ^ 92 * (q ^ 2) ^ 220 * (c2876 * r₁ ^ 8 * r₂ ^ 4) ^ 71 * (c3 * t ^ 2) ^ 244 * (c3 * u ^ 2) ^ 304 * (c3 * zr ^ 2) ^ 128 * (c3 * r₂ ^ 2) ^ 72 * (c3 * z ^ 2) ^ 240 * (c3 * z2 ^ 2) ^ 112 =
+        (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480 * z2 ^ 224) * ((c3 ^ 1100 * c6 ^ 92 * c2876 ^ 71) * n ^ 184 * kK ^ 368) := by
+      intro c3 c6 c2876 kK; simp only [mul_pow, ← pow_mul]; ring
+    have hdrop : (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480 * z2 ^ 224) * ((2 ^ 1320) * P.p ^ 943) ≤ (q ^ 440 * r₁ ^ 568 * r₂ ^ 428 * t ^ 488 * u ^ 608 * zr ^ 256 * z ^ 480 * z2 ^ 224) * ((2 ^ 1320) * P.p ^ 943) * (z2 ^ 52) :=
+      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz2_pos 52)
+    refine lt_of_le_of_lt hdrop ?_
+    rw [hl 2, ← hr 3 6 2876 (P.m / radical P.m)]; exact hstep
+  refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
+  have hre : 3 ^ 1100 * 6 ^ 92 * 2876 ^ 71 = (1) * (3 ^ 1100 * 6 ^ 92 * 2876 ^ 71) := by
+    have h : ∀ c3 c6 c2876 : ℕ, c3 ^ 1100 * c6 ^ 92 * c2876 ^ 71 = (1) * (c3 ^ 1100 * c6 ^ 92 * c2876 ^ 71) := by
+      intro c3 c6 c2876; ring
+    exact h 3 6 2876
+  have hrest : 3 ^ 1100 * 6 ^ 92 * 2876 ^ 71 ≤ 15 ^ ((1100 + 1) / 2 + 1 * 92 + 3 * 71) := by
+    rw [pow_add, pow_add]
+    exact (Nat.mul_le_mul (Nat.mul_le_mul (pow3_le_pow15_half_t 1100) (pow_le_pow15₀_t (k := 1) (by decide) : 6 ^ 92 ≤ 15 ^ (1 * 92))) (pow_le_pow15₀_t (k := 3) (by decide) : 2876 ^ 71 ≤ 15 ^ (3 * 71)))
   rw [hre]
   exact Nat.mul_le_mul (one_le_pow₀ (by decide : 1 ≤ 2)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
 
@@ -5611,30 +6293,30 @@ private theorem l2_e5_tw2_zs_r2_zS1_t
     (hqr1zr_r2 : 2 * (q * r₁ * zr) < 3 * r₂ ^ 2)
     (hu_z : 2 * u < 3 * z ^ 2)
     (hh : 448 * (r₂ * t * zr * z) ≤ 225 * P.p)
-    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z) < 2 * n)
+    : (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
-  have hmain : (2 ^ 600 * 448 ^ 132) * P.p ^ 225 < (2 ^ 44 * 3 ^ 516 * 225 ^ 132 * 2876 ^ 37) * n ^ 44 * (P.m / radical P.m) ^ 0 := by
+  have hmain : (2 ^ 1292 * 448 ^ 296) * P.p ^ 451 < (2 ^ 88 * 3 ^ 1116 * 225 ^ 296 * 2876 ^ 79) * n ^ 88 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
-    refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 132 * q ^ 168 * r₁ ^ 296 * r₂ ^ 308 * t ^ 264 * u ^ 176 * zr ^ 256 * z ^ 176) ?_
-    have hstep := (mul_lt_mul_pow_le_t 132 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 80 (mul_lt_mul_pow_le_t 128 (mul_lt_mul_pow_le_t 88 (mul_lt_mul_pow_le_t 132 (mul_lt_mul_pow_le_t 37 (mul_lt_mul_pow_le_t 84 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 44 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt hqr1zr_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hu_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) hh (Nat.mul_pos (by decide) hp_pos))
-    have hl : ∀ c2 c448 : ℕ, (P.p ^ 132 * q ^ 168 * r₁ ^ 296 * r₂ ^ 308 * t ^ 264 * u ^ 176 * zr ^ 256 * z ^ 176) * ((c2 ^ 600 * c448 ^ 132) * P.p ^ 225) =
-        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z)) ^ 44 * (c2 * P.p) ^ 84 * (P.p ^ 5) ^ 37 * (c2 * r₂) ^ 132 * (c2 * t) ^ 88 * (c2 * r₁) ^ 128 * (c2 * (q * r₁ * zr)) ^ 80 * (c2 * u) ^ 88 * (c448 * (r₂ * t * zr * z)) ^ 132 := by
+    refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 296 * q ^ 352 * r₁ ^ 632 * r₂ ^ 668 * t ^ 568 * u ^ 368 * zr ^ 560 * z ^ 384) ?_
+    have hstep := (mul_lt_mul_pow_le_t 296 (mul_lt_mul_pow_le_t 192 (mul_lt_mul_pow_le_t 176 (mul_lt_mul_pow_le_t 280 (mul_lt_mul_pow_le_t 184 (mul_lt_mul_pow_le_t 284 (mul_lt_mul_pow_le_t 79 (mul_lt_mul_pow_le_t 176 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 88 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt hqr1zr_r2) (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) (le_of_lt hu_z) (Nat.mul_pos (by decide) (pow_pos hz_pos 2))) hh (Nat.mul_pos (by decide) hp_pos))
+    have hl : ∀ c2 c448 : ℕ, (P.p ^ 296 * q ^ 352 * r₁ ^ 632 * r₂ ^ 668 * t ^ 568 * u ^ 368 * zr ^ 560 * z ^ 384) * ((c2 ^ 1292 * c448 ^ 296) * P.p ^ 451) =
+        (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z)) ^ 88 * (c2 * P.p) ^ 176 * (P.p ^ 5) ^ 79 * (c2 * r₂) ^ 284 * (c2 * t) ^ 184 * (c2 * r₁) ^ 280 * (c2 * (q * r₁ * zr)) ^ 176 * (c2 * u) ^ 192 * (c448 * (r₂ * t * zr * z)) ^ 296 := by
       intro c2 c448; simp only [mul_pow, ← pow_mul]; ring
-    have hr : ∀ c2 c3 c225 c2876 : ℕ, (c2 * n) ^ 44 * (q ^ 2) ^ 84 * (c2876 * r₁ ^ 8 * r₂ ^ 4) ^ 37 * (c3 * t ^ 2) ^ 132 * (c3 * u ^ 2) ^ 88 * (c3 * zr ^ 2) ^ 128 * (c3 * r₂ ^ 2) ^ 80 * (c3 * z ^ 2) ^ 88 * (c225 * P.p) ^ 132 =
-        (P.p ^ 132 * q ^ 168 * r₁ ^ 296 * r₂ ^ 308 * t ^ 264 * u ^ 176 * zr ^ 256 * z ^ 176) * ((c2 ^ 44 * c3 ^ 516 * c225 ^ 132 * c2876 ^ 37) * n ^ 44) := by
+    have hr : ∀ c2 c3 c225 c2876 : ℕ, (c2 * n) ^ 88 * (q ^ 2) ^ 176 * (c2876 * r₁ ^ 8 * r₂ ^ 4) ^ 79 * (c3 * t ^ 2) ^ 284 * (c3 * u ^ 2) ^ 184 * (c3 * zr ^ 2) ^ 280 * (c3 * r₂ ^ 2) ^ 176 * (c3 * z ^ 2) ^ 192 * (c225 * P.p) ^ 296 =
+        (P.p ^ 296 * q ^ 352 * r₁ ^ 632 * r₂ ^ 668 * t ^ 568 * u ^ 368 * zr ^ 560 * z ^ 384) * ((c2 ^ 88 * c3 ^ 1116 * c225 ^ 296 * c2876 ^ 79) * n ^ 88) := by
       intro c2 c3 c225 c2876; simp only [mul_pow, ← pow_mul]; ring
     rw [hl 2 448, ← hr 2 3 225 2876]; exact hstep
   refine rad92_of_p_n_K_t hodd hperf P hα1 (by decide) (by decide) ?_ hmain
-  have hre : 2 ^ 44 * 3 ^ 516 * 225 ^ 132 * 2876 ^ 37 = (2 ^ 44 * 225 ^ 132) * (3 ^ 516 * 2876 ^ 37) := by
-    have h : ∀ c2 c3 c225 c2876 : ℕ, c2 ^ 44 * c3 ^ 516 * c225 ^ 132 * c2876 ^ 37 = (c2 ^ 44 * c225 ^ 132) * (c3 ^ 516 * c2876 ^ 37) := by
+  have hre : 2 ^ 88 * 3 ^ 1116 * 225 ^ 296 * 2876 ^ 79 = (2 ^ 88 * 225 ^ 296) * (3 ^ 1116 * 2876 ^ 79) := by
+    have h : ∀ c2 c3 c225 c2876 : ℕ, c2 ^ 88 * c3 ^ 1116 * c225 ^ 296 * c2876 ^ 79 = (c2 ^ 88 * c225 ^ 296) * (c3 ^ 1116 * c2876 ^ 79) := by
       intro c2 c3 c225 c2876; ring
     exact h 2 3 225 2876
-  have hrest : 3 ^ 516 * 2876 ^ 37 ≤ 15 ^ ((516 + 1) / 2 + 3 * 37) := by
+  have hrest : 3 ^ 1116 * 2876 ^ 79 ≤ 15 ^ ((1116 + 1) / 2 + 3 * 79) := by
     rw [pow_add]
-    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 516) (pow_le_pow15₀_t (k := 3) (by decide) : 2876 ^ 37 ≤ 15 ^ (3 * 37)))
+    exact (Nat.mul_le_mul (pow3_le_pow15_half_t 1116) (pow_le_pow15₀_t (k := 3) (by decide) : 2876 ^ 79 ≤ 15 ^ (3 * 79)))
   rw [hre]
-  exact Nat.mul_le_mul (Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (pow_le_pow_left₀ (Nat.zero_le _) (by decide) 132)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
+  exact Nat.mul_le_mul (Nat.mul_le_mul (pow_le_pow_right₀ (by decide) (by decide)) (pow_le_pow_left₀ (Nat.zero_le _) (by decide) 296)) (le_trans hrest (pow_le_pow_right₀ (by decide) (by decide)))
 
 private theorem l2_e5_tw2_zs_r1_e2_t
     {n q r₁ r₂ t u zr : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
@@ -5648,7 +6330,7 @@ private theorem l2_e5_tw2_zs_r1_e2_t
     (hMR : r₁ ^ 2 < 3 * zr ^ 3)
     (hKu : 2 * u < 3 * (P.m / radical P.m) ^ 4)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 114) * P.p ^ 123 < (2 ^ 35 * 3 ^ 98 * 2876 ^ 8) * n ^ 24 * (P.m / radical P.m) ^ 96 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 48 * r₁ ^ 64 * r₂ ^ 54 * t ^ 60 * u ^ 72 * zr ^ 24) ?_
     have hstep := (mul_lt_mul_pow_le_t 24 (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 36 (mul_lt_mul_pow_le_t 30 (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 11 (mul_lt_mul_pow_le_t 24 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 24 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU2 (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hMR) (Nat.mul_pos (by decide) (pow_pos hzr_pos 3))) (le_of_lt hKu) (lt_trans (Nat.mul_pos (by decide) hu_pos) hKu))
@@ -5682,7 +6364,7 @@ private theorem l2_e5_tw2_zs_r1_zW1_t
     (hMR : r₁ ^ 2 < 3 * zr ^ 3)
     (hu_z : 2 * u < 3 * z ^ 2)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 114) * P.p ^ 123 < (2 ^ 35 * 3 ^ 98 * 2876 ^ 8) * n ^ 24 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 48 * r₁ ^ 64 * r₂ ^ 54 * t ^ 60 * u ^ 72 * zr ^ 24 * z ^ 48) ?_
@@ -5718,7 +6400,7 @@ private theorem l2_e5_tw2_zs_r1_zS1_t
     (hu_z : 2 * u < 3 * z ^ 2)
     (hh : 448 * (r₂ * t * zr * z) ≤ 225 * P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 126 * 448 ^ 24) * P.p ^ 123 < (2 ^ 49 * 3 ^ 118 * 225 ^ 24 * 2876 ^ 10) * n ^ 24 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -5754,7 +6436,7 @@ private theorem l2_e5_tw2_zs_e2_t
     (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
     (hKzr : 2 * zr < 3 * (P.m / radical P.m) ^ 4)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 40) * P.p ^ 41 < (2 ^ 10 * 3 ^ 32 * 2876 ^ 3) * n ^ 8 * (P.m / radical P.m) ^ 32 := by
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 16 * r₁ ^ 24 * r₂ ^ 16 * t ^ 16 * u ^ 16 * zr ^ 16) ?_
     have hstep := (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 8 (mul_lt_mul_pow_le_t 3 (mul_lt_mul_pow_le_t 2 (mul_lt_mul_pow_le_t 8 (pow_lt_pow_left₀ hbase (Nat.zero_le _) (by decide : 8 ≠ 0)) h2p_q2 (pow_pos hq_pos 2)) hU2 (Nat.mul_pos (by decide) (pow_pos hr2_pos 2))) hU3 (Nat.mul_pos (Nat.mul_pos (by decide) (pow_pos hr1_pos 8)) (pow_pos hr2_pos 4))) (le_of_lt hr2_t) (Nat.mul_pos (by decide) (pow_pos ht_pos 2))) (le_of_lt ht_u) (Nat.mul_pos (by decide) (pow_pos hu_pos 2))) (le_of_lt hr1_zr) (Nat.mul_pos (by decide) (pow_pos hzr_pos 2))) (le_of_lt hKzr) (lt_trans (Nat.mul_pos (by decide) hzr_pos) hKzr))
@@ -5788,7 +6470,7 @@ private theorem l2_e5_tw2_zs_zpW1_t
     (hr1_zr : 2 * r₁ < 3 * zr ^ 2)
     (hzr_zp : 2 * zr < 3 * zp ^ 2)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * zp ^ 2) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hmain : (2 ^ 40) * P.p ^ 41 < (2 ^ 10 * 3 ^ 32 * 2876 ^ 3) * n ^ 8 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
     refine Nat.lt_of_mul_lt_mul_left (a := q ^ 16 * r₁ ^ 24 * r₂ ^ 16 * t ^ 16 * u ^ 16 * zr ^ 16 * zp ^ 16) ?_
@@ -5824,7 +6506,7 @@ private theorem l2_e5_tw2_zs_zpS1_t
     (hzr_zp : 2 * zr < 3 * zp ^ 2)
     (hh : 448 * (r₂ * t * zr * zp) ≤ 225 * P.p)
     (hbase : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * zp) < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hp_pos : 0 < P.p := P.hp_prime.pos
   have hmain : (2 ^ 76 * 448 ^ 24) * P.p ^ 41 < (2 ^ 24 * 3 ^ 68 * 225 ^ 24 * 2876 ^ 5) * n ^ 8 * (P.m / radical P.m) ^ 0 := by
     rw [pow_zero, mul_one]
@@ -5895,7 +6577,7 @@ private theorem l2_e5_tw1_case_t {n q r₁ r₂ t u : ℕ} (hodd : Odd n) (hperf
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_r1 : 2 * q < 3 * r₁ ^ 2)
     (hr2_t : 2 * r₂ < 3 * t ^ 2) (ht_u : 2 * t < 3 * u ^ 2)
     (hTw1A : q ^ 2 ≤ 32 * r₁ * r₂) (hTw1B : q ^ 5 < 5037 * r₂ ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set S₀ : Finset ℕ := {q, r₁, r₂, t, u}
   have hS₀ : ∀ w ∈ S₀, w ∈ P.m.primeFactors ∧ P.m.factorization w = 1 ∧
       ¬ (w ^ 2 ∣ P.s * P.v ^ 2) := by
@@ -6004,7 +6686,7 @@ private theorem l2_e5_tw2_r1sq_case_t {n q r₁ r₂ t u : ℕ} (hodd : Odd n) (
     (ht_dvd_u : t ∣ u ^ 2 + u + 1)
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hTw2 : q * r₂ ≤ 4 * r₁ ^ 3)
     (hr2_t : 2 * r₂ < 3 * t ^ 2) (ht_u : 2 * t < 3 * u ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set S₀ : Finset ℕ := {q, r₁, r₂, t, u}
   have hS₀_p : ∀ w ∈ S₀, w.Prime := fun w hw ↦ Nat.prime_of_mem_primeFactors (hS₀ w hw).1
   have hdB0_val : (∏ w ∈ S₀, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₀, w) ^ 2) =
@@ -6099,7 +6781,7 @@ private theorem l2_e5_tw2_zr_W1_case_t {n q r₁ r₂ t u zr : ℕ} (hodd : Odd 
     (ht_dvd_u : t ∣ u ^ 2 + u + 1) (hr₁_dvd_zr : r₁ ∣ zr ^ 2 + zr + 1)
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hU2 : P.p ≤ 2 * r₂ ^ 2) (hU3 : P.p ^ 5 ≤ 2876 * r₁ ^ 8 * r₂ ^ 4)
     (hr2_t : 2 * r₂ < 3 * t ^ 2) (ht_u : 2 * t < 3 * u ^ 2) (hr1_zr : 2 * r₁ < 3 * zr ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set S₀ : Finset ℕ := {q, r₁, r₂, t, u}
   set S₁ : Finset ℕ := insert zr S₀
   have hS₀_p : ∀ w ∈ S₀, w.Prime := fun w hw ↦ Nat.prime_of_mem_primeFactors (hS₀ w hw).1
@@ -6182,7 +6864,7 @@ private theorem l2_e5_tw2_zr_S1_zr_r2_t {n q r₁ r₂ t u zr : ℕ} (hodd : Odd
     (hzr_dvd_r2 : zr ∣ r₂ ^ 2 + r₂ + 1)
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hU3 : P.p ^ 5 ≤ 2876 * r₁ ^ 8 * r₂ ^ 4)
     (hr2_t : 2 * r₂ < 3 * t ^ 2) (ht_u : 2 * t < 3 * u ^ 2) (hr1_zr : 2 * r₁ < 3 * zr ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set S₀ : Finset ℕ := {q, r₁, r₂, t, u}
   set S₁ : Finset ℕ := insert zr S₀
   have hS₁_p : ∀ w ∈ S₁, w.Prime := fun w hw ↦ Nat.prime_of_mem_primeFactors (hS₁ w hw).1
@@ -6251,9 +6933,13 @@ private theorem l2_e5_tw2_zr_S1_zr_r2_t {n q r₁ r₂ t u zr : ℕ} (hodd : Odd
         rw [← hdB2_val]; exact unitary_base_n_bound_t hodd hperf P hα1 S₂ hS₂
       exact l2_e5_tw2_zs_r2_zS1_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hu.pos hzr.pos hz_p.pos
         h2p_q2 hU3 hr2_t ht_u hr1_zr hqr1zr_r2 hu_z hh hbase2
-    · have hdB2_val : (∏ w ∈ S₂, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₂, w) ^ 2) =
+    · have hS₂_p : ∀ w ∈ S₂, w.Prime := fun w hw ↦ Nat.prime_of_mem_primeFactors (hS₂ w hw).1
+      have hdB2_val : (∏ w ∈ S₂, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₂, w) ^ 2) =
           q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 := by
         rw [dB_insert_w1_t hz_p hz_not1 hz_h hS₁_p, hdB1_val]; ring
+      have hbase2 : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2) < 2 * n := by
+        rw [← hdB2_val]; exact unitary_base_n_bound_t hodd hperf P hα1 S₂ hS₂
+      obtain ⟨_, _, _, _, _, hA2_mem⟩ := unitary_v1_sigma_eq_t hodd hperf P hα1 S₂ hS₂
       obtain ⟨_, hdB2_eq, ⟨x2, hx2_mem, z2, hz2A, hx2z2⟩, hbound2, _⟩ :=
         master_unitary_v1_escape_bound hodd hperf P hα1 S₂ hS₂
       have hx2_or : x2 = u ∨ x2 = z := by
@@ -6293,15 +6979,95 @@ private theorem l2_e5_tw2_zr_S1_zr_r2_t {n q r₁ r₂ t u zr : ℕ} (hodd : Odd
                 Nat.mul_le_mul_right u (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw
         exact l2_e5_tw2_zs_r2_zW1_u_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hu.pos hzr.pos hz_p.pos
           h2p_q2 hU3 hr2_t ht_u hr1_zr hqr1zr_r2 hu_z hesc
-      · rw [hx2z] at hraw
-        have hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 5 <
-            6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
-          calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 5
-              = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2)) ^ 2 * z := by ring
-            _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2)) ^ 2 * z :=
-                Nat.mul_le_mul_right z (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw
-        exact l2_e5_tw2_zs_r2_zW1_z_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hu.pos hzr.pos hz_p.pos
-          h2p_q2 hU3 hr2_t ht_u hr1_zr hqr1zr_r2 hu_z hesc
+      · rw [hx2z] at hx2z2
+        obtain ⟨hz2_m, hz2_not2, hz2_notV1⟩ := hA2_mem z2 hz2A
+        have hz2_p : z2.Prime := Nat.prime_of_mem_primeFactors hz2_m
+        have hz2_odd : Odd z2 := odd_of_mem_m_primeFactors_oc hodd P hz2_m
+        have hz2_ge1 : 1 ≤ P.m.factorization z2 :=
+          (hz2_p.dvd_iff_one_le_factorization (m_pos_oc P).ne').mp (Nat.dvd_of_mem_primeFactors hz2_m)
+        by_cases hz2_1 : P.m.factorization z2 = 1
+        · have hz_dvd_z2 : z ∣ z2 ^ 2 + z2 + 1 := by
+            rwa [hz2_1, mul_one, sigma_one_prime_sq_t hz2_p] at hx2z2
+          have hz_z2 : 2 * z < 3 * z2 ^ 2 :=
+            two_mul_lt_three_sq_of_dvd_quad_t hz2_p hz2_odd hz_dvd_z2
+          set S₃ : Finset ℕ := insert z2 S₂
+          have hS₃ : ∀ w ∈ S₃, w ∈ P.m.primeFactors ∧ P.m.factorization w = 1 ∧
+              ¬ (w ^ 2 ∣ P.s * P.v ^ 2) := by
+            intro w hw; rcases Finset.mem_insert.mp hw with hw | hw2
+            · rw [hw]; exact ⟨hz2_m, hz2_1, hz2_notV1 hz2_1⟩
+            · exact hS₂ w hw2
+          by_cases hz2_h : z2 ∣ P.s * P.v ^ 2
+          · have hdB3_val : (∏ w ∈ S₃, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₃, w) ^ 2) =
+                q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 * z2 := by
+              rw [dB_insert_s1_t hz2_p hz2_not2 hz2_h (hz2_notV1 hz2_1) hS₂_p, hdB2_val]; ring
+            obtain ⟨_, hdB3_eq, ⟨x3, hx3_mem, z3, hz3A, hx3z3⟩, hbound3, _⟩ :=
+              master_unitary_v1_escape_bound hodd hperf P hα1 S₃ hS₃
+            have hx3_tri : x3 = u ∨ x3 = z ∨ x3 = z2 := by
+              simp only [S₃, S₂, S₁, S₀, Finset.mem_insert, Finset.mem_singleton] at hx3_mem
+              rcases hx3_mem with hx | hx | hx | hx | hx | hx | hx | hx | hx
+              · exfalso; rw [hx] at hx3z3
+                exact escape_prime_not_p_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀] : q ∈ S₃) hp_dvd_q hz3A hx3z3
+              · exact Or.inr (Or.inr hx)
+              · exact Or.inr (Or.inl hx)
+              · exfalso; rw [hx] at hx3z3
+                have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀] : r₂ ∈ S₃) hzr_dvd_r2
+                exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁]) hzr_h hsat hz3A hx3z3
+              · exfalso; rw [hx] at hx3z3
+                have hsat := sq_dvd_sigma_B_of_two_mem_S0_t hodd hperf P hα1 S₃ hS₃
+                  (by simp [S₃, S₂, S₁, S₀] : r₁ ∈ S₃) (by simp [S₃, S₂, S₁, S₀] : r₂ ∈ S₃) (ne_of_lt hlt) hd1 hd2
+                exact escape_prime_not_sat_w1_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀]) hq_nh hsat hz3A hx3z3
+              · exfalso; rw [hx] at hx3z3
+                have hsat := sq_dvd_sigma_B_of_two_mem_S0_t hodd hperf P hα1 S₃ hS₃
+                  (by simp [S₃, S₂, S₁, S₀] : r₂ ∈ S₃) (by simp [S₃, S₂, S₁] : zr ∈ S₃) hzr_ner2.symm hr₁_dvd_r2 hr₁_dvd_zr
+                exact escape_prime_not_sat_w1_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀]) hr₁_nh hsat hz3A hx3z3
+              · exfalso; rw [hx] at hx3z3
+                have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀] : t ∈ S₃) hr₂_dvd_t
+                exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀]) hr₂_h hsat hz3A hx3z3
+              · exfalso; rw [hx] at hx3z3
+                have hsat := dvd_sigma_B_of_mem_S0_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀] : u ∈ S₃) ht_dvd_u
+                exact escape_prime_not_sat_s1_t hodd hperf P hα1 S₃ hS₃ (by simp [S₃, S₂, S₁, S₀]) ht_h hsat hz3A hx3z3
+              · exact Or.inl hx
+            have hraw3 := (hbound3 x3 z3 hz3A hx3z3).1
+            rw [hdB3_eq, hdB3_val] at hraw3
+            rcases hx3_tri with hx3 | hx3 | hx3
+            · rw [hx3] at hraw3
+              have hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 5 * zr ^ 2 * z ^ 4 <
+                  6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
+                calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 5 * zr ^ 2 * z ^ 4
+                    ≤ (P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 5 * zr ^ 2 * z ^ 4) * z2 ^ 2 :=
+                      le_mul_of_one_le_right (Nat.zero_le _) (pow_pos hz2_p.pos 2)
+                  _ = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 * z2)) ^ 2 * u := by ring
+                  _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 * z2)) ^ 2 * u :=
+                      Nat.mul_le_mul_right u (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw3
+              exact l2_e5_tw2_zs_r2_zW1_u_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hu.pos hzr.pos hz_p.pos
+                h2p_q2 hU3 hr2_t ht_u hr1_zr hqr1zr_r2 hu_z hesc
+            · rw [hx3] at hraw3
+              have hesc3 : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 5 * z2 ^ 2 <
+                  6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
+                calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 5 * z2 ^ 2
+                    = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 * z2)) ^ 2 * z := by ring
+                  _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 * z2)) ^ 2 * z :=
+                      Nat.mul_le_mul_right z (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw3
+              exact l2_e5_tw2_zs_r2_zW1_z_s1_z_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hu.pos hzr.pos hz_p.pos hz2_p.pos
+                h2p_q2 hU3 hr2_t ht_u hr1_zr hqr1zr_r2 hu_z hz_z2 hesc3
+            · rw [hx3] at hraw3
+              have hesc3 : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 4 * z2 ^ 3 <
+                  6 * n ^ 2 * (P.m / radical P.m) ^ 4 := lt_of_le_of_lt (by
+                calc P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 2 * t ^ 2 * u ^ 4 * zr ^ 2 * z ^ 4 * z2 ^ 3
+                    = (P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 * z2)) ^ 2 * z2 := by ring
+                  _ ≤ (P.p * (P.p + 1) * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 * z2)) ^ 2 * z2 :=
+                      Nat.mul_le_mul_right z2 (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hp_le) 2)) hraw3
+              exact l2_e5_tw2_zs_r2_zW1_z_s1_z2_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hu.pos hzr.pos hz_p.pos hz2_p.pos
+                h2p_q2 hU3 hr2_t ht_u hr1_zr hqr1zr_r2 hu_z hz_z2 hesc3
+          · have hdB3_val : (∏ w ∈ S₃, w) ^ 2 / Nat.gcd (P.s * P.v ^ 2) ((∏ w ∈ S₃, w) ^ 2) =
+                q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 * z2 ^ 2 := by
+              rw [dB_insert_w1_t hz2_p hz2_not2 hz2_h hS₂_p, hdB2_val]; ring
+            have hbase3 : P.p ^ 2 * (q ^ 2 * r₁ ^ 2 * r₂ * t * u ^ 2 * zr * z ^ 2 * z2 ^ 2) < 2 * n := by
+              rw [← hdB3_val]; exact unitary_base_n_bound_t hodd hperf P hα1 S₃ hS₃
+            exact l2_e5_tw2_zs_r2_zW1_z_w1_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hu.pos hzr.pos hz_p.pos hz2_p.pos
+              h2p_q2 hU3 hr2_t ht_u hr1_zr hqr1zr_r2 hu_z hz_z2 hbase3
+        · exact l2_e5_tw2_zs_r2_zW1_z_e2_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hu.pos hzr.pos hz_p.pos
+            h2p_q2 hU3 hr2_t ht_u hr1_zr hqr1zr_r2 hu_z (e_ge_two_K_bound_t hodd P hz2_m (by omega) hx2z2) hbase2
   · exact l2_e5_tw2_zs_r2_e2_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hu.pos hzr.pos
       h2p_q2 hU3 hr2_t ht_u hr1_zr hqr1zr_r2 (e_ge_two_K_bound_t hodd P hz_m (by omega) hxz) hbase1
 
@@ -6326,7 +7092,7 @@ private theorem l2_e5_tw2_zr_S1_zr_r1_t {n q r₁ r₂ t u zr : ℕ} (hodd : Odd
     (hzr_dvd_r1 : zr ∣ r₁ ^ 2 + r₁ + 1)
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hU2 : P.p ≤ 2 * r₂ ^ 2) (hU3 : P.p ^ 5 ≤ 2876 * r₁ ^ 8 * r₂ ^ 4)
     (hr2_t : 2 * r₂ < 3 * t ^ 2) (ht_u : 2 * t < 3 * u ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set S₀ : Finset ℕ := {q, r₁, r₂, t, u}
   set S₁ : Finset ℕ := insert zr S₀
   have hS₁_p : ∀ w ∈ S₁, w.Prime := fun w hw ↦ Nat.prime_of_mem_primeFactors (hS₁ w hw).1
@@ -6428,7 +7194,7 @@ private theorem l2_e5_tw2_zr_S1_case_t {n q r₁ r₂ t u zr k : ℕ} (hodd : Od
     (h2p_q2 : 2 * P.p ≤ q ^ 2) (hq_2r2 : q < 2 * r₂) (hTw2 : q * r₂ ≤ 4 * r₁ ^ 3)
     (hU2 : P.p ≤ 2 * r₂ ^ 2) (hU3 : P.p ^ 5 ≤ 2876 * r₁ ^ 8 * r₂ ^ 4)
     (hr2_t : 2 * r₂ < 3 * t ^ 2) (ht_u : 2 * t < 3 * u ^ 2) (hr1_zr : 2 * r₁ < 3 * zr ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set S₀ : Finset ℕ := {q, r₁, r₂, t, u}
   set S₁ : Finset ℕ := insert zr S₀
   have hS₀_p : ∀ w ∈ S₀, w.Prime := fun w hw ↦ Nat.prime_of_mem_primeFactors (hS₀ w hw).1
@@ -6592,8 +7358,8 @@ private theorem l2_e5_tw2_zr_S1_case_t {n q r₁ r₂ t u zr k : ℕ} (hodd : Od
         h2p_q2 hU2 hU3 hr2_t ht_u hr1_zr (e_ge_two_K_bound_t hodd P hzp_m (by omega) hzr_zp) hbase1
 
 /-- **Main Exported Theorem 2 (`|L| = 2`, `L = [r₂, t]`, `r₁ ∣ r₂^2 + r₂ + 1`, Exit 4 or Exit 5)**:
-Unconditional world-record radical bound `(radical n) ^ 92 < n ^ 55`. -/
-theorem odd_perfect_case_C2_C_tight_L2_sub_55_92
+Unconditional world-record radical bound `(radical n) ^ 82 < n ^ 49`. -/
+theorem odd_perfect_case_C2_C_tight_L2_sub_49_82
     {n q r₁ r₂ t u : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1) (hp224 : 224 ≤ P.p)
     (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
@@ -6613,7 +7379,7 @@ theorem odd_perfect_case_C2_C_tight_L2_sub_55_92
     (hu_exit : u = r₁ ∨
       (u ∈ P.m.primeFactors ∧ P.m.factorization u = 1 ∧
         u ≠ q ∧ u ≠ r₁ ∧ u ≠ r₂ ∧ u ≠ t ∧ ¬ (u ∣ P.s * P.v ^ 2))) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   rcases hu_exit with hu_eq | ⟨hu_mem, hfu1, hu_neq, hu_ner1, hu_ner2, hu_net, hu_nh⟩
   · -- Exit 4 (`u = r₁`)
     rw [hu_eq] at ht_dvd_u
@@ -6797,5 +7563,33 @@ theorem odd_perfect_case_C2_C_tight_L2_sub_55_92
           h2p_q2 hTw2 hQR2 hr2_t hh_r2t hbase0
     · exact l2_e5_tw3_t hodd hperf P hα1 hq.pos hr₁.pos hr₂.pos ht.pos hu.pos
         h2p_q2 hTw3 hr2_t hh_r2t hbase0
+
+/-- **Main Exported Theorem 2 (`|L| = 2`, `L = [r₂, t]`, `r₁ ∣ r₂^2 + r₂ + 1`, Exit 4 or Exit 5)**:
+Legacy `55/92` corollary of `odd_perfect_case_C2_C_tight_L2_sub_49_82`. -/
+theorem odd_perfect_case_C2_C_tight_L2_sub_55_92
+    {n q r₁ r₂ t u : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1) (hp224 : 224 ≤ P.p)
+    (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
+    (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
+    (hr₁_mem : r₁ ∈ P.m.primeFactors) (hr₂_mem : r₂ ∈ P.m.primeFactors)
+    (hr₁_neq : r₁ ≠ q) (hr₂_neq : r₂ ≠ q) (hlt : r₁ < r₂)
+    (hf₁1 : P.m.factorization r₁ = 1) (hf₂1 : P.m.factorization r₂ = 1)
+    (hd1 : q ∣ r₁ ^ 2 + r₁ + 1) (hd2 : q ∣ r₂ ^ 2 + r₂ + 1)
+    (hr₂_dvd_h : r₂ ∣ P.s * P.v ^ 2) (hr₂_sq_ndvd : ¬ (r₂ ^ 2 ∣ P.s * P.v ^ 2))
+    (hr₁_ndvd_h : ¬ (r₁ ∣ P.s * P.v ^ 2))
+    (hr₁_dvd_r2 : r₁ ∣ r₂ ^ 2 + r₂ + 1)
+    (ht_mem : t ∈ P.m.primeFactors) (hft1 : P.m.factorization t = 1)
+    (ht_neq : t ≠ q) (ht_ner1 : t ≠ r₁) (ht_ner2 : t ≠ r₂)
+    (ht_dvd_h : t ∣ P.s * P.v ^ 2) (ht_sq_ndvd : ¬ (t ^ 2 ∣ P.s * P.v ^ 2))
+    (hr₂_dvd_t : r₂ ∣ t ^ 2 + t + 1)
+    (ht_dvd_u : t ∣ u ^ 2 + u + 1)
+    (hu_exit : u = r₁ ∨
+      (u ∈ P.m.primeFactors ∧ P.m.factorization u = 1 ∧
+        u ≠ q ∧ u ≠ r₁ ∧ u ≠ r₂ ∧ u ≠ t ∧ ¬ (u ∣ P.s * P.v ^ 2))) :
+    (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_t hperf (odd_perfect_case_C2_C_tight_L2_sub_49_82 hodd hperf P hα1 hp224
+    hq_mem he1 hp_dvd_σq hr₁_mem hr₂_mem hr₁_neq hr₂_neq hlt hf₁1 hf₂1 hd1 hd2
+    hr₂_dvd_h hr₂_sq_ndvd hr₁_ndvd_h hr₁_dvd_r2 ht_mem hft1 ht_neq ht_ner1 ht_ner2
+    ht_dvd_h ht_sq_ndvd hr₂_dvd_t ht_dvd_u hu_exit)
 
 end Strategy.Proofs

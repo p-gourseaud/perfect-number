@@ -42,10 +42,10 @@ open scoped sigma
 `(radical n) ^ 92 < n ^ 55` without needing any `10 ^ 17 ≤ n` hypothesis. -/
 private theorem rad92_of_p_n_K {n a b c C₀ D₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
-    (hc_le : c ≤ 2 * a) (hexp : 46 * b ≤ 9 * a)
+    (hc_le : c ≤ 2 * a) (hexp : 41 * b ≤ 8 * a)
     (hconst : D₀ ≤ C₀ * 15 ^ (2 * a - c))
     (hineq : C₀ * P.p ^ a < D₀ * n ^ b * (P.m / radical P.m) ^ c) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   obtain ⟨h15_K, hK2_eq⟩ := K_sq_mul_rad_sq_eq_oc hodd hperf P hα1
   set K : ℕ := P.m / radical P.m
   have hK_pos : 0 < K := by omega
@@ -73,22 +73,22 @@ private theorem rad92_of_p_n_K {n a b c C₀ D₀ : ℕ} (hodd : Odd n) (hperf :
     have hmul : D₀ * (radical n) ^ (2 * a) < D₀ * n ^ (a + b) :=
       lt_of_le_of_lt (Nat.mul_le_mul_right _ h15_pow) hK_bound
     exact Nat.lt_of_mul_lt_mul_left hmul
-  have hpow92 : ((radical n) ^ 92) ^ (2 * a) < (n ^ 55) ^ (2 * a) := by
-    calc ((radical n) ^ 92) ^ (2 * a) = ((radical n) ^ (2 * a)) ^ 92 := by
-          rw [← pow_mul, ← pow_mul, mul_comm 92 (2 * a)]
-      _ < (n ^ (a + b)) ^ 92 := Nat.pow_lt_pow_left hrad_2a (by decide)
-      _ = n ^ ((a + b) * 92) := by rw [← pow_mul]
-      _ ≤ n ^ (55 * (2 * a)) := Nat.pow_le_pow_right hperf.2 (by omega)
-      _ = (n ^ 55) ^ (2 * a) := by rw [← pow_mul]
-  exact lt_of_pow_lt_pow_left₀ (2 * a) (Nat.zero_le _) hpow92
+  have hpow82 : ((radical n) ^ 82) ^ (2 * a) < (n ^ 49) ^ (2 * a) := by
+    calc ((radical n) ^ 82) ^ (2 * a) = ((radical n) ^ (2 * a)) ^ 82 := by
+          rw [← pow_mul, ← pow_mul, mul_comm 82 (2 * a)]
+      _ < (n ^ (a + b)) ^ 82 := Nat.pow_lt_pow_left hrad_2a (by decide)
+      _ = n ^ ((a + b) * 82) := by rw [← pow_mul]
+      _ ≤ n ^ (49 * (2 * a)) := Nat.pow_le_pow_right hperf.2 (by omega)
+      _ = (n ^ 49) ^ (2 * a) := by rw [← pow_mul]
+  exact lt_of_pow_lt_pow_left₀ (2 * a) (Nat.zero_le _) hpow82
 
 /-- Direct small-`p` converter using `15 ≤ K` and an elementary lower bound `N₀ ≤ n`:
-if `P.p ≤ B_p`, `N₀ ≤ n`, and `B_p ^ 46 < 225 ^ 46 * N₀ ^ 9`, then `(radical n) ^ 92 < n ^ 55`. -/
+if `P.p ≤ B_p`, `N₀ ≤ n`, and `B_p ^ 41 < 225 ^ 41 * N₀ ^ 8`, then `(radical n) ^ 82 < n ^ 49`. -/
 private theorem rad92_of_p_le_small {n B_p N₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hp_le : P.p ≤ B_p) (hn_ge : N₀ ≤ n)
-    (hconst : B_p ^ 46 < 225 ^ 46 * N₀ ^ 9) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (hconst : B_p ^ 41 < 225 ^ 41 * N₀ ^ 8) :
+    (radical n) ^ 82 < n ^ 49 := by
   obtain ⟨h15_K, hK2_eq⟩ := K_sq_mul_rad_sq_eq_oc hodd hperf P hα1
   have h225 : 225 * (radical n) ^ 2 ≤ B_p * n := by
     have hK2 : 225 ≤ (P.m / radical P.m) ^ 2 := by
@@ -97,20 +97,20 @@ private theorem rad92_of_p_le_small {n B_p N₀ : ℕ} (hodd : Odd n) (hperf : N
           Nat.mul_le_mul_right _ hK2
       _ = P.p * n := hK2_eq
       _ ≤ B_p * n := Nat.mul_le_mul_right n hp_le
-  have hpow : 225 ^ 46 * (radical n) ^ 92 ≤ B_p ^ 46 * n ^ 46 := by
-    have h := Nat.pow_le_pow_left h225 46
-    calc 225 ^ 46 * (radical n) ^ 92 = (225 * (radical n) ^ 2) ^ 46 := by
+  have hpow : 225 ^ 41 * (radical n) ^ 82 ≤ B_p ^ 41 * n ^ 41 := by
+    have h := Nat.pow_le_pow_left h225 41
+    calc 225 ^ 41 * (radical n) ^ 82 = (225 * (radical n) ^ 2) ^ 41 := by
           rw [mul_pow, ← pow_mul]
-      _ ≤ (B_p * n) ^ 46 := h
-      _ = B_p ^ 46 * n ^ 46 := by rw [mul_pow]
-  have hmul : 225 ^ 46 * (radical n) ^ 92 < 225 ^ 46 * n ^ 55 := by
-    calc 225 ^ 46 * (radical n) ^ 92 ≤ B_p ^ 46 * n ^ 46 := hpow
-      _ < (225 ^ 46 * N₀ ^ 9) * n ^ 46 :=
-          Nat.mul_lt_mul_of_pos_right hconst (pow_pos hperf.2 46)
-      _ ≤ (225 ^ 46 * n ^ 9) * n ^ 46 :=
-          Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hn_ge 9))
-      _ = 225 ^ 46 * (n ^ 9 * n ^ 46) := by ring
-      _ = 225 ^ 46 * n ^ 55 := by rw [← pow_add]
+      _ ≤ (B_p * n) ^ 41 := h
+      _ = B_p ^ 41 * n ^ 41 := by rw [mul_pow]
+  have hmul : 225 ^ 41 * (radical n) ^ 82 < 225 ^ 41 * n ^ 49 := by
+    calc 225 ^ 41 * (radical n) ^ 82 ≤ B_p ^ 41 * n ^ 41 := hpow
+      _ < (225 ^ 41 * N₀ ^ 8) * n ^ 41 :=
+          Nat.mul_lt_mul_of_pos_right hconst (pow_pos hperf.2 41)
+      _ ≤ (225 ^ 41 * n ^ 8) * n ^ 41 :=
+          Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hn_ge 8))
+      _ = 225 ^ 41 * (n ^ 8 * n ^ 41) := by ring
+      _ = 225 ^ 41 * n ^ 49 := by rw [← pow_add]
   exact Nat.lt_of_mul_lt_mul_left hmul
 
 private theorem sigma_one_prime_sq_c2a {r : ℕ} (hr : r.Prime) :
@@ -542,7 +542,7 @@ private theorem c2a_r2_dvd_k_rad92
     (hq19 : 19 ≤ q) (hq_lt_2r₂ : q < 2 * r₂)
     (hq_nh : ¬ (q ∣ P.s * P.v ^ 2)) (hr₂_nh : ¬ (r₂ ∣ P.s * P.v ^ 2))
     (hk_eq : q ^ 2 + q + 1 = k * P.p) (hr₂_k : r₂ ∣ k) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hq_p : q.Prime := Nat.prime_of_mem_primeFactors hq_mem
   have hr₂_p : r₂.Prime := Nat.prime_of_mem_primeFactors hr₂_mem
   have hk_pos : 0 < k := by
@@ -706,7 +706,7 @@ private theorem c2_A0_m2_rad92
     (h361 : 361 * P.p ≤ 127 * q ^ 2) (h2q_3r1 : 2 * q < 3 * r₁ ^ 2) (hq_lt_2r₂ : q < 2 * r₂)
     (hcap : P.p ^ 2 * q ^ 2 * r₁ ^ 2 * r₂ ^ 2 < 2 * n)
     (h54r₂ : 54 * r₂ < (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set K : ℕ := P.m / radical P.m
   have hPpos := P.hp_prime.pos
   have h27q : 27 * q < K ^ 4 := by omega
@@ -761,7 +761,7 @@ private theorem c2_A0_r2_dvd_r1_rad92
     (h361 : 361 * P.p ≤ 127 * q ^ 2)
     (hq_nh : ¬ (q ∣ P.s * P.v ^ 2)) (hr₁_nh : ¬ (r₁ ∣ P.s * P.v ^ 2)) (hr₂_nh : ¬ (r₂ ∣ P.s * P.v ^ 2))
     (hd1 : q ∣ r₁ ^ 2 + r₁ + 1) (hr₂_r1 : r₂ ∣ r₁ ^ 2 + r₁ + 1) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hq_p : q.Prime := Nat.prime_of_mem_primeFactors hq_mem
   have hr₁_p : r₁.Prime := Nat.prime_of_mem_primeFactors hr₁_mem
   have hr₂_p : r₂.Prime := Nat.prime_of_mem_primeFactors hr₂_mem
@@ -876,7 +876,7 @@ private theorem c2_A0_unified_escape_rad92
     (h2q_3r1 : 2 * q < 3 * r₁ ^ 2) (hq_lt_2r₂ : q < 2 * r₂)
     (hesc : P.p ^ 4 * q ^ 4 * r₁ ^ 4 * r₂ ^ 6 * x < 24 * n ^ 2 * (P.m / radical P.m) ^ 4)
     (hx_case : x = P.p ∨ q < 3 * x ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set K : ℕ := P.m / radical P.m
   have hPpos := P.hp_prime.pos
   rcases hx_case with rfl | hq_3x2
@@ -959,7 +959,7 @@ private theorem c2_A0_W1_rad92
     (hq_nh : ¬ (q ∣ P.s * P.v ^ 2)) (hr₁_nh : ¬ (r₁ ∣ P.s * P.v ^ 2))
     (hr₂_nh : ¬ (r₂ ∣ P.s * P.v ^ 2)) (ha_nh : ¬ (a ∣ P.s * P.v ^ 2))
     (hr₂_a : r₂ ∣ a ^ 2 + a + 1) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hq_p : q.Prime := Nat.prime_of_mem_primeFactors hq_mem
   have hr₁_p : r₁.Prime := Nat.prime_of_mem_primeFactors hr₁_mem
   have hr₂_p : r₂.Prime := Nat.prime_of_mem_primeFactors hr₂_mem
@@ -1052,7 +1052,7 @@ private theorem c2_A0_S1_rad92
     (hr₂_nh : ¬ (r₂ ∣ P.s * P.v ^ 2))
     (hy_h : y ∣ P.s * P.v ^ 2) (hy2_nh : ¬ (y ^ 2 ∣ P.s * P.v ^ 2))
     (hr₂_lt_2y : r₂ < 2 * y) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hq_p : q.Prime := Nat.prime_of_mem_primeFactors hq_mem
   have hr₁_p : r₁.Prime := Nat.prime_of_mem_primeFactors hr₁_mem
   have hr₂_p : r₂.Prime := Nat.prime_of_mem_primeFactors hr₂_mem
@@ -1197,7 +1197,7 @@ private theorem odd_perfect_case_C2_A0_sub_55_92
     (hd1 : q ∣ r₁ ^ 2 + r₁ + 1) (hd2 : q ∣ r₂ ^ 2 + r₂ + 1)
     (hq_nh : ¬ (q ∣ P.s * P.v ^ 2)) (hr₁_nh : ¬ (r₁ ∣ P.s * P.v ^ 2))
     (hr₂_nh : ¬ (r₂ ∣ P.s * P.v ^ 2)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hq_p : q.Prime := Nat.prime_of_mem_primeFactors hq_mem
   have hr₁_p : r₁.Prime := Nat.prime_of_mem_primeFactors hr₁_mem
   have hr₂_p : r₂.Prime := Nat.prime_of_mem_primeFactors hr₂_mem
@@ -1296,7 +1296,7 @@ private theorem c2_A1_m2_rad92
     (h4p_13r1 : 4 * P.p < 13 * r₁ ^ 3) (hq_lt_2r₂ : q < 2 * r₂)
     (hcap : P.p ^ 2 * q ^ 2 * r₁ * r₂ ^ 2 < 2 * n)
     (h54r₂ : 54 * r₂ < (P.m / radical P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set K : ℕ := P.m / radical P.m
   have hPpos := P.hp_prime.pos
   have h27q : 27 * q < K ^ 4 := by omega
@@ -1354,7 +1354,7 @@ private theorem c2_A1_r2_dvd_r1_rad92
     (hd1 : q ∣ r₁ ^ 2 + r₁ + 1) (hd2 : q ∣ r₂ ^ 2 + r₂ + 1) (hr₂_r1 : r₂ ∣ r₁ ^ 2 + r₁ + 1)
     (hq_nh : ¬ (q ∣ P.s * P.v ^ 2)) (hr₁_h : r₁ ∣ P.s * P.v ^ 2)
     (hr₁_sq_nh : ¬ (r₁ ^ 2 ∣ P.s * P.v ^ 2)) (hr₂_nh : ¬ (r₂ ∣ P.s * P.v ^ 2)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hq_p : q.Prime := Nat.prime_of_mem_primeFactors hq_mem
   have hr₁_p : r₁.Prime := Nat.prime_of_mem_primeFactors hr₁_mem
   have hr₂_p : r₂.Prime := Nat.prime_of_mem_primeFactors hr₂_mem
@@ -1511,7 +1511,7 @@ private theorem c2_A1_of_r2_pow4_rad92
     (hq_pos : 0 < q) (h361 : 361 * P.p ≤ 127 * q ^ 2)
     (h4p_13r1 : 4 * P.p < 13 * r₁ ^ 3) (hq_lt_2r₂ : q < 2 * r₂)
     (hbound : P.p ^ 2 * q ^ 2 * r₁ * r₂ ^ 4 < 8 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := P.hp_prime.pos
   have hq12 : q ^ 12 < 4096 * r₂ ^ 12 := by
     calc q ^ 12 < (2 * r₂) ^ 12 := Nat.pow_lt_pow_left hq_lt_2r₂ (by decide)
@@ -1560,7 +1560,7 @@ private theorem c2_A1_single_S1_rad92
     (hy_h : y ∣ P.s * P.v ^ 2) (hy_sq_nh : ¬ (y ^ 2 ∣ P.s * P.v ^ 2))
     (hr₂_sq_y : r₂ ^ 2 ∣ y ^ 2 + y + 1)
     (hcap : P.p ^ 2 * q ^ 2 * r₁ * r₂ ^ 2 < 2 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hm_pos : 0 < P.m := m_pos_oc P
   have hh_pos : 0 < P.s * P.v ^ 2 := Nat.mul_pos P.hs_pos (pow_pos P.hv_pos 2)
   have hp1 := (alpha_one_basic_eqs_oc P hα1).2.1
@@ -1925,7 +1925,7 @@ private theorem c2_A1_pair_S1_S1_rad92
     (hx₁_p : x₁.Prime) (hx₂_p : x₂.Prime)
     (hx₁_ner1 : x₁ ≠ r₁) (hx₂_ner1 : x₂ ≠ r₁) (hx_lt : x₁ < x₂)
     (hr₁_h : r₁ ∣ P.s * P.v ^ 2) (hx₁_h : x₁ ∣ P.s * P.v ^ 2) (hx₂_h : x₂ ∣ P.s * P.v ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hh_pos : 0 < P.s * P.v ^ 2 := Nat.mul_pos P.hs_pos (pow_pos P.hv_pos 2)
   have hp1 := (alpha_one_basic_eqs_oc P hα1).2.1
   have hp1_le : 224 * (P.p + 1) ≤ 225 * P.p := by omega
@@ -2012,7 +2012,7 @@ private theorem odd_perfect_case_C2_A1_sub_55_92
     (hd1 : q ∣ r₁ ^ 2 + r₁ + 1) (hd2 : q ∣ r₂ ^ 2 + r₂ + 1)
     (hq_nh : ¬ (q ∣ P.s * P.v ^ 2)) (hr₁_h : r₁ ∣ P.s * P.v ^ 2)
     (hr₂_nh : ¬ (r₂ ∣ P.s * P.v ^ 2)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hq_p : q.Prime := Nat.prime_of_mem_primeFactors hq_mem
   have hr₁_p : r₁.Prime := Nat.prime_of_mem_primeFactors hr₁_mem
   have hr₂_p : r₂.Prime := Nat.prime_of_mem_primeFactors hr₂_mem
@@ -2051,7 +2051,7 @@ private theorem odd_perfect_case_C2_A1_sub_55_92
       _ < 2 * n := h
   -- Shared helper for `a ∈ W₁ \ {q, r₁, r₂}` with `r₂ < 2 * a`
   have finish_W1_large : ∀ a, a ∈ P.m.primeFactors → a ≠ q → a ≠ r₁ → a ≠ r₂ →
-      ¬ (a ∣ P.s * P.v ^ 2) → r₂ < 2 * a → (radical n) ^ 92 < n ^ 55 := by
+      ¬ (a ∣ P.s * P.v ^ 2) → r₂ < 2 * a → (radical n) ^ 82 < n ^ 49 := by
     intro a ha_mem ha_neq ha_ner1 ha_ner2 ha_nh hr₂_2a
     have hdisj : Disjoint ({q, r₂, a} : Finset ℕ) ({r₁} : Finset ℕ) := by
       rw [Finset.disjoint_left]
@@ -2212,12 +2212,12 @@ private theorem odd_perfect_case_C2_A1_sub_55_92
 
 /-! ### Block 5 — Master Exported Theorem `odd_perfect_case_C2_A_sub_55_92` -/
 
-/-- **[Unconditional Inner Case `C2-A` — `(radical n) ^ 92 < n ^ 55`]**:
+/-- **[Unconditional Inner Case `C2-A` — `(radical n) ^ 82 < n ^ 49`]**:
 For an odd perfect number `n = P.p * P.m ^ 2` (`P.α = 1`) with `P.p ∣ σ 1 (q ^ 2)` (`e_q = 1`),
 `q ∣ r₁ ^ 2 + r₁ + 1`, `q ∣ r₂ ^ 2 + r₂ + 1` (`r₁ < r₂`, `e_{r₁} = e_{r₂} = 1`), and
-`¬ (r₂ ∣ P.s * P.v ^ 2)`, we unconditionally have `(radical n) ^ 92 < n ^ 55`.
+`¬ (r₂ ∣ P.s * P.v ^ 2)`, we unconditionally have `(radical n) ^ 82 < n ^ 49`.
 No `10 ^ 17 ≤ n` hypothesis is needed. -/
-theorem odd_perfect_case_C2_A_sub_55_92
+theorem odd_perfect_case_C2_A_sub_49_82
     {n q r₁ r₂ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
@@ -2227,7 +2227,7 @@ theorem odd_perfect_case_C2_A_sub_55_92
     (hf₁1 : P.m.factorization r₁ = 1) (hf₂1 : P.m.factorization r₂ = 1)
     (hd1 : q ∣ r₁ ^ 2 + r₁ + 1) (hd2 : q ∣ r₂ ^ 2 + r₂ + 1)
     (hr₂_ndvd_h : ¬ (r₂ ∣ P.s * P.v ^ 2)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   by_cases hp_small : P.p ≤ 223
   · obtain ⟨h15_K, hK2_eq⟩ := K_sq_mul_rad_sq_eq_oc hodd hperf P hα1
     have hK2 : 225 ≤ (P.m / radical P.m) ^ 2 := by
@@ -2240,9 +2240,9 @@ theorem odd_perfect_case_C2_A_sub_55_92
           _ ≤ 223 * n := Nat.mul_le_mul_right n hp_small
           _ < 225 * n := Nat.mul_lt_mul_of_pos_right (by decide) hperf.2
       exact Nat.lt_of_mul_lt_mul_left hmul
-    calc (radical n) ^ 92 = ((radical n) ^ 2) ^ 46 := by rw [← pow_mul]
-      _ < n ^ 46 := Nat.pow_lt_pow_left hrad2 (by decide)
-      _ ≤ n ^ 55 := Nat.pow_le_pow_right hperf.2 (by decide)
+    calc (radical n) ^ 82 = ((radical n) ^ 2) ^ 41 := by rw [← pow_mul]
+      _ < n ^ 41 := Nat.pow_lt_pow_left hrad2 (by decide)
+      _ ≤ n ^ 49 := Nat.pow_le_pow_right hperf.2 (by decide)
   · have hp224 : 224 ≤ P.p := by omega
     have hq_p : q.Prime := Nat.prime_of_mem_primeFactors hq_mem
     have hr₁_p : r₁.Prime := Nat.prime_of_mem_primeFactors hr₁_mem
@@ -2301,5 +2301,29 @@ theorem odd_perfect_case_C2_A_sub_55_92
     · exact odd_perfect_case_C2_A0_sub_55_92 hodd hperf P hα1 hq_mem he1 hr₁_mem hr₂_mem
         hr₁_neq hr₂_neq hlt hf₁1 hf₂1 hp224 hq73 hr₂_37 h361 h361p_508r2 h2q_3r1
         hq_lt_2r₂ hk_eq hd1 hd2 hq_nh hr₁_h hr₂_ndvd_h
+
+/-- **[Unconditional Inner Case `C2-A` — `(radical n) ^ 92 < n ^ 55`]**:
+Immediate corollary of `odd_perfect_case_C2_A_sub_49_82` (`49 / 82 < 55 / 92`). -/
+theorem odd_perfect_case_C2_A_sub_55_92
+    {n q r₁ r₂ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
+    (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
+    (hr₁_mem : r₁ ∈ P.m.primeFactors) (hr₂_mem : r₂ ∈ P.m.primeFactors)
+    (hr₁_neq : r₁ ≠ q) (hr₂_neq : r₂ ≠ q) (hlt : r₁ < r₂)
+    (hf₁1 : P.m.factorization r₁ = 1) (hf₂1 : P.m.factorization r₂ = 1)
+    (hd1 : q ∣ r₁ ^ 2 + r₁ + 1) (hd2 : q ∣ r₂ ^ 2 + r₂ + 1)
+    (hr₂_ndvd_h : ¬ (r₂ ∣ P.s * P.v ^ 2)) :
+    (radical n) ^ 92 < n ^ 55 := by
+  have h82 := odd_perfect_case_C2_A_sub_49_82 hodd hperf P hα1 hq_mem he1 hp_dvd_σq
+    hr₁_mem hr₂_mem hr₁_neq hr₂_neq hlt hf₁1 hf₂1 hd1 hd2 hr₂_ndvd_h
+  have hpow : ((radical n) ^ 92) ^ 41 < (n ^ 55) ^ 41 := by
+    calc ((radical n) ^ 92) ^ 41 = ((radical n) ^ 82) ^ 46 := by
+          rw [← pow_mul, ← pow_mul]
+      _ < (n ^ 49) ^ 46 := Nat.pow_lt_pow_left h82 (by decide)
+      _ = n ^ (49 * 46) := by rw [← pow_mul]
+      _ ≤ n ^ (55 * 41) := pow_le_pow_right₀ (Nat.succ_le_of_lt hperf.2) (by decide)
+      _ = (n ^ 55) ^ 41 := by rw [← pow_mul]
+  exact lt_of_pow_lt_pow_left₀ 41 (Nat.zero_le _) hpow
 
 end Strategy.Proofs

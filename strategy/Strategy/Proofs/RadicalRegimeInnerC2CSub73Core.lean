@@ -235,6 +235,125 @@ theorem rad92_of_p_upper_and_p4_lt_n {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfe
   exact rad92_of_p_n_ineq hodd hperf P hα1 (a := 46) (b := 9) (by decide)
     (by norm_num) hp46
 
+private theorem rad92_of_rad82_c2c {n : ℕ} (hn_pos : 0 < n) (h82 : (radical n) ^ 82 < n ^ 49) :
+    (radical n) ^ 92 < n ^ 55 := by
+  have hpow : ((radical n) ^ 92) ^ 41 < (n ^ 55) ^ 41 := by
+    calc ((radical n) ^ 92) ^ 41 = ((radical n) ^ 82) ^ 46 := by rw [← pow_mul, ← pow_mul]
+      _ < (n ^ 49) ^ 46 := Nat.pow_lt_pow_left h82 (by decide)
+      _ = n ^ (49 * 46) := by rw [← pow_mul]
+      _ ≤ n ^ (55 * 41) := pow_le_pow_right₀ (Nat.succ_le_of_lt hn_pos) (by decide)
+      _ = (n ^ 55) ^ 41 := by rw [← pow_mul]
+  exact lt_of_pow_lt_pow_left₀ 41 (Nat.zero_le _) hpow
+
+/-- **[Small-`p` `49/82` Closer (`P.p ≤ 224`, Zero `10^17`)]**:
+Since `15 ≤ K` and `K^2 * rad(n)^2 = P.p * n`, any `P.p ≤ 224` immediately gives
+`(radical n) ^ 2 < n`, hence `(radical n) ^ 82 < n ^ 49`. -/
+theorem rad82_of_p_le_224 {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1) (hp224 : P.p ≤ 224) :
+    (radical n) ^ 82 < n ^ 49 := by
+  obtain ⟨h15, hK2⟩ := K_sq_mul_rad_sq_eq_oc hodd hperf P hα1
+  have hrad2_lt : (radical n) ^ 2 < n := by
+    have hmul : 225 * (radical n) ^ 2 < 225 * n := by
+      calc 225 * (radical n) ^ 2 = 15 ^ 2 * (radical n) ^ 2 := by ring
+        _ ≤ (P.m / radical P.m) ^ 2 * (radical n) ^ 2 :=
+            Nat.mul_le_mul_right _ (Nat.pow_le_pow_left h15 2)
+        _ = P.p * n := hK2
+        _ ≤ 224 * n := Nat.mul_le_mul_right n hp224
+        _ < 225 * n := Nat.mul_lt_mul_of_pos_right (by decide) hperf.2
+    exact Nat.lt_of_mul_lt_mul_left hmul
+  calc (radical n) ^ 82 = ((radical n) ^ 2) ^ 41 := by ring
+    _ < n ^ 41 := Nat.pow_lt_pow_left hrad2_lt (by decide)
+    _ ≤ n ^ 49 := Nat.pow_le_pow_right hperf.2 (by decide)
+
+/-- **[Small-`p` `49/82` Closer (`P.p ≤ 223`, Zero `10^17`)]**: wrapper around `rad82_of_p_le_224`. -/
+theorem rad82_of_small_p_223 {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1) (hp223 : P.p ≤ 223) :
+    (radical n) ^ 82 < n ^ 49 :=
+  rad82_of_p_le_224 hodd hperf P hα1 (by omega)
+
+/-- **[Master `K`-Preserving `49/82` Closer (Zero `10^17`)]**:
+From `C₀ * P.p ^ a < D₀ * n ^ b * K ^ k` with `41 * b ≤ 8 * a`, `k ≤ 2 * a`,
+and `D₀ ≤ C₀ * 15 ^ (2 * a - k)`, proves `(radical n) ^ 82 < n ^ 49`. -/
+theorem rad82_of_p_n_K_ineq {n a b k C₀ D₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hexp : 41 * b ≤ 8 * a) (hk : k ≤ 2 * a)
+    (hconst : D₀ ≤ C₀ * 15 ^ (2 * a - k))
+    (hineq : C₀ * P.p ^ a < D₀ * n ^ b * (P.m / radical P.m) ^ k) :
+    (radical n) ^ 82 < n ^ 49 := by
+  obtain ⟨h15, hK2⟩ := K_sq_mul_rad_sq_eq_oc hodd hperf P hα1
+  set K : ℕ := P.m / radical P.m
+  have hK_pos : 0 < K := by omega
+  have hD_pos : 0 < D₀ := by
+    by_contra h0; have : D₀ = 0 := by omega
+    rw [this, zero_mul, zero_mul] at hineq; omega
+  have hraw : C₀ * K ^ (2 * a - k) * (radical n) ^ (2 * a) < D₀ * n ^ (a + b) := by
+    refine Nat.lt_of_mul_lt_mul_left (a := K ^ k) ?_
+    calc K ^ k * (C₀ * K ^ (2 * a - k) * (radical n) ^ (2 * a))
+        = C₀ * (K ^ k * K ^ (2 * a - k)) * (radical n) ^ (2 * a) := by ring
+      _ = C₀ * K ^ (2 * a) * (radical n) ^ (2 * a) := by rw [← pow_add, Nat.add_sub_of_le hk]
+      _ = C₀ * (K ^ 2 * (radical n) ^ 2) ^ a := by rw [mul_pow, ← pow_mul, ← pow_mul]; ring
+      _ = C₀ * (P.p * n) ^ a := by rw [hK2]
+      _ = (C₀ * P.p ^ a) * n ^ a := by rw [mul_pow]; ring
+      _ < (D₀ * n ^ b * K ^ k) * n ^ a := Nat.mul_lt_mul_of_pos_right hineq (pow_pos hperf.2 a)
+      _ = K ^ k * (D₀ * (n ^ a * n ^ b)) := by ring
+      _ = K ^ k * (D₀ * n ^ (a + b)) := by rw [← pow_add]
+  have hK15 : D₀ ≤ C₀ * K ^ (2 * a - k) :=
+    le_trans hconst (Nat.mul_le_mul_left C₀ (Nat.pow_le_pow_left h15 _))
+  have hrad_2a : (radical n) ^ (2 * a) < n ^ (a + b) := by
+    refine Nat.lt_of_mul_lt_mul_left (a := D₀) ?_
+    exact lt_of_le_of_lt (Nat.mul_le_mul_right _ hK15) hraw
+  have hpow41 : ((radical n) ^ 82) ^ a < (n ^ 49) ^ a := by
+    calc ((radical n) ^ 82) ^ a = ((radical n) ^ (2 * a)) ^ 41 := by
+          rw [← pow_mul, ← pow_mul, show 82 * a = 2 * a * 41 by ring]
+      _ < (n ^ (a + b)) ^ 41 := Nat.pow_lt_pow_left hrad_2a (by decide)
+      _ = n ^ (41 * (a + b)) := by rw [← pow_mul, mul_comm]
+      _ ≤ n ^ (49 * a) := pow_le_pow_right₀ (Nat.succ_le_of_lt hperf.2) (by omega)
+      _ = (n ^ 49) ^ a := by rw [← pow_mul, mul_comm]
+  exact lt_of_pow_lt_pow_left₀ a (Nat.zero_le _) hpow41
+
+/-- **[Pure `(p, n)` `49/82` Closer (Zero `10^17`)]**: specialization `k = 0` of `rad82_of_p_n_K_ineq`. -/
+theorem rad82_of_p_n_ineq {n a b C₀ D₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hexp : 41 * b ≤ 8 * a)
+    (hconst : D₀ ≤ C₀ * 15 ^ (2 * a))
+    (hineq : C₀ * P.p ^ a < D₀ * n ^ b) :
+    (radical n) ^ 82 < n ^ 49 :=
+  rad82_of_p_n_K_ineq hodd hperf P hα1 hexp (Nat.zero_le _)
+    (by simpa only [Nat.sub_zero] using hconst) (by simpa only [pow_zero, mul_one] using hineq)
+
+/-- **[Pure `(p, m)` `49/82` Closer (Zero `10^17`)]**:
+From `C₀ * P.p ^ a < D₀ * P.m ^ (2 * b)` with `33 * b ≤ 8 * a`,
+and `D₀ ≤ C₀ * 15 ^ (2 * (a + b))`, proves `(radical n) ^ 82 < n ^ 49`. -/
+theorem rad82_of_p_m_ineq_c2c {n a b C₀ D₀ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hexp : 33 * b ≤ 8 * a)
+    (hconst : D₀ ≤ C₀ * 15 ^ (2 * (a + b)))
+    (hineq : C₀ * P.p ^ a < D₀ * P.m ^ (2 * b)) :
+    (radical n) ^ 82 < n ^ 49 := by
+  have hn1 : n = P.p * P.m ^ 2 := (alpha_one_basic_eqs_oc P hα1).1
+  have hpn : C₀ * P.p ^ (a + b) < D₀ * n ^ b := by
+    calc C₀ * P.p ^ (a + b) = (C₀ * P.p ^ a) * P.p ^ b := by rw [pow_add]; ring
+      _ < (D₀ * P.m ^ (2 * b)) * P.p ^ b :=
+          Nat.mul_lt_mul_of_pos_right hineq (pow_pos P.hp_prime.pos b)
+      _ = D₀ * (P.p * P.m ^ 2) ^ b := by rw [mul_pow P.p (P.m ^ 2) b, ← pow_mul P.m 2 b]; ring
+      _ = D₀ * n ^ b := by rw [← hn1]
+  exact rad82_of_p_n_ineq hodd hperf P hα1 (by omega) hconst hpn
+
+/-- **[Bounded-`p` `49/82` Closer under `2 * P.p ^ 4 < n` (Zero `10^17`)]**:
+Whenever `2 * P.p ^ 4 < n` and `P.p ≤ 10 ^ 10`, we immediately obtain `(radical n) ^ 82 < n ^ 49`. -/
+theorem rad82_of_p_upper_and_p4_lt_n {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hp4 : 2 * P.p ^ 4 < n) (hp_le : P.p ≤ 10 ^ 10) :
+    (radical n) ^ 82 < n ^ 49 := by
+  have hp41 : 256 * P.p ^ 41 < (10 ^ 10) ^ 9 * n ^ 8 := by
+    have h8 := Nat.pow_lt_pow_left hp4 (by decide : 8 ≠ 0)
+    have h9 := Nat.pow_le_pow_left hp_le 9
+    calc 256 * P.p ^ 41 = P.p ^ 9 * (2 * P.p ^ 4) ^ 8 := by ring
+      _ < P.p ^ 9 * n ^ 8 := Nat.mul_lt_mul_of_pos_left h8 (pow_pos P.hp_prime.pos 9)
+      _ ≤ (10 ^ 10) ^ 9 * n ^ 8 := Nat.mul_le_mul_right _ h9
+  exact rad82_of_p_n_ineq hodd hperf P hα1 (a := 41) (b := 8) (by decide)
+    (by norm_num) hp41
+
 private theorem pow_pred_mul_radical_le_c2c {m q : ℕ} (hm0 : m ≠ 0) (hq : q ∈ m.primeFactors) :
     q ^ (m.factorization q - 1) * radical m ≤ m := by
   have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors hq
@@ -2834,9 +2953,9 @@ theorem c2c_r1_sq_source_split {n : ℕ} (B : C2CBase n) {L : List ℕ}
 /-- **[Length Kill `Tw3 + |L| ≥ 2`]**:
 Under `P.p * q ≤ 34 * r₂ ^ 2` and `2 ≤ L.length`, proves `P.p ≤ 10 ^ 11`,
 closing `(radical n) ^ 92 < n ^ 55` unconditionally. -/
-theorem c2c_tw3_len_ge2_close {n : ℕ} (B : C2CBase n) {L : List ℕ}
+theorem c2c_tw3_len_ge2_close_49_82 {n : ℕ} (B : C2CBase n) {L : List ℕ}
     (hM : IsMaximalPhi3Chain B.P B.r₂ L) (hlen2 : 2 ≤ L.length)
-    (htw3 : B.P.p * B.q ≤ 34 * B.r₂ ^ 2) : (radical n) ^ 92 < n ^ 55 := by
+    (htw3 : B.P.p * B.q ≤ 34 * B.r₂ ^ 2) : (radical n) ^ 82 < n ^ 49 := by
   obtain ⟨y₁, rest, hL_eq, hr2_y1⟩ : ∃ y₁ rest, L = B.r₂ :: y₁ :: rest ∧ B.r₂ ∣ y₁ ^ 2 + y₁ + 1 := by
     cases hL : L with
     | nil => exact absurd hL hM.hne
@@ -2893,14 +3012,14 @@ theorem c2c_tw3_len_ge2_close {n : ℕ} (B : C2CBase n) {L : List ℕ}
       _ ≤ (81 * (1801 * 1156) ^ 3) * (225 * B.P.p) ^ 8 * B.r₂ ^ 12 :=
           Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h8)
       _ = (81 * (1801 * 1156) ^ 3 * 225 ^ 8) * B.P.p ^ 8 * B.r₂ ^ 12 := by ring
-  have hp_lt : B.P.p ≤ 10 ^ 11 := by
+  have hp_lt : B.P.p ≤ 10 ^ 10 := by
     have h1 : (4096 * 5329 ^ 3 * 224 ^ 8) * B.P.p < 81 * (1801 * 1156) ^ 3 * 225 ^ 8 := by
       refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 8) ?_
       simpa only [show B.P.p * B.P.p ^ 8 = B.P.p ^ 9 by ring, mul_assoc] using hbound
-    have hcoef : 81 * (1801 * 1156) ^ 3 * 225 ^ 8 ≤ (4096 * 5329 ^ 3 * 224 ^ 8) * 10 ^ 11 := by
+    have hcoef : 81 * (1801 * 1156) ^ 3 * 225 ^ 8 ≤ (4096 * 5329 ^ 3 * 224 ^ 8) * 10 ^ 10 := by
       norm_num
     exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-  exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_lt
+  exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_lt
 
 /-- Core `|L| ≥ 3` lower bound: `32 * r₂ ^ 7 < 9 * L.prod ^ 4`. -/
 theorem c2c_len3_PL4_gt {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
@@ -2939,11 +3058,11 @@ theorem c2c_len3_PL4_gt {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
     _ = 9 * (B.r₂ * y₁ * y₂) ^ 4 := by ring
     _ ≤ 9 * (B.r₂ :: y₁ :: y₂ :: rest).prod ^ 4 := Nat.mul_le_mul_left 9 (Nat.pow_le_pow_left hprod_ge 4)
 
-/-- **[Length Kill `Tw1 + |L| ≥ 3`]**: closes `(radical n) ^ 92 < n ^ 55` via `P.p ≤ 10 ^ 11`. -/
-theorem c2c_tw1_len_ge3_close {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
+/-- **[Length Kill `Tw1 + |L| ≥ 3`]**: closes `(radical n) ^ 82 < n ^ 49` via `P.p ≤ 10 ^ 10`. -/
+theorem c2c_tw1_len_ge3_close_49_82 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
     (hM : IsMaximalPhi3Chain B.P B.r₂ (B.r₂ :: y₁ :: y₂ :: rest))
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P (B.r₂ :: y₁ :: y₂ :: rest))
-    (htw1 : B.q ^ 5 < 2187 * B.r₂ ^ 4) : (radical n) ^ 92 < n ^ 55 := by
+    (htw1 : B.q ^ 5 < 2187 * B.r₂ ^ 4) : (radical n) ^ 82 < n ^ 49 := by
   have hPL4 := c2c_len3_PL4_gt B hM
   have h2PL : 2 * (B.r₂ :: y₁ :: y₂ :: rest).prod ≤ B.P.p + 1 := by
     have h1 : 1 ≤ D.s_rem * D.v₁ ^ 2 := Nat.mul_pos D.hs_pos (pow_pos D.hv_pos 2)
@@ -2978,15 +3097,15 @@ theorem c2c_tw1_len_ge3_close {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase
       _ ≤ (9 ^ 8 * 2187 ^ 14 * 1801 ^ 35) * (225 * B.P.p) ^ 32 * B.r₂ ^ 56 :=
           Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h32)
       _ = (9 ^ 8 * 2187 ^ 14 * 1801 ^ 35 * 225 ^ 32) * B.P.p ^ 32 * B.r₂ ^ 56 := by ring
-  have hp_le : B.P.p ≤ 10 ^ 11 := by
+  have hp_le : B.P.p ≤ 10 ^ 10 := by
     have h1 : (512 ^ 8 * 5329 ^ 35 * 224 ^ 32) * B.P.p ^ 3 < 9 ^ 8 * 2187 ^ 14 * 1801 ^ 35 * 225 ^ 32 := by
       refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 32) ?_
       simpa only [show B.P.p ^ 3 * B.P.p ^ 32 = B.P.p ^ 35 by ring, mul_assoc] using hp3
     have hcoef : 9 ^ 8 * 2187 ^ 14 * 1801 ^ 35 * 225 ^ 32 ≤
-        (512 ^ 8 * 5329 ^ 35 * 224 ^ 32) * (10 ^ 11) ^ 3 := by norm_num
+        (512 ^ 8 * 5329 ^ 35 * 224 ^ 32) * (10 ^ 10) ^ 3 := by norm_num
     exact le_of_lt (lt_of_pow_lt_pow_left₀ 3 (Nat.zero_le _)
       (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-  exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+  exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
 
 /-- **[Universal `|L| ≥ 3 + S4` Super-Lower-Bound (`32 * r₁^2 * r₂^7 < 9 * P_L^4`)]**:
 Holds unconditionally for ANY `x ∈ y₁ :: y₂ :: rest` with `r₁ ∣ x ^ 2 + x + 1`
@@ -3248,7 +3367,7 @@ private theorem c2c_E1_close_tw1 {n : ℕ} (B : C2CBase n) {L : List ℕ}
     (hM : IsMaximalPhi3Chain B.P B.r₂ L)
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P L)
     (hK4 : 54 * L.getLast hM.hne < (B.P.m / radical B.P.m) ^ 4)
-    (htw1 : B.q ^ 5 < 2187 * B.r₂ ^ 4) : (radical n) ^ 92 < n ^ 55 := by
+    (htw1 : B.q ^ 5 < 2187 * B.r₂ ^ 4) : (radical n) ^ 82 < n ^ 49 := by
   have hM23 := c2c_E1_K23_master B hM D hK4
   have h1 : 1 ≤ D.s_rem ^ 23 * D.v₁ ^ 28 * D.w_rem ^ 18 :=
     Nat.mul_pos (Nat.mul_pos (pow_pos D.hs_pos 23) (pow_pos D.hv_pos 28)) (pow_pos D.hw_pos 18)
@@ -3291,59 +3410,81 @@ private theorem c2c_E1_close_tw1 {n : ℕ} (B : C2CBase n) {L : List ℕ}
           Nat.mul_lt_mul_of_pos_left h4 (by positivity)
       _ = (225 ^ 56 * 307 ^ 36 * 2187 ^ 46 * 1801 ^ 169) * n ^ 36 * (B.P.m / radical B.P.m) ^ 368 *
             (B.q ^ 338 * B.r₁ ^ 72 * B.r₂ ^ 184) := by ring
-  exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 185) (b := 36) (k := 368)
+  exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 185) (b := 36) (k := 368)
     (by decide) (by decide) (by norm_num) hfinal
 
-/-- Helper: `E1` under `Tw2` closes whenever we have an `r₁^14` bonus on `E1_K23_master`. -/
+/-- Helper: `E1` under `Tw2` closes to `167/280 < 43/72 < 49/82` whenever we have an `r₁^14` bonus
+on `E1_K23_master` (cubing `hineq` to retain the full `r₁^32` power instead of capping at `r₁^30`). -/
 private theorem c2c_E1_Tw2_of_r1_bonus14 {n C₁ D₁ : ℕ} (B : C2CBase n)
     (htw2 : B.q * B.r₂ ≤ 4 * B.r₁ ^ 3)
-    (hconst : D₁ * 4 ^ 10 * 2 ^ 56 * 1801 ^ 42 ≤ C₁ * 17 ^ 2 * 5329 ^ 42)
+    (hconst : D₁ * 2 ^ 12 ≤ C₁)
     (hineq : C₁ * B.P.p ^ 4 * B.q ^ 18 * B.r₁ ^ 32 * B.r₂ ^ 46 <
       D₁ * n ^ 9 * (B.P.m / radical B.P.m) ^ 92) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have hC1_pos : 0 < C₁ := by
     by_contra h0; have : C₁ = 0 := by omega
-    rw [this, zero_mul, zero_mul] at hconst
-    have : D₁ = 0 := by omega
-    rw [this, zero_mul, zero_mul] at hineq; omega
-  have hfinal : (C₁ * 17 ^ 2 * 5329 ^ 42) * B.P.p ^ 46 <
-      (D₁ * 4 ^ 10 * 2 ^ 56 * 1801 ^ 42) * n ^ 9 * (B.P.m / radical B.P.m) ^ 92 := by
-    have hq42 := Nat.pow_le_pow_left B.hp_q2 42
-    have htw10 := Nat.pow_le_pow_left htw2 10
-    have h2r2 := Nat.pow_lt_pow_left B.hq_2r2 (by decide : 56 ≠ 0)
-    have hr1_2 : 17 ^ 2 ≤ B.r₁ ^ 2 := Nat.pow_le_pow_left B.hr1_17 2
-    refine Nat.lt_of_mul_lt_mul_right (a := B.q ^ 84 * B.r₂ ^ 56) ?_
-    calc (C₁ * 17 ^ 2 * 5329 ^ 42) * B.P.p ^ 46 * (B.q ^ 84 * B.r₂ ^ 56)
-        = C₁ * 17 ^ 2 * B.P.p ^ 4 * B.q ^ 84 * B.r₂ ^ 56 * (5329 * B.P.p) ^ 42 := by ring
-      _ ≤ C₁ * 17 ^ 2 * B.P.p ^ 4 * B.q ^ 84 * B.r₂ ^ 56 * (1801 * B.q ^ 2) ^ 42 :=
-          Nat.mul_le_mul_left _ hq42
-      _ = C₁ * 1801 ^ 42 * B.P.p ^ 4 * B.q ^ 18 * B.r₂ ^ 46 * B.q ^ 84 *
-            (17 ^ 2 * (B.q * B.r₂) ^ 10) * B.q ^ 56 := by ring
-      _ ≤ C₁ * 1801 ^ 42 * B.P.p ^ 4 * B.q ^ 18 * B.r₂ ^ 46 * B.q ^ 84 *
-            (B.r₁ ^ 2 * (4 * B.r₁ ^ 3) ^ 10) * B.q ^ 56 :=
-          Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.mul_le_mul hr1_2 htw10))
-      _ < C₁ * 1801 ^ 42 * B.P.p ^ 4 * B.q ^ 18 * B.r₂ ^ 46 * B.q ^ 84 *
-            (B.r₁ ^ 2 * (4 * B.r₁ ^ 3) ^ 10) * (2 * B.r₂) ^ 56 :=
+    rw [this, zero_mul, zero_mul, zero_mul, zero_mul] at hineq
+    have hD0 : D₁ = 0 := by
+      have : D₁ * 2 ^ 12 ≤ 0 := by omega
+      omega
+    rw [hD0, zero_mul, zero_mul] at hineq; omega
+  have hfinal : (C₁ ^ 3 * 5329 ^ 128) * B.P.p ^ 140 <
+      (D₁ ^ 3 * 4 ^ 32 * 2 ^ 170 * 1801 ^ 128) * n ^ 27 * (B.P.m / radical B.P.m) ^ 276 := by
+    have h3 := Nat.pow_lt_pow_left hineq (by decide : 3 ≠ 0)
+    have hq128 := Nat.pow_le_pow_left B.hp_q2 128
+    have htw32 := Nat.pow_le_pow_left htw2 32
+    have h2r2 := Nat.pow_lt_pow_left B.hq_2r2 (by decide : 170 ≠ 0)
+    refine Nat.lt_of_mul_lt_mul_right (a := B.q ^ 256 * B.r₂ ^ 170) ?_
+    calc (C₁ ^ 3 * 5329 ^ 128) * B.P.p ^ 140 * (B.q ^ 256 * B.r₂ ^ 170)
+        = C₁ ^ 3 * B.P.p ^ 12 * B.q ^ 256 * B.r₂ ^ 170 * (5329 * B.P.p) ^ 128 := by ring
+      _ ≤ C₁ ^ 3 * B.P.p ^ 12 * B.q ^ 256 * B.r₂ ^ 170 * (1801 * B.q ^ 2) ^ 128 :=
+          Nat.mul_le_mul_left _ hq128
+      _ = C₁ ^ 3 * 1801 ^ 128 * B.P.p ^ 12 * B.q ^ 54 * B.r₂ ^ 138 * B.q ^ 256 *
+            (B.q * B.r₂) ^ 32 * B.q ^ 170 := by ring
+      _ ≤ C₁ ^ 3 * 1801 ^ 128 * B.P.p ^ 12 * B.q ^ 54 * B.r₂ ^ 138 * B.q ^ 256 *
+            (4 * B.r₁ ^ 3) ^ 32 * B.q ^ 170 :=
+          Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ htw32)
+      _ < C₁ ^ 3 * 1801 ^ 128 * B.P.p ^ 12 * B.q ^ 54 * B.r₂ ^ 138 * B.q ^ 256 *
+            (4 * B.r₁ ^ 3) ^ 32 * (2 * B.r₂) ^ 170 :=
           Nat.mul_lt_mul_of_pos_left h2r2 (by positivity)
-      _ = (4 ^ 10 * 2 ^ 56 * 1801 ^ 42) * (B.q ^ 84 * B.r₂ ^ 56) *
-            (C₁ * B.P.p ^ 4 * B.q ^ 18 * B.r₁ ^ 32 * B.r₂ ^ 46) := by ring
-      _ < (4 ^ 10 * 2 ^ 56 * 1801 ^ 42) * (B.q ^ 84 * B.r₂ ^ 56) *
-            (D₁ * n ^ 9 * (B.P.m / radical B.P.m) ^ 92) :=
-          Nat.mul_lt_mul_of_pos_left hineq (by positivity)
-      _ = (D₁ * 4 ^ 10 * 2 ^ 56 * 1801 ^ 42) * n ^ 9 * (B.P.m / radical B.P.m) ^ 92 *
-            (B.q ^ 84 * B.r₂ ^ 56) := by ring
-  exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 46) (b := 9) (k := 92)
-    (by decide) (by decide) (by simpa only [Nat.sub_self, pow_zero, mul_one] using hconst) hfinal
+      _ = (4 ^ 32 * 2 ^ 170 * 1801 ^ 128) * (B.q ^ 256 * B.r₂ ^ 170) *
+            (C₁ * B.P.p ^ 4 * B.q ^ 18 * B.r₁ ^ 32 * B.r₂ ^ 46) ^ 3 := by ring
+      _ < (4 ^ 32 * 2 ^ 170 * 1801 ^ 128) * (B.q ^ 256 * B.r₂ ^ 170) *
+            (D₁ * n ^ 9 * (B.P.m / radical B.P.m) ^ 92) ^ 3 :=
+          Nat.mul_lt_mul_of_pos_left h3 (by positivity)
+      _ = (D₁ ^ 3 * 4 ^ 32 * 2 ^ 170 * 1801 ^ 128) * n ^ 27 * (B.P.m / radical B.P.m) ^ 276 *
+            (B.q ^ 256 * B.r₂ ^ 170) := by ring
+  have hconst_full : D₁ ^ 3 * 4 ^ 32 * 2 ^ 170 * 1801 ^ 128 ≤
+      C₁ ^ 3 * 5329 ^ 128 * 15 ^ (2 * 140 - 276) := by
+    have h16 : 2 ^ 25 * 1801 ^ 16 ≤ 5329 ^ 16 := by norm_num
+    have h128 : 2 ^ 200 * 1801 ^ 128 ≤ 5329 ^ 128 := by
+      calc 2 ^ 200 * 1801 ^ 128 = (2 ^ 25 * 1801 ^ 16) ^ 8 := by ring
+        _ ≤ (5329 ^ 16) ^ 8 := Nat.pow_le_pow_left h16 8
+        _ = 5329 ^ 128 := by ring
+    have hD3 : D₁ ^ 3 * 2 ^ 34 ≤ C₁ ^ 3 * 15 ^ (2 * 140 - 276) := by
+      have h3c : (D₁ * 2 ^ 12) ^ 3 ≤ C₁ ^ 3 := Nat.pow_le_pow_left hconst 3
+      calc D₁ ^ 3 * 2 ^ 34 ≤ D₁ ^ 3 * 2 ^ 36 :=
+            Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) (by decide))
+        _ = (D₁ * 2 ^ 12) ^ 3 := by ring
+        _ ≤ C₁ ^ 3 := h3c
+        _ = C₁ ^ 3 * 1 := (mul_one _).symm
+        _ ≤ C₁ ^ 3 * 15 ^ (2 * 140 - 276) := Nat.mul_le_mul_left _ (by decide)
+    calc D₁ ^ 3 * 4 ^ 32 * 2 ^ 170 * 1801 ^ 128
+        = (D₁ ^ 3 * 2 ^ 34) * (2 ^ 200 * 1801 ^ 128) := by ring
+      _ ≤ (C₁ ^ 3 * 15 ^ (2 * 140 - 276)) * 5329 ^ 128 := Nat.mul_le_mul hD3 h128
+      _ = C₁ ^ 3 * 5329 ^ 128 * 15 ^ (2 * 140 - 276) := by ring
+  exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 140) (b := 27) (k := 276)
+    (by decide) (by decide) hconst_full hfinal
 
 /-- **[Master Unified Closure of Exit 1 (`e_u ≥ 2`) and Exit 3 (`u = 3`)]**:
-Whenever `54 * y_last < (P.m / radical P.m) ^ 4`, proves `(radical n) ^ 92 < n ^ 55`. -/
-theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
+Whenever `54 * y_last < (P.m / radical P.m) ^ 4`, proves `(radical n) ^ 82 < n ^ 49`. -/
+theorem c2c_close_exit1_of_K4_49_82 {n : ℕ} (B : C2CBase n) {L : List ℕ}
     (hM : IsMaximalPhi3Chain B.P B.r₂ L)
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P L)
     (hK4 : 54 * L.getLast hM.hne < (B.P.m / radical B.P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have hM23 := c2c_E1_K23_master B hM D hK4
@@ -3360,7 +3501,7 @@ theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
           = (224 ^ 14 * 2 ^ 28 * 18 ^ 23 * B.P.p ^ 4 * B.q ^ 18 * B.r₁ ^ 18 * B.r₂ ^ 46) * 1 := by ring
         _ ≤ _ * (D.s_rem ^ 23 * D.v₁ ^ 28 * D.w_rem ^ 18) := Nat.mul_le_mul_left _ hsw1
         _ = _ := by ring
-    have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 92 < n ^ 55 := fun hS7 ↦ by
+    have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 82 < n ^ 49 := fun hS7 ↦ by
       have hv1 : B.r₁ < 2 * D.v₁ ^ 2 :=
         lt_of_le_of_lt (Nat.le_of_dvd (sigma_one_pos_c2c (pow_pos D.hv_pos 2)) hS7) (B.sigma_v1_lt hM D)
       have hv14 := Nat.pow_lt_pow_left hv1 (by decide : 14 ≠ 0)
@@ -3379,7 +3520,7 @@ theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
               Nat.mul_lt_mul_of_pos_left hM23 (by positivity)
           _ = (225 ^ 14 * 2 ^ 14) * n ^ 9 * (B.P.m / radical B.P.m) ^ 92 := by ring
       exact c2c_E1_Tw2_of_r1_bonus14 B htw2 (by norm_num) h32
-    have close_S4 : B.r₁ ∣ (L.tail.map (fun x ↦ σ 1 (x ^ 2))).prod → (radical n) ^ 92 < n ^ 55 := fun hS4 ↦ by
+    have close_S4 : B.r₁ ∣ (L.tail.map (fun x ↦ σ 1 (x ^ 2))).prod → (radical n) ^ 82 < n ^ 49 := fun hS4 ↦ by
       obtain ⟨x, hx_mem, hr₁_x⟩ := B.r1_dvd_sigma_Ltail_mem hM hS4
       have hL_eq : L = B.r₂ :: L.tail := by
         cases hL : L with
@@ -3435,7 +3576,7 @@ theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
         exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h1)
       exact c2c_E1_Tw2_of_r1_bonus14 B htw2 (by norm_num) hS4_32
     have close_S3_single : B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1 →
-        (B.r₁ ∣ σ 1 (D.w_rem ^ 2) ∨ B.r₁ ∣ σ 1 (D.s_rem ^ 2)) → (radical n) ^ 92 < n ^ 55 := by
+        (B.r₁ ∣ σ 1 (D.w_rem ^ 2) ∨ B.r₁ ∣ σ 1 (D.s_rem ^ 2)) → (radical n) ^ 82 < n ^ 49 := by
       intro hS3 hS56
       have hcop_qr1 : Nat.Coprime B.q B.r₁ := (Nat.coprime_primes B.hq_p B.hr₁_p).mpr B.hr₁_neq.symm
       have hqr1 : B.q * B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1 := hcop_qr1.mul_dvd_of_dvd_of_dvd B.hq_r2 hS3
@@ -3491,7 +3632,7 @@ theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
                     (n * (B.P.m / radical B.P.m) ^ 4) ^ 8 := Nat.mul_lt_mul_of_pos_left h8 (by positivity)
               _ = (2 ^ 16 * 27 ^ 6 * 307 ^ 18 * 1801 ^ 25) * n ^ 8 * (B.P.m / radical B.P.m) ^ 32 *
                     (B.q ^ 50 * B.r₁ ^ 24 * B.r₂ ^ 16) := by ring
-          exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (k := 32)
+          exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (k := 32)
             (by decide) (by decide) (by norm_num) hfinal
         · -- `SR1 + S6`: `s_rem^2 > r₁ / 2`, plug into `E1_K23_master^2` (`a=93, b=18, k=184`)!
           have hs1 : B.r₁ < 2 * D.s_rem ^ 2 :=
@@ -3540,7 +3681,7 @@ theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
                   Nat.mul_lt_mul_of_pos_left hsq (by positivity)
               _ = (225 ^ 28 * 2 ^ 115 * 27 ^ 14 * 307 ^ 42 * 1801 ^ 85) * n ^ 18 *
                     (B.P.m / radical B.P.m) ^ 184 * (B.q ^ 170 * B.r₁ ^ 59 * B.r₂ ^ 92) := by ring
-          exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 93) (b := 18) (k := 184)
+          exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 93) (b := 18) (k := 184)
             (by decide) (by decide) (by norm_num) hfinal
       · -- `SR2 + QR1`: `r₁^2 * q^3 < 48 * r₂^4` and `289^2 * q^2 ≤ 3 * 307^2 * r₁^3`
         have hSR2' : B.r₁ ^ 2 * B.q ^ 3 ≤ 48 * B.r₂ ^ 4 :=
@@ -3612,7 +3753,7 @@ theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
                 Nat.mul_lt_mul_of_pos_left h4 (by positivity)
             _ = (225 ^ 56 * 2 ^ 36 * 48 ^ 46 * 3 ^ 66 * 307 ^ 132 * 1801 ^ 171) * n ^ 36 *
                   (B.P.m / radical B.P.m) ^ 368 * (B.q ^ 342 * B.r₁ ^ 108 * B.r₂ ^ 184) := by ring
-        exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 187) (b := 36) (k := 368)
+        exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 187) (b := 36) (k := 368)
           (by decide) (by decide) (by norm_num) hfinal
       · -- `QR2`: `q^2 * r₁ ≤ 4 * r₂^2` closes ALONE (`a=49, b=9, k=92`)!
         have hq2_8r1 : B.q ^ 2 < 8 * B.r₁ ^ 3 := by
@@ -3648,7 +3789,7 @@ theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
                 Nat.mul_lt_mul_of_pos_left hM23_drop (by positivity)
             _ = (225 ^ 14 * 4 ^ 23 * 8 ^ 13 * 1801 ^ 45) * n ^ 9 * (B.P.m / radical B.P.m) ^ 92 *
                   (B.q ^ 90 * B.r₁ ^ 41) := by ring
-        exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 49) (b := 9) (k := 92)
+        exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 49) (b := 9) (k := 92)
           (by decide) (by decide) (by norm_num) hfinal
     rcases c2c_r1_sq_source_split B hM D with
       hS1 | hS2 | hS3sq | hS4sq | hS5sq | hS6sq | ⟨_, hS4⟩ | ⟨hS3, hS5⟩ | ⟨hS3, hS6⟩ | ⟨_, hS7⟩ |
@@ -3713,7 +3854,7 @@ theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
               Nat.mul_lt_mul_of_pos_left hM23_drop (by positivity)
           _ = (225 ^ 14 * 2 ^ 46 * 1801 ^ 32 * 14408 ^ 25) * n ^ 9 * (B.P.m / radical B.P.m) ^ 92 *
                 (B.q ^ 64 * B.r₁ ^ 50) := by ring
-      exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 61) (b := 9) (k := 92)
+      exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 61) (b := 9) (k := 92)
         (by decide) (by decide) (by norm_num) hfinal
     · -- `S2`: `r₁ ∣ σ(m₂^2)` ⇒ `54 * r₁ < K^4`, combine with `c2c_E1_master` (`a=31, b=6, k=60`)!
       have hK4_r1 : 54 * B.r₁ < (B.P.m / radical B.P.m) ^ 4 := by
@@ -3758,7 +3899,7 @@ theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
               Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h6 hK9) (by positivity)
           _ = (4 ^ 7 * 2 ^ 19 * 1801 ^ 19) * n ^ 6 * (B.P.m / radical B.P.m) ^ 60 *
                 (B.q ^ 38 * B.r₁ ^ 21 * B.r₂ ^ 19) := by ring
-      exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 31) (b := 6) (k := 60)
+      exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 31) (b := 6) (k := 60)
         (by decide) (by decide) (by norm_num) hfinal
     · -- `S3_sq`: `q * r₁^2 ∣ r₂^2+r₂+1` + `Tw2` ⇒ `q^5 < 54 * r₂^4 < 2187 * r₂^4` ⇒ `c2c_E1_close_tw1`!
       have hcop : Nat.Coprime B.q (B.r₁ ^ 2) := ((Nat.coprime_primes B.hq_p B.hr₁_p).mpr B.hr₁_neq.symm).pow_right 2
@@ -3896,30 +4037,30 @@ theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
             Nat.mul_lt_mul_of_pos_left hM23_drop (by positivity)
         _ = (225 ^ 14 * 307 ^ 9 * 34 ^ 23 * 1801 ^ 25) * n ^ 9 * (B.P.m / radical B.P.m) ^ 92 *
               (B.q ^ 50 * B.r₁ ^ 18 * B.r₂ ^ 46) := by ring
-    exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 52) (b := 9) (k := 92)
+    exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 52) (b := 9) (k := 92)
       (by decide) (by decide) (by norm_num) hfinal
 
-/-- **[Exit 3 (`u = 3 ⇒ y_last = 13`) Closure]**: reduces in 3 lines to `c2c_close_exit1_of_K4`. -/
-theorem c2c_close_exit3 {n : ℕ} (B : C2CBase n) {L : List ℕ}
+/-- **[Exit 3 (`u = 3 ⇒ y_last = 13`) Closure]**: reduces in 3 lines to `c2c_close_exit1_of_K4_49_82`. -/
+theorem c2c_close_exit3_49_82 {n : ℕ} (B : C2CBase n) {L : List ℕ}
     (hM : IsMaximalPhi3Chain B.P B.r₂ L)
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P L)
-    (hlast_3 : L.getLast hM.hne ∣ 3 ^ 2 + 3 + 1) : (radical n) ^ 92 < n ^ 55 := by
+    (hlast_3 : L.getLast hM.hne ∣ 3 ^ 2 + 3 + 1) : (radical n) ^ 82 < n ^ 49 := by
   have hle : L.getLast hM.hne ≤ 13 := Nat.le_of_dvd (by decide) hlast_3
   have hK4 : 54 * L.getLast hM.hne < (B.P.m / radical B.P.m) ^ 4 := by
     have h15 : 15 ^ 4 ≤ (B.P.m / radical B.P.m) ^ 4 := Nat.pow_le_pow_left B.hK15 4
     omega
-  exact c2c_close_exit1_of_K4 B hM D hK4
+  exact c2c_close_exit1_of_K4_49_82 B hM D hK4
 
 /-! #### Exit 2 Closure (`u = q ⇒ 2 * P.p * y_last < 3 * q ^ 2`) -/
 
 /-- **[Exit 2 (`u = q`) Complete Closure]**:
 From `y_last ∣ q ^ 2 + q + 1`, deduces `2 * p * y_last < 3 * q ^ 2`, `1792 * r₂^2 < 2025 * q^2`,
 `s_rem * v₁^2 ≤ 4` (killing `S4, S6, S7, QR2` immediately), and closes `Tw1`, `Tw3`, and all `Tw2`
-sources to `(radical n) ^ 92 < n ^ 55`. -/
-theorem c2c_close_exit2 {n : ℕ} (B : C2CBase n) {L : List ℕ}
+sources to `(radical n) ^ 82 < n ^ 49`. -/
+theorem c2c_close_exit2_49_82 {n : ℕ} (B : C2CBase n) {L : List ℕ}
     (hM : IsMaximalPhi3Chain B.P B.r₂ L)
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P L)
-    (hlast_q : L.getLast hM.hne ∣ B.q ^ 2 + B.q + 1) : (radical n) ^ 92 < n ^ 55 := by
+    (hlast_q : L.getLast hM.hne ∣ B.q ^ 2 + B.q + 1) : (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have hL_pr : ∀ x ∈ L, x.Prime ∧ Odd x ∧ x ≠ 3 := fun x hx ↦
@@ -3972,7 +4113,7 @@ theorem c2c_close_exit2 {n : ℕ} (B : C2CBase n) {L : List ℕ}
       _ ≤ (1792 * B.r₂ ^ 2) * (D.s_rem * D.v₁ ^ 2) := Nat.mul_le_mul_left _ h1
       _ = 1792 * B.r₂ ^ 2 * D.s_rem * D.v₁ ^ 2 := by ring
   rcases B.htwin with htw1 | htw2 | htw3
-  · -- `Tw1`: `1792^2 * q^5 < 2187 * 2025^2 * q^4` ⇒ `q < 2793` ⇒ `P.p ≤ 10 ^ 11`!
+  · -- `Tw1`: `1792^2 * q^5 < 2187 * 2025^2 * q^4` ⇒ `q < 2793` ⇒ `P.p ≤ 10 ^ 10`!
     have hq_lt : B.q < 2793 := by
       have hsq := Nat.pow_lt_pow_left h1792_r2 (by decide : 2 ≠ 0)
       have h1 : 1792 ^ 2 * B.q ^ 5 < 2187 * 2025 ^ 2 * B.q ^ 4 := by
@@ -3984,10 +4125,10 @@ theorem c2c_close_exit2 {n : ℕ} (B : C2CBase n) {L : List ℕ}
         refine Nat.lt_of_mul_lt_mul_right (a := B.q ^ 4) ?_
         simpa only [show B.q * B.q ^ 4 = B.q ^ 5 by ring, mul_assoc] using h1
       omega
-    have hp_le : B.P.p ≤ 10 ^ 11 := by
+    have hp_le : B.P.p ≤ 10 ^ 10 := by
       have : 3 * B.P.p ≤ B.q ^ 2 + B.q + 1 := by rw [B.hk_eq]; exact Nat.mul_le_mul_right _ B.hk3
       nlinarith only [this, hq_lt]
-    exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
   · -- `Tw2`: first deduce `s_rem * v₁^2 ≤ 4` (so `v₁ = 1` and `s_rem ≤ 4`, killing `S6` and `S7`!)
     have hsv_le4 : D.s_rem * D.v₁ ^ 2 ≤ 4 := by
       have hq2_lt : B.q ^ 2 < 4 * B.r₂ ^ 2 := by
@@ -4123,7 +4264,7 @@ theorem c2c_close_exit2 {n : ℕ} (B : C2CBase n) {L : List ℕ}
           _ < (16 * 1801 ^ 2 * 14408 ^ 3) * (B.q ^ 4 * B.r₁ ^ 6) * (9 * n) ^ 2 :=
               Nat.mul_lt_mul_of_pos_left hsq (by positivity)
           _ = (81 * 16 * 1801 ^ 2 * 14408 ^ 3) * n ^ 2 * (B.q ^ 4 * B.r₁ ^ 6) := by ring
-      exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 11) (b := 2) (by decide) (by norm_num) hfinal
+      exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 11) (b := 2) (by decide) (by norm_num) hfinal
     · -- `S2`: `54 * r₁ < K^4`, combine with `2 * p^3 * r₁^2 * r₂^2 < 9 * n` (`a=32, b=6, k=60`)!
       have hK4_r1 : 54 * B.r₁ < (B.P.m / radical B.P.m) ^ 4 := by
         have hm2_0 : D.m₂ ≠ 0 := D.hm₂_pos.ne'
@@ -4162,7 +4303,7 @@ theorem c2c_close_exit2 {n : ℕ} (B : C2CBase n) {L : List ℕ}
               Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h6 hK15) (by positivity)
           _ = (9 ^ 6 * 4 ^ 9 * 2 ^ 21 * 1801 ^ 15) * n ^ 6 * (B.P.m / radical B.P.m) ^ 60 *
                 (B.q ^ 30 * B.r₁ ^ 27 * B.r₂ ^ 21) := by ring
-      exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 33) (b := 6) (k := 60)
+      exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 33) (b := 6) (k := 60)
         (by decide) (by decide) (by norm_num) hfinal
     · -- `S3_sq`: `q * r₁^2 ∣ r₂^2+r₂+1` + `1792 * r₂^2 < 2025 * q^2` + `Tw2` ⇒ `q < 316` ⇒ `P.p ≤ 10^11`!
       have hcop : Nat.Coprime B.q (B.r₁ ^ 2) := ((Nat.coprime_primes B.hq_p B.hr₁_p).mpr B.hr₁_neq.symm).pow_right 2
@@ -4197,10 +4338,10 @@ theorem c2c_close_exit2 {n : ℕ} (B : C2CBase n) {L : List ℕ}
           refine Nat.lt_of_mul_lt_mul_right (a := B.q ^ 3) ?_
           simpa only [show B.q * B.q ^ 3 = B.q ^ 4 by ring, mul_assoc] using h1
         omega
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have : 3 * B.P.p ≤ B.q ^ 2 + B.q + 1 := by rw [B.hk_eq]; exact Nat.mul_le_mul_right _ B.hk3
         nlinarith only [this, hq_lt]
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
     · exact absurd (dvd_trans (dvd_pow_self B.r₁ (by decide)) hS4sq) hnot_S4
     · -- `S5_sq`: `r₁^2 < 2 * w_rem^2` ⇒ `p^3 * r₁^4 * r₂^2 < 9 * n` (`a=16, b=3`)!
       have hw2 : B.r₁ ^ 2 < 2 * D.w_rem ^ 2 :=
@@ -4229,7 +4370,7 @@ theorem c2c_close_exit2 {n : ℕ} (B : C2CBase n) {L : List ℕ}
           _ < (4 ^ 4 * 2 ^ 10 * 1801 ^ 7) * (B.q ^ 14 * B.r₁ ^ 12 * B.r₂ ^ 10) * (9 * n) ^ 3 :=
               Nat.mul_lt_mul_of_pos_left h3 (by positivity)
           _ = (9 ^ 3 * 4 ^ 4 * 2 ^ 10 * 1801 ^ 7) * n ^ 3 * (B.q ^ 14 * B.r₁ ^ 12 * B.r₂ ^ 10) := by ring
-      exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 16) (b := 3) (by decide) (by norm_num) hfinal
+      exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 16) (b := 3) (by decide) (by norm_num) hfinal
     · exact absurd (dvd_trans (dvd_pow_self B.r₁ (by decide)) hS6sq) hnot_S6
     · exact absurd hS4 hnot_S4
     · -- `S3 + S5`: split via `c2_reciprocal_super_rigidity` (`SR1`, `SR2`, `QR2`!)
@@ -4278,7 +4419,7 @@ theorem c2c_close_exit2 {n : ℕ} (B : C2CBase n) {L : List ℕ}
                 Nat.mul_lt_mul_of_pos_left h8 (by positivity)
             _ = (9 ^ 8 * 27 ^ 6 * 307 ^ 18 * 2 ^ 16 * 1801 ^ 17) * n ^ 8 *
                   (B.q ^ 34 * B.r₁ ^ 24 * B.r₂ ^ 16) := by ring
-        exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
+        exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
       · -- `SR2 + QR1`: `1792^2 * r₁^2 * q^3 ≤ 48 * 2025^2 * q^4` ⇒ `r₁^2 < 62 * q`,
         -- AND `289^2 * q^2 ≤ 3 * 307^2 * r₁^3` ⇒ `q < 3 * 10^6`, `P.p ≤ 3 * 10^12`;
         -- combine with `p^3 * r₁^3 * r₂^2 < 9 * n` (`p^61 < D * n^12`) ⇒ `p^62 < (D * 3e12) * n^12`!
@@ -4355,7 +4496,7 @@ theorem c2c_close_exit2 {n : ℕ} (B : C2CBase n) {L : List ℕ}
                   (9 * n) ^ 12 := Nat.mul_lt_mul_of_pos_left h12 (by positivity)
             _ = (3 * 10 ^ 12 * 9 ^ 12 * 48 ^ 6 * 3 ^ 16 * 307 ^ 32 * 1801 ^ 25) * n ^ 12 *
                   (B.q ^ 50 * B.r₁ ^ 48 * B.r₂ ^ 24) := by ring
-        exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 62) (b := 12) (by decide) (by norm_num) hfinal
+        exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 62) (b := 12) (by decide) (by norm_num) hfinal
       · -- `QR2`: `q^2 * r₁ ≤ 4 * r₂^2` + `1792 * r₂^2 < 2025 * q^2` ⇒ `1792 * r₁ < 8100` ⇒ `r₁ ≤ 4`, contradicts `17 ≤ r₁`!
         have h1 : 1792 * B.r₁ * B.q ^ 2 < 4 * 2025 * B.q ^ 2 := by
           calc 1792 * B.r₁ * B.q ^ 2 = 1792 * (B.q ^ 2 * B.r₁) := by ring
@@ -4402,7 +4543,7 @@ theorem c2c_close_exit2 {n : ℕ} (B : C2CBase n) {L : List ℕ}
         _ = (307 * 34 * 68850 ^ 2) * B.q ^ 2 * (2 * B.P.p ^ 3 * B.r₁ ^ 2 * B.r₂ ^ 2) := by ring
         _ < (307 * 34 * 68850 ^ 2) * B.q ^ 2 * (9 * n) := Nat.mul_lt_mul_of_pos_left hE2_drop (by positivity)
         _ = (9 * 307 * 34 * 68850 ^ 2) * n ^ 1 * B.q ^ 2 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 6) (b := 1) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 6) (b := 1) (by decide) (by norm_num) hfinal
 
 /-! #### Unconditional `|L| ≥ 3` Closure (All Exits Simultaneously) -/
 
@@ -4789,11 +4930,11 @@ private theorem c2c_len3_sq_dvd_Ltail_PL4_gt {n y₁ y₂ w : ℕ} {rest : List 
           _ = 81 * (B.r₂ * y₁ * y₂ * x₁ * x₂) ^ 4 := by ring
           _ ≤ 81 * (B.r₂ :: y₁ :: y₂ :: rest).prod ^ 4 := Nat.mul_le_mul_left 81 (Nat.pow_le_pow_left hprod_ge5 4)
 
-/-- Shared `|L| ≥ 3` closer from `128 * r₁^2 * r₂^7 < 81 * (p + 1)^4` + `Tw2` (`P.p ≤ 10 ^ 11`). -/
+/-- Shared `|L| ≥ 3` closer from `128 * r₁^2 * r₂^7 < 81 * (p + 1)^4` + `Tw2` (`P.p ≤ 10 ^ 10`). -/
 private theorem c2c_len3_close_of_r12_r27 {n : ℕ} (B : C2CBase n)
     (htw2 : B.q * B.r₂ ≤ 4 * B.r₁ ^ 3)
     (h128 : 128 * B.r₁ ^ 2 * B.r₂ ^ 7 < 81 * (B.P.p + 1) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have hp25 : (128 ^ 6 * 5329 ^ 25 * 224 ^ 24) * B.P.p ^ 25 <
@@ -4824,24 +4965,24 @@ private theorem c2c_len3_close_of_r12_r27 {n : ℕ} (B : C2CBase n)
           Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h24)
       _ = (B.q ^ 4 * B.r₁ ^ 12 * B.r₂ ^ 46) *
             ((81 ^ 6 * 16 ^ 2 * 1801 ^ 2 * 7204 ^ 23 * 225 ^ 24) * B.P.p ^ 24) := by ring
-  have hp_le : B.P.p ≤ 10 ^ 11 := by
+  have hp_le : B.P.p ≤ 10 ^ 10 := by
     have h1 : (128 ^ 6 * 5329 ^ 25 * 224 ^ 24) * B.P.p <
         81 ^ 6 * 16 ^ 2 * 1801 ^ 2 * 7204 ^ 23 * 225 ^ 24 := by
       refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 24) ?_
       simpa only [show B.P.p * B.P.p ^ 24 = B.P.p ^ 25 by ring, mul_assoc] using hp25
     have hcoef : 81 ^ 6 * 16 ^ 2 * 1801 ^ 2 * 7204 ^ 23 * 225 ^ 24 ≤
-        (128 ^ 6 * 5329 ^ 25 * 224 ^ 24) * 10 ^ 11 := by norm_num
+        (128 ^ 6 * 5329 ^ 25 * 224 ^ 24) * 10 ^ 10 := by norm_num
     exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-  exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+  exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
 
 /-- Shared `|L| ≥ 3` closer from `256 * r₁ * r₂^7 < 27 * (p + 1)^4` and `8 * q^2 * r₁^3 < 27 * r₂^4`
-under `SR1 ∨ SR2` (`P.p ≤ 10 ^ 11`). -/
+under `SR1 ∨ SR2` (`P.p ≤ 10 ^ 10`). -/
 private theorem c2c_len3_close_of_r1_r27_wr2 {n : ℕ} (B : C2CBase n)
     (hSR : (289 ^ 3 * B.q ^ 3 ≤ 27 * 307 ^ 3 * B.r₁ ^ 4) ∨
       (B.q ^ 7 ≤ 12288 * B.r₁ ^ 10 ∧ B.q ^ 11 ≤ 1769472 * B.r₂ ^ 10))
     (h256 : 256 * B.r₁ * B.r₂ ^ 7 < 27 * (B.P.p + 1) ^ 4)
     (hwr2 : 8 * B.q ^ 2 * B.r₁ ^ 3 < 27 * B.r₂ ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   rcases hSR with hSR1 | ⟨hq7_r1, hq11_r2⟩
@@ -4876,16 +5017,16 @@ private theorem c2c_len3_close_of_r1_r27_wr2 {n : ℕ} (B : C2CBase n)
         _ ≤ 27 ^ 88 * (27 * 307 ^ 3) ^ 50 * 1801 ^ 131 * (225 * B.P.p) ^ 128 * (B.q ^ 262 * B.r₁ ^ 200) :=
             Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h128)
         _ = (27 ^ 88 * (27 * 307 ^ 3) ^ 50 * 1801 ^ 131 * 225 ^ 128) * B.P.p ^ 128 * (B.q ^ 262 * B.r₁ ^ 200) := by ring
-    have hp_le : B.P.p ≤ 10 ^ 11 := by
+    have hp_le : B.P.p ≤ 10 ^ 10 := by
       have h1 : ((256 ^ 4 * 8 ^ 7) ^ 8 * 289 ^ 150 * 5329 ^ 131 * 224 ^ 128) * B.P.p ^ 3 <
           27 ^ 88 * (27 * 307 ^ 3) ^ 50 * 1801 ^ 131 * 225 ^ 128 := by
         refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 128) ?_
         simpa only [show B.P.p ^ 3 * B.P.p ^ 128 = B.P.p ^ 131 by ring, mul_assoc] using hp131
       have hcoef : 27 ^ 88 * (27 * 307 ^ 3) ^ 50 * 1801 ^ 131 * 225 ^ 128 ≤
-          ((256 ^ 4 * 8 ^ 7) ^ 8 * 289 ^ 150 * 5329 ^ 131 * 224 ^ 128) * (10 ^ 11) ^ 3 := by norm_num
+          ((256 ^ 4 * 8 ^ 7) ^ 8 * 289 ^ 150 * 5329 ^ 131 * 224 ^ 128) * (10 ^ 10) ^ 3 := by norm_num
       exact le_of_lt (lt_of_pow_lt_pow_left₀ 3 (Nat.zero_le _)
         (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-    exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
   · -- `SR2`: `(256 * r₁ * r₂^7 < 27*(p+1)^4)^10` + `q^7 ≤ 12288 * r₁^10` + `(q^11 ≤ 1769472 * r₂^10)^7` ⇒ `p^42 < C * p^40`!
     have hp42 : (256 ^ 10 * 5329 ^ 42 * 224 ^ 40) * B.P.p ^ 42 <
         (27 ^ 10 * 12288 * 1769472 ^ 7 * 1801 ^ 42 * 225 ^ 40) * B.P.p ^ 40 := by
@@ -4906,16 +5047,16 @@ private theorem c2c_len3_close_of_r1_r27_wr2 {n : ℕ} (B : C2CBase n)
         _ ≤ 27 ^ 10 * 12288 * 1769472 ^ 7 * 1801 ^ 42 * (225 * B.P.p) ^ 40 * (B.r₁ ^ 10 * B.r₂ ^ 70) :=
             Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h40)
         _ = (27 ^ 10 * 12288 * 1769472 ^ 7 * 1801 ^ 42 * 225 ^ 40) * B.P.p ^ 40 * (B.r₁ ^ 10 * B.r₂ ^ 70) := by ring
-    have hp_le : B.P.p ≤ 10 ^ 11 := by
+    have hp_le : B.P.p ≤ 10 ^ 10 := by
       have h1 : (256 ^ 10 * 5329 ^ 42 * 224 ^ 40) * B.P.p ^ 2 <
           27 ^ 10 * 12288 * 1769472 ^ 7 * 1801 ^ 42 * 225 ^ 40 := by
         refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 40) ?_
         simpa only [show B.P.p ^ 2 * B.P.p ^ 40 = B.P.p ^ 42 by ring, mul_assoc] using hp42
       have hcoef : 27 ^ 10 * 12288 * 1769472 ^ 7 * 1801 ^ 42 * 225 ^ 40 ≤
-          (256 ^ 10 * 5329 ^ 42 * 224 ^ 40) * (10 ^ 11) ^ 2 := by norm_num
+          (256 ^ 10 * 5329 ^ 42 * 224 ^ 40) * (10 ^ 10) ^ 2 := by norm_num
       exact le_of_lt (lt_of_pow_lt_pow_left₀ 2 (Nat.zero_le _)
         (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-    exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
 
 /-- Shared `|L| ≥ 3` closer for `w ∣ σ(r₁^2)` and `w ∣ σ((w_rem/w)^2)` via `r₁^16 < 729^3 * w_rem^24`
 under `SR1 ∨ SR2` (`a = 123, b = 24`). -/
@@ -4925,7 +5066,7 @@ private theorem c2c_len3_close_of_w24 {n y₁ y₂ : ℕ} {rest : List ℕ} (B :
       (B.q ^ 7 ≤ 12288 * B.r₁ ^ 10 ∧ B.q ^ 11 ≤ 1769472 * B.r₂ ^ 10))
     (hn4 : 32 * B.P.p ^ 8 * B.q ^ 8 * B.r₁ ^ 8 * B.r₂ ^ 7 * D.s_rem ^ 4 * D.w_rem ^ 8 < 144 * n ^ 4)
     (hw24 : B.r₁ ^ 16 < 729 ^ 3 * D.w_rem ^ 24) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have h12 : 32 ^ 3 * B.P.p ^ 24 * B.q ^ 24 * B.r₁ ^ 40 * B.r₂ ^ 21 < (144 ^ 3 * 729 ^ 3) * n ^ 12 := by
@@ -4962,7 +5103,7 @@ private theorem c2c_len3_close_of_w24 {n y₁ y₂ : ℕ} {rest : List ℕ} (B :
               ((144 ^ 3 * 729 ^ 3) * n ^ 12) ^ 2 := Nat.mul_lt_mul_of_pos_left h24 (by positivity)
         _ = ((144 ^ 3 * 729 ^ 3) ^ 2 * (27 * 307 ^ 3) ^ 20 * 2 ^ 42 * 1801 ^ 75) * n ^ 24 *
               (B.q ^ 150 * B.r₁ ^ 80 * B.r₂ ^ 42) := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 123) (b := 24) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 123) (b := 24) (by decide) (by norm_num) hfinal
   · have hfinal : (32 ^ 6 * 5329 ^ 75) * B.P.p ^ 123 <
         ((144 ^ 3 * 729 ^ 3) ^ 2 * 12288 ^ 8 * 1769472 ^ 4 * 4 * 1801 ^ 75) * n ^ 24 := by
       have hr1_8 := Nat.pow_le_pow_left hq7_r1 8
@@ -4986,7 +5127,7 @@ private theorem c2c_len3_close_of_w24 {n y₁ y₂ : ℕ} {rest : List ℕ} (B :
               ((144 ^ 3 * 729 ^ 3) * n ^ 12) ^ 2 := Nat.mul_lt_mul_of_pos_left h24 (by positivity)
         _ = ((144 ^ 3 * 729 ^ 3) ^ 2 * 12288 ^ 8 * 1769472 ^ 4 * 4 * 1801 ^ 75) * n ^ 24 *
               (B.q ^ 150 * B.r₁ ^ 80 * B.r₂ ^ 42) := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 123) (b := 24) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 123) (b := 24) (by decide) (by norm_num) hfinal
 
 /-- **`w^2 ∣ P.index` Chase for `|L| ≥ 3 + Tw2 + S3(SR1/SR2) + S5`**:
 Extracts `w ∈ D.w_rem.primeFactors` (`r₁ ∣ w^2+w+1`), chases `w^2 ∣ P.index`, and closes
@@ -5003,7 +5144,7 @@ private theorem c2c_len3_S3_S5_w_chase {n y₁ y₂ : ℕ} {rest : List ℕ} (B 
     (h512_sv : 512 * B.r₂ ^ 7 * D.s_rem ^ 4 * D.v₁ ^ 8 < 9 * (B.P.p + 1) ^ 4)
     (h512 : 512 * B.r₂ ^ 7 < 9 * (B.P.p + 1) ^ 4)
     (hn4 : 32 * B.P.p ^ 8 * B.q ^ 8 * B.r₁ ^ 8 * B.r₂ ^ 7 * D.s_rem ^ 4 * D.w_rem ^ 8 < 144 * n ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   let L : List ℕ := B.r₂ :: y₁ :: y₂ :: rest
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
@@ -5064,7 +5205,7 @@ private theorem c2c_len3_S3_S5_w_chase {n y₁ y₂ : ℕ} {rest : List ℕ} (B 
     exact ((coprime_prime_sigma_one_prime_pow hw_p 2).pow_left 2).dvd_of_dvd_mul_left (hid ▸ hw2_idx)
   -- Dispatch single-factor `w` on the 5 quick buckets first
   by_cases hwk : w ∣ B.k
-  · -- `w ∣ k`: `3 * w ≤ k` ⇒ `5329 * w * p < 7204 * r₂^2` ⇒ `P.p ≤ 10 ^ 11`!
+  · -- `w ∣ k`: `3 * w ≤ k` ⇒ `5329 * w * p < 7204 * r₂^2` ⇒ `P.p ≤ 10 ^ 10`!
     have h3w_k : 3 * w ≤ B.k := by
       have hq73 := B.hq73; have hp224 := B.hp224
       have hq_mod3 : B.q % 3 = 1 := prime_mod3_eq_one_of_dvd_quad_c2c B.hq_p (by omega) ⟨B.a₁, by rw [B.ha1_eq, mul_comm]⟩
@@ -5124,16 +5265,16 @@ private theorem c2c_len3_S3_S5_w_chase {n y₁ y₂ : ℕ} {rest : List ℕ} (B 
         _ ≤ 1801 ^ 7 * 27 ^ 14 * 7204 ^ 84 * 9 ^ 22 * (225 * B.P.p) ^ 88 * B.r₂ ^ 154 :=
             Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h88)
         _ = (1801 ^ 7 * 27 ^ 14 * 7204 ^ 84 * 9 ^ 22 * 225 ^ 88) * B.P.p ^ 88 * B.r₂ ^ 154 := by ring
-    have hp_le : B.P.p ≤ 10 ^ 11 := by
+    have hp_le : B.P.p ≤ 10 ^ 10 := by
       have h1 : (4 ^ 7 * 5329 ^ 91 * 512 ^ 22 * 224 ^ 88) * B.P.p ^ 3 <
           1801 ^ 7 * 27 ^ 14 * 7204 ^ 84 * 9 ^ 22 * 225 ^ 88 := by
         refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 88) ?_
         simpa only [show B.P.p ^ 3 * B.P.p ^ 88 = B.P.p ^ 91 by ring, mul_assoc] using hp91
       have hcoef : 1801 ^ 7 * 27 ^ 14 * 7204 ^ 84 * 9 ^ 22 * 225 ^ 88 ≤
-          (4 ^ 7 * 5329 ^ 91 * 512 ^ 22 * 224 ^ 88) * (10 ^ 11) ^ 3 := by norm_num
+          (4 ^ 7 * 5329 ^ 91 * 512 ^ 22 * 224 ^ 88) * (10 ^ 10) ^ 3 := by norm_num
       exact le_of_lt (lt_of_pow_lt_pow_left₀ 3 (Nat.zero_le _)
         (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-    exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
   by_cases hwm2 : w ∣ σ 1 (D.m₂ ^ 2)
   · -- `w ∣ σ(m₂^2)`: `1944 * r₁ < K^8` ⇒ `(a = 42, b = 8, k = 80)`!
     have hK4_w : 54 * w < (B.P.m / radical B.P.m) ^ 4 := c2c_K4_of_dvd_sigma_m2 B D hw_p hwm2
@@ -5187,7 +5328,7 @@ private theorem c2c_len3_S3_S5_w_chase {n y₁ y₂ : ℕ} {rest : List ℕ} (B 
             Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h2 hK10) (by positivity)
         _ = ((144 * 81) ^ 2 * 4 ^ 11 * 2 ^ 25 * 1801 ^ 26) * n ^ 8 * (B.P.m / radical B.P.m) ^ 80 *
               (B.q ^ 52 * B.r₁ ^ 34 * B.r₂ ^ 25) := by ring
-    exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 42) (b := 8) (k := 80)
+    exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 42) (b := 8) (k := 80)
       (by decide) (by decide) (by norm_num) hfinal
   by_cases hwv1 : w ∣ σ 1 (D.v₁ ^ 2)
   · -- `w ∣ σ(v₁^2)`: `L.prod * w < P.p` ⇒ `128 * r₁^2 * r₂^7 < 81 * (P.p + 1)^4`!
@@ -5265,7 +5406,7 @@ private theorem c2c_len3_S3_S5_w_chase {n y₁ y₂ : ℕ} {rest : List ℕ} (B 
       calc 2 * L.prod = (2 * L.prod) * 1 := by ring
         _ ≤ (2 * L.prod) * (D.s_rem * D.v₁ ^ 2) := Nat.mul_le_mul_left _ h1
         _ = 2 * L.prod * D.s_rem * D.v₁ ^ 2 := by ring) D.hh_le
-  -- Subcase 1: `w ^ 2 ∣ σ(r₂^2)` ⇒ `q^5 < 2187 * r₂^4` ⇒ `c2c_tw1_len_ge3_close`
+  -- Subcase 1: `w ^ 2 ∣ σ(r₂^2)` ⇒ `q^5 < 2187 * r₂^4` ⇒ `c2c_tw1_len_ge3_close_49_82`
   by_cases hw2_r2 : w ^ 2 ∣ σ 1 (B.r₂ ^ 2)
   · rw [sigma_one_prime_sq_c2c B.hr₂_p] at hw2_r2
     have hcop_qr1 : Nat.Coprime B.q B.r₁ := (Nat.coprime_primes B.hq_p B.hr₁_p).mpr B.hr₁_neq.symm
@@ -5294,7 +5435,7 @@ private theorem c2c_len3_S3_S5_w_chase {n y₁ y₂ : ℕ} {rest : List ℕ} (B 
         _ ≤ (4 * B.r₂ ^ 2) * (2187 * B.r₂ ^ 4) := by
             calc 729 * B.r₂ ^ 6 ≤ (4 * 2187) * B.r₂ ^ 6 := Nat.mul_le_mul_right _ (by decide)
               _ = (4 * B.r₂ ^ 2) * (2187 * B.r₂ ^ 4) := by ring
-    exact c2c_tw1_len_ge3_close B hM D htw1'
+    exact c2c_tw1_len_ge3_close_49_82 B hM D htw1'
   -- Subcase 2: `w ^ 2 ∣ σ(s_rem^2)` ⇒ `128 * r₁^2 * r₂^7 < 81 * (p+1)^4`
   by_cases hw2_s : w ^ 2 ∣ σ 1 (D.s_rem ^ 2)
   · have hw2_lt : w ^ 2 < 2 * D.s_rem ^ 2 :=
@@ -5414,13 +5555,13 @@ private theorem c2c_len3_S3_S5_w_chase {n y₁ y₂ : ℕ} {rest : List ℕ} (B 
 
 /-- **[Unconditional Complete Closure of ALL `|L| ≥ 3` (Across Every Exit)]**:
 Kills `|L| ≥ 3` before even dispatching on the exit prime `u`! -/
-theorem c2c_close_len_ge3 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
+theorem c2c_close_len_ge3_49_82 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
     (hM : IsMaximalPhi3Chain B.P B.r₂ (B.r₂ :: y₁ :: y₂ :: rest))
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P (B.r₂ :: y₁ :: y₂ :: rest)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   set L := B.r₂ :: y₁ :: y₂ :: rest
   rcases B.htwin with htw1 | htw2 | htw3
-  · exact c2c_tw1_len_ge3_close B hM D htw1
+  · exact c2c_tw1_len_ge3_close_49_82 B hM D htw1
   · have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
     have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
     have hPL4 : 32 * B.r₂ ^ 7 < 9 * L.prod ^ 4 := c2c_len3_PL4_gt B hM
@@ -5446,10 +5587,10 @@ theorem c2c_close_len_ge3 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
         _ = 9 * (B.P.p ^ 2 * B.q ^ 2 * B.r₁ ^ 2 * L.prod * D.s_rem * D.w_rem ^ 2) ^ 4 := by ring
         _ < 9 * (2 * n) ^ 4 := Nat.mul_lt_mul_of_pos_left hn4' (by decide)
         _ = 144 * n ^ 4 := by ring
-    have close_S4 : B.r₁ ∣ (L.tail.map (fun x ↦ σ 1 (x ^ 2))).prod → (radical n) ^ 92 < n ^ 55 := fun hS4 ↦ by
+    have close_S4 : B.r₁ ∣ (L.tail.map (fun x ↦ σ 1 (x ^ 2))).prod → (radical n) ^ 82 < n ^ 49 := fun hS4 ↦ by
       obtain ⟨x, hx_mem, hr₁_x⟩ := B.r1_dvd_sigma_Ltail_mem hM hS4
       exact absurd (c2c_len3_S4_exfalso B hM D htw2 hx_mem hr₁_x) False.elim
-    have close_S6 : B.r₁ ∣ σ 1 (D.s_rem ^ 2) → (radical n) ^ 92 < n ^ 55 := fun hS6 ↦ by
+    have close_S6 : B.r₁ ∣ σ 1 (D.s_rem ^ 2) → (radical n) ^ 82 < n ^ 49 := fun hS6 ↦ by
       obtain ⟨_, _, _, _, hr3a, _, _⟩ := c2c_s6_single_r3a B.hodd B.P B.hα1 rfl
         (by have := B.hq73; omega) B.hr1_17 B.hk3 B.hr₁_p B.hk_eq B.ha1_eq D.hs_sf
         (fun x hx ↦ ⟨(D.hs_pf x hx).1, (D.hs_pf x hx).2.2.2.1⟩) hS6
@@ -5475,15 +5616,15 @@ theorem c2c_close_len_ge3 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
           _ ≤ (B.r₂ ^ 98 * D.s_rem ^ 56) * (9 ^ 14 * 17 ^ 8 * 7204 ^ 49 * (225 * B.P.p) ^ 56) :=
               Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h56)
           _ = (B.r₂ ^ 98 * D.s_rem ^ 56) * ((9 ^ 14 * 17 ^ 8 * 7204 ^ 49 * 225 ^ 56) * B.P.p ^ 56) := by ring
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have h1 : (512 ^ 14 * 5329 ^ 49 * 224 ^ 56) * B.P.p < 9 ^ 14 * 17 ^ 8 * 7204 ^ 49 * 225 ^ 56 := by
           refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 56) ?_
           simpa only [show B.P.p * B.P.p ^ 56 = B.P.p ^ 57 by ring, mul_assoc] using hp57
-        have hcoef : 9 ^ 14 * 17 ^ 8 * 7204 ^ 49 * 225 ^ 56 ≤ (512 ^ 14 * 5329 ^ 49 * 224 ^ 56) * 10 ^ 11 := by
+        have hcoef : 9 ^ 14 * 17 ^ 8 * 7204 ^ 49 * 225 ^ 56 ≤ (512 ^ 14 * 5329 ^ 49 * 224 ^ 56) * 10 ^ 10 := by
           norm_num
         exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
-    have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 92 < n ^ 55 := fun hS7 ↦ by
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 82 < n ^ 49 := fun hS7 ↦ by
       have hr1_lt : L.prod * B.r₁ < B.P.p := by
         have hle1 : B.r₁ ≤ σ 1 (D.v₁ ^ 2) := Nat.le_of_dvd (sigma_one_pos_c2c (pow_pos D.hv_pos 2)) hS7
         have h1 : L.prod * B.r₁ ≤ L.prod * D.s_rem * σ 1 (D.v₁ ^ 2) := by
@@ -5568,16 +5709,16 @@ theorem c2c_close_len_ge3 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
           _ ≤ 9 ^ 10 * (16 * 1801 * 7204 ^ 6) ^ 7 * (225 * B.P.p) ^ 40 * B.r₂ ^ 70 :=
               Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h40)
           _ = (9 ^ 10 * (16 * 1801 * 7204 ^ 6) ^ 7 * 225 ^ 40) * B.P.p ^ 40 * B.r₂ ^ 70 := by ring
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have h1 : (512 ^ 10 * 5329 ^ 49 * 224 ^ 40) * B.P.p ^ 9 <
             9 ^ 10 * (16 * 1801 * 7204 ^ 6) ^ 7 * 225 ^ 40 := by
           refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 40) ?_
           simpa only [show B.P.p ^ 9 * B.P.p ^ 40 = B.P.p ^ 49 by ring, mul_assoc] using hp49
         have hcoef : 9 ^ 10 * (16 * 1801 * 7204 ^ 6) ^ 7 * 225 ^ 40 ≤
-            (512 ^ 10 * 5329 ^ 49 * 224 ^ 40) * (10 ^ 11) ^ 9 := by norm_num
+            (512 ^ 10 * 5329 ^ 49 * 224 ^ 40) * (10 ^ 10) ^ 9 := by norm_num
         exact le_of_lt (lt_of_pow_lt_pow_left₀ 9 (Nat.zero_le _)
           (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
     · -- `S2`: `54 * r₁ < K^4`, combine with `hn4` (`a=43, b=8, k=84`)!
       have hK4_r1 : 54 * B.r₁ < (B.P.m / radical B.P.m) ^ 4 := c2c_K4_of_dvd_sigma_m2 B D B.hr₁_p hS2
       have hn4_d : 32 * B.P.p ^ 8 * B.q ^ 8 * B.r₁ ^ 8 * B.r₂ ^ 7 < 144 * n ^ 4 := by
@@ -5614,9 +5755,9 @@ theorem c2c_close_len_ge3 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
               Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h2 hK21) (by positivity)
           _ = (144 ^ 2 * 4 ^ 12 * 2 ^ 26 * 1801 ^ 27) * n ^ 8 * (B.P.m / radical B.P.m) ^ 84 *
                 (B.q ^ 54 * B.r₁ ^ 37 * B.r₂ ^ 26) := by ring
-      exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 43) (b := 8) (k := 84)
+      exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 43) (b := 8) (k := 84)
         (by decide) (by decide) (by norm_num) hfinal
-    · -- `S3_sq`: `q^5 < 2187 * r₂^4` ⇒ `c2c_tw1_len_ge3_close`!
+    · -- `S3_sq`: `q^5 < 2187 * r₂^4` ⇒ `c2c_tw1_len_ge3_close_49_82`!
       have hcop : Nat.Coprime B.q (B.r₁ ^ 2) := ((Nat.coprime_primes B.hq_p B.hr₁_p).mpr B.hr₁_neq.symm).pow_right 2
       have hqr12 : 2 * B.q * B.r₁ ^ 2 < 3 * B.r₂ ^ 2 := by
         have hd := hcop.mul_dvd_of_dvd_of_dvd B.hq_r2 hS3sq
@@ -5635,7 +5776,7 @@ theorem c2c_close_len_ge3 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
           _ ≤ (8 * B.r₂ ^ 2) * (2187 * B.r₂ ^ 4) := by
               calc 432 * B.r₂ ^ 6 ≤ (8 * 2187) * B.r₂ ^ 6 := Nat.mul_le_mul_right _ (by decide)
                 _ = (8 * B.r₂ ^ 2) * (2187 * B.r₂ ^ 4) := by ring
-      exact c2c_tw1_len_ge3_close B hM D htw1'
+      exact c2c_tw1_len_ge3_close_49_82 B hM D htw1'
     · exact close_S4 (dvd_trans (dvd_pow_self B.r₁ (by decide)) hS4sq)
     · -- `S5_sq`: `r₁^2 < 2 * w_rem^2` ⇒ `p^8 * q^8 * r₁^16 * r₂^7 < 72 * n^4` (`a=41, b=8`)!
       have hw2 : B.r₁ ^ 2 < 2 * D.w_rem ^ 2 :=
@@ -5673,7 +5814,7 @@ theorem c2c_close_len_ge3 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
           _ < (4 ^ 10 * 2 ^ 24 * 1801 ^ 25) * (B.q ^ 50 * B.r₁ ^ 32 * B.r₂ ^ 24) * (72 * n ^ 4) ^ 2 :=
               Nat.mul_lt_mul_of_pos_left h2 (by positivity)
           _ = (72 ^ 2 * 4 ^ 10 * 2 ^ 24 * 1801 ^ 25) * n ^ 8 * (B.q ^ 50 * B.r₁ ^ 32 * B.r₂ ^ 24) := by ring
-      exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
+      exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
     · exact close_S6 (dvd_trans (dvd_pow_self B.r₁ (by decide)) hS6sq)
     · exact close_S4 hS4
     · -- **`S3 + S5` (`r₁ ∣ r₂^2+r₂+1 ∧ r₁ ∣ σ(w_rem^2)`)**: split `SR1 / SR2 / QR2`, then chase `w^2 ∣ P.index`!
@@ -5709,7 +5850,7 @@ theorem c2c_close_len_ge3 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
             _ ≤ (4 * B.r₁ ^ 3) ^ 2 * (48 * B.r₂ ^ 4) ^ 3 := Nat.mul_le_mul h2 h3
             _ = 1769472 * B.r₂ ^ 10 * (B.r₁ ^ 6 * B.r₂ ^ 2) := by ring
         exact c2c_len3_S3_S5_w_chase B hM D htw2 (Or.inr ⟨hq7_r1, hq11_r2⟩) hS3 hS5 hPL4 h512_sv h512 hn4
-      · -- `QR2`: `q^2 * r₁ ≤ 4 * r₂^2` + `Tw2` ⇒ `q^7 ≤ 256 * r₂^5` ⇒ `P.p ≤ 10 ^ 11`!
+      · -- `QR2`: `q^2 * r₁ ≤ 4 * r₂^2` + `Tw2` ⇒ `q^7 ≤ 256 * r₂^5` ⇒ `P.p ≤ 10 ^ 10`!
         have hq7 : B.q ^ 7 ≤ 256 * B.r₂ ^ 5 := by
           have h3 := Nat.pow_le_pow_left hQR2 3
           refine Nat.le_of_mul_le_mul_right (?_ : _ * B.r₂ ≤ _ * B.r₂) hr2pos
@@ -5736,16 +5877,16 @@ theorem c2c_close_len_ge3 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
             _ ≤ 9 ^ 10 * 256 ^ 14 * 1801 ^ 49 * (225 * B.P.p) ^ 40 * B.r₂ ^ 70 :=
                 Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h40)
             _ = (9 ^ 10 * 256 ^ 14 * 1801 ^ 49 * 225 ^ 40) * B.P.p ^ 40 * B.r₂ ^ 70 := by ring
-        have hp_le : B.P.p ≤ 10 ^ 11 := by
+        have hp_le : B.P.p ≤ 10 ^ 10 := by
           have h1 : (512 ^ 10 * 5329 ^ 49 * 224 ^ 40) * B.P.p ^ 9 <
               9 ^ 10 * 256 ^ 14 * 1801 ^ 49 * 225 ^ 40 := by
             refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 40) ?_
             simpa only [show B.P.p ^ 9 * B.P.p ^ 40 = B.P.p ^ 49 by ring, mul_assoc] using hp49
           have hcoef : 9 ^ 10 * 256 ^ 14 * 1801 ^ 49 * 225 ^ 40 ≤
-              (512 ^ 10 * 5329 ^ 49 * 224 ^ 40) * (10 ^ 11) ^ 9 := by norm_num
+              (512 ^ 10 * 5329 ^ 49 * 224 ^ 40) * (10 ^ 10) ^ 9 := by norm_num
           exact le_of_lt (lt_of_pow_lt_pow_left₀ 9 (Nat.zero_le _)
             (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-        exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+        exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
     · exact close_S6 hS6
     · exact close_S7 hS7
     · exact close_S4 hS4
@@ -5754,7 +5895,7 @@ theorem c2c_close_len_ge3 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
     · exact close_S6 hS6
     · exact close_S7 hS7
     · exact close_S7 hS7
-  · exact c2c_tw3_len_ge2_close B hM (by simp [L]) htw3
+  · exact c2c_tw3_len_ge2_close_49_82 B hM (by simp [L]) htw3
 
 /-! #### Exit 7b (`|L| = 2`, `L = [r₂, t]`) Complete Closure -/
 
@@ -5808,7 +5949,7 @@ private theorem c2c_exit7b_len2_tw2_S4S5 {n t j₀ : ℕ} (B : C2CBase n)
     (h2r2t_le : 2 * B.r₂ * t ≤ B.P.p + 1)
     (htw2 : B.q * B.r₂ ≤ 4 * B.r₁ ^ 3)
     (hS4 : B.r₁ ∣ t ^ 2 + t + 1) (hS5 : B.r₁ ∣ σ 1 (D.w_rem ^ 2)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos; have htpos := ht_p.pos
   have hcop_r1r2 : Nat.Coprime B.r₁ B.r₂ := (Nat.coprime_primes B.hr₁_p B.hr₂_p).mpr (ne_of_lt B.hr₁_lt_r₂)
@@ -6000,9 +6141,9 @@ private theorem c2c_exit7b_len2_tw2_S4S5 {n t j₀ : ℕ} (B : C2CBase n)
             Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h6 hK14) (by positivity)
         _ = (108 ^ 6 * 4 ^ 18 * 2 ^ 36 * 1801 ^ 39) * n ^ 12 * (B.P.m / radical B.P.m) ^ 112 *
               (B.q ^ 78 * B.r₁ ^ 56 * B.r₂ ^ 36) := by ring
-    exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 63) (b := 12) (k := 112)
+    exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 63) (b := 12) (k := 112)
       (by decide) (by decide) (by norm_num) hfinal
-  · -- **Escape 2 (`z ∣ h`, `2 * r₂ * t * z ≤ p + 1`)**: `8 * r₁ < 27 * z^4` + `hRes` ⇒ `P.p ≤ 10 ^ 11`!
+  · -- **Escape 2 (`z ∣ h`, `2 * r₂ * t * z ≤ p + 1`)**: `8 * r₁ < 27 * z^4` + `hRes` ⇒ `P.p ≤ 10 ^ 10`!
     have hz_p : z.Prime := Nat.prime_of_mem_primeFactors hz_mem
     have hz_odd : Odd z := odd_of_mem_m_primeFactors_oc B.hodd B.P hz_mem
     have h2x_3z2 : 2 * x < 3 * z ^ 2 :=
@@ -6060,16 +6201,16 @@ private theorem c2c_exit7b_len2_tw2_S4S5 {n t j₀ : ℕ} (B : C2CBase n)
             Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h56)
         _ = (B.q ^ 15 * B.r₁ ^ 46 * B.r₂ ^ 71) *
               (((108 ^ 4 * 27 ^ 7) ^ 2 * 4 ^ 15 * 1801 ^ 7 * 7204 ^ 35 * 225 ^ 56) * B.P.p ^ 56) := by ring
-    have hp_le : B.P.p ≤ 10 ^ 11 := by
+    have hp_le : B.P.p ≤ 10 ^ 10 := by
       have h1 : ((2 ^ 28 * 8 ^ 7) ^ 2 * 5329 ^ 42 * 224 ^ 56) * B.P.p ^ 2 <
           (108 ^ 4 * 27 ^ 7) ^ 2 * 4 ^ 15 * 1801 ^ 7 * 7204 ^ 35 * 225 ^ 56 := by
         refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 56) ?_
         simpa only [show B.P.p ^ 2 * B.P.p ^ 56 = B.P.p ^ 58 by ring, mul_assoc] using hp58
       have hcoef : (108 ^ 4 * 27 ^ 7) ^ 2 * 4 ^ 15 * 1801 ^ 7 * 7204 ^ 35 * 225 ^ 56 ≤
-          ((2 ^ 28 * 8 ^ 7) ^ 2 * 5329 ^ 42 * 224 ^ 56) * (10 ^ 11) ^ 2 := by norm_num
+          ((2 ^ 28 * 8 ^ 7) ^ 2 * 5329 ^ 42 * 224 ^ 56) * (10 ^ 10) ^ 2 := by norm_num
       exact le_of_lt (lt_of_pow_lt_pow_left₀ 2 (Nat.zero_le _)
         (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-    exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
   · -- **Escape 3 (`z ∤ h`)**: `P.p ^ 2 * d_B * z ^ 2 < 2 * n`, unified `(w^2 * z^2)^2 > (32/243) * r₁^3` ⇒ `(a = 72, b = 14)`!
     have hz_p : z.Prime := Nat.prime_of_mem_primeFactors hz_mem
     have hz_odd : Odd z := odd_of_mem_m_primeFactors_oc B.hodd B.P hz_mem
@@ -6131,7 +6272,7 @@ private theorem c2c_exit7b_len2_tw2_S4S5 {n t j₀ : ℕ} (B : C2CBase n)
               ((2 ^ 14 * 108 ^ 2 * 243 ^ 7) * n ^ 14) := Nat.mul_lt_mul_of_pos_left h14 (by positivity)
         _ = (2 ^ 14 * 108 ^ 2 * 243 ^ 7 * 4 ^ 19 * 2 ^ 33 * 1801 ^ 40) * n ^ 14 *
               (B.q ^ 80 * B.r₁ ^ 57 * B.r₂ ^ 33) := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 72) (b := 14) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 72) (b := 14) (by decide) (by norm_num) hfinal
 
 private theorem c2c_exit7b_len2_tw2_S5S6 {n t j₀ : ℕ} (B : C2CBase n)
     (hM : IsMaximalPhi3Chain B.P B.r₂ [B.r₂, t])
@@ -6144,7 +6285,7 @@ private theorem c2c_exit7b_len2_tw2_S5S6 {n t j₀ : ℕ} (B : C2CBase n)
     (h2r2t_le : 2 * B.r₂ * t ≤ B.P.p + 1)
     (htw2 : B.q * B.r₂ ≤ 4 * B.r₁ ^ 3)
     (hS5 : B.r₁ ∣ σ 1 (D.w_rem ^ 2)) (hS6 : B.r₁ ∣ σ 1 (D.s_rem ^ 2)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos; have htpos := ht_p.pos
   obtain ⟨y₀, hy₀_mem, _, _, _, h2r1_3y02, _⟩ := c2c_s6_single_r3a B.hodd B.P B.hα1 rfl
@@ -6296,9 +6437,9 @@ private theorem c2c_exit7b_len2_tw2_S5S6 {n t j₀ : ℕ} (B : C2CBase n)
             Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h6 hK7) (by positivity)
         _ = (256 * 3 ^ 9 * 4 ^ 9 * 2 ^ 19 * 1801 ^ 20) * n ^ 6 * (B.P.m / radical B.P.m) ^ 56 *
               (B.q ^ 40 * B.r₁ ^ 28 * B.r₂ ^ 19) := by ring
-    exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 32) (b := 6) (k := 56)
+    exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 32) (b := 6) (k := 56)
       (by decide) (by decide) (by norm_num) hfinal
-  · -- **Escape 2 (`2 * r₂ * t * y₀ * z ≤ p + 1`)**: `8 * r₁ < 27 * z^4` ⇒ `P.p ≤ 10 ^ 11`!
+  · -- **Escape 2 (`2 * r₂ * t * y₀ * z ≤ p + 1`)**: `8 * r₁ < 27 * z^4` ⇒ `P.p ≤ 10 ^ 10`!
     have hz_p : z.Prime := Nat.prime_of_mem_primeFactors hz_mem
     have hz_odd : Odd z := odd_of_mem_m_primeFactors_oc B.hodd B.P hz_mem
     have h2x_3z2 : 2 * x < 3 * z ^ 2 :=
@@ -6352,16 +6493,16 @@ private theorem c2c_exit7b_len2_tw2_S5S6 {n t j₀ : ℕ} (B : C2CBase n)
             Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h24)
         _ = (B.q ^ 6 * B.r₁ ^ 18 * B.r₂ ^ 46) *
               (((16 * 3 ^ 6 * 27 ^ 3) ^ 2 * 4 ^ 6 * 1801 ^ 3 * 7204 ^ 23 * 225 ^ 24) * B.P.p ^ 24) := by ring
-    have hp_le : B.P.p ≤ 10 ^ 11 := by
+    have hp_le : B.P.p ≤ 10 ^ 10 := by
       have h1 : ((2 ^ 12 * 2 ^ 6 * 8 ^ 3) ^ 2 * 5329 ^ 26 * 224 ^ 24) * B.P.p ^ 2 <
           (16 * 3 ^ 6 * 27 ^ 3) ^ 2 * 4 ^ 6 * 1801 ^ 3 * 7204 ^ 23 * 225 ^ 24 := by
         refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 24) ?_
         simpa only [show B.P.p ^ 2 * B.P.p ^ 24 = B.P.p ^ 26 by ring, mul_assoc] using hp26
       have hcoef : (16 * 3 ^ 6 * 27 ^ 3) ^ 2 * 4 ^ 6 * 1801 ^ 3 * 7204 ^ 23 * 225 ^ 24 ≤
-          ((2 ^ 12 * 2 ^ 6 * 8 ^ 3) ^ 2 * 5329 ^ 26 * 224 ^ 24) * (10 ^ 11) ^ 2 := by norm_num
+          ((2 ^ 12 * 2 ^ 6 * 8 ^ 3) ^ 2 * 5329 ^ 26 * 224 ^ 24) * (10 ^ 10) ^ 2 := by norm_num
       exact le_of_lt (lt_of_pow_lt_pow_left₀ 2 (Nat.zero_le _)
         (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-    exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
   · -- **Escape 3 (`z ∤ h`)**: `(a = 62, b = 12)`!
     have hz_p : z.Prime := Nat.prime_of_mem_primeFactors hz_mem
     have hz_odd : Odd z := odd_of_mem_m_primeFactors_oc B.hodd B.P hz_mem
@@ -6417,14 +6558,14 @@ private theorem c2c_exit7b_len2_tw2_S5S6 {n t j₀ : ℕ} (B : C2CBase n)
               ((2 ^ 12 * 16 * 3 ^ 18 * 27 ^ 6) * n ^ 12) := Nat.mul_lt_mul_of_pos_left h12 (by positivity)
         _ = (2 ^ 12 * 16 * 3 ^ 18 * 27 ^ 6 * 4 ^ 16 * 2 ^ 36 * 1801 ^ 38) * n ^ 12 *
               (B.q ^ 76 * B.r₁ ^ 48 * B.r₂ ^ 36) := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 62) (b := 12) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 62) (b := 12) (by decide) (by norm_num) hfinal
 
 /-- **[Complete Closure of Exit 7b on `|L| = 2` (`L = [r₂, t]`, `r₂ ∣ t^2+t+1`, `t ∣ r₂^2+r₂+1`)]**: -/
-theorem c2c_close_exit7b_len2 {n t : ℕ} (B : C2CBase n)
+theorem c2c_close_exit7b_len2_49_82 {n t : ℕ} (B : C2CBase n)
     (hM : IsMaximalPhi3Chain B.P B.r₂ [B.r₂, t])
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P [B.r₂, t])
     (hr2_t : B.r₂ ∣ t ^ 2 + t + 1) (ht_r2 : t ∣ B.r₂ ^ 2 + B.r₂ + 1) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have ht_val := hM.hval t (by simp)
@@ -6526,9 +6667,9 @@ theorem c2c_close_exit7b_len2 {n t : ℕ} (B : C2CBase n)
       calc (289 ^ 24 * 5329 ^ 61) * B.P.p ^ 123 = B.P.p ^ 14 * ((289 ^ 24 * 5329 ^ 61) * B.P.p ^ 109) := by ring
         _ < (10 ^ 17) ^ 14 * ((16 ^ 8 * 307 ^ 24 * 2187 ^ 10 * 1801 ^ 61) * n ^ 24) := Nat.mul_lt_mul_of_lt_of_lt h14 hp109
         _ = ((10 ^ 17) ^ 14 * (16 ^ 8 * 307 ^ 24 * 2187 ^ 10 * 1801 ^ 61)) * n ^ 24 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 123) (b := 24) (by decide) (by norm_num) hp123
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 123) (b := 24) (by decide) (by norm_num) hp123
   · -- **`7b2 + Tw2`**: dispatch on `c2c_r1_sq_source_split`!
-    have close_S3 : B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1 → (radical n) ^ 92 < n ^ 55 := fun hS3 ↦ by
+    have close_S3 : B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1 → (radical n) ^ 82 < n ^ 49 := fun hS3 ↦ by
       have ht_ne_q : t ≠ B.q := fun h ↦ B.hq_nh (h ▸ ht_val.2.2.2.1)
       have ht_ne_r1 : t ≠ B.r₁ := fun h ↦ B.hr₁_nh (h ▸ ht_val.2.2.2.1)
       have hcop_qr1 : Nat.Coprime B.q B.r₁ := (Nat.coprime_primes B.hq_p B.hr₁_p).mpr B.hr₁_neq.symm
@@ -6567,14 +6708,14 @@ theorem c2c_close_exit7b_len2 {n t : ℕ} (B : C2CBase n)
           _ ≤ 27 ^ 5 * 1801 ^ 10 * (225 * B.P.p) ^ 9 * B.r₂ ^ 15 :=
               Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h9)
           _ = (27 ^ 5 * 1801 ^ 10 * 225 ^ 9) * B.P.p ^ 9 * B.r₂ ^ 15 := by ring
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have h1 : (64 * 5329 ^ 10 * 224 ^ 9) * B.P.p < 27 ^ 5 * 1801 ^ 10 * 225 ^ 9 := by
           refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 9) ?_
           simpa only [show B.P.p * B.P.p ^ 9 = B.P.p ^ 10 by ring, mul_assoc] using hp10
-        have hcoef : 27 ^ 5 * 1801 ^ 10 * 225 ^ 9 ≤ (64 * 5329 ^ 10 * 224 ^ 9) * 10 ^ 11 := by norm_num
+        have hcoef : 27 ^ 5 * 1801 ^ 10 * 225 ^ 9 ≤ (64 * 5329 ^ 10 * 224 ^ 9) * 10 ^ 10 := by norm_num
         exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
-    have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 92 < n ^ 55 := fun hS7 ↦ by
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 82 < n ^ 49 := fun hS7 ↦ by
       have hr1_lt : B.r₂ * t * B.r₁ < B.P.p := by
         have hle : B.r₁ ≤ σ 1 (D.v₁ ^ 2) := Nat.le_of_dvd (sigma_one_pos_c2c (pow_pos D.hv_pos 2)) hS7
         have h1 : B.r₂ * t * B.r₁ ≤ ([B.r₂, t] : List ℕ).prod * D.s_rem * σ 1 (D.v₁ ^ 2) := by
@@ -6599,14 +6740,14 @@ theorem c2c_close_exit7b_len2 {n t : ℕ} (B : C2CBase n)
           _ = (1801 * 7204 ^ 6) * (B.q * B.r₂ ^ 6) ^ 2 := by ring
           _ < (1801 * 7204 ^ 6) * (8 * B.P.p ^ 3) ^ 2 := Nat.mul_lt_mul_of_pos_left hsq (by decide)
           _ = (64 * 1801 * 7204 ^ 6) * B.P.p ^ 6 := by ring
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have h1 : 5329 ^ 7 * B.P.p < 64 * 1801 * 7204 ^ 6 := by
           refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 6) ?_
           simpa only [show B.P.p * B.P.p ^ 6 = B.P.p ^ 7 by ring, mul_assoc] using hp7
-        have hcoef : 64 * 1801 * 7204 ^ 6 ≤ 5329 ^ 7 * 10 ^ 11 := by norm_num
+        have hcoef : 64 * 1801 * 7204 ^ 6 ≤ 5329 ^ 7 * 10 ^ 10 := by norm_num
         exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
-    have close_16r12 : 16 * B.r₁ ^ 2 * B.r₂ ^ 3 < 9 * (B.P.p + 1) ^ 2 → (radical n) ^ 92 < n ^ 55 := fun h16 ↦ by
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    have close_16r12 : 16 * B.r₁ ^ 2 * B.r₂ ^ 3 < 9 * (B.P.p + 1) ^ 2 → (radical n) ^ 82 < n ^ 49 := fun h16 ↦ by
       have hp13 : (16 ^ 6 * 5329 ^ 13 * 224 ^ 12) * B.P.p ^ 13 <
           (9 ^ 6 * 16 ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12) * B.P.p ^ 12 := by
         have h6 := Nat.pow_lt_pow_left h16 (by decide : 6 ≠ 0)
@@ -6630,14 +6771,14 @@ theorem c2c_close_exit7b_len2 {n t : ℕ} (B : C2CBase n)
           _ ≤ (B.q ^ 4 * B.r₁ ^ 12 * B.r₂ ^ 22) * (9 ^ 6 * 16 ^ 2 * 1801 ^ 2 * 7204 ^ 11 * (225 * B.P.p) ^ 12) :=
               Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h12)
           _ = (B.q ^ 4 * B.r₁ ^ 12 * B.r₂ ^ 22) * ((9 ^ 6 * 16 ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12) * B.P.p ^ 12) := by ring
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have h1 : (16 ^ 6 * 5329 ^ 13 * 224 ^ 12) * B.P.p < 9 ^ 6 * 16 ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12 := by
           refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 12) ?_
           simpa only [show B.P.p * B.P.p ^ 12 = B.P.p ^ 13 by ring, mul_assoc] using hp13
         have hcoef : 9 ^ 6 * 16 ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12 ≤
-            (16 ^ 6 * 5329 ^ 13 * 224 ^ 12) * 10 ^ 11 := by norm_num
+            (16 ^ 6 * 5329 ^ 13 * 224 ^ 12) * 10 ^ 10 := by norm_num
         exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
     have h2r2t_le : 2 * B.r₂ * t ≤ B.P.p + 1 := by
       have h1 : 1 ≤ D.s_rem * D.v₁ ^ 2 := Nat.mul_pos D.hs_pos (pow_pos D.hv_pos 2)
       exact le_trans (by
@@ -6700,14 +6841,14 @@ theorem c2c_close_exit7b_len2 {n t : ℕ} (B : C2CBase n)
           _ ≤ 7204 ^ 10 * 14408 ^ 5 * (225 * B.P.p) ^ 12 * (B.r₁ ^ 10 * B.r₂ ^ 20) :=
               Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h12)
           _ = (7204 ^ 10 * 14408 ^ 5 * 225 ^ 12) * B.P.p ^ 12 * (B.r₁ ^ 10 * B.r₂ ^ 20) := by ring
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have h1 : (256 * 5329 ^ 15 * 224 ^ 12) * B.P.p ^ 3 < 7204 ^ 10 * 14408 ^ 5 * 225 ^ 12 := by
           refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 12) ?_
           simpa only [show B.P.p ^ 3 * B.P.p ^ 12 = B.P.p ^ 15 by ring, mul_assoc] using hp15
-        have hcoef : 7204 ^ 10 * 14408 ^ 5 * 225 ^ 12 ≤ (256 * 5329 ^ 15 * 224 ^ 12) * (10 ^ 11) ^ 3 := by norm_num
+        have hcoef : 7204 ^ 10 * 14408 ^ 5 * 225 ^ 12 ≤ (256 * 5329 ^ 15 * 224 ^ 12) * (10 ^ 10) ^ 3 := by norm_num
         exact le_of_lt (lt_of_pow_lt_pow_left₀ 3 (Nat.zero_le _)
           (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
     · -- `S2`: `54 * r₁ < K^4` ⇒ `(a = 32, b = 6, k = 60)`!
       have hK4_r1 : 54 * B.r₁ < (B.P.m / radical B.P.m) ^ 4 := c2c_K4_of_dvd_sigma_m2 B D B.hr₁_p hS2
       have hn3_d : B.P.p ^ 6 * B.q ^ 6 * B.r₁ ^ 6 * B.r₂ ^ 5 < 16 * n ^ 3 := by
@@ -6740,7 +6881,7 @@ theorem c2c_close_exit7b_len2 {n t : ℕ} (B : C2CBase n)
               Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h2 hK15) (by positivity)
           _ = (256 * 4 ^ 9 * 2 ^ 19 * 1801 ^ 20) * n ^ 6 * (B.P.m / radical B.P.m) ^ 60 *
                 (B.q ^ 40 * B.r₁ ^ 27 * B.r₂ ^ 19) := by ring
-      exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 32) (b := 6) (k := 60)
+      exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 32) (b := 6) (k := 60)
         (by decide) (by decide) (by norm_num) hfinal
     · exact close_S3 (dvd_trans (dvd_pow_self B.r₁ (by decide)) hS3sq)
     · -- `S4_sq`: `r₁^2 * r₂ ∣ t^2+t+1` ⇒ `16 * r₁^2 * r₂^3 < 9 * (p+1)^2`
@@ -6792,8 +6933,8 @@ theorem c2c_close_exit7b_len2 {n t : ℕ} (B : C2CBase n)
           _ < (4 ^ 8 * 2 ^ 18 * 1801 ^ 19) * (B.q ^ 38 * B.r₁ ^ 24 * B.r₂ ^ 18) * (128 * n ^ 3) ^ 2 :=
               Nat.mul_lt_mul_of_pos_left h2 (by positivity)
           _ = (128 ^ 2 * 4 ^ 8 * 2 ^ 18 * 1801 ^ 19) * n ^ 6 * (B.q ^ 38 * B.r₁ ^ 24 * B.r₂ ^ 18) := by ring
-      exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 31) (b := 6) (by decide) (by norm_num) hfinal
-    · -- `S6_sq`: `r₁^2 < 2 * s_rem^2` ⇒ `q^2 * r₂^12 < 8 * (p+1)^6` ⇒ `P.p ≤ 10 ^ 11`!
+      exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 31) (b := 6) (by decide) (by norm_num) hfinal
+    · -- `S6_sq`: `r₁^2 < 2 * s_rem^2` ⇒ `q^2 * r₂^12 < 8 * (p+1)^6` ⇒ `P.p ≤ 10 ^ 10`!
       have hs2 : B.r₁ ^ 2 < 2 * D.s_rem ^ 2 :=
         lt_of_le_of_lt (Nat.le_of_dvd (sigma_one_pos_c2c (pow_pos D.hs_pos 2)) hS6sq) D.hσs_lt
       have h4r25_s : 4 * B.r₂ ^ 5 * D.s_rem ^ 3 < (B.P.p + 1) ^ 3 :=
@@ -6821,13 +6962,13 @@ theorem c2c_close_exit7b_len2 {n t : ℕ} (B : C2CBase n)
           _ = 8 * 1801 * 7204 ^ 6 * (224 * (B.P.p + 1)) ^ 6 := by ring
           _ ≤ 8 * 1801 * 7204 ^ 6 * (225 * B.P.p) ^ 6 := Nat.mul_le_mul_left _ h6
           _ = (8 * 1801 * 7204 ^ 6 * 225 ^ 6) * B.P.p ^ 6 := by ring
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have h1 : (5329 ^ 7 * 224 ^ 6) * B.P.p < 8 * 1801 * 7204 ^ 6 * 225 ^ 6 := by
           refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 6) ?_
           simpa only [show B.P.p * B.P.p ^ 6 = B.P.p ^ 7 by ring, mul_assoc] using hp7
-        have hcoef : 8 * 1801 * 7204 ^ 6 * 225 ^ 6 ≤ (5329 ^ 7 * 224 ^ 6) * 10 ^ 11 := by norm_num
+        have hcoef : 8 * 1801 * 7204 ^ 6 * 225 ^ 6 ≤ (5329 ^ 7 * 224 ^ 6) * 10 ^ 10 := by norm_num
         exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
     · exact close_S3 hS3
     · exact close_S3 hS3
     · exact close_S3 hS3
@@ -6864,18 +7005,18 @@ theorem c2c_close_exit7b_len2 {n t : ℕ} (B : C2CBase n)
     · exact c2c_exit7b_len2_tw2_S5S6 B hM D ht_val ht_p ht_odd hj₀_eq hr22_2t3 hn3 h2r2t_le htw2 hS5 hS6
     · exact close_S7 hS7
     · exact close_S7 hS7
-  · exact c2c_tw3_len_ge2_close B hM (by simp) htw3
+  · exact c2c_tw3_len_ge2_close_49_82 B hM (by simp) htw3
 
 /-! ### Block 4 — Exits 4 & 5 (Non-`S3` Sources on `|L| ∈ {1, 2}`) and Master Reduction Theorem -/
 
 /-- **[Complete Closure of Exit 4 (`r₂ ∣ r₁^2 + r₁ + 1`) on `|L| = 1`, Non-`S3`]**:
 Uses `c2_no_twin_reciprocity` (`p^2 < 38 * r₂^3`) — zero `Tw` split needed! -/
-theorem c2c_close_len1_exit4_nonS3 {n : ℕ} (B : C2CBase n)
+theorem c2c_close_len1_exit4_nonS3_49_82 {n : ℕ} (B : C2CBase n)
     (hM : IsMaximalPhi3Chain B.P B.r₂ [B.r₂])
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P [B.r₂])
     (hr2_r1 : B.r₂ ∣ B.r₁ ^ 2 + B.r₁ + 1)
     (hnotS3 : ¬ (B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have hr2_p1 : B.r₂ ∣ B.P.p + 1 := by
@@ -6905,7 +7046,7 @@ theorem c2c_close_len1_exit4_nonS3 {n : ℕ} (B : C2CBase n)
     lt_of_le_of_lt (Nat.le_mul_of_pos_right _ (Nat.mul_pos D.hs_pos (pow_pos D.hw_pos 2)))
       (by simpa only [mul_assoc] using hn_main)
   -- `EXFALSO` closer for `S7` (`r₁ ∣ σ(v₁^2)`)
-  have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 92 < n ^ 55 := fun hS7 ↦ by
+  have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 82 < n ^ 49 := fun hS7 ↦ by
     have hr1_lt : B.r₁ < 2 * D.v₁ ^ 2 :=
       lt_of_le_of_lt (Nat.le_of_dvd (sigma_one_pos_c2c (pow_pos D.hv_pos 2)) hS7) (B.sigma_v1_lt hM D)
     have h2r2v : 2 * B.r₂ * D.v₁ ^ 2 ≤ B.P.p + 1 := by
@@ -6966,7 +7107,7 @@ theorem c2c_close_len1_exit4_nonS3 {n : ℕ} (B : C2CBase n)
         _ = 38 * 3 ^ 6 * 16209 ^ 12 * 16209 ^ 12 * (B.P.p ^ 2 * B.q ^ 2 * B.r₁ ^ 2 * B.r₂) ^ 3 := by ring
         _ < 38 * 3 ^ 6 * 16209 ^ 12 * 16209 ^ 12 * (2 * n) ^ 3 := Nat.mul_lt_mul_of_pos_left h3 (by positivity)
         _ = (8 * 38 * 3 ^ 6 * 16209 ^ 12) * n ^ 3 * 16209 ^ 12 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 20) (b := 3) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 20) (b := 3) (by decide) (by norm_num) hfinal
   · -- `S2`: `36 * q < K^4` + `p^10 * q^9 < 27 * 38^2 * n^3` ⇒ `(a = 16, b = 3, k = 12)`
     have hK4_r1 := c2c_K4_of_dvd_sigma_m2 B D B.hr₁_p hS2
     have hK4_q : 36 * B.q < (B.P.m / radical B.P.m) ^ 4 := by
@@ -7002,7 +7143,7 @@ theorem c2c_close_len1_exit4_nonS3 {n : ℕ} (B : C2CBase n)
         _ < 1801 ^ 6 * B.q ^ 12 * (((27 * 38 ^ 2) * n ^ 3) * ((B.P.m / radical B.P.m) ^ 4) ^ 3) :=
             Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt hp10q9 hK3) (by positivity)
         _ = (27 * 38 ^ 2 * 1801 ^ 6) * n ^ 3 * (B.P.m / radical B.P.m) ^ 12 * B.q ^ 12 := by ring
-    exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 16) (b := 3) (k := 12)
+    exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 16) (b := 3) (k := 12)
       (by decide) (by decide) (by norm_num) hfinal
   · exact absurd (dvd_trans (dvd_pow_self _ (by decide)) hS3sq) hnotS3
   · exact absurd hS4sq hnot_tail2
@@ -7036,7 +7177,7 @@ theorem c2c_close_len1_exit4_nonS3 {n : ℕ} (B : C2CBase n)
         _ = 729 * 38 ^ 3 * 1801 ^ 6 * B.q ^ 12 * (B.P.p ^ 2 * B.q ^ 2 * B.r₁ ^ 4 * B.r₂) ^ 3 := by ring
         _ < 729 * 38 ^ 3 * 1801 ^ 6 * B.q ^ 12 * (4 * n) ^ 3 := Nat.mul_lt_mul_of_pos_left h3 (by positivity)
         _ = (729 * 38 ^ 3 * 1801 ^ 6) * n ^ 3 * (64 * B.q ^ 12) := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 18) (b := 3) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 18) (b := 3) (by decide) (by norm_num) hfinal
   · -- `S6_sq`: `EXFALSO` (`4 * 73 * 224^2 ≥ 114 * 225^2`)
     have hr1sq_s : B.r₁ ^ 2 < 2 * D.s_rem ^ 2 :=
       lt_of_le_of_lt (Nat.le_of_dvd (sigma_one_pos_c2c (pow_pos D.hs_pos 2)) hS6sq) D.hσs_lt
@@ -7121,7 +7262,7 @@ theorem c2c_close_len1_exit4_nonS3 {n : ℕ} (B : C2CBase n)
         _ < 3 ^ 10 * 38 ^ 5 * 1801 ^ 11 * B.q ^ 22 * (108 * n ^ 2) ^ 3 :=
             Nat.mul_lt_mul_of_pos_left h3 (by positivity)
         _ = (108 ^ 3 * 3 ^ 10 * 38 ^ 5 * 1801 ^ 11) * n ^ 6 * B.q ^ 22 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 33) (b := 6) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 33) (b := 6) (by decide) (by norm_num) hfinal
   · exact close_S7 hS7
   · exact close_S7 hS7
 
@@ -7131,7 +7272,7 @@ private theorem c2c_len2_exit4_S4S6 {n t c₀ : ℕ} (B : C2CBase n)
     (hc₀_eq : t ^ 2 + t + 1 = c₀ * B.r₂) (hRes6 : B.P.p ^ 2 < 286 * t ^ 7)
     (h2qt : 2 * B.q * t < 3 * B.r₁ ^ 2) (hh_le : 2 * B.r₂ * t * D.s_rem * D.v₁ ^ 2 ≤ B.P.p + 1)
     (hS4 : B.r₁ ∣ t ^ 2 + t + 1) (hS6 : B.r₁ ∣ σ 1 (D.s_rem ^ 2)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos; have htpos := ht_p.pos
   have hcop_r1r2 : Nat.Coprime B.r₁ B.r₂ := (Nat.coprime_primes B.hr₁_p B.hr₂_p).mpr (ne_of_lt B.hr₁_lt_r₂)
@@ -7178,14 +7319,14 @@ private theorem c2c_len2_exit4_S4S6 {n t c₀ : ℕ} (B : C2CBase n)
       _ = (729 * 1801 * 7204 ^ 3) ^ 7 * 286 ^ 2 * (224 * (B.P.p + 1)) ^ 28 := by ring
       _ ≤ (729 * 1801 * 7204 ^ 3) ^ 7 * 286 ^ 2 * (225 * B.P.p) ^ 28 := Nat.mul_le_mul_left _ h28
       _ = ((729 * 1801 * 7204 ^ 3) ^ 7 * 286 ^ 2 * 225 ^ 28) * B.P.p ^ 28 := by ring
-  have hp_le : B.P.p ≤ 10 ^ 11 := by
+  have hp_le : B.P.p ≤ 10 ^ 10 := by
     have h1 : ((1024 * 5329 ^ 4) ^ 7 * 224 ^ 28) * B.P.p ^ 4 < (729 * 1801 * 7204 ^ 3) ^ 7 * 286 ^ 2 * 225 ^ 28 := by
       refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 28) ?_
       simpa only [show B.P.p ^ 4 * B.P.p ^ 28 = B.P.p ^ 32 by ring, mul_assoc] using hp32
-    have hcoef : (729 * 1801 * 7204 ^ 3) ^ 7 * 286 ^ 2 * 225 ^ 28 ≤ ((1024 * 5329 ^ 4) ^ 7 * 224 ^ 28) * (10 ^ 11) ^ 4 := by norm_num
+    have hcoef : (729 * 1801 * 7204 ^ 3) ^ 7 * 286 ^ 2 * 225 ^ 28 ≤ ((1024 * 5329 ^ 4) ^ 7 * 224 ^ 28) * (10 ^ 10) ^ 4 := by norm_num
     exact le_of_lt (lt_of_pow_lt_pow_left₀ 4 (Nat.zero_le _)
       (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-  exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+  exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
 
 private theorem c2c_len2_exit4_S5S6 {n t : ℕ} (B : C2CBase n)
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P [B.r₂, t])
@@ -7193,7 +7334,7 @@ private theorem c2c_len2_exit4_S5S6 {n t : ℕ} (B : C2CBase n)
     (h2qt : 2 * B.q * t < 3 * B.r₁ ^ 2)
     (hn_main : B.P.p ^ 2 * B.q ^ 2 * B.r₁ ^ 2 * B.r₂ * t * D.s_rem * D.w_rem ^ 2 < 2 * n)
     (hS5 : B.r₁ ∣ σ 1 (D.w_rem ^ 2)) (hS6 : B.r₁ ∣ σ 1 (D.s_rem ^ 2)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos; have htpos := ht_p.pos
   obtain ⟨_, _, _, _, _, _, h2r1_3s⟩ := c2c_s6_single_r3a B.hodd B.P B.hα1 rfl
@@ -7253,16 +7394,16 @@ private theorem c2c_len2_exit4_S5S6 {n t : ℕ} (B : C2CBase n)
       _ < (3 ^ 7) ^ 2 * 286 ^ 3 * 1801 ^ 15 * 7204 ^ 4 * B.q ^ 16 * (108 * n ^ 2) ^ 4 :=
           Nat.mul_lt_mul_of_pos_left h4 (by positivity)
       _ = ((108 ^ 2 * 3 ^ 7) ^ 2 * 286 ^ 3 * 1801 ^ 15 * 7204 ^ 4) * n ^ 8 * B.q ^ 16 := by ring
-  exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
+  exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
 
 /-- **[Complete Closure of Exit 4 (`t ∣ r₁^2 + r₁ + 1`) on `|L| = 2`, Non-`S3`]**:
 Uses `c2_resultant_Res6` (`p^2 < 286 * t^7`) — zero `Tw` split needed! -/
-theorem c2c_close_len2_exit4_nonS3 {n t : ℕ} (B : C2CBase n)
+theorem c2c_close_len2_exit4_nonS3_49_82 {n t : ℕ} (B : C2CBase n)
     (hM : IsMaximalPhi3Chain B.P B.r₂ [B.r₂, t])
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P [B.r₂, t])
     (hr2_t : B.r₂ ∣ t ^ 2 + t + 1) (ht_r1 : t ∣ B.r₁ ^ 2 + B.r₁ + 1)
     (hnotS3 : ¬ (B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have ht_val := hM.hval t (by simp)
@@ -7308,7 +7449,7 @@ theorem c2c_close_len2_exit4_nonS3 {n t : ℕ} (B : C2CBase n)
       _ < 27 * (2 * n) ^ 2 := Nat.mul_lt_mul_of_pos_left hsq (by decide)
       _ = 108 * n ^ 2 := by ring
   -- `S7` closer: `p^15 < C * p^14` ⇒ `p ≤ 10^11`
-  have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 92 < n ^ 55 := fun hS7 ↦ by
+  have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 82 < n ^ 49 := fun hS7 ↦ by
     have hr1_lt : B.r₁ < 2 * D.v₁ ^ 2 :=
       lt_of_le_of_lt (Nat.le_of_dvd (sigma_one_pos_c2c (pow_pos D.hv_pos 2)) hS7) (B.sigma_v1_lt hM D)
     have h2r2tv : 2 * B.r₂ * t * D.v₁ ^ 2 ≤ B.P.p + 1 := by
@@ -7342,13 +7483,13 @@ theorem c2c_close_len2_exit4_nonS3 {n t : ℕ} (B : C2CBase n)
         _ = (9 * 1801) ^ 7 * 286 ^ 4 * (224 * (B.P.p + 1)) ^ 14 := by ring
         _ ≤ (9 * 1801) ^ 7 * 286 ^ 4 * (225 * B.P.p) ^ 14 := Nat.mul_le_mul_left _ h14
         _ = ((9 * 1801) ^ 7 * 286 ^ 4 * 225 ^ 14) * B.P.p ^ 14 := by ring
-    have hp_le : B.P.p ≤ 10 ^ 11 := by
+    have hp_le : B.P.p ≤ 10 ^ 10 := by
       have h1 : ((4 * 5329) ^ 7 * 224 ^ 14) * B.P.p < (9 * 1801) ^ 7 * 286 ^ 4 * 225 ^ 14 := by
         refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 14) ?_
         simpa only [show B.P.p * B.P.p ^ 14 = B.P.p ^ 15 by ring, mul_assoc] using hp15
-      have hcoef : (9 * 1801) ^ 7 * 286 ^ 4 * 225 ^ 14 ≤ ((4 * 5329) ^ 7 * 224 ^ 14) * 10 ^ 11 := by norm_num
+      have hcoef : (9 * 1801) ^ 7 * 286 ^ 4 * 225 ^ 14 ≤ ((4 * 5329) ^ 7 * 224 ^ 14) * 10 ^ 10 := by norm_num
       exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-    exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
   have hcop_r1r2 : Nat.Coprime B.r₁ B.r₂ := (Nat.coprime_primes B.hr₁_p B.hr₂_p).mpr (ne_of_lt B.hr₁_lt_r₂)
   rcases c2c_r1_sq_source_split B hM D with
     hS1 | hS2 | hS3sq | hS4sq | hS5sq | hS6sq | ⟨hS3, _⟩ | ⟨hS3, _⟩ | ⟨hS3, _⟩ | ⟨hS3, _⟩ |
@@ -7382,7 +7523,7 @@ theorem c2c_close_len2_exit4_nonS3 {n t : ℕ} (B : C2CBase n)
         _ = (3 * 5403 ^ 2) ^ 7 * 286 ^ 3 * (8 * B.P.p ^ 4 * B.q ^ 7 * t ^ 5) ^ 3 := by ring
         _ < (3 * 5403 ^ 2) ^ 7 * 286 ^ 3 * (108 * n ^ 2) ^ 3 := Nat.mul_lt_mul_of_pos_left h3 (by positivity)
         _ = (108 ^ 3 * (3 * 5403 ^ 2) ^ 7 * 286 ^ 3) * n ^ 6 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 32) (b := 6) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 32) (b := 6) (by decide) (by norm_num) hfinal
   · -- `S2`: `1944 * q * t < K^8` ⇒ `(a = 73, b = 14, k = 112)`
     have hK4_r1 := c2c_K4_of_dvd_sigma_m2 B D B.hr₁_p hS2
     have hK8_qt : 1944 * B.q * t < (B.P.m / radical B.P.m) ^ 8 := by
@@ -7409,7 +7550,7 @@ theorem c2c_close_len2_exit4_nonS3 {n t : ℕ} (B : C2CBase n)
         _ < 286 ^ 7 * 1801 ^ 31 * ((108 * n ^ 2) ^ 7 * ((B.P.m / radical B.P.m) ^ 8) ^ 14) :=
             Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h7 hK14) (by positivity)
         _ = (108 ^ 7 * 286 ^ 7 * 1801 ^ 31) * n ^ 14 * (B.P.m / radical B.P.m) ^ 112 := by ring
-    exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 73) (b := 14) (k := 112)
+    exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 73) (b := 14) (k := 112)
       (by decide) (by decide) (by norm_num) hfinal
   · exact absurd (dvd_trans (dvd_pow_self _ (by decide)) hS3sq) hnotS3
   · -- `S4_sq`: `EXFALSO` (`8 * 73 * 5329 * 224 ≥ 9 * 7204 * 225`)
@@ -7476,7 +7617,7 @@ theorem c2c_close_len2_exit4_nonS3 {n t : ℕ} (B : C2CBase n)
         _ = 286 ^ 2 * 1801 ^ 9 * (2 * B.P.p ^ 4 * B.q ^ 9 * t ^ 7) ^ 2 := by ring
         _ < 286 ^ 2 * 1801 ^ 9 * (243 * n ^ 2) ^ 2 := Nat.mul_lt_mul_of_pos_left h2 (by positivity)
         _ = (243 ^ 2 * 286 ^ 2 * 1801 ^ 9) * n ^ 4 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
   · -- `S6_sq`: `p^33 < C * p^28` ⇒ `p ≤ 10^11`
     have hr1sq_s : B.r₁ ^ 2 < 2 * D.s_rem ^ 2 :=
       lt_of_le_of_lt (Nat.le_of_dvd (sigma_one_pos_c2c (pow_pos D.hs_pos 2)) hS6sq) D.hσs_lt
@@ -7511,14 +7652,14 @@ theorem c2c_close_len2_exit4_nonS3 {n t : ℕ} (B : C2CBase n)
         _ = (9 * 1801 * 7204 ^ 2) ^ 7 * 286 ^ 6 * (224 * (B.P.p + 1)) ^ 28 := by ring
         _ ≤ (9 * 1801 * 7204 ^ 2) ^ 7 * 286 ^ 6 * (225 * B.P.p) ^ 28 := Nat.mul_le_mul_left _ h28
         _ = ((9 * 1801 * 7204 ^ 2) ^ 7 * 286 ^ 6 * 225 ^ 28) * B.P.p ^ 28 := by ring
-    have hp_le : B.P.p ≤ 10 ^ 11 := by
+    have hp_le : B.P.p ≤ 10 ^ 10 := by
       have h1 : ((16 * 5329 ^ 3) ^ 7 * 224 ^ 28) * B.P.p ^ 5 < (9 * 1801 * 7204 ^ 2) ^ 7 * 286 ^ 6 * 225 ^ 28 := by
         refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 28) ?_
         simpa only [show B.P.p ^ 5 * B.P.p ^ 28 = B.P.p ^ 33 by ring, mul_assoc] using hp33
-      have hcoef : (9 * 1801 * 7204 ^ 2) ^ 7 * 286 ^ 6 * 225 ^ 28 ≤ ((16 * 5329 ^ 3) ^ 7 * 224 ^ 28) * (10 ^ 11) ^ 5 := by norm_num
+      have hcoef : (9 * 1801 * 7204 ^ 2) ^ 7 * 286 ^ 6 * 225 ^ 28 ≤ ((16 * 5329 ^ 3) ^ 7 * 224 ^ 28) * (10 ^ 10) ^ 5 := by norm_num
       exact le_of_lt (lt_of_pow_lt_pow_left₀ 5 (Nat.zero_le _)
         (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-    exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
   · exact absurd hS3 hnotS3
   · exact absurd hS3 hnotS3
   · exact absurd hS3 hnotS3
@@ -7583,7 +7724,7 @@ theorem c2c_close_len2_exit4_nonS3 {n t : ℕ} (B : C2CBase n)
         _ < 3 ^ 14 * 286 ^ 2 * 1801 ^ 15 * 7204 ^ 6 * B.q ^ 16 * (27 * n ^ 2) ^ 4 :=
             Nat.mul_lt_mul_of_pos_left h4 (by positivity)
         _ = (729 ^ 2 * 3 ^ 14 * 286 ^ 2 * 1801 ^ 15 * 7204 ^ 6) * n ^ 8 * B.q ^ 16 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
   · simp only [List.tail_cons, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
       sigma_one_prime_sq_c2c ht_p] at hS4
     exact c2c_len2_exit4_S4S6 B D ht_p ht_odd hc₀_eq hRes6 h2qt hh_le hS4 hS6
@@ -7631,7 +7772,7 @@ private theorem dvd_w_rem_of_exit5 {n u : ℕ} (B : C2CBase n) {L : List ℕ}
 
 private theorem c2c_e5_close_S1 {n : ℕ} (B : C2CBase n)
     (hE5 : 2 * B.P.p ^ 2 * B.q ^ 2 * B.r₁ ^ 2 * B.r₂ ^ 2 < 9 * n) (hS1 : B.r₁ ∣ B.k) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have h2q_3r12 : 2 * B.q < 3 * B.r₁ ^ 2 :=
@@ -7665,12 +7806,12 @@ private theorem c2c_e5_close_S1 {n : ℕ} (B : C2CBase n)
       _ = (3 * 5403 ^ 2) ^ 5 * (B.P.p ^ 2 * B.q ^ 5) ^ 3 := by ring
       _ < (3 * 5403 ^ 2) ^ 5 * (27 * n) ^ 3 := Nat.mul_lt_mul_of_pos_left h3 (by decide)
       _ = (27 ^ 3 * (3 * 5403 ^ 2) ^ 5) * n ^ 3 := by ring
-  exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 16) (b := 3) (by decide) (by norm_num) hfinal
+  exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 16) (b := 3) (by decide) (by norm_num) hfinal
 
 private theorem c2c_e5_close_S2 {n : ℕ} (B : C2CBase n)
     (hE5 : 2 * B.P.p ^ 2 * B.q ^ 2 * B.r₁ ^ 2 * B.r₂ ^ 2 < 9 * n)
     (hK4_r1 : 54 * B.r₁ < (B.P.m / radical B.P.m) ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have h2q_3r12 : 2 * B.q < 3 * B.r₁ ^ 2 :=
@@ -7712,7 +7853,7 @@ private theorem c2c_e5_close_S2 {n : ℕ} (B : C2CBase n)
         _ < 1801 ^ 19 * (((729 * 2187) * n ^ 2) ^ 3 * ((B.P.m / radical B.P.m) ^ 8) ^ 5) :=
             Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h3 hK5) (by positivity)
         _ = ((729 * 2187) ^ 3 * 1801 ^ 19) * n ^ 6 * (B.P.m / radical B.P.m) ^ 40 := by ring
-    exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 31) (b := 6) (k := 40)
+    exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 31) (b := 6) (k := 40)
       (by decide) (by decide) (by norm_num) hfinal
   · -- `Tw2`: `(a = 32, b = 6, k = 48)`
     have hfinal : (64 * 54 ^ 12 * 5329 ^ 20) * B.P.p ^ 32 <
@@ -7739,7 +7880,7 @@ private theorem c2c_e5_close_S2 {n : ℕ} (B : C2CBase n)
             Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h6 hK12) (by positivity)
         _ = (9 ^ 6 * 4 ^ 8 * 2 ^ 20 * 1801 ^ 20) * n ^ 6 * (B.P.m / radical B.P.m) ^ 48 *
               (B.q ^ 40 * B.r₁ ^ 24 * B.r₂ ^ 20) := by ring
-    exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 32) (b := 6) (k := 48)
+    exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 32) (b := 6) (k := 48)
       (by decide) (by decide) (by norm_num) hfinal
   · -- `Tw3`: `(a = 11, b = 2, k = 16)`
     have h4p3q4 : 4 * B.P.p ^ 3 * B.q ^ 4 < (27 * 34) * n := by
@@ -7759,12 +7900,12 @@ private theorem c2c_e5_close_S2 {n : ℕ} (B : C2CBase n)
         _ < 1801 ^ 5 * (((27 * 34) * n) ^ 2 * ((B.P.m / radical B.P.m) ^ 8) ^ 2) :=
             Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h2 hK2) (by positivity)
         _ = ((27 * 34) ^ 2 * 1801 ^ 5) * n ^ 2 * (B.P.m / radical B.P.m) ^ 16 := by ring
-    exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 11) (b := 2) (k := 16)
+    exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 11) (b := 2) (k := 16)
       (by decide) (by decide) (by norm_num) hfinal
 
 private theorem c2c_e5_close_S5sq {n : ℕ} (B : C2CBase n)
     (hS5sq : B.P.p ^ 2 * B.q ^ 2 * B.r₁ ^ 4 * B.r₂ ^ 2 < 6 * n) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have h2q_3r12 : 2 * B.q < 3 * B.r₁ ^ 2 :=
@@ -7791,7 +7932,7 @@ private theorem c2c_e5_close_S5sq {n : ℕ} (B : C2CBase n)
         _ = 2187 ^ 2 * 1801 ^ 13 * (4 * B.P.p ^ 2 * B.q ^ 4 * B.r₂ ^ 2) ^ 4 := by ring
         _ < 2187 ^ 2 * 1801 ^ 13 * (54 * n) ^ 4 := Nat.mul_lt_mul_of_pos_left h4 (by positivity)
         _ = ((54 ^ 2 * 2187) ^ 2 * 1801 ^ 13) * n ^ 4 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
   · -- `Tw2`: `(a = 16, b = 3)`
     have hfinal : 5329 ^ 10 * B.P.p ^ 16 < (216 * 256 * 1024 * 1801 ^ 10) * n ^ 3 := by
       have h3 := Nat.pow_lt_pow_left hS5sq (by decide : 3 ≠ 0)
@@ -7810,7 +7951,7 @@ private theorem c2c_e5_close_S5sq {n : ℕ} (B : C2CBase n)
         _ < (256 * 1024 * 1801 ^ 10) * (B.q ^ 20 * B.r₁ ^ 12 * B.r₂ ^ 10) * (6 * n) ^ 3 :=
             Nat.mul_lt_mul_of_pos_left h3 (by positivity)
         _ = (216 * 256 * 1024 * 1801 ^ 10) * n ^ 3 * (B.q ^ 20 * B.r₁ ^ 12 * B.r₂ ^ 10) := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 16) (b := 3) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 16) (b := 3) (by decide) (by norm_num) hfinal
   · -- `Tw3`: `(a = 11, b = 2)`
     have hfinal : (16 * 5329 ^ 5) * B.P.p ^ 11 < ((54 * 34) ^ 2 * 1801 ^ 5) * n ^ 2 := by
       have h2 := Nat.pow_lt_pow_left h4q4r2 (by decide : 2 ≠ 0)
@@ -7823,11 +7964,11 @@ private theorem c2c_e5_close_S5sq {n : ℕ} (B : C2CBase n)
         _ = 34 ^ 2 * 1801 ^ 5 * (4 * B.P.p ^ 2 * B.q ^ 4 * B.r₂ ^ 2) ^ 2 := by ring
         _ < 34 ^ 2 * 1801 ^ 5 * (54 * n) ^ 2 := Nat.mul_lt_mul_of_pos_left h2 (by positivity)
         _ = ((54 * 34) ^ 2 * 1801 ^ 5) * n ^ 2 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 11) (b := 2) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 11) (b := 2) (by decide) (by norm_num) hfinal
 
 private theorem c2c_e5_close_r17 {n : ℕ} (B : C2CBase n)
     (hr17 : B.P.p ^ 4 * B.q ^ 4 * B.r₁ ^ 7 * B.r₂ ^ 4 < 54 * n ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have h2q_3r12 : 2 * B.q < 3 * B.r₁ ^ 2 :=
@@ -7853,7 +7994,7 @@ private theorem c2c_e5_close_r17 {n : ℕ} (B : C2CBase n)
         _ = 1801 ^ 25 * (128 * B.P.p ^ 8 * B.q ^ 25) ^ 2 := by ring
         _ < 1801 ^ 25 * ((54 ^ 2 * 3 ^ 7 * 2187 ^ 2) * n ^ 4) ^ 2 := Nat.mul_lt_mul_of_pos_left h2 (by positivity)
         _ = ((54 ^ 2 * 3 ^ 7 * 2187 ^ 2) ^ 2 * 1801 ^ 25) * n ^ 8 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
   · -- `Tw2`: `(a = 31, b = 6)`
     have hfinal : 5329 ^ 19 * B.P.p ^ 31 < (54 ^ 3 * 4 ^ 7 * 2 ^ 19 * 1801 ^ 19) * n ^ 6 := by
       have h3 := Nat.pow_lt_pow_left hr17 (by decide : 3 ≠ 0)
@@ -7872,7 +8013,7 @@ private theorem c2c_e5_close_r17 {n : ℕ} (B : C2CBase n)
         _ < (4 ^ 7 * 2 ^ 19 * 1801 ^ 19) * (B.q ^ 38 * B.r₁ ^ 21 * B.r₂ ^ 19) * (54 * n ^ 2) ^ 3 :=
             Nat.mul_lt_mul_of_pos_left h3 (by positivity)
         _ = (54 ^ 3 * 4 ^ 7 * 2 ^ 19 * 1801 ^ 19) * n ^ 6 * (B.q ^ 38 * B.r₁ ^ 21 * B.r₂ ^ 19) := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 31) (b := 6) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 31) (b := 6) (by decide) (by norm_num) hfinal
   · -- `Tw3`: `(a = 21, b = 4)`
     have h8_17 : (8 * 17) * B.P.p ^ 6 * B.q ^ 9 < (27 * 54 * 34 ^ 2) * n ^ 2 := by
       have hq3 := Nat.pow_lt_pow_left h2q_3r12 (by decide : 3 ≠ 0)
@@ -7893,10 +8034,10 @@ private theorem c2c_e5_close_r17 {n : ℕ} (B : C2CBase n)
         _ = 1801 ^ 9 * ((8 * 17) * B.P.p ^ 6 * B.q ^ 9) ^ 2 := by ring
         _ < 1801 ^ 9 * ((27 * 54 * 34 ^ 2) * n ^ 2) ^ 2 := Nat.mul_lt_mul_of_pos_left h2 (by positivity)
         _ = ((27 * 54 * 34 ^ 2) ^ 2 * 1801 ^ 9) * n ^ 4 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
 
 /-- **[Complete Closure of Exit 5 (`t ∣ u^2 + u + 1`, `u ∤ h`) on `|L| = 2`, Non-`S3`]**: -/
-theorem c2c_close_len2_exit5_nonS3 {n t u : ℕ} (B : C2CBase n)
+theorem c2c_close_len2_exit5_nonS3_49_82 {n t u : ℕ} (B : C2CBase n)
     (hM : IsMaximalPhi3Chain B.P B.r₂ [B.r₂, t])
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P [B.r₂, t])
     (hr2_t : B.r₂ ∣ t ^ 2 + t + 1)
@@ -7904,7 +8045,7 @@ theorem c2c_close_len2_exit5_nonS3 {n t u : ℕ} (B : C2CBase n)
     (hu_neq : u ≠ B.q) (hu_ner1 : u ≠ B.r₁) (hu_nh : ¬ (u ∣ B.P.s * B.P.v ^ 2))
     (ht_u : t ∣ u ^ 2 + u + 1)
     (hnotS3 : ¬ (B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have ht_val := hM.hval t (by simp)
@@ -7982,10 +8123,10 @@ theorem c2c_close_len2_exit5_nonS3 {n t u : ℕ} (B : C2CBase n)
         _ < 6 * (2 * n) := Nat.mul_lt_mul_of_pos_left hn_main (by decide)
         _ = 2 * (6 * n) := by ring
     exact Nat.lt_of_mul_lt_mul_left hmul
-  -- First kill `Tw3` immediately by `c2c_tw3_len_ge2_close`!
+  -- First kill `Tw3` immediately by `c2c_tw3_len_ge2_close_49_82`!
   rcases B.htwin with htw1 | htw2 | htw3
   · -- **`Tw1` (`q^5 < 5037 * r₂^4`)**: unified `16 * r₁ * r₂^3 < 9 * (p+1)^2` ⇒ `p ≤ 10^14` + `hE5` ⇒ `(a = 21, b = 4)`!
-    have close_16r1r23 : 16 * B.r₁ * B.r₂ ^ 3 < 9 * (B.P.p + 1) ^ 2 → (radical n) ^ 92 < n ^ 55 := fun h16 ↦ by
+    have close_16r1r23 : 16 * B.r₁ * B.r₂ ^ 3 < 9 * (B.P.p + 1) ^ 2 → (radical n) ^ 82 < n ^ 49 := fun h16 ↦ by
       have h2q_3r12 : 2 * B.q < 3 * B.r₁ ^ 2 :=
         lt_of_le_of_lt (Nat.mul_le_mul_left 2 (Nat.le_of_dvd (by omega) ⟨B.a₁, by rw [B.ha1_eq, mul_comm]⟩))
           (two_mul_quad_lt_three_sq_c2c B.hr₁_p B.hr₁_odd)
@@ -8039,8 +8180,8 @@ theorem c2c_close_len2_exit5_nonS3 {n t u : ℕ} (B : C2CBase n)
           _ = 2187 ^ 2 * 1801 ^ 11 * (10 ^ 14) ^ 2 * (4 * B.P.p ^ 2 * B.q ^ 3 * B.r₂ ^ 2) ^ 4 := by ring
           _ < 2187 ^ 2 * 1801 ^ 11 * (10 ^ 14) ^ 2 * (27 * n) ^ 4 := Nat.mul_lt_mul_of_pos_left h4 (by positivity)
           _ = ((729 * 2187) ^ 2 * 1801 ^ 11 * (10 ^ 14) ^ 2) * n ^ 4 := by ring
-      exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
-    have close_S4 : B.r₁ ∣ ([B.r₂, t].tail.map (fun x ↦ σ 1 (x ^ 2))).prod → (radical n) ^ 92 < n ^ 55 := fun hS4 ↦ by
+      exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
+    have close_S4 : B.r₁ ∣ ([B.r₂, t].tail.map (fun x ↦ σ 1 (x ^ 2))).prod → (radical n) ^ 82 < n ^ 49 := fun hS4 ↦ by
       simp only [List.tail_cons, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
         sigma_one_prime_sq_c2c ht_p] at hS4
       have h2r1r2 : 2 * B.r₁ * B.r₂ < 3 * t ^ 2 := by
@@ -8059,7 +8200,7 @@ theorem c2c_close_len2_exit5_nonS3 {n t u : ℕ} (B : C2CBase n)
           _ ≤ 6 * (B.P.p + 1) ^ 2 := Nat.mul_le_mul_left 6 hsq
           _ ≤ 9 * (B.P.p + 1) ^ 2 := Nat.mul_le_mul_right _ (by decide)
       exact close_16r1r23 h16
-    have close_S6 : B.r₁ ∣ σ 1 (D.s_rem ^ 2) → (radical n) ^ 92 < n ^ 55 := fun hS6 ↦ by
+    have close_S6 : B.r₁ ∣ σ 1 (D.s_rem ^ 2) → (radical n) ^ 82 < n ^ 49 := fun hS6 ↦ by
       obtain ⟨_, _, _, _, _, _, h2r1_3s⟩ := c2c_s6_single_r3a B.hodd B.P B.hα1 rfl
         (by have := B.hq73; omega) B.hr1_17 B.hk3 B.hr₁_p B.hk_eq B.ha1_eq D.hs_sf
         (fun x hx ↦ ⟨(D.hs_pf x hx).1, (D.hs_pf x hx).2.2.2.1⟩) hS6
@@ -8072,7 +8213,7 @@ theorem c2c_close_len2_exit5_nonS3 {n t u : ℕ} (B : C2CBase n)
           _ < 3 * (3 * (B.P.p + 1) ^ 2) := Nat.mul_lt_mul_of_pos_left h8s (by decide)
           _ = 9 * (B.P.p + 1) ^ 2 := by ring
       exact close_16r1r23 h16
-    have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 92 < n ^ 55 := fun hS7 ↦ by
+    have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 82 < n ^ 49 := fun hS7 ↦ by
       have hr1_lt : B.r₁ < 2 * D.v₁ ^ 2 :=
         lt_of_le_of_lt (Nat.le_of_dvd (sigma_one_pos_c2c (pow_pos D.hv_pos 2)) hS7) (B.sigma_v1_lt hM D)
       have h8v : 8 * B.r₂ ^ 3 * D.v₁ ^ 4 < 3 * (B.P.p + 1) ^ 2 := by
@@ -8126,7 +8267,7 @@ theorem c2c_close_len2_exit5_nonS3 {n t u : ℕ} (B : C2CBase n)
     · exact close_S7 hS7
     · exact close_S6 hS6
   · -- **`Tw2` (`q * r₂ ≤ 4 * r₁^3`)**: unified `2 * r₁^2 * r₂^3 < 3 * (p+1)^2` ⇒ `p ≤ 10^11`, plus `S4+S5` → `c2c_e5_close_S5sq`!
-    have close_2r12r23 : 2 * B.r₁ ^ 2 * B.r₂ ^ 3 < 3 * (B.P.p + 1) ^ 2 → (radical n) ^ 92 < n ^ 55 := fun h2 ↦ by
+    have close_2r12r23 : 2 * B.r₁ ^ 2 * B.r₂ ^ 3 < 3 * (B.P.p + 1) ^ 2 → (radical n) ^ 82 < n ^ 49 := fun h2 ↦ by
       have hqr : B.q ^ 2 * B.r₂ ^ 11 < 54 * (B.P.p + 1) ^ 6 := by
         have h3 := Nat.pow_lt_pow_left h2 (by decide : 3 ≠ 0)
         have htw2' := Nat.pow_le_pow_left htw2 2
@@ -8149,14 +8290,14 @@ theorem c2c_close_len2_exit5_nonS3 {n t u : ℕ} (B : C2CBase n)
           _ = 54 ^ 2 * 1801 ^ 2 * 7204 ^ 11 * (224 * (B.P.p + 1)) ^ 12 := by ring
           _ ≤ 54 ^ 2 * 1801 ^ 2 * 7204 ^ 11 * (225 * B.P.p) ^ 12 := Nat.mul_le_mul_left _ h12
           _ = (54 ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12) * B.P.p ^ 12 := by ring
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have h1 : (5329 ^ 13 * 224 ^ 12) * B.P.p < 54 ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12 := by
           refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 12) ?_
           simpa only [show B.P.p * B.P.p ^ 12 = B.P.p ^ 13 by ring, mul_assoc] using hp13
-        have hcoef : 54 ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12 ≤ (5329 ^ 13 * 224 ^ 12) * 10 ^ 11 := by norm_num
+        have hcoef : 54 ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12 ≤ (5329 ^ 13 * 224 ^ 12) * 10 ^ 10 := by norm_num
         exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
-    have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 92 < n ^ 55 := fun hS7 ↦ by
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    have close_S7 : B.r₁ ∣ σ 1 (D.v₁ ^ 2) → (radical n) ^ 82 < n ^ 49 := fun hS7 ↦ by
       have hr1_lt : B.r₁ < 2 * D.v₁ ^ 2 :=
         lt_of_le_of_lt (Nat.le_of_dvd (sigma_one_pos_c2c (pow_pos D.hv_pos 2)) hS7) (B.sigma_v1_lt hM D)
       have h8v : 8 * B.r₂ ^ 3 * D.v₁ ^ 4 < 3 * (B.P.p + 1) ^ 2 := by
@@ -8300,14 +8441,14 @@ theorem c2c_close_len2_exit5_nonS3 {n t u : ℕ} (B : C2CBase n)
       exact c2c_e5_close_r17 B hr17
     · exact close_S7 hS7
     · exact close_S7 hS7
-  · exact c2c_tw3_len_ge2_close B hM (by simp) htw3
+  · exact c2c_tw3_len_ge2_close_49_82 B hM (by simp) htw3
 
 /-! #### Exit 5 on `|L| = 1` (Non-`S3`): Unified `u`-Chase & Complete Closure -/
 
 private theorem c2c_len1_e5_close_r25 {n : ℕ} (B : C2CBase n)
     (htw12 : B.q ^ 5 < 2187 * B.r₂ ^ 4 ∨ B.q * B.r₂ ≤ 4 * B.r₁ ^ 3)
     (hr25 : B.P.p ^ 4 * B.q ^ 4 * B.r₁ ^ 6 * B.r₂ ^ 5 < 108 * n ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have h2q_3r12 : 2 * B.q < 3 * B.r₁ ^ 2 :=
@@ -8334,7 +8475,7 @@ private theorem c2c_len1_e5_close_r25 {n : ℕ} (B : C2CBase n)
         _ = 1801 ^ 13 * (4 * B.P.p ^ 4 * B.q ^ 13) ^ 2 := by ring
         _ < 1801 ^ 13 * ((108 * 27 * 2187) * n ^ 2) ^ 2 := Nat.mul_lt_mul_of_pos_left h2 (by positivity)
         _ = ((108 * 27 * 2187) ^ 2 * 1801 ^ 13) * n ^ 4 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
   · -- `Tw2`: `(a = 21, b = 4)`
     have h1 : B.P.p ^ 4 * B.q ^ 13 < (108 * 16 * 128) * n ^ 2 := by
       have htw2' := Nat.pow_le_pow_left htw2 2
@@ -8355,12 +8496,12 @@ private theorem c2c_len1_e5_close_r25 {n : ℕ} (B : C2CBase n)
         _ = 1801 ^ 13 * (B.P.p ^ 4 * B.q ^ 13) ^ 2 := by ring
         _ < 1801 ^ 13 * ((108 * 16 * 128) * n ^ 2) ^ 2 := Nat.mul_lt_mul_of_pos_left h2 (by positivity)
         _ = ((108 * 16 * 128) ^ 2 * 1801 ^ 13) * n ^ 4 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
 
 private theorem c2c_len1_e5_close_r29 {n : ℕ} (B : C2CBase n)
     (htw12 : B.q ^ 5 < 2187 * B.r₂ ^ 4 ∨ B.q * B.r₂ ≤ 4 * B.r₁ ^ 3)
     (hr29 : B.P.p ^ 8 * B.q ^ 8 * B.r₁ ^ 12 * B.r₂ ^ 9 < 7776 * n ^ 4) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have h2q_3r12 : 2 * B.q < 3 * B.r₁ ^ 2 :=
@@ -8386,7 +8527,7 @@ private theorem c2c_len1_e5_close_r29 {n : ℕ} (B : C2CBase n)
         _ = 1801 ^ 25 * (64 * B.P.p ^ 8 * B.q ^ 25) ^ 2 := by ring
         _ < 1801 ^ 25 * ((7776 * 3 ^ 6 * 2187 ^ 2 * 2) * n ^ 4) ^ 2 := Nat.mul_lt_mul_of_pos_left h2 (by positivity)
         _ = ((7776 * 3 ^ 6 * 2187 ^ 2 * 2) ^ 2 * 1801 ^ 25) * n ^ 8 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
   · -- `Tw2`: `(a = 41, b = 8)`
     have h1 : B.P.p ^ 8 * B.q ^ 25 < (7776 * 256 * 2 ^ 13) * n ^ 4 := by
       have htw4 := Nat.pow_le_pow_left htw2 4
@@ -8407,12 +8548,12 @@ private theorem c2c_len1_e5_close_r29 {n : ℕ} (B : C2CBase n)
         _ = 1801 ^ 25 * (B.P.p ^ 8 * B.q ^ 25) ^ 2 := by ring
         _ < 1801 ^ 25 * ((7776 * 256 * 2 ^ 13) * n ^ 4) ^ 2 := Nat.mul_lt_mul_of_pos_left h2 (by positivity)
         _ = ((7776 * 256 * 2 ^ 13) ^ 2 * 1801 ^ 25) * n ^ 8 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
 
 private theorem c2c_len1_e5_close_r12r23 {n : ℕ} (B : C2CBase n)
     (htw12 : B.q ^ 5 < 2187 * B.r₂ ^ 4 ∨ B.q * B.r₂ ≤ 4 * B.r₁ ^ 3)
     (hr12 : B.r₁ ^ 2 * B.r₂ ^ 3 < 6 * (B.P.p + 1) ^ 2) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   rcases htw12 with htw1 | htw2
@@ -8442,14 +8583,14 @@ private theorem c2c_len1_e5_close_r12r23 {n : ℕ} (B : C2CBase n)
         _ = (9 ^ 4 * 2187 ^ 3) ^ 2 * 1801 ^ 19 * (224 * (B.P.p + 1)) ^ 16 := by ring
         _ ≤ (9 ^ 4 * 2187 ^ 3) ^ 2 * 1801 ^ 19 * (225 * B.P.p) ^ 16 := Nat.mul_le_mul_left _ h16
         _ = ((9 ^ 4 * 2187 ^ 3) ^ 2 * 1801 ^ 19 * 225 ^ 16) * B.P.p ^ 16 := by ring
-    have hp_le : B.P.p ≤ 10 ^ 11 := by
+    have hp_le : B.P.p ≤ 10 ^ 10 := by
       have h1 : (5329 ^ 19 * 224 ^ 16) * B.P.p ^ 3 < (9 ^ 4 * 2187 ^ 3) ^ 2 * 1801 ^ 19 * 225 ^ 16 := by
         refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 16) ?_
         simpa only [show B.P.p ^ 3 * B.P.p ^ 16 = B.P.p ^ 19 by ring, mul_assoc] using hp19
-      have hcoef : (9 ^ 4 * 2187 ^ 3) ^ 2 * 1801 ^ 19 * 225 ^ 16 ≤ (5329 ^ 19 * 224 ^ 16) * (10 ^ 11) ^ 3 := by norm_num
+      have hcoef : (9 ^ 4 * 2187 ^ 3) ^ 2 * 1801 ^ 19 * 225 ^ 16 ≤ (5329 ^ 19 * 224 ^ 16) * (10 ^ 10) ^ 3 := by norm_num
       exact le_of_lt (lt_of_pow_lt_pow_left₀ 3 (Nat.zero_le _)
         (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef)))
-    exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
   · -- `Tw2`: `p^13 < C * p^12` ⇒ `p ≤ 10^11`
     have hqr : B.q ^ 2 * B.r₂ ^ 11 < (216 * 16) * (B.P.p + 1) ^ 6 := by
       have h3 := Nat.pow_lt_pow_left hr12 (by decide : 3 ≠ 0)
@@ -8473,13 +8614,13 @@ private theorem c2c_len1_e5_close_r12r23 {n : ℕ} (B : C2CBase n)
         _ = (216 * 16) ^ 2 * 1801 ^ 2 * 7204 ^ 11 * (224 * (B.P.p + 1)) ^ 12 := by ring
         _ ≤ (216 * 16) ^ 2 * 1801 ^ 2 * 7204 ^ 11 * (225 * B.P.p) ^ 12 := Nat.mul_le_mul_left _ h12
         _ = ((216 * 16) ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12) * B.P.p ^ 12 := by ring
-    have hp_le : B.P.p ≤ 10 ^ 11 := by
+    have hp_le : B.P.p ≤ 10 ^ 10 := by
       have h1 : (5329 ^ 13 * 224 ^ 12) * B.P.p < (216 * 16) ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12 := by
         refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 12) ?_
         simpa only [show B.P.p * B.P.p ^ 12 = B.P.p ^ 13 by ring, mul_assoc] using hp13
-      have hcoef : (216 * 16) ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12 ≤ (5329 ^ 13 * 224 ^ 12) * 10 ^ 11 := by norm_num
+      have hcoef : (216 * 16) ^ 2 * 1801 ^ 2 * 7204 ^ 11 * 225 ^ 12 ≤ (5329 ^ 13 * 224 ^ 12) * 10 ^ 10 := by norm_num
       exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-    exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+    exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
 
 /-- **[Unified 6-Case `u ^ 2 ∣ P.index` Chase for `L1 + E5` (`S6_sq_1p` and `S5 + S7`)]**:
 Uses `phi3_sq_mutual_reciprocity_exfalso` (`¬ (u^2 ∣ r₂^2 + r₂ + 1)`) so a single factor `u`
@@ -8493,7 +8634,7 @@ private theorem c2c_len1_exit5_u_chase {n u : ℕ} (B : C2CBase n)
     (htw12 : B.q ^ 5 < 2187 * B.r₂ ^ 4 ∨ B.q * B.r₂ ≤ 4 * B.r₁ ^ 3)
     (hcase : (∃ y₀ ∈ D.s_rem.primeFactors, B.r₁ ^ 2 ∣ y₀ ^ 2 + y₀ + 1 ∧ B.r₁ ^ 2 < 2 * y₀ ^ 2) ∨
              (B.r₁ ∣ σ 1 (D.w_rem ^ 2) ∧ B.r₁ ∣ σ 1 (D.v₁ ^ 2))) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have hspos := D.hs_pos; have hvpos := D.hv_pos; have hwpos := D.hw_pos
@@ -8639,7 +8780,7 @@ private theorem c2c_len1_exit5_u_chase {n u : ℕ} (B : C2CBase n)
         _ = (3 * 5403 ^ 2) ^ 4 * (8 * B.P.p ^ 4 * B.q ^ 12) := by ring
         _ < (3 * 5403 ^ 2) ^ 4 * ((972 * 2187) * n ^ 2) := Nat.mul_lt_mul_of_pos_left h8p4q12 (by decide)
         _ = (972 * 2187 * (3 * 5403 ^ 2) ^ 4) * n ^ 2 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 12) (b := 2) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 12) (b := 2) (by decide) (by norm_num) hfinal
   by_cases hum2 : u ∣ σ 1 (D.m₂ ^ 2)
   · -- Subcase (2): `u ∣ σ(m₂^2)` ⇒ `972 * q < K^8` ⇒ `(a = 11, b = 2, k = 16)`
     have hK4_u := c2c_K4_of_dvd_sigma_m2 B D hu_p hum2
@@ -8663,7 +8804,7 @@ private theorem c2c_len1_exit5_u_chase {n u : ℕ} (B : C2CBase n)
         _ < 1801 ^ 7 * (((972 * 2187) * n ^ 2) * ((B.P.m / radical B.P.m) ^ 8) ^ 2) :=
             Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt h8p4q12 hK2) (by decide)
         _ = 972 * ((2187 * 1801 ^ 7) * n ^ 2 * (B.P.m / radical B.P.m) ^ 16) := by ring
-    exact rad92_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 11) (b := 2) (k := 16)
+    exact rad82_of_p_n_K_ineq B.hodd B.hperf B.P B.hα1 (a := 11) (b := 2) (k := 16)
       (by decide) (by decide) (by norm_num) hfinal
   by_cases hur1 : u ∣ σ 1 (B.r₁ ^ 2)
   · -- Subcase (3): `u ∣ r₁^2 + r₁ + 1` ⇒ `8 * q^2 * r₂ < 27 * r₁^4` ⇒ `(a = 41, b = 8)`
@@ -8700,7 +8841,7 @@ private theorem c2c_len1_exit5_u_chase {n u : ℕ} (B : C2CBase n)
         _ = 1801 ^ 25 * (512 * B.P.p ^ 8 * B.q ^ 25) ^ 2 := by ring
         _ < 1801 ^ 25 * ((36 ^ 2 * 27 ^ 3 * 2 ^ 11) * n ^ 4) ^ 2 := Nat.mul_lt_mul_of_pos_left h2 (by positivity)
         _ = ((36 ^ 2 * 27 ^ 3 * 2 ^ 11) ^ 2 * 1801 ^ 25) * n ^ 8 := by ring
-    exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
+    exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 41) (b := 8) (by decide) (by norm_num) hfinal
   by_cases huw' : u ∣ σ 1 (w' ^ 2)
   · -- Subcase (4): `u ∣ σ(w'^2)` ⇒ `p^4 * q^4 * r₁^6 * r₂^5 < 108 * n^2` ⇒ `c2c_len1_e5_close_r25`
     have hu_lt : u < 2 * w' ^ 2 := lt_of_le_of_lt (Nat.le_of_dvd (sigma_one_pos_c2c (pow_pos hw'_pos 2)) huw') hσw'_lt
@@ -8934,14 +9075,14 @@ private theorem c2c_len1_exit5_u_chase {n u : ℕ} (B : C2CBase n)
     exact c2c_len1_e5_close_r12r23 B htw12 hr12r23
 
 /-- **[Complete Closure of Exit 5 (`r₂ ∣ u^2 + u + 1`, `u ∤ h`) on `|L| = 1`, Non-`S3`]**: -/
-theorem c2c_close_len1_exit5_nonS3 {n u : ℕ} (B : C2CBase n)
+theorem c2c_close_len1_exit5_nonS3_49_82 {n u : ℕ} (B : C2CBase n)
     (hM : IsMaximalPhi3Chain B.P B.r₂ [B.r₂])
     (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P [B.r₂])
     (hu_mem : u ∈ B.P.m.primeFactors) (hu_e1 : B.P.m.factorization u = 1)
     (hu_neq : u ≠ B.q) (hu_ner1 : u ≠ B.r₁) (hu_nh : ¬ (u ∣ B.P.s * B.P.v ^ 2))
     (hr2_u : B.r₂ ∣ u ^ 2 + u + 1)
     (hnotS3 : ¬ (B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1)) :
-    (radical n) ^ 92 < n ^ 55 := by
+    (radical n) ^ 82 < n ^ 49 := by
   have hPpos := B.P.hp_prime.pos; have hqpos := B.hq_p.pos
   have hr1pos := B.hr₁_p.pos; have hr2pos := B.hr₂_p.pos
   have hspos := D.hs_pos; have hvpos := D.hv_pos; have hwpos := D.hw_pos
@@ -9085,7 +9226,7 @@ theorem c2c_close_len1_exit5_nonS3 {n u : ℕ} (B : C2CBase n)
           _ = 1801 ^ 9 * (8 * B.P.p ^ 6 * B.q ^ 9) ^ 2 := by ring
           _ < 1801 ^ 9 * ((36 * 27 * 34 ^ 2) * n ^ 2) ^ 2 := Nat.mul_lt_mul_of_pos_left h2 (by positivity)
           _ = ((36 * 27 * 34 ^ 2) ^ 2 * 1801 ^ 9) * n ^ 4 := by ring
-      exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
+      exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
   · exact absurd hS3 hnotS3
   · exact absurd hS3 hnotS3
   · exact absurd hS3 hnotS3
@@ -9139,7 +9280,7 @@ theorem c2c_close_len1_exit5_nonS3 {n u : ℕ} (B : C2CBase n)
           _ = 1801 ^ 9 * (8 * B.P.p ^ 6 * B.q ^ 9) ^ 2 := by ring
           _ < 1801 ^ 9 * ((36 * 27 * 34 ^ 2) * n ^ 2) ^ 2 := Nat.mul_lt_mul_of_pos_left h2 (by positivity)
           _ = ((36 * 27 * 34 ^ 2) ^ 2 * 1801 ^ 9) * n ^ 4 := by ring
-      exact rad92_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
+      exact rad82_of_p_n_ineq B.hodd B.hperf B.P B.hα1 (a := 21) (b := 4) (by decide) (by norm_num) hfinal
   · -- `S6 + S7`: `c2c_twin_root_s6_s7_split` ⇒ `r₁^4 * r₂^2 < 4 * (p+1)^2` (closes `Tw1`, `Tw2`, AND `Tw3`!)
     obtain ⟨y₀, hy₀_mem, hr1_y0, _, _, _, h2r1_3s⟩ := c2c_s6_single_r3a B.hodd B.P B.hα1 rfl
       (by have := B.hq73; omega) B.hr1_17 B.hk3 B.hr₁_p B.hk_eq B.ha1_eq D.hs_sf
@@ -9220,13 +9361,13 @@ theorem c2c_close_len1_exit5_nonS3 {n u : ℕ} (B : C2CBase n)
           _ = (81 * 2187) ^ 2 * 1801 ^ 9 * (224 * (B.P.p + 1)) ^ 8 := by ring
           _ ≤ (81 * 2187) ^ 2 * 1801 ^ 9 * (225 * B.P.p) ^ 8 := Nat.mul_le_mul_left _ h8
           _ = ((81 * 2187) ^ 2 * 1801 ^ 9 * 225 ^ 8) * B.P.p ^ 8 := by ring
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have h1 : (5329 ^ 9 * 224 ^ 8) * B.P.p < (81 * 2187) ^ 2 * 1801 ^ 9 * 225 ^ 8 := by
           refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 8) ?_
           simpa only [show B.P.p * B.P.p ^ 8 = B.P.p ^ 9 by ring, mul_assoc] using hp9
-        have hcoef : (81 * 2187) ^ 2 * 1801 ^ 9 * 225 ^ 8 ≤ (5329 ^ 9 * 224 ^ 8) * 10 ^ 11 := by norm_num
+        have hcoef : (81 * 2187) ^ 2 * 1801 ^ 9 * 225 ^ 8 ≤ (5329 ^ 9 * 224 ^ 8) * 10 ^ 10 := by norm_num
         exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
     · -- `Tw2`: `p^7 < C * p^6` ⇒ `p ≤ 10^11`
       have hq4r10 : B.q ^ 4 * B.r₂ ^ 10 < (64 * 256) * (B.P.p + 1) ^ 6 := by
         have h3 := Nat.pow_lt_pow_left hr14r22 (by decide : 3 ≠ 0)
@@ -9249,13 +9390,13 @@ theorem c2c_close_len1_exit5_nonS3 {n u : ℕ} (B : C2CBase n)
           _ = 64 * 256 * 1801 ^ 2 * 7204 ^ 5 * (224 * (B.P.p + 1)) ^ 6 := by ring
           _ ≤ 64 * 256 * 1801 ^ 2 * 7204 ^ 5 * (225 * B.P.p) ^ 6 := Nat.mul_le_mul_left _ h6
           _ = (64 * 256 * 1801 ^ 2 * 7204 ^ 5 * 225 ^ 6) * B.P.p ^ 6 := by ring
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have h1 : (5329 ^ 7 * 224 ^ 6) * B.P.p < 64 * 256 * 1801 ^ 2 * 7204 ^ 5 * 225 ^ 6 := by
           refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 6) ?_
           simpa only [show B.P.p * B.P.p ^ 6 = B.P.p ^ 7 by ring, mul_assoc] using hp7
-        have hcoef : 64 * 256 * 1801 ^ 2 * 7204 ^ 5 * 225 ^ 6 ≤ (5329 ^ 7 * 224 ^ 6) * 10 ^ 11 := by norm_num
+        have hcoef : 64 * 256 * 1801 ^ 2 * 7204 ^ 5 * 225 ^ 6 ≤ (5329 ^ 7 * 224 ^ 6) * 10 ^ 10 := by norm_num
         exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
     · -- `Tw3`: `p^5 < C * p^4` ⇒ `p ≤ 10^11` (`p*q ≤ 34*r₂^2` + `q^2*r₂^2 < 9*(p+1)^2` ⇒ `p*q^3 < 306*(p+1)^2`)
       have hp5 : (5329 ^ 3 * 224 ^ 4) * B.P.p ^ 5 < ((9 * 34) ^ 2 * 1801 ^ 3 * 225 ^ 4) * B.P.p ^ 4 := by
         have h2 := Nat.pow_lt_pow_left hq2r22 (by decide : 2 ≠ 0)
@@ -9271,18 +9412,18 @@ theorem c2c_close_len1_exit5_nonS3 {n u : ℕ} (B : C2CBase n)
           _ = (9 * 34) ^ 2 * 1801 ^ 3 * (224 * (B.P.p + 1)) ^ 4 := by ring
           _ ≤ (9 * 34) ^ 2 * 1801 ^ 3 * (225 * B.P.p) ^ 4 := Nat.mul_le_mul_left _ h4
           _ = ((9 * 34) ^ 2 * 1801 ^ 3 * 225 ^ 4) * B.P.p ^ 4 := by ring
-      have hp_le : B.P.p ≤ 10 ^ 11 := by
+      have hp_le : B.P.p ≤ 10 ^ 10 := by
         have h1 : (5329 ^ 3 * 224 ^ 4) * B.P.p < (9 * 34) ^ 2 * 1801 ^ 3 * 225 ^ 4 := by
           refine Nat.lt_of_mul_lt_mul_right (a := B.P.p ^ 4) ?_
           simpa only [show B.P.p * B.P.p ^ 4 = B.P.p ^ 5 by ring, mul_assoc] using hp5
-        have hcoef : (9 * 34) ^ 2 * 1801 ^ 3 * 225 ^ 4 ≤ (5329 ^ 3 * 224 ^ 4) * 10 ^ 11 := by norm_num
+        have hcoef : (9 * 34) ^ 2 * 1801 ^ 3 * 225 ^ 4 ≤ (5329 ^ 3 * 224 ^ 4) * 10 ^ 10 := by norm_num
         exact le_of_lt (Nat.lt_of_mul_lt_mul_left (lt_of_lt_of_le h1 hcoef))
-      exact rad92_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
+      exact rad82_of_p_upper_and_p4_lt_n B.hodd B.hperf B.P B.hα1 B.hp4_n hp_le
 
-/-! ### Master Core Reduction Theorem (`odd_perfect_case_C2_C_reduce_to_tight`) -/
+/-! ### Master Core Reduction Theorem (`odd_perfect_case_C2_C_reduce_to_tight_49_82`) -/
 
 /-- **[Tight Residual Case of Inner `C2-C`]**:
-The exact remaining case after `odd_perfect_case_C2_C_reduce_to_tight` unconditionally closes
+The exact remaining case after `odd_perfect_case_C2_C_reduce_to_tight_49_82` unconditionally closes
 `P.p ≤ 223`, Exits 1/2/3/6/7a/7b, all chains of length `|L| ≥ 3`, and all non-`S3` sources on
 `|L| ∈ {1, 2}` under Exits 4 & 5:
 - `224 ≤ P.p`, `17 ≤ r₁`, `73 ≤ q`, `¬ (q ∣ P.s * P.v ^ 2)`, `¬ (r₂ ^ 2 ∣ P.s * P.v ^ 2)`,
@@ -9308,9 +9449,9 @@ structure C2CTightResidual {n : ℕ} (P : OddPerfectParams n) (q r₁ r₂ : ℕ
 /-- **[Master Core Reduction Theorem for Inner Case `C2-C` (`55/92`, Zero `10^17`)]**:
 Under the `C2-C` hypotheses (`P.α = 1`, `e_q = e_{r₁} = e_{r₂} = 1`, `P.p ∣ σ 1 (q ^ (2 * e_q))`,
 `q ∣ r₁^2 + r₁ + 1`, `q ∣ r₂^2 + r₂ + 1`, `r₁ < r₂`, `r₂ ∣ h`, `¬ (r₁ ∣ h)`), unconditionally proves
-that EITHER `(radical n) ^ 92 < n ^ 55` ALREADY holds, OR we lie in `C2CTightResidual P q r₁ r₂`
+that EITHER `(radical n) ^ 82 < n ^ 49` ALREADY holds, OR we lie in `C2CTightResidual P q r₁ r₂`
 (`S3` + `|L| ∈ {1, 2}` + Exit 4 or Exit 5). -/
-theorem odd_perfect_case_C2_C_reduce_to_tight
+theorem odd_perfect_case_C2_C_reduce_to_tight_49_82
     {n q r₁ r₂ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
@@ -9320,9 +9461,9 @@ theorem odd_perfect_case_C2_C_reduce_to_tight
     (hf₁1 : P.m.factorization r₁ = 1) (hf₂1 : P.m.factorization r₂ = 1)
     (hd1 : q ∣ r₁ ^ 2 + r₁ + 1) (hd2 : q ∣ r₂ ^ 2 + r₂ + 1)
     (hr₂_dvd_h : r₂ ∣ P.s * P.v ^ 2) (hr₁_ndvd_h : ¬ (r₁ ∣ P.s * P.v ^ 2)) :
-    (radical n) ^ 92 < n ^ 55 ∨ C2CTightResidual P q r₁ r₂ := by
+    (radical n) ^ 82 < n ^ 49 ∨ C2CTightResidual P q r₁ r₂ := by
   by_cases hp_small : P.p ≤ 223
-  · exact Or.inl (rad92_of_small_p_223 hodd hperf P hα1 hp_small)
+  · exact Or.inl (rad82_of_small_p_223 hodd hperf P hα1 hp_small)
   have hp224 : 224 ≤ P.p := by omega
   obtain ⟨B, hBP, hBq, hBr1, hBr2⟩ := mkC2CBase hodd hperf P hα1 hp224 hq_mem he1 hp_dvd_σq
     hr₁_mem hr₂_mem hr₁_neq hr₂_neq hlt hf₁1 hf₂1 hd1 hd2 hr₂_dvd_h hr₁_ndvd_h
@@ -9340,7 +9481,7 @@ theorem odd_perfect_case_C2_C_reduce_to_tight
   rcases hsplit with hL12 | ⟨y₁, y₂, rest, hL3⟩
   swap
   · subst hL3
-    exact Or.inl (c2c_close_len_ge3 B hM D)
+    exact Or.inl (c2c_close_len_ge3_49_82 B hM D)
   -- Now `L = [B.r₂]` or `L = [B.r₂, t]`! Extract exit prime `u` of `y := L.getLast hM.hne`.
   have hy_val := hM.hval _ (List.getLast_mem hM.hne)
   obtain ⟨u, hu_mem, hu_ney, hy_σu⟩ :=
@@ -9350,17 +9491,17 @@ theorem odd_perfect_case_C2_C_reduce_to_tight
     (hu_p.dvd_iff_one_le_factorization (m_pos_oc B.P).ne').mp (Nat.dvd_of_mem_primeFactors hu_mem)
   -- Exit 1 (`2 ≤ e_u`)
   by_cases hu_e2 : 2 ≤ B.P.m.factorization u
-  · exact Or.inl (c2c_close_exit1_of_K4 B hM D
+  · exact Or.inl (c2c_close_exit1_of_K4_49_82 B hM D
       (uniform_fiftyfour_lt_K_pow4_c2c B.hodd B.hperf B.P hu_mem hu_e2 hy_σu))
   have hu_e1 : B.P.m.factorization u = 1 := by omega
   have hy_u : L.getLast hM.hne ∣ u ^ 2 + u + 1 := by
     rwa [hu_e1, mul_one, sigma_one_prime_sq_c2c hu_p] at hy_σu
   -- Exit 2 (`u = q`)
   by_cases hu_q : u = B.q
-  · exact Or.inl (c2c_close_exit2 B hM D (hu_q ▸ hy_u))
+  · exact Or.inl (c2c_close_exit2_49_82 B hM D (hu_q ▸ hy_u))
   -- Exit 3 (`u = 3`)
   by_cases hu_3 : u = 3
-  · exact Or.inl (c2c_close_exit3 B hM D (hu_3 ▸ hy_u))
+  · exact Or.inl (c2c_close_exit3_49_82 B hM D (hu_3 ▸ hy_u))
   -- Exit 6 (`u ^ 2 ∣ h`): `EXFALSO`
   by_cases hu_sq_h : u ^ 2 ∣ B.P.s * B.P.v ^ 2
   · exfalso
@@ -9380,7 +9521,7 @@ theorem odd_perfect_case_C2_C_reduce_to_tight
     · simp only [List.mem_singleton] at hu_in_L
       exact absurd hu_in_L hu_ney
     · rcases List.mem_cons.mp hu_in_L with rfl | hu_t
-      · exact Or.inl (c2c_close_exit7b_len2 B hM D hr2_t hy_u)
+      · exact Or.inl (c2c_close_exit7b_len2_49_82 B hM D hr2_t hy_u)
       · simp only [List.mem_singleton] at hu_t
         exact absurd hu_t hu_ney
   -- Now `¬ (u ∣ h)` (hence `u ∉ L`). Check `S3` (`r₁ ∣ r₂^2 + r₂ + 1`)!
@@ -9394,10 +9535,109 @@ theorem odd_perfect_case_C2_C_reduce_to_tight
   · -- Non-`S3`: dispatch Exit 4 (`u = r₁`) vs Exit 5 (`u ≠ r₁`)!
     by_cases hu_r1 : u = B.r₁
     · rcases hL12 with rfl | ⟨t, rfl, hr2_t⟩
-      · exact Or.inl (c2c_close_len1_exit4_nonS3 B hM D (hu_r1 ▸ hy_u) hS3)
-      · exact Or.inl (c2c_close_len2_exit4_nonS3 B hM D hr2_t (hu_r1 ▸ hy_u) hS3)
+      · exact Or.inl (c2c_close_len1_exit4_nonS3_49_82 B hM D (hu_r1 ▸ hy_u) hS3)
+      · exact Or.inl (c2c_close_len2_exit4_nonS3_49_82 B hM D hr2_t (hu_r1 ▸ hy_u) hS3)
     · rcases hL12 with rfl | ⟨t, rfl, hr2_t⟩
-      · exact Or.inl (c2c_close_len1_exit5_nonS3 B hM D hu_mem hu_e1 hu_q hu_r1 hu_h hy_u hS3)
-      · exact Or.inl (c2c_close_len2_exit5_nonS3 B hM D hr2_t hu_mem hu_e1 hu_q hu_r1 hu_h hy_u hS3)
+      · exact Or.inl (c2c_close_len1_exit5_nonS3_49_82 B hM D hu_mem hu_e1 hu_q hu_r1 hu_h hy_u hS3)
+      · exact Or.inl (c2c_close_len2_exit5_nonS3_49_82 B hM D hr2_t hu_mem hu_e1 hu_q hu_r1 hu_h hy_u hS3)
+
+/-! ### Backwards-Compatible `55/92` Public Wrappers (Zero Signature Change) -/
+
+theorem c2c_tw3_len_ge2_close {n : ℕ} (B : C2CBase n) {L : List ℕ}
+    (hM : IsMaximalPhi3Chain B.P B.r₂ L) (hlen2 : 2 ≤ L.length)
+    (htw3 : B.P.p * B.q ≤ 34 * B.r₂ ^ 2) : (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_c2c B.hperf.2 (c2c_tw3_len_ge2_close_49_82 B hM hlen2 htw3)
+
+theorem c2c_tw1_len_ge3_close {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
+    (hM : IsMaximalPhi3Chain B.P B.r₂ (B.r₂ :: y₁ :: y₂ :: rest))
+    (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P (B.r₂ :: y₁ :: y₂ :: rest))
+    (htw1 : B.q ^ 5 < 2187 * B.r₂ ^ 4) : (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_c2c B.hperf.2 (c2c_tw1_len_ge3_close_49_82 B hM D htw1)
+
+theorem c2c_close_exit1_of_K4 {n : ℕ} (B : C2CBase n) {L : List ℕ}
+    (hM : IsMaximalPhi3Chain B.P B.r₂ L)
+    (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P L)
+    (hK4 : 54 * L.getLast hM.hne < (B.P.m / radical B.P.m) ^ 4) :
+    (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_c2c B.hperf.2 (c2c_close_exit1_of_K4_49_82 B hM D hK4)
+
+theorem c2c_close_exit3 {n : ℕ} (B : C2CBase n) {L : List ℕ}
+    (hM : IsMaximalPhi3Chain B.P B.r₂ L)
+    (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P L)
+    (hlast_3 : L.getLast hM.hne ∣ 3 ^ 2 + 3 + 1) : (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_c2c B.hperf.2 (c2c_close_exit3_49_82 B hM D hlast_3)
+
+theorem c2c_close_exit2 {n : ℕ} (B : C2CBase n) {L : List ℕ}
+    (hM : IsMaximalPhi3Chain B.P B.r₂ L)
+    (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P L)
+    (hlast_q : L.getLast hM.hne ∣ B.q ^ 2 + B.q + 1) : (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_c2c B.hperf.2 (c2c_close_exit2_49_82 B hM D hlast_q)
+
+theorem c2c_close_len_ge3 {n y₁ y₂ : ℕ} {rest : List ℕ} (B : C2CBase n)
+    (hM : IsMaximalPhi3Chain B.P B.r₂ (B.r₂ :: y₁ :: y₂ :: rest))
+    (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P (B.r₂ :: y₁ :: y₂ :: rest)) :
+    (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_c2c B.hperf.2 (c2c_close_len_ge3_49_82 B hM D)
+
+theorem c2c_close_exit7b_len2 {n t : ℕ} (B : C2CBase n)
+    (hM : IsMaximalPhi3Chain B.P B.r₂ [B.r₂, t])
+    (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P [B.r₂, t])
+    (hr2_t : B.r₂ ∣ t ^ 2 + t + 1) (ht_r2 : t ∣ B.r₂ ^ 2 + B.r₂ + 1) :
+    (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_c2c B.hperf.2 (c2c_close_exit7b_len2_49_82 B hM D hr2_t ht_r2)
+
+theorem c2c_close_len1_exit4_nonS3 {n : ℕ} (B : C2CBase n)
+    (hM : IsMaximalPhi3Chain B.P B.r₂ [B.r₂])
+    (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P [B.r₂])
+    (hr2_r1 : B.r₂ ∣ B.r₁ ^ 2 + B.r₁ + 1)
+    (hnotS3 : ¬ (B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1)) :
+    (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_c2c B.hperf.2 (c2c_close_len1_exit4_nonS3_49_82 B hM D hr2_r1 hnotS3)
+
+theorem c2c_close_len2_exit4_nonS3 {n t : ℕ} (B : C2CBase n)
+    (hM : IsMaximalPhi3Chain B.P B.r₂ [B.r₂, t])
+    (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P [B.r₂, t])
+    (hr2_t : B.r₂ ∣ t ^ 2 + t + 1) (ht_r1 : t ∣ B.r₁ ^ 2 + B.r₁ + 1)
+    (hnotS3 : ¬ (B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1)) :
+    (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_c2c B.hperf.2 (c2c_close_len2_exit4_nonS3_49_82 B hM D hr2_t ht_r1 hnotS3)
+
+theorem c2c_close_len2_exit5_nonS3 {n t u : ℕ} (B : C2CBase n)
+    (hM : IsMaximalPhi3Chain B.P B.r₂ [B.r₂, t])
+    (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P [B.r₂, t])
+    (hr2_t : B.r₂ ∣ t ^ 2 + t + 1)
+    (hu_mem : u ∈ B.P.m.primeFactors) (hu_e1 : B.P.m.factorization u = 1)
+    (hu_neq : u ≠ B.q) (hu_ner1 : u ≠ B.r₁) (hu_nh : ¬ (u ∣ B.P.s * B.P.v ^ 2))
+    (ht_u : t ∣ u ^ 2 + u + 1)
+    (hnotS3 : ¬ (B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1)) :
+    (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_c2c B.hperf.2
+    (c2c_close_len2_exit5_nonS3_49_82 B hM D hr2_t hu_mem hu_e1 hu_neq hu_ner1 hu_nh ht_u hnotS3)
+
+theorem c2c_close_len1_exit5_nonS3 {n u : ℕ} (B : C2CBase n)
+    (hM : IsMaximalPhi3Chain B.P B.r₂ [B.r₂])
+    (D : C2CChainDecomp (q := B.q) (r₁ := B.r₁) (r₂ := B.r₂) (k := B.k) B.P [B.r₂])
+    (hu_mem : u ∈ B.P.m.primeFactors) (hu_e1 : B.P.m.factorization u = 1)
+    (hu_neq : u ≠ B.q) (hu_ner1 : u ≠ B.r₁) (hu_nh : ¬ (u ∣ B.P.s * B.P.v ^ 2))
+    (hr2_u : B.r₂ ∣ u ^ 2 + u + 1)
+    (hnotS3 : ¬ (B.r₁ ∣ B.r₂ ^ 2 + B.r₂ + 1)) :
+    (radical n) ^ 92 < n ^ 55 :=
+  rad92_of_rad82_c2c B.hperf.2
+    (c2c_close_len1_exit5_nonS3_49_82 B hM D hu_mem hu_e1 hu_neq hu_ner1 hu_nh hr2_u hnotS3)
+
+theorem odd_perfect_case_C2_C_reduce_to_tight
+    {n q r₁ r₂ : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
+    (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
+    (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
+    (hr₁_mem : r₁ ∈ P.m.primeFactors) (hr₂_mem : r₂ ∈ P.m.primeFactors)
+    (hr₁_neq : r₁ ≠ q) (hr₂_neq : r₂ ≠ q) (hlt : r₁ < r₂)
+    (hf₁1 : P.m.factorization r₁ = 1) (hf₂1 : P.m.factorization r₂ = 1)
+    (hd1 : q ∣ r₁ ^ 2 + r₁ + 1) (hd2 : q ∣ r₂ ^ 2 + r₂ + 1)
+    (hr₂_dvd_h : r₂ ∣ P.s * P.v ^ 2) (hr₁_ndvd_h : ¬ (r₁ ∣ P.s * P.v ^ 2)) :
+    (radical n) ^ 92 < n ^ 55 ∨ C2CTightResidual P q r₁ r₂ :=
+  (odd_perfect_case_C2_C_reduce_to_tight_49_82 hodd hperf P hα1 hq_mem he1 hp_dvd_σq
+    hr₁_mem hr₂_mem hr₁_neq hr₂_neq hlt hf₁1 hf₂1 hd1 hd2 hr₂_dvd_h hr₁_ndvd_h).imp_left
+    (rad92_of_rad82_c2c hperf.2)
 
 end Strategy.Proofs

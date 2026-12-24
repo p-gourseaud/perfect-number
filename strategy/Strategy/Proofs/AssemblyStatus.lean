@@ -11,6 +11,13 @@ public import Strategy.Proofs.RadicalRegimeTight
 public import Strategy.Proofs.RadicalRegimeEightThirteenths
 public import Strategy.Proofs.RadicalRegimeOchemMaster
 public import Strategy.Proofs.RadicalRegimeWorldRecord55_92
+public import Strategy.Proofs.RadicalRegimeAllPerfect55_92
+public import Strategy.Proofs.RadicalRegimeWorldRecord49_82
+public import Strategy.Proofs.RadicalHalfWallUnconditionalRegimes
+public import Strategy.Proofs.RadicalRegimeNotThreeDvdNineSixteenths
+public import Strategy.Proofs.RadicalRegimeH1Phi5Resultants
+public import Strategy.Proofs.RadicalRegimeH1ClassicABC
+public import Strategy.Proofs.RadicalWallHalfJointRadical
 public import Strategy.Proofs.LockBTightBounds
 public import Strategy.Proofs.LockBAlphaFiveAndPadicTight
 public import Strategy.Proofs.LockBAlphaFiveJointRadical
@@ -2227,5 +2234,203 @@ theorem odd_perfect_radical_world_record_55_92_master
    fun hn ↦ odd_perfect_radical_of_ochem_rao_1500_world_record n hodd hperf hn,
    fun hn ↦ odd_perfect_radical_of_ochem_rao_2000_world_record n hodd hperf hn,
    fun hupd ↦ odd_perfect_radical_of_ochem_rao_2200_world_record n hodd hperf hupd⟩
+
+/-- **[Part H — Wave 2 Wall-`1/2` Master Synthesis (`49/82` World Record, All-Perfect `49/82` &
+`55/92`, Unconditional `3 ∤ n` `9/16`, Branch `H1` `15/26`, Exact Tier C Regimes, Classical *abc*
+`H1 e ≥ 3`, and Tier B `JointRadicalBound` `1/2 + δ`)]**:
+Bundles all verified Wave 2 radical wall-`1/2` theorems across the `Strategy` library
+(zero `sorry`, zero `axiom`, zero `native_decide`, zero new global `instance`, standard axioms
+`[propext, Classical.choice, Quot.sound]` only):
+1. **Unconditional World Record `49/82` & All-Perfect `49/82` / `55/92`**:
+   - `(radical n) ^ 82 < n ^ 49` for every odd perfect number (`49/82 ≈ 0.597561 < 55/92 < 73/122`);
+   - All-perfect (`even ∨ odd`): `(radical n)^82 < n^49` and `(radical n)^92 < n^55` for `n > 8128`,
+     and universally `(radical n)^82 < 2^86 * n^49` and `(radical n)^92 < 2^96 * n^55` for all `n`;
+   - Unconditional domination `2 * rad^92 < n^55 ∧ 45 * rad^122 < n^73 ∧ rad^5 < n^3`;
+2. **Unconditional `3 ∤ n` Breakthrough (`9/16`, `57/100`, `4/7`)**:
+   `(radical n)^16 < 2^24 * n^9`, `(radical n)^100 < 2^150 * n^57`, and constant-`1`
+   `(radical n)^7 < n^4` for `10^56 ≤ n` (and under `OchemRaoLowerBoundStmt`);
+3. **Unconditional Branch `H1` (`e_q ≥ 2`) Breakthrough (`15/26` & `11/20`)**:
+   `(radical n)^26 < n^15` unconditionally, and `(radical n)^20 < n^11` when `q ∣ (p + 1) / 2`;
+4. **Unconditional Exact Tier C (`(radical n)^2 < n`) Regimes & Product Pinch**:
+   composite `2*e+1 ≥ 15`, `e = 4`, `e = 2 ∧ q^2 ∣ (p+1)/2`, non-dominant `M₁`, high-`ω`
+   (`51/19` & `78/29`), Tier C product pinch, and `(k = 1, s = 1)` Pell kill;
+5. **Classical *abc* (`ABCConjectureStmt`, zero `Poly = 0`)**:
+   `rad(n) ≤ C * n^(1/2 + 1/(8e - 4) + ε)` for every `e ≥ 3` in Branch `H1`;
+6. **Tier B (`JointRadicalBoundStmt`)**:
+   `rad(n) ≤ A * n^(1/2 + δ)` for every `δ > 0`, sub-polynomial smoothness of `σ(m^2)/p^α`
+   (and `P₁(n)` for `α = 1, e₀ = 1`), and super-polynomial `N`-free gap `c_L * R^(2*(5/3)^L) < n`
+   whenever `n ≤ (radical n)^2` and `p < R`;
+7. **Exact Sharpness & Anti-Spoof Certification**:
+   sharpness at `n ∈ {6, 496, 8128}` and `descartesSpoof` filters. -/
+theorem odd_perfect_radical_wall_half_wave2_master :
+    -- (1) Global unconditional 49/82 world record & all-perfect 49/82 + 55/92
+    ((∀ n : ℕ, Odd n → Nat.Perfect n →
+        (radical n) ^ 82 < n ^ 49 ∧
+        2 * (radical n) ^ 92 < n ^ 55 ∧
+        45 * (radical n) ^ 122 < n ^ 73 ∧
+        (radical n) ^ 5 < n ^ 3) ∧
+      (∀ n : ℕ, Nat.Perfect n →
+        (8128 < n → (radical n) ^ 82 < n ^ 49 ∧ (radical n) ^ 92 < n ^ 55) ∧
+        (radical n) ^ 82 < 2 ^ 86 * n ^ 49 ∧
+        (radical n) ^ 92 < 2 ^ 96 * n ^ 55)) ∧
+    -- (2) Unconditional 3 ∤ n breakthrough (9/16, 57/100, constant-1 4/7)
+    (∀ n : ℕ, Odd n → Nat.Perfect n → ¬ (3 ∣ n) →
+      (radical n) ^ 16 < 2 ^ 24 * n ^ 9 ∧
+      (radical n) ^ 100 < 2 ^ 150 * n ^ 57 ∧
+      (10 ^ 56 ≤ n → (radical n) ^ 7 < n ^ 4) ∧
+      (OchemRaoLowerBoundStmt → (radical n) ^ 7 < n ^ 4)) ∧
+    -- (3) Unconditional Branch H1 (e_q ≥ 2) breakthrough (15/26 and 11/20 for f_q ≥ 1)
+    (∀ n p m q : ℕ, Odd n → Nat.Perfect n →
+      p.Prime → Nat.Coprime p m → n = p * m ^ 2 →
+      q ∈ m.primeFactors → p ∣ σ 1 (q ^ (2 * m.factorization q)) →
+      2 ≤ m.factorization q →
+      (radical n) ^ 26 < n ^ 15 ∧
+      (q ∣ (p + 1) / 2 → (radical n) ^ 20 < n ^ 11)) ∧
+    -- (4) Unconditional exact Tier C regimes, product pinch & Pell kill
+    ((∀ n p m q : ℕ, Odd n → Nat.Perfect n →
+        p.Prime → Nat.Coprime p m → n = p * m ^ 2 → q ∈ m.primeFactors →
+        (p ∣ σ 1 (q ^ (2 * m.factorization q)) →
+          ¬ (2 * m.factorization q + 1).Prime → 15 ≤ 2 * m.factorization q + 1 →
+          (radical n) ^ 2 < n) ∧
+        (m.factorization q = 4 → p ∣ σ 1 (q ^ 8) →
+          (radical n) ^ 2 < 2 * n ∧
+          ((∃ r ∈ m.primeFactors, r ≠ q ∧ 2 ≤ m.factorization r) → (radical n) ^ 2 < n) ∧
+          (15 ≤ omega n → (radical n) ^ 2 < n) ∧
+          (OchemRaoUpdatedLowerBoundStmt → (radical n) ^ 2 < n)) ∧
+        (m.factorization q = 2 → p ∣ σ 1 (q ^ 4) → q ^ 2 ∣ (p + 1) / 2 →
+          (radical n) ^ 2 < n)) ∧
+      (∀ n p α m : ℕ, Odd n → Nat.Perfect n →
+        p.Prime → Nat.Coprime p m → α % 4 = 1 → n = p ^ α * m ^ 2 →
+        (p ^ 3 * (∏ q ∈ m.primeFactors.filter (fun q ↦ m.factorization q = 1), q) ^ 2 < n →
+          (radical n) ^ 2 < n) ∧
+        (77 < 13 * omega n → p ^ 19 < n.minFac ^ (13 * omega n - 77) → (radical n) ^ 2 < n) ∧
+        (¬ (3 ∣ n) → p ^ 29 < n.minFac ^ (20 * omega n - 40) → (radical n) ^ 2 < n) ∧
+        (n ≤ (radical n) ^ 2 →
+          α = 1 ∧
+          n ≤ p ^ 2 * (nthLargestPrimeFactor m 1) ^ (2 * omega m) ∧
+          n.minFac ^ (13 * omega m) ≤ p ^ 19 * n.minFac ^ 64)) ∧
+      (∀ n p m q v : ℕ, Odd n → Nat.Perfect n →
+        p.Prime → Nat.Coprime p m → p % 4 = 1 → n = p * m ^ 2 →
+        q.Prime → p = q ^ 2 + q + 1 → p + 1 = 2 * v ^ 2 → False)) ∧
+    -- (5) Classical abc (zero Poly = 0) Branch H1 (e ≥ 3)
+    (ABCConjectureStmt → ∀ e : ℕ, 3 ≤ e → ∀ ε : ℝ, 0 < ε →
+      ∃ C : ℝ, 0 < C ∧
+        ∀ n : ℕ, Odd n → Nat.Perfect n →
+          ∀ p m q : ℕ, p.Prime → Nat.Coprime p m → n = p * m ^ 2 →
+            q ∈ m.primeFactors → m.factorization q = e → p ∣ σ 1 (q ^ (2 * e)) →
+            (radical n : ℝ) ≤ C * (n : ℝ) ^ ((1 : ℝ) / 2 + 1 / (8 * (e : ℝ) - 4) + ε)) ∧
+    -- (6) Tier B JointRadicalBound: rad(n) ≤ A * n^(1/2 + δ), smoothness & super-polynomial gap
+    (JointRadicalBoundStmt →
+      (∀ δ : ℝ, 0 < δ →
+        ∃ (Rmax : ℕ) (Poly : ∀ r : ℕ, MvPolynomial (Fin (r + 1)) ℚ) (A : ℝ),
+          (∀ r, 1 ≤ r → r ≤ Rmax → Poly r ≠ 0) ∧ 0 < A ∧
+          ∀ n : ℕ, Odd n → Nat.Perfect n →
+            (radical n : ℝ) ≤ A * (n : ℝ) ^ ((1 : ℝ) / 2 + δ) ∨
+            ∃ (p m : ℕ), p.Prime ∧ Nat.Coprime p m ∧ p % 4 = 1 ∧ n = p * m ^ 2 ∧
+              ∃ (r : ℕ), 1 ≤ r ∧ r ≤ Rmax ∧
+                ∃ (q : Fin r → ℕ), Function.Injective q ∧ (∀ i, q i ∈ m.primeFactors) ∧
+                  (∃ i₀ : Fin r, p ∣ σ 1 ((q i₀) ^ (2 * m.factorization (q i₀)))) ∧
+                  MvPolynomial.aeval
+                    (Fin.cases ((1 : ℚ) / ((p + 1 : ℕ) : ℚ))
+                      (fun i ↦ (1 : ℚ) / ((q i : ℚ) ^ (2 * m.factorization (q i) + 1))))
+                    (Poly r) = 0) ∧
+      (∀ δ : ℝ, 0 < δ →
+        ∃ (Rmax : ℕ) (Poly : ∀ r : ℕ, MvPolynomial (Fin (r + 1)) ℚ) (A : ℝ),
+          (∀ r, 1 ≤ r → r ≤ Rmax → Poly r ≠ 0) ∧ 0 < A ∧
+          ∀ n : ℕ, Odd n → Nat.Perfect n →
+            ∀ (p α m : ℕ), p.Prime → Nat.Coprime p m → p % 4 = 1 → α % 4 = 1 →
+              n = p ^ α * m ^ 2 →
+              ((∀ r : ℕ, r.Prime → r ∣ σ 1 (m ^ 2) / p ^ α → (r : ℝ) ≤ A * (n : ℝ) ^ δ) ∧
+                (α = 1 → ∀ q₀ ∈ m.primeFactors,
+                  p ∣ σ 1 (q₀ ^ (2 * m.factorization q₀)) →
+                  m.factorization q₀ = 1 →
+                  (nthLargestPrimeFactor n 1 : ℝ) ≤ A * (n : ℝ) ^ δ)) ∨
+              ∃ (r : ℕ), 1 ≤ r ∧ r ≤ Rmax ∧
+                ∃ (q : Fin r → ℕ), Function.Injective q ∧ (∀ i, q i ∈ m.primeFactors) ∧
+                  (∃ i₀ : Fin r, p ∣ σ 1 ((q i₀) ^ (2 * m.factorization (q i₀)))) ∧
+                  MvPolynomial.aeval
+                    (Fin.cases ((1 : ℚ) / ((p : ℚ) ^ (α + 1)))
+                      (fun i ↦ (1 : ℚ) / ((q i : ℚ) ^ (2 * m.factorization (q i) + 1))))
+                    (Poly r) = 0) ∧
+      (∀ L : ℕ, 1 ≤ L →
+        ∃ (Poly : ∀ r : ℕ, MvPolynomial (Fin (r + 1)) ℚ) (cL : ℝ),
+          (∀ r, 1 ≤ r → r ≤ 2 ^ (L + 2) - 2 → Poly r ≠ 0) ∧ 0 < cL ∧
+          ∀ n : ℕ, Odd n → Nat.Perfect n →
+            n ≤ (radical n) ^ 2 →
+            ∀ (p m R : ℕ), p.Prime → Nat.Coprime p m → p % 4 = 1 → n = p * m ^ 2 →
+              R ∈ m.primeFactors → p < R →
+              cL * (R : ℝ) ^ (2 * ((5 : ℝ) / 3) ^ L) < (n : ℝ) ∨
+              ∃ (r : ℕ), 1 ≤ r ∧ r ≤ 2 ^ (L + 2) - 2 ∧
+                ∃ (q : Fin r → ℕ), Function.Injective q ∧ (∀ i, q i ∈ m.primeFactors) ∧
+                  (∃ i₀ : Fin r, p ∣ σ 1 ((q i₀) ^ (2 * m.factorization (q i₀)))) ∧
+                  MvPolynomial.aeval
+                    (Fin.cases ((1 : ℚ) / ((p + 1 : ℕ) : ℚ))
+                      (fun i ↦ (1 : ℚ) / ((q i : ℚ) ^ (2 * m.factorization (q i) + 1))))
+                    (Poly r) = 0)) ∧
+    -- (7) Exact sharpness (n ∈ {6, 496, 8128}) & Descartes anti-spoof certification
+    ((Nat.Perfect 8128 ∧ radical 8128 = 254 ∧
+        8128 ^ 49 ≤ (radical 8128) ^ 82 ∧ 8128 ^ 55 ≤ (radical 8128) ^ 92) ∧
+      (Nat.Perfect 6 ∧ radical 6 = 6 ∧
+        2 ^ 85 * 6 ^ 49 ≤ (radical 6) ^ 82 ∧ 2 ^ 95 * 6 ^ 55 ≤ (radical 6) ^ 92) ∧
+      (3 ∣ (spoofValue descartesSpoof).natAbs ∧
+        15 * 10 ^ 16 * (radical (spoofValue descartesSpoof).natAbs) ^ 82 <
+          (spoofValue descartesSpoof).natAbs ^ 49 ∧
+        (spoofValue descartesSpoof).natAbs <
+          (radical (spoofValue descartesSpoof).natAbs) ^ 2)) := by
+  refine ⟨⟨fun n hodd hperf ↦ ?_, fun n hperf ↦ ?_⟩, fun n hodd hperf hnot3 ↦ ?_,
+    fun n p m q hodd hperf hp hcop hn hq hp_dvd he2 ↦ ?_,
+    ⟨fun n p m q hodd hperf hp hcop hn hq ↦ ?_,
+      fun n p α m hodd hperf hp hcop hα hn ↦ ?_,
+      fun n p m q v hodd hperf hp hcop hp4 hn hq hp_eq hv_eq ↦
+        no_odd_perfect_euler_prime_eq_phi3_and_two_sq_sub_one
+          n p m q v hodd hperf hp hcop hp4 hn hq hp_eq hv_eq⟩,
+    fun hABC e he ε hε ↦ odd_perfect_branch_H1_e_ge_three_of_abc hABC e he ε hε,
+    fun hJ ↦ ⟨fun δ hδ ↦ odd_perfect_radical_tier_B_of_joint_radical hJ δ hδ,
+      fun δ hδ ↦ odd_perfect_index_largest_prime_subpoly_of_joint_radical hJ δ hδ,
+      fun L hL ↦ odd_perfect_superpoly_of_rad_ge_sqrt_and_P1_gt_p hJ L hL⟩,
+    ⟨⟨perfect_radical_49_82_sharpness_witnesses.1.1,
+      perfect_radical_49_82_sharpness_witnesses.1.2.1,
+      perfect_radical_49_82_sharpness_witnesses.1.2.2,
+      perfect_radical_55_92_sharpness_witnesses.1.2.2⟩,
+     ⟨perfect_radical_49_82_sharpness_witnesses.2.1.1,
+      perfect_radical_49_82_sharpness_witnesses.2.1.2.1,
+      perfect_radical_49_82_sharpness_witnesses.2.1.2.2,
+      perfect_radical_55_92_sharpness_witnesses.2.1.2.2⟩,
+     ⟨descartesSpoof_three_dvd.2,
+      descartesSpoof_fortynine_eightyseconds_filter.2.2.1,
+      descartesSpoof_radical_wall_half_anti_spoof.2.2.2.2.2.1⟩⟩⟩
+  · have hb := odd_perfect_radical_49_82_beats_55_92_and_taylor n hodd hperf
+    exact ⟨odd_perfect_radical_pow_eightytwo_lt_pow_fortynine n hodd hperf,
+      hb.1, hb.2.2.1, hb.2.2.2.2⟩
+  · exact ⟨fun hgt ↦
+      ⟨perfect_radical_pow_eightytwo_lt_pow_fortynine_of_gt_8128 n hperf hgt,
+       perfect_radical_pow_ninetytwo_lt_pow_fiftyfive_of_gt_8128 n hperf hgt⟩,
+     perfect_radical_pow_eightytwo_lt_two_pow_86_mul_pow_fortynine n hperf,
+     perfect_radical_pow_ninetytwo_lt_two_pow_96_mul_pow_fiftyfive n hperf⟩
+  · exact ⟨odd_perfect_not_three_dvd_radical_pow_16_lt_const_mul_pow_9 n hodd hperf hnot3,
+     odd_perfect_not_three_dvd_radical_pow_100_lt_const_mul_pow_57 n hodd hperf hnot3,
+     fun h56 ↦ odd_perfect_not_three_dvd_radical_pow_seven_lt_pow_four_of_large n hodd hperf hnot3 h56,
+     fun hOR ↦ odd_perfect_not_three_dvd_radical_pow_seven_lt_pow_four_of_ochem_rao_stmt
+       hOR n hodd hperf hnot3⟩
+  · exact ⟨odd_perfect_branch_H1_radical_pow_26_lt_pow_15 n p m q hodd hperf hp hcop hn hq hp_dvd he2,
+     fun hq_dvd ↦ odd_perfect_branch_H1_f_ge_one_radical_pow_20_lt_pow_11
+       n p m q hodd hperf hp hcop hn hq he2 hp_dvd hq_dvd⟩
+  · exact ⟨fun hp_dvd hcomp h15 ↦
+      odd_perfect_radical_sq_lt_self_of_composite_euler_gen_exp
+        n hodd hperf p m q hp hcop hn hq hp_dvd hcomp h15,
+     fun he4 hp_dvd ↦
+      odd_perfect_radical_sq_of_euler_gen_exp_four n hodd hperf p m q hp hcop hn hq he4 hp_dvd,
+     fun he2 hp_dvd hq2_h ↦
+      odd_perfect_radical_sq_lt_self_of_e2_f_ge_two n p m q hodd hperf hp hcop hn hq he2 hp_dvd hq2_h⟩
+  · exact ⟨fun hdom ↦
+      odd_perfect_radical_sq_lt_self_of_non_dominant_sqfree_part n hodd hperf p α m hp hcop hα hn hdom,
+     fun hω hp_lt ↦
+      odd_perfect_radical_sq_lt_self_of_high_omega n hodd hperf p α m hp hcop hα hn hω hp_lt,
+     fun hnot3 hp_lt ↦
+      odd_perfect_not_three_dvd_radical_sq_lt_self_of_high_omega
+        n hodd hperf hnot3 p α m hp hcop hα hn hp_lt,
+     fun hfail ↦
+      let hpinch := odd_perfect_tier_C_product_pinch n p α m hodd hperf hp hcop hα hn hfail
+      ⟨hpinch.1, hpinch.2.1, hpinch.2.2.1⟩⟩
 
 end Strategy.Proofs
