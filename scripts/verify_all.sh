@@ -9,8 +9,8 @@ set -euo pipefail
 #   2. Strict warning-free compilation (`-DwarningAsError=true`) on entry points
 #   3. Code-only forbidden-primitive audit (strictly 2 open-conjecture `sorry`s;
 #      zero `axiom`, `admit`, `unsafe`, `native_decide`)
-#   4. `#print axioms` purity on Euclid-Euler, EvenPerfect/radical corollaries
-#      & all 12 `AssemblyStatus` master theorems
+#   4. `#print axioms` purity on Euclid-Euler, EvenPerfect/radical corollaries,
+#      all 12 `AssemblyStatus` master theorems & all 3 `RoadmapMasterSynthesis` master theorems
 #   5. Shell script syntax checks (`bash -n scripts/*.sh`)
 # ==============================================================================
 
@@ -24,38 +24,65 @@ lake build
 
 echo ""
 echo "========================================================================"
-echo "[2/5] Checking -DwarningAsError=true on core entry points..."
+echo "[2/5] Checking -DwarningAsError=true on 53 core & roadmap modules..."
 echo "========================================================================"
-lake env lean -DwarningAsError=true PerfectNumber/Basic.lean
-lake env lean -DwarningAsError=true assumptions/Assumptions.lean
-lake env lean -DwarningAsError=true strategy/Strategy.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeEightThirteenths.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeOchemCore.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeSubThreeFifthsOuter.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC1.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC2.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeOchemMaster.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeC2BAnnihilation.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeSub73Resultants.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC1Sub73.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC2ASub73.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC2CSub73Core.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC2CSub73Tight.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeWorldRecord55_92.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeAllPerfect55_92.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeWorldRecord49_82.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalHalfWallUnconditionalRegimes.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeNotThreeDvdNineSixteenths.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeH1Phi5Resultants.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeH1ClassicABC.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalWallHalfJointRadical.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/AssemblyStatus.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/BigOmegaLinearBounds.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/MinFacMod210.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/TopPrimesEngine.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/TopTwoPrimes.lean
-lake env lean -DwarningAsError=true strategy/Strategy/Proofs/TopThreePrimes.lean
-echo "[OK] Strict warning-free check passed."
+STRICT_FILES=(
+  PerfectNumber/Basic.lean
+  assumptions/Assumptions.lean
+  strategy/Strategy.lean
+  strategy/Strategy/Proofs/RadicalRegimeEightThirteenths.lean
+  strategy/Strategy/Proofs/RadicalRegimeOchemCore.lean
+  strategy/Strategy/Proofs/RadicalRegimeSubThreeFifthsOuter.lean
+  strategy/Strategy/Proofs/RadicalRegimeInnerC1.lean
+  strategy/Strategy/Proofs/RadicalRegimeInnerC2.lean
+  strategy/Strategy/Proofs/RadicalRegimeOchemMaster.lean
+  strategy/Strategy/Proofs/RadicalRegimeC2BAnnihilation.lean
+  strategy/Strategy/Proofs/RadicalRegimeSub73Resultants.lean
+  strategy/Strategy/Proofs/RadicalRegimeInnerC1Sub73.lean
+  strategy/Strategy/Proofs/RadicalRegimeInnerC2ASub73.lean
+  strategy/Strategy/Proofs/RadicalRegimeInnerC2CSub73Core.lean
+  strategy/Strategy/Proofs/RadicalRegimeInnerC2CSub73Tight.lean
+  strategy/Strategy/Proofs/RadicalRegimeWorldRecord55_92.lean
+  strategy/Strategy/Proofs/RadicalRegimeAllPerfect55_92.lean
+  strategy/Strategy/Proofs/RadicalRegimeWorldRecord49_82.lean
+  strategy/Strategy/Proofs/RadicalHalfWallUnconditionalRegimes.lean
+  strategy/Strategy/Proofs/RadicalRegimeNotThreeDvdNineSixteenths.lean
+  strategy/Strategy/Proofs/RadicalRegimeH1Phi5Resultants.lean
+  strategy/Strategy/Proofs/RadicalRegimeH1ClassicABC.lean
+  strategy/Strategy/Proofs/RadicalWallHalfJointRadical.lean
+  strategy/Strategy/Proofs/AssemblyStatus.lean
+  strategy/Strategy/Proofs/BigOmegaLinearBounds.lean
+  strategy/Strategy/Proofs/MinFacMod210.lean
+  strategy/Strategy/Proofs/TopPrimesEngine.lean
+  strategy/Strategy/Proofs/TopTwoPrimes.lean
+  strategy/Strategy/Proofs/TopThreePrimes.lean
+  strategy/Strategy/Proofs/LogScaleBounds.lean
+  strategy/Strategy/Proofs/LinearForms2Log/AlgHeight.lean
+  strategy/Strategy/Proofs/LinearForms2Log/GaussValuation.lean
+  strategy/Strategy/Proofs/LinearForms2Log/ZeroEstimate.lean
+  strategy/Strategy/Proofs/LinearForms2Log/TwistedLattice.lean
+  strategy/Strategy/Proofs/LinearForms2Log/OPNApplications.lean
+  strategy/Strategy/Proofs/LinearForms2Log/ComplexTwoLog.lean
+  strategy/Strategy/Proofs/DrisGlobalValuationInvariant.lean
+  strategy/Strategy/Proofs/LinearForms2Log/Pell7AndDrisApplications.lean
+  strategy/Strategy/Proofs/LinearForms2Log/Pell7SkolemSieve.lean
+  strategy/Strategy/Proofs/LockCPolyVanishingDim3.lean
+  strategy/Strategy/Proofs/LockCMinimalExceptionDim3.lean
+  strategy/Strategy/Proofs/LockCEoThreeQmaxTight.lean
+  strategy/Strategy/Proofs/LockBAlphaFiveCardThreeAndFourTight.lean
+  strategy/Strategy/Proofs/SecondPrimeFourTwentyFirsts.lean
+  strategy/Strategy/Proofs/UniversalFixedExponentAndPell7.lean
+  strategy/Strategy/Proofs/Phi3Phi5Obstruction.lean
+  strategy/Strategy/Proofs/RestrainedBigOmega.lean
+  strategy/Strategy/Proofs/OneRestrainedQ0Three.lean
+  strategy/Strategy/Proofs/CyclotomicResidueDensity.lean
+  strategy/Strategy/Proofs/SuperNortonPastenCoupling.lean
+  strategy/Strategy/Proofs/Voie5BakerSharpBridge.lean
+  strategy/Strategy/Proofs/Voie5OchemRaoWave2Hybrid.lean
+  strategy/Strategy/Proofs/RoadmapMasterSynthesis.lean
+)
+printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 4 -n 1 lake env lean -DwarningAsError=true
+echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
 
 echo ""
 echo "========================================================================"
@@ -122,7 +149,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 101 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 150 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -229,6 +256,55 @@ import Strategy
 #print axioms Strategy.Proofs.odd_perfect_superpoly_of_rad_ge_sqrt_and_P1_gt_p
 #print axioms Strategy.Proofs.descartesSpoof_radical_wall_half_anti_spoof
 #print axioms Strategy.Proofs.odd_perfect_radical_wall_half_wave2_master
+#print axioms Strategy.Proofs.odd_perfect_second_prime_pow_twentyone_lt
+#print axioms Strategy.Proofs.odd_perfect_third_prime_pow_thirteen_lt
+#print axioms Strategy.Proofs.odd_perfect_kth_prime_pow_bound
+#print axioms Strategy.Proofs.odd_perfect_top_k_primes_prod_pow_82_lt
+#print axioms Strategy.Proofs.odd_perfect_top_four_primes_prod_tight
+#print axioms Strategy.Proofs.descartesSpoof_second_prime_and_top_k_filter
+#print axioms Strategy.Proofs.phi3_phi5_eisenstein_universal_obstruction
+#print axioms Strategy.Proofs.composite_36_pell_counterexample
+#print axioms Strategy.Proofs.odd_perfect_bigOmega_ge_11_4_minus_n4
+#print axioms Strategy.Proofs.odd_perfect_not_three_dvd_bigOmega_ge_178_57
+#print axioms Strategy.Proofs.descartesSpoof_violates_11_4
+#print axioms Strategy.Proofs.k_restrained_mod2_three_dvd
+#print axioms Strategy.Proofs.one_restrained_three_dvd
+#print axioms Strategy.Proofs.one_restrained_q0_eq_three
+#print axioms Strategy.Proofs.one_restrained_three_adic_conservation
+#print axioms Strategy.Proofs.descartes_spoof_fails_three_adic_conservation
+#print axioms Strategy.Proofs.odd_perfect_not_three_dvd_omega1_sandwich
+#print axioms Strategy.Proofs.filteredK1Density_43
+#print axioms Strategy.Proofs.opn_bad_class_high_exp
+#print axioms Strategy.Proofs.LinearForms2Log.real_two_log_lower_explicit
+#print axioms Strategy.Proofs.LinearForms2Log.finite_setOf_pow_sub_pow_eq_unconditional
+#print axioms Strategy.Proofs.ramanujan_nagell_pell7_t13_complete
+#print axioms Strategy.Proofs.ramanujan_nagell_pell7_t19_complete
+#print axioms Strategy.Proofs.ramanujan_nagell_pell7_t31_complete
+#print axioms Strategy.Proofs.ramanujan_nagell_pell7_t61_empty
+#print axioms Strategy.Proofs.ramanujan_nagell_pell7_t97_empty
+#print axioms Strategy.Proofs.pell7_locked_t_ge_19_sharp
+#print axioms Strategy.Proofs.pell7_locked_t_ge_37_of_b_ge_two
+#print axioms Strategy.Proofs.pell7_bounded_local_val_breaks_one_third_sharp
+#print axioms Strategy.Proofs.pell7_unconditional_three_tenths_dichotomy_b_ge_eight
+#print axioms Strategy.Proofs.dris_global_valuation_master_inequality
+#print axioms Strategy.Proofs.fermat_euler_prime_dris_and_tierC
+#print axioms Strategy.Proofs.lock_c_omega_three_forced_phi3_hypersurface_closed
+#print axioms Strategy.Proofs.lock_c_omega_three_general_cyclotomic_cylinder_closed
+#print axioms Strategy.Proofs.e0_three_q2_dvd_g_cyclotomic_gcd_obstruction
+#print axioms Strategy.Proofs.lock_c_omega_three_e0_three_qmax_q2_ndvd_g_unconditional_closed
+#print axioms Strategy.Proofs.lock_c_omega_three_e0_three_qmax_master_reduction_abc
+#print axioms Strategy.Proofs.resLockBAlpha5_effective_abc_master_tight
+#print axioms Strategy.Proofs.baker_explicit_abc_imp_effective_abc_sharp
+#print axioms Strategy.Proofs.dris_narrow_band_impossible_of_ochem_rao_crushed
+#print axioms Strategy.Proofs.odd_perfect_radical_49_82_ochem_rao_amplifications
+#print axioms Strategy.Proofs.odd_perfect_tier_C_ochem_rao_super_corridor
+#print axioms Strategy.Proofs.opn_global_radical_superpoly_of_pasten_dec2026
+#print axioms Strategy.Proofs.super_norton_abc_spread_degree_trilemma
+#print axioms Strategy.Proofs.effectiveLinnikERH_of_bach_theta_lower
+#print axioms Strategy.Proofs.explicit_grh_super_norton_pasten_trilemma
+#print axioms Strategy.Proofs.odd_perfect_roadmap_unconditional_master
+#print axioms Strategy.Proofs.odd_perfect_roadmap_conditional_master
+#print axioms Strategy.Proofs.descartesSpoof_roadmap_master_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -237,8 +313,10 @@ import re, sys
 text = sys.argv[1]
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
-if len(matches) != 101:
-    print(f"[ERROR] Expected 101 #print axioms declarations, found {len(matches)}", file=sys.stderr)
+zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
+total = len(matches) + len(zero_ax)
+if total != 150:
+    print(f"[ERROR] Expected 150 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
@@ -246,7 +324,7 @@ for decl, raw in matches:
     if bad:
         print(f"[ERROR] Non-standard axiom(s) on {decl}: {bad}", file=sys.stderr)
         sys.exit(1)
-print(f"[OK] All {len(matches)} verified declarations depend strictly on [propext, Classical.choice, Quot.sound].")
+print(f"[OK] All {total} verified declarations depend strictly on [propext, Classical.choice, Quot.sound].")
 PY
 
 echo ""
