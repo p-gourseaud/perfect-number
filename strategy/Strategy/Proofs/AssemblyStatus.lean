@@ -10,6 +10,7 @@ public import Strategy.Proofs.RadicalRegimeCore
 public import Strategy.Proofs.RadicalRegimeTight
 public import Strategy.Proofs.RadicalRegimeEightThirteenths
 public import Strategy.Proofs.RadicalRegimeOchemMaster
+public import Strategy.Proofs.RadicalRegimeWorldRecord55_92
 public import Strategy.Proofs.LockBTightBounds
 public import Strategy.Proofs.LockBAlphaFiveAndPadicTight
 public import Strategy.Proofs.LockBAlphaFiveJointRadical
@@ -2181,5 +2182,50 @@ theorem odd_perfect_radical_ochem_blast_master
    fun hn ↦ odd_perfect_radical_of_ochem_rao_1500_only n hodd hperf hn,
    fun h12 h14 ↦ odd_perfect_radical_of_ochem_rao_2012_2014 n hodd hperf h12 h14,
    fun hupd ↦ odd_perfect_radical_of_ochem_rao_updated n hodd hperf hupd⟩
+
+/-- **[Part G — Unconditional World-Record `55/92` Radical Bound & Ochem–Rao Amplifications]**:
+Bundles the complete 9-branch unconditional world-record odd-perfect radical bound
+`(radical n) ^ 92 < n ^ 55` (`55/92 ≈ 0.597826 < 73/122 ≈ 0.598361 < 3/5`) from
+`RadicalRegimeWorldRecord55_92` (zero `sorry`, zero `axiom`, zero `native_decide`, zero global
+`instance`, standard axioms `[propext, Classical.choice, Quot.sound]` only):
+- Unconditional `(radical n) ^ 92 < n ^ 55` (strictly beats Taylor Dec. 2026 in exponent,
+  denominator `92 < 122`, and constant `1` vs `2^100049`, zero crossover);
+- Unconditional pointwise domination at `73/122` and `3/5`:
+  `12 * rad^122 < n^73 ∧ 10 * rad^122 < n^73 ∧ 2^3 * rad^122 < n^73 ∧ rad^5 < n^3`;
+- Ochem–Rao `10^1500 ≤ n`: `10^97 / 2^324` (`73/122`), `10^16 / 2^54` (`3/5`),
+  `10^358 / 2^1191` (`11/18`), `10^342 / 2^1137` (`8/13`), `10^326 / 2^1083` (`5/8`);
+- Ochem–Rao `10^2000 ≤ n`: `10^130 / 2^433` (`73/122`), `10^21 / 2^72` (`3/5`),
+  `10^478 / 2^1588` (`11/18`), `10^456 / 2^1516` (`8/13`), `10^434 / 2^1444` (`5/8`);
+- Ochem–Rao updated (`OchemRaoUpdatedLowerBoundStmt`, `10^2200`): `10^143 / 2^476` (`73/122`),
+  `10^23 / 2^79` (`3/5`), `10^526 / 2^1747` (`11/18`), `10^502 / 2^1668` (`8/13`),
+  `10^478 / 2^1588` (`5/8`). -/
+theorem odd_perfect_radical_world_record_55_92_master
+    (n : ℕ) (hodd : Odd n) (hperf : Nat.Perfect n) :
+    (radical n) ^ 92 < n ^ 55 ∧
+    (12 * (radical n) ^ 122 < n ^ 73 ∧ 10 * (radical n) ^ 122 < n ^ 73 ∧
+      2 ^ 3 * (radical n) ^ 122 < n ^ 73 ∧ (radical n) ^ 5 < n ^ 3) ∧
+    (10 ^ 1500 ≤ n →
+      (10 ^ 97 * (radical n) ^ 122 < n ^ 73 ∧ 2 ^ 324 * (radical n) ^ 122 < n ^ 73) ∧
+      (10 ^ 16 * (radical n) ^ 5 < n ^ 3 ∧ 2 ^ 54 * (radical n) ^ 5 < n ^ 3) ∧
+      (10 ^ 358 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 1191 * (radical n) ^ 18 < n ^ 11) ∧
+      (10 ^ 342 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 1137 * (radical n) ^ 13 < n ^ 8) ∧
+      (10 ^ 326 * (radical n) ^ 8 < n ^ 5 ∧ 2 ^ 1083 * (radical n) ^ 8 < n ^ 5)) ∧
+    (10 ^ 2000 ≤ n →
+      (10 ^ 130 * (radical n) ^ 122 < n ^ 73 ∧ 2 ^ 433 * (radical n) ^ 122 < n ^ 73) ∧
+      (10 ^ 21 * (radical n) ^ 5 < n ^ 3 ∧ 2 ^ 72 * (radical n) ^ 5 < n ^ 3) ∧
+      (10 ^ 478 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 1588 * (radical n) ^ 18 < n ^ 11) ∧
+      (10 ^ 456 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 1516 * (radical n) ^ 13 < n ^ 8) ∧
+      (10 ^ 434 * (radical n) ^ 8 < n ^ 5 ∧ 2 ^ 1444 * (radical n) ^ 8 < n ^ 5)) ∧
+    (OchemRaoUpdatedLowerBoundStmt →
+      (10 ^ 143 * (radical n) ^ 122 < n ^ 73 ∧ 2 ^ 476 * (radical n) ^ 122 < n ^ 73) ∧
+      (10 ^ 23 * (radical n) ^ 5 < n ^ 3 ∧ 2 ^ 79 * (radical n) ^ 5 < n ^ 3) ∧
+      (10 ^ 526 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 1747 * (radical n) ^ 18 < n ^ 11) ∧
+      (10 ^ 502 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 1668 * (radical n) ^ 13 < n ^ 8) ∧
+      (10 ^ 478 * (radical n) ^ 8 < n ^ 5 ∧ 2 ^ 1588 * (radical n) ^ 8 < n ^ 5)) :=
+  ⟨odd_perfect_radical_pow_ninetytwo_lt_pow_fiftyfive n hodd hperf,
+   odd_perfect_radical_beats_taylor_unconditionally n hodd hperf,
+   fun hn ↦ odd_perfect_radical_of_ochem_rao_1500_world_record n hodd hperf hn,
+   fun hn ↦ odd_perfect_radical_of_ochem_rao_2000_world_record n hodd hperf hn,
+   fun hupd ↦ odd_perfect_radical_of_ochem_rao_2200_world_record n hodd hperf hupd⟩
 
 end Strategy.Proofs

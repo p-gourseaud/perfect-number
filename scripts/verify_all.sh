@@ -10,7 +10,7 @@ set -euo pipefail
 #   3. Code-only forbidden-primitive audit (strictly 2 open-conjecture `sorry`s;
 #      zero `axiom`, `admit`, `unsafe`, `native_decide`)
 #   4. `#print axioms` purity on Euclid-Euler, EvenPerfect/radical corollaries
-#      & all 8 `AssemblyStatus` master theorems
+#      & all 11 `AssemblyStatus` master theorems
 #   5. Shell script syntax checks (`bash -n scripts/*.sh`)
 # ==============================================================================
 
@@ -35,6 +35,13 @@ lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeSubThr
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC1.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC2.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeOchemMaster.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeC2BAnnihilation.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeSub73Resultants.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC1Sub73.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC2ASub73.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC2CSub73Core.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeInnerC2CSub73Tight.lean
+lake env lean -DwarningAsError=true strategy/Strategy/Proofs/RadicalRegimeWorldRecord55_92.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/AssemblyStatus.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/BigOmegaLinearBounds.lean
 lake env lean -DwarningAsError=true strategy/Strategy/Proofs/MinFacMod210.lean
@@ -108,7 +115,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 45 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 56 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -141,6 +148,17 @@ import Strategy
 #print axioms Strategy.Proofs.odd_perfect_radical_of_ochem_rao_updated
 #print axioms Strategy.Proofs.descartesSpoof_eleven_eighteenths_filter
 #print axioms Strategy.Proofs.odd_perfect_radical_ochem_blast_master
+#print axioms Strategy.Proofs.c2_B_annihilation_exfalso
+#print axioms Strategy.Proofs.odd_perfect_case_C1_ndvd_h_sub_55_92
+#print axioms Strategy.Proofs.odd_perfect_case_C2_A_sub_55_92
+#print axioms Strategy.Proofs.odd_perfect_case_C2_C_sub_55_92
+#print axioms Strategy.Proofs.odd_perfect_radical_pow_ninetytwo_lt_pow_fiftyfive
+#print axioms Strategy.Proofs.odd_perfect_radical_beats_taylor_unconditionally
+#print axioms Strategy.Proofs.odd_perfect_radical_of_ochem_rao_1500_world_record
+#print axioms Strategy.Proofs.odd_perfect_radical_of_ochem_rao_2000_world_record
+#print axioms Strategy.Proofs.odd_perfect_radical_of_ochem_rao_2200_world_record
+#print axioms Strategy.Proofs.descartesSpoof_fiftyfive_ninetyseconds_filter
+#print axioms Strategy.Proofs.odd_perfect_radical_world_record_55_92_master
 #print axioms Strategy.Proofs.odd_perfect_bigOmega_ge_51_19
 #print axioms Strategy.Proofs.odd_perfect_not_three_dvd_bigOmega_ge_78_29
 #print axioms Strategy.Proofs.descartesSpoof_violates_51_19
@@ -167,8 +185,8 @@ import re, sys
 text = sys.argv[1]
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
-if len(matches) != 45:
-    print(f"[ERROR] Expected 45 #print axioms declarations, found {len(matches)}", file=sys.stderr)
+if len(matches) != 56:
+    print(f"[ERROR] Expected 56 #print axioms declarations, found {len(matches)}", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

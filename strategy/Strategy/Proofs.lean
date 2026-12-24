@@ -45,6 +45,13 @@ public import Strategy.Proofs.RadicalRegimeSubThreeFifthsOuter
 public import Strategy.Proofs.RadicalRegimeInnerC1
 public import Strategy.Proofs.RadicalRegimeInnerC2
 public import Strategy.Proofs.RadicalRegimeOchemMaster
+public import Strategy.Proofs.RadicalRegimeC2BAnnihilation
+public import Strategy.Proofs.RadicalRegimeSub73Resultants
+public import Strategy.Proofs.RadicalRegimeInnerC1Sub73
+public import Strategy.Proofs.RadicalRegimeInnerC2ASub73
+public import Strategy.Proofs.RadicalRegimeInnerC2CSub73Core
+public import Strategy.Proofs.RadicalRegimeInnerC2CSub73Tight
+public import Strategy.Proofs.RadicalRegimeWorldRecord55_92
 public import Strategy.Proofs.EisensteinPhi3
 public import Strategy.Proofs.Phi3LinkingMap
 public import Strategy.Proofs.BigOmegaLinearBounds
