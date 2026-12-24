@@ -98,6 +98,25 @@ public import Strategy.Proofs.LockCEoOneOmegaThreeB5Complete
 public import Strategy.Proofs.LockCOmegaThreeEoFourComplete
 public import Strategy.Proofs.LockCOmegaThreeEoThreeAndSector2
 public import Strategy.Proofs.LockCOmegaThreeEoFourAllQ0Complete
+public import Strategy.Proofs.LockCPolyVanishingDim3
+public import Strategy.Proofs.LockCMinimalExceptionDim3
+
+-- Logarithmic-scale automation (`HasLogBound` + `IntervalDyadicReal`) & unconditional 2-log Laurent/p-adic/complex stack
+public import Strategy.Proofs.LogScaleBounds
+public import Strategy.Proofs.LinearForms2Log.AlgHeight
+public import Strategy.Proofs.LinearForms2Log.GaussValuation
+public import Strategy.Proofs.LinearForms2Log.ZeroEstimate
+public import Strategy.Proofs.LinearForms2Log.TwistedLattice
+public import Strategy.Proofs.LinearForms2Log.OPNApplications
+public import Strategy.Proofs.LinearForms2Log.ComplexTwoLog
+public import Strategy.Proofs.DrisGlobalValuationInvariant
+public import Strategy.Proofs.LinearForms2Log.Pell7AndDrisApplications
+
+-- Voie 3 & Voie 5: second-prime `4/21` world record, fixed-exponent / Pell-7 wall, Baker bridge & Ochem–Rao Wave 2
+public import Strategy.Proofs.SecondPrimeFourTwentyFirsts
+public import Strategy.Proofs.UniversalFixedExponentAndPell7
+public import Strategy.Proofs.Voie5BakerSharpBridge
+public import Strategy.Proofs.Voie5OchemRaoWave2Hybrid
 
 -- Unified master synthesis (Parts 0, A, B, C & D)
 public import Strategy.Proofs.AssemblyStatus
