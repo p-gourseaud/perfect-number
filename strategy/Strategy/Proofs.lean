@@ -218,3 +218,11 @@ public import Strategy.Proofs.ImagQuadUniversalDescentAndGenus
 public import Strategy.Proofs.NoTwoCycleDrisResultant
 public import Strategy.Proofs.NoTwoCycleDrisSharp
 public import Strategy.Proofs.LockBAlphaFiveTotalZeroPolyKill
+
+-- Marathon Campaign Lot 3 (2026-12-25): 16 Minkowski witnesses (47 <= d_A/d_q, 58 <= d_q,
+-- Fermat 31/101 <= s_A), 0-Poly unbounded-g ω(d)=3 collapse (100% q₀=q_min & 5 <= e₀),
+-- and single/two-pivot Dris breakthroughs (all-α p^α < m, p^29 < 40 m^6, p^23 < 136 m^6)
+public import Strategy.Proofs.ImagQuadHigherBoundsAndFermatCoupling
+public import Strategy.Proofs.ImagQuadSevenDescentAndFermat
+public import Strategy.Proofs.LockCOmegaThreeUnboundedGZeroPolyCollapse
+public import Strategy.Proofs.NoTwoCycleDrisSingleTwoPivot

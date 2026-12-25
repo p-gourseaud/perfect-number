@@ -26,7 +26,7 @@ lake build
 
 echo ""
 echo "========================================================================"
-echo "[2/5] Checking -DwarningAsError=true on 113 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign, grand-horizon & marathon-lots1-2 modules..."
+echo "[2/5] Checking -DwarningAsError=true on 117 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign, grand-horizon & marathon-lots1-3 modules..."
 echo "========================================================================"
 STRICT_FILES=(
   PerfectNumber/Basic.lean
@@ -142,6 +142,10 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/NoTwoCycleDrisResultant.lean
   strategy/Strategy/Proofs/NoTwoCycleDrisSharp.lean
   strategy/Strategy/Proofs/LockBAlphaFiveTotalZeroPolyKill.lean
+  strategy/Strategy/Proofs/ImagQuadHigherBoundsAndFermatCoupling.lean
+  strategy/Strategy/Proofs/ImagQuadSevenDescentAndFermat.lean
+  strategy/Strategy/Proofs/LockCOmegaThreeUnboundedGZeroPolyCollapse.lean
+  strategy/Strategy/Proofs/NoTwoCycleDrisSingleTwoPivot.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -211,7 +215,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 505 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 530 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -722,6 +726,31 @@ import Strategy
 #print axioms Strategy.Proofs.odd_perfect_bounded_and_finite_of_effective_abc_and_five_locks
 #print axioms Strategy.Proofs.odd_perfect_alpha_five_lock_b_finite_of_abc
 #print axioms Strategy.Proofs.descartesSpoof_lockB_alpha5_total_kill_filter
+#print axioms Strategy.Proofs.minkowski_coprime_order_criterion
+#print axioms Strategy.Proofs.imagQuad_classNumber_coprime_of_coprime_six_le_46
+#print axioms Strategy.Proofs.imagQuad_classNumber_coprime_six_at_61
+#print axioms Strategy.Proofs.opn_dA_ge_47_and_dq_ge_47_of_prime_ge_five_dvd
+#print axioms Strategy.Proofs.isSquare_fermat_prime_sub_one
+#print axioms Strategy.Proofs.sigma_prime_pow_mod4_and_prime_dvd_phi3_phi5
+#print axioms Strategy.Proofs.opn_isSquare_p_sub_one_sA_bounds
+#print axioms Strategy.Proofs.descartesSpoof_imagQuad_higher_filter
+#print axioms Strategy.Proofs.lock_c_omega_three_q0_min_unbounded_g_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_three_e0_ge_five_unbounded_g_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_three_unbounded_g_master_collapse_zero_poly
+#print axioms Strategy.Proofs.resLockC_omega_three_ggt1_unbounded_g_collapse_zero_poly
+#print axioms Strategy.Proofs.descartesSpoof_lockC_omega3_unbounded_g_filter
+#print axioms Strategy.Proofs.sigma_prime_pow_even_ne_three_pow
+#print axioms Strategy.Proofs.notwo_B2_dvd_half_pred_dris
+#print axioms Strategy.Proofs.notwo_B2_alpha_five_three_or_F0_dris
+#print axioms Strategy.Proofs.notwo_B2_alpha_five_sharp
+#print axioms Strategy.Proofs.notwo_C2_two_pivots_alpha_five
+#print axioms Strategy.Proofs.descartesSpoof_dris_single_two_pivot_filter
+#print axioms Strategy.Proofs.imagQuad_classNumber_47_eq_five
+#print axioms Strategy.Proofs.imagQuad_classNumber_71_eq_seven
+#print axioms Strategy.Proofs.imagQuad_classNumber_coprime_seven_le_70
+#print axioms Strategy.Proofs.opn_dA_ge_71_and_dq_ge_71_of_prime_ge_seven_dvd
+#print axioms Strategy.Proofs.opn_isSquare_p_sub_one_sA_ge_71_of_prime_ge_seven_dvd
+#print axioms Strategy.Proofs.descartesSpoof_imagQuad_seven_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -732,8 +761,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 505:
-    print(f"[ERROR] Expected 505 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 530:
+    print(f"[ERROR] Expected 530 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
