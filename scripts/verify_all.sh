@@ -160,6 +160,7 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/SubTwoTotientSylvesterGapAndExponentBarrier.lean
   strategy/Strategy/Proofs/EllipticRankZeroPhi10Descent.lean
   strategy/Strategy/Proofs/AlphaOneSpectralGapAndSubTwoTotient.lean
+  strategy/Strategy/Proofs/CubicReciprocityEisensteinCore.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -229,7 +230,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 690 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 722 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -925,6 +926,38 @@ import Strategy
 #print axioms Strategy.Proofs.odd_perfect_largest_prime_cube_record_2311
 #print axioms Strategy.Proofs.odd_perfect_radical_rank_stratified_records
 #print axioms Strategy.Proofs.descartesSpoof_sub_two_totient_filter
+#print axioms Strategy.Proofs.CubicEis
+#print axioms Strategy.Proofs.isThreePrimary
+#print axioms Strategy.Proofs.isPrimary
+#print axioms Strategy.Proofs.eis_norm_eq
+#print axioms Strategy.Proofs.four_mul_norm_eq
+#print axioms Strategy.Proofs.isPrimary_star
+#print axioms Strategy.Proofs.eis_isUnit_iff_norm_eq_one
+#print axioms Strategy.Proofs.eis_units_classification
+#print axioms Strategy.Proofs.prime_four_mul_eq_sq_add_27_sq_unique
+#print axioms Strategy.Proofs.omegaPi
+#print axioms Strategy.Proofs.phiPi
+#print axioms Strategy.Proofs.chiPi
+#print axioms Strategy.Proofs.cubicRes
+#print axioms Strategy.Proofs.cubicJacobiSum
+#print axioms Strategy.Proofs.prime_exists_primary_eisenstein
+#print axioms Strategy.Proofs.phiPi_mul
+#print axioms Strategy.Proofs.phiPi_chiPi
+#print axioms Strategy.Proofs.chiPi_mul
+#print axioms Strategy.Proofs.chiPi_cube
+#print axioms Strategy.Proofs.phiPi_eq_zero_iff_dvd
+#print axioms Strategy.Proofs.chiPi_eq_one_iff
+#print axioms Strategy.Proofs.cubicJacobiSum_mul_star
+#print axioms Strategy.Proofs.cubicJacobiSum_eq_primary
+#print axioms Strategy.Proofs.eisenstein_cubic_reciprocity
+#print axioms Strategy.Proofs.williams_rational_cubic_reciprocity
+#print axioms Strategy.Proofs.modQ
+#print axioms Strategy.Proofs.eisenstein_cubic_reciprocity_inert
+#print axioms Strategy.Proofs.gauss_cubic_criterion_two
+#print axioms Strategy.Proofs.psi3
+#print axioms Strategy.Proofs.psi3_of_isPrimary
+#print axioms Strategy.Proofs.chiPi_three_eq
+#print axioms Strategy.Proofs.gauss_cubic_criterion_three
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -935,8 +968,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 690:
-    print(f"[ERROR] Expected 690 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 722:
+    print(f"[ERROR] Expected 722 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

@@ -284,3 +284,8 @@ public import Strategy.Proofs.EllipticRankZeroPhi10Descent
 -- Hensel μ_ℓ gap, Pure-ℚ Sub-2 Totient, 4 ≤ ω_odd(q-1), 4621 ≤ q (3 ∤ n → 9699691 ≤ q),
 -- WORLD RECORD 2310 * P₁(n)³ < 4621 * n (10^175 < n), and rank-stratified radical family (0 ℝ)
 public import Strategy.Proofs.AlphaOneSpectralGapAndSubTwoTotient
+
+-- Moonshot Campaign Lot 8E (2026-12-25): 100% Pure-Mathlib (0 ℂ, 0 ℝ) Complete Eisenstein
+-- Cubic Reciprocity (split + inert), Williams (1976) Rational Cubic Reciprocity, and exact
+-- Gauss-Jacobi cubic criteria for 2 (x² + 27 y²) and 3 (L² + 243 M₀²)
+public import Strategy.Proofs.CubicReciprocityEisensteinCore
