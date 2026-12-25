@@ -259,3 +259,8 @@ public import Strategy.Proofs.BiquadraticReciprocitySigmaGraph
 -- spectral Markov hitting potentials, exact Kullback-Leibler divergence, and Shannon branching
 -- entropy conservation & integrality cap on the σ-graph (0 MeasureTheory, 0 Matrix.det)
 public import Strategy.Proofs.SigmaStokesSpectralEntropy
+
+-- Moonshot Campaign Lot 8A (2026-12-25): Pure ℕ/ZMod multiplicative cut-balance, exact
+-- 2^t-non-residue factorization of d = s u², BFS exponential girth domination (sv²)^(g-1) < m²,
+-- forced Euler 2-cycle (u ≤ v), and cyclotomic cut-escape (0 ℝ)
+public import Strategy.Proofs.SigmaCutBalanceAndPowerIndex
