@@ -323,17 +323,28 @@ private theorem dvd_prime_mul_of_dvd_prime_sq_mul_s35 {r h A : ℕ} (hr : r.Prim
     exact mul_dvd_mul_left r ((hr.coprime_iff_not_dvd.mpr hnot').symm.dvd_of_dvd_mul_left hdvd')
   · exact dvd_mul_of_dvd_right (((hr.coprime_iff_not_dvd.mpr hrh).symm.pow_right 2).dvd_of_dvd_mul_left hdvd) r
 
-private theorem rad82_of_rad_pow_lt_s35 {n a b : ℕ} (hn_pos : 0 < n)
-    (hraw : (radical n) ^ b < n ^ a) (hgap : a * 82 ≤ b * 49) :
-    (radical n) ^ 82 < n ^ 49 := by
-  have hpow : ((radical n) ^ 82) ^ b < (n ^ 49) ^ b := by
-    calc ((radical n) ^ 82) ^ b = ((radical n) ^ b) ^ 82 := by
+private theorem rad72_of_rad_pow_lt_s35 {n a b : ℕ} (hn_pos : 0 < n)
+    (hraw : (radical n) ^ b < n ^ a) (hgap : a * 72 ≤ b * 43) :
+    (radical n) ^ 72 < n ^ 43 := by
+  have hpow : ((radical n) ^ 72) ^ b < (n ^ 43) ^ b := by
+    calc ((radical n) ^ 72) ^ b = ((radical n) ^ b) ^ 72 := by
           rw [← pow_mul, ← pow_mul, mul_comm]
-      _ < (n ^ a) ^ 82 := Nat.pow_lt_pow_left hraw (by decide)
-      _ = n ^ (a * 82) := by rw [← pow_mul]
-      _ ≤ n ^ (b * 49) := pow_le_pow_right₀ (Nat.succ_le_of_lt hn_pos) hgap
-      _ = (n ^ 49) ^ b := by rw [← pow_mul, mul_comm]
+      _ < (n ^ a) ^ 72 := Nat.pow_lt_pow_left hraw (by decide)
+      _ = n ^ (a * 72) := by rw [← pow_mul]
+      _ ≤ n ^ (b * 43) := pow_le_pow_right₀ (Nat.succ_le_of_lt hn_pos) hgap
+      _ = (n ^ 43) ^ b := by rw [← pow_mul, mul_comm]
   exact lt_of_pow_lt_pow_left₀ b (Nat.zero_le _) hpow
+
+private theorem rad82_of_rad72_s35 {n : ℕ} (hn_pos : 0 < n) (h72 : (radical n) ^ 72 < n ^ 43) :
+    (radical n) ^ 82 < n ^ 49 := by
+  have hpow : ((radical n) ^ 82) ^ 36 < (n ^ 49) ^ 36 := by
+    calc ((radical n) ^ 82) ^ 36 = ((radical n) ^ 72) ^ 41 := by
+          rw [← pow_mul, ← pow_mul]
+      _ < (n ^ 43) ^ 41 := Nat.pow_lt_pow_left h72 (by decide)
+      _ = n ^ (43 * 41) := by rw [← pow_mul]
+      _ ≤ n ^ (49 * 36) := pow_le_pow_right₀ (Nat.succ_le_of_lt hn_pos) (by decide)
+      _ = (n ^ 49) ^ 36 := by rw [← pow_mul]
+  exact lt_of_pow_lt_pow_left₀ 36 (Nat.zero_le _) hpow
 
 private theorem rad92_of_rad82_s35 {n : ℕ} (hn_pos : 0 < n) (h82 : (radical n) ^ 82 < n ^ 49) :
     (radical n) ^ 92 < n ^ 55 := by
@@ -375,22 +386,22 @@ private theorem six_bounds_of_three {n : ℕ}
 private theorem close_H2a_from_raw {n a b C_raw D_raw : ℕ}
     (hn_no17 : 5 * 6435 ^ 2 ≤ n) (hn_pos : 0 < n)
     (hraw : C_raw * (radical n) ^ b < D_raw * n ^ a) (hD_pos : 0 < D_raw)
-    (hg82 : a * 82 ≤ b * 49) (hg18 : a * 18 ≤ b * 11)
+    (hg72 : a * 72 ≤ b * 43) (hg18 : a * 18 ≤ b * 11)
     (hg13 : a * 13 ≤ b * 8) (hg8 : a * 8 ≤ b * 5)
-    (hc82 : D_raw ^ 82 ≤ C_raw ^ 82 * (5 * 6435 ^ 2) ^ (b * 49 - a * 82))
+    (hc72 : D_raw ^ 72 ≤ C_raw ^ 72 * (5 * 6435 ^ 2) ^ (b * 43 - a * 72))
     (hc18 : (2 ^ 37) ^ b * D_raw ^ 18 ≤ C_raw ^ 18 * (10 ^ 17) ^ (b * 11 - a * 18))
     (hc13 : (2 ^ 30) ^ b * D_raw ^ 13 ≤ C_raw ^ 13 * (10 ^ 17) ^ (b * 8 - a * 13))
     (hc8 : (2 ^ 23) ^ b * D_raw ^ 8 ≤ C_raw ^ 8 * (10 ^ 17) ^ (b * 5 - a * 8)) :
-    (radical n) ^ 82 < n ^ 49 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
+    (radical n) ^ 72 < n ^ 43 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
     (10 ^ 17 ≤ n → 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧
       2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧
       2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) := by
-  have h82 : (radical n) ^ 82 < n ^ 49 := by
+  have h72 : (radical n) ^ 72 < n ^ 43 := by
     simpa only [one_mul] using
-      upgrade_rad_pow_of_lower_oc (C := 1) hn_no17 hn_pos hraw hD_pos hg82
-        (by simpa only [one_pow, one_mul] using hc82)
-  have h92 : (radical n) ^ 92 < n ^ 55 := rad92_of_rad82_s35 hn_pos h82
-  refine ⟨h82, h92, rad18_of_rad92 hn_pos h92, fun hn17 ↦ six_bounds_of_three
+      upgrade_rad_pow_of_lower_oc (C := 1) hn_no17 hn_pos hraw hD_pos hg72
+        (by simpa only [one_pow, one_mul] using hc72)
+  have h92 : (radical n) ^ 92 < n ^ 55 := rad92_of_rad82_s35 hn_pos (rad82_of_rad72_s35 hn_pos h72)
+  refine ⟨h72, h92, rad18_of_rad92 hn_pos h92, fun hn17 ↦ six_bounds_of_three
     (upgrade_rad_pow_of_lower_oc hn17 hn_pos hraw hD_pos hg18 hc18)
     (upgrade_rad_pow_of_lower_oc hn17 hn_pos hraw hD_pos hg13 hc13)
     (upgrade_rad_pow_of_lower_oc hn17 hn_pos hraw hD_pos hg8 hc8)⟩
@@ -575,7 +586,7 @@ private theorem h2a_leaf_41_s35
     (hEt : 4 * P.p < 13 * t ^ 3)
     (hEr4_361 : 361 * P.p < 508 * r ^ 6)
     (hH41 : P.p ^ 2 * q ^ 2 * t < 2 * n) :
-    (radical n) ^ 82 < n ^ 49 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
+    (radical n) ^ 72 < n ^ 43 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
     (10 ^ 17 ≤ n → 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧
       2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧
       2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) := by
@@ -954,7 +965,7 @@ Absorbs `B = q * r^2 * t * ∏ V₁` (with `A = P.m / B > 1` by `no_odd_perfect_
 yielding `x ∈ {P.p, q, r, t}` with `P.p^4 * q^4 * r^12 * t^2 * x < 6 * n^2 * K^4` uniformly
 for both `e_z = 1` and `e_z ≥ 2`, and closes all 4 cases (`61/104, 29/49, 19/32, 223/374 < 43/72 < 49/82`)
 to `(radical n) ^ 82 < n ^ 49` unconditionally! -/
-private theorem h2a_leaf_01_rad82
+private theorem h2a_leaf_01_rad72
     {n q r t : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
     (hr_mem : r ∈ P.m.primeFactors) (hr_neq : r ≠ q) (hf2 : P.m.factorization r = 2)
@@ -963,7 +974,7 @@ private theorem h2a_leaf_01_rad82
     (hq_nh : ¬ (q ∣ P.s * P.v ^ 2)) (hr_nh : ¬ (r ∣ P.s * P.v ^ 2))
     (ht_h : t ∣ P.s * P.v ^ 2) (ht2_nh : ¬ (t ^ 2 ∣ P.s * P.v ^ 2))
     (h361 : 361 * P.p ≤ 127 * q ^ 2) (hW4r : 12 * q < 13 * r ^ 4) (hEt : 4 * P.p < 13 * t ^ 3) :
-    (radical n) ^ 82 < n ^ 49 := by
+    (radical n) ^ 72 < n ^ 43 := by
   classical
   have hm_pos : 0 < P.m := m_pos_oc P
   have hm0 : P.m ≠ 0 := hm_pos.ne'
@@ -1478,7 +1489,7 @@ private theorem h2a_leaf_01_rad82
       hconst_sym 9 86 53 70 6 (by decide)
     have hlt : (radical n) ^ 208 < n ^ 122 :=
       Nat.lt_of_mul_lt_mul_left (lt_of_le_of_lt (Nat.mul_le_mul_right _ hD_le_C) hraw)
-    exact rad82_of_rad_pow_lt_s35 hperf.2 hlt (by decide)
+    exact rad72_of_rad_pow_lt_s35 hperf.2 hlt (by decide)
   · -- `x = q`: `29/49` (`u=9, V=98, WQ=56, WR=67, WT=6`)
     rw [hx] at hesc
     have hraw : (9 ^ 80 * 361 ^ 56 * 12 ^ 67 * 4 ^ 6) * (radical n) ^ 196 <
@@ -1511,7 +1522,7 @@ private theorem h2a_leaf_01_rad82
       hconst_sym 9 80 56 67 6 (by decide)
     have hlt : (radical n) ^ 196 < n ^ 116 :=
       Nat.lt_of_mul_lt_mul_left (lt_of_le_of_lt (Nat.mul_le_mul_right _ hD_le_C) hraw)
-    exact rad82_of_rad_pow_lt_s35 hperf.2 hlt (by decide)
+    exact rad72_of_rad_pow_lt_s35 hperf.2 hlt (by decide)
   · -- `x = r`: `223/374` (`u=18, V=187, WQ=103, WR=134, WT=12`)
     rw [hx] at hesc
     have hraw : (9 ^ 151 * 361 ^ 103 * 12 ^ 134 * 4 ^ 12) * (radical n) ^ 374 <
@@ -1544,7 +1555,7 @@ private theorem h2a_leaf_01_rad82
       hconst_sym 18 151 103 134 12 (by decide)
     have hlt : (radical n) ^ 374 < n ^ 223 :=
       Nat.lt_of_mul_lt_mul_left (lt_of_le_of_lt (Nat.mul_le_mul_right _ hD_le_C) hraw)
-    exact rad82_of_rad_pow_lt_s35 hperf.2 hlt (by decide)
+    exact rad72_of_rad_pow_lt_s35 hperf.2 hlt (by decide)
   · -- `x = t`: `19/32` (`u=3, V=32, WQ=17, WR=22, WT=3`)
     rw [hx] at hesc
     have hraw : (9 ^ 26 * 361 ^ 17 * 12 ^ 22 * 4 ^ 3) * (radical n) ^ 64 <
@@ -1577,7 +1588,7 @@ private theorem h2a_leaf_01_rad82
       hconst_sym 3 26 17 22 3 (by decide)
     have hlt : (radical n) ^ 64 < n ^ 38 :=
       Nat.lt_of_mul_lt_mul_left (lt_of_le_of_lt (Nat.mul_le_mul_right _ hD_le_C) hraw)
-    exact rad82_of_rad_pow_lt_s35 hperf.2 hlt (by decide)
+    exact rad72_of_rad_pow_lt_s35 hperf.2 hlt (by decide)
 
 private theorem odd_perfect_branch_H2a_full
     {n q r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
@@ -1588,7 +1599,7 @@ private theorem odd_perfect_branch_H2a_full
     (hq2_dvd_σm : q ^ 2 ∣ σ 1 (P.m ^ 2))
     (hno_h2b : ∀ t ∈ P.m.primeFactors, t ≠ q → t ≠ r →
       q ∣ σ 1 (t ^ (2 * P.m.factorization t)) → P.m.factorization t ≤ 2) :
-    (radical n) ^ 82 < n ^ 49 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
+    (radical n) ^ 72 < n ^ 43 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
     (10 ^ 17 ≤ n → 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧
       2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧
       2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) := by
@@ -1882,8 +1893,8 @@ private theorem odd_perfect_branch_H2a_full
             have := (hr_p.dvd_iff_one_le_factorization hh_pos.ne').mp hdvd; omega
           have hEt : 4 * P.p < 13 * t ^ 3 :=
             modular_bridge_f1_mod3 ht_p ht5 hq19 hk3 hk_eq hB_eq (by rw [hp1]; exact dvd_mul_of_dvd_right ht_h 2)
-          have h82_01 : (radical n) ^ 82 < n ^ 49 :=
-            h2a_leaf_01_rad82 hodd hperf P hα1 hq_mem he1 hr_mem hr_neq hf2 ht_mem het1
+          have h72_01 : (radical n) ^ 72 < n ^ 43 :=
+            h2a_leaf_01_rad72 hodd hperf P hα1 hq_mem he1 hr_mem hr_neq hf2 ht_mem het1
               ht_neq ht_ner hq_nh hr_nh ht_h ht2_nh h361 hW4r hEt
           have hH01 : P.p ^ 2 * q ^ 2 * r ^ 4 * t < 2 * n := by
             simpa only [ha0, show 4 - 0 = 4 by decide, show 2 - 1 = 1 by decide, pow_one] using
@@ -1909,7 +1920,7 @@ private theorem odd_perfect_branch_H2a_full
                     (Nat.mul_lt_mul_of_lt_of_lt (Nat.mul_lt_mul_of_lt_of_lt hH9 hW4_32) hEt3) (by positivity)
               _ = (P.p ^ 46 * q ^ 50 * r ^ 128 * t ^ 9) *
                   ((2 ^ 9 * 127 ^ 25 * 13 ^ 35) * n ^ 55) := by ring
-          exact ⟨h82_01, close_H2a_92_tail_from_raw hn_no17 hperf.2 h92 (by positivity)
+          exact ⟨h72_01, close_H2a_92_tail_from_raw hn_no17 hperf.2 h92 (by positivity)
             (by decide) (by decide) (by decide) (by decide)
             (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
         · -- `(0, 0)`: `19/32`
@@ -2173,6 +2184,22 @@ private theorem odd_perfect_branch_H2a_full
             (by decide) (by decide) (by decide) (by decide)
             (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
+/-- **[Theorem 1B — Branch `H2a` (`e_q = 1, f_r = 2`), Sub-`43/72` (`rad^72 < n^43`)]**:
+Every odd perfect number with `P.α = 1` in Branch `H2a` unconditionally satisfies
+`(radical n) ^ 72 < n ^ 43` (no `10 ^ 17 ≤ n` hypothesis needed). -/
+theorem odd_perfect_branch_H2a_sub_43_72
+    {n q r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
+    (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
+    (hr_mem : r ∈ P.m.primeFactors) (hr_neq : r ≠ q) (hf2 : P.m.factorization r = 2)
+    (hq_r : q ∣ σ 1 (r ^ 4))
+    (hq2_dvd_σm : q ^ 2 ∣ σ 1 (P.m ^ 2))
+    (hno_h2b : ∀ t ∈ P.m.primeFactors, t ≠ q → t ≠ r →
+      q ∣ σ 1 (t ^ (2 * P.m.factorization t)) → P.m.factorization t ≤ 2) :
+    (radical n) ^ 72 < n ^ 43 :=
+  (odd_perfect_branch_H2a_full hodd hperf P hα1 hq_mem he1 hp_dvd_σq
+    hr_mem hr_neq hf2 hq_r hq2_dvd_σm hno_h2b).1
+
 /-- **[Theorem 1A — Branch `H2a` (`e_q = 1, f_r = 2`), Sub-`49/82` (`rad^82 < n^49`)]**:
 Every odd perfect number with `P.α = 1` in Branch `H2a` unconditionally satisfies
 `(radical n) ^ 82 < n ^ 49` (no `10 ^ 17 ≤ n` hypothesis needed). -/
@@ -2186,8 +2213,8 @@ theorem odd_perfect_branch_H2a_sub_49_82
     (hno_h2b : ∀ t ∈ P.m.primeFactors, t ≠ q → t ≠ r →
       q ∣ σ 1 (t ^ (2 * P.m.factorization t)) → P.m.factorization t ≤ 2) :
     (radical n) ^ 82 < n ^ 49 :=
-  (odd_perfect_branch_H2a_full hodd hperf P hα1 hq_mem he1 hp_dvd_σq
-    hr_mem hr_neq hf2 hq_r hq2_dvd_σm hno_h2b).1
+  rad82_of_rad72_s35 hperf.2 (odd_perfect_branch_H2a_sub_43_72 hodd hperf P hα1 hq_mem he1 hp_dvd_σq
+    hr_mem hr_neq hf2 hq_r hq2_dvd_σm hno_h2b)
 
 /-- **[Theorem 1 — Branch `H2a` (`e_q = 1, f_r = 2`), Sub-`73/122` (`55/92`)]**:
 Every odd perfect number with `P.α = 1` in Branch `H2a` satisfies

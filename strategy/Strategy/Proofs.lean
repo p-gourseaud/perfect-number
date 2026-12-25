@@ -131,3 +131,19 @@ public import Strategy.Proofs.LockBAlphaFiveCardThreeAndFourTight
 -- Unified master synthesis (Parts 0, A, B, C, D, E, F, G & H) + Roadmap Master Synthesis (Parts I, J & K)
 public import Strategy.Proofs.AssemblyStatus
 public import Strategy.Proofs.RoadmapMasterSynthesis
+
+-- Grand Attack campaign: global 43/72 world record, JRB/Selberg smoothness, 1-restrained, Lock B/C 0-Poly, Top-Prime, Baker/Ochem–Rao & Tier C corridor
+public import Strategy.Proofs.RadicalRegimeWorldRecord43_72
+public import Strategy.Proofs.GrandCouplingSmoothnessSelberg
+public import Strategy.Proofs.OneRestrainedCompleteAttack
+public import Strategy.Proofs.LockBAlphaFiveCompleteZeroPoly
+public import Strategy.Proofs.LockBGeneralDrisJointRadical
+public import Strategy.Proofs.LockCOmegaThreeZeroPolyClosure
+public import Strategy.Proofs.TopPrimeSubCubicUnconditionalAndABC
+public import Strategy.Proofs.Voie5BakerOchemImpossibilities
+public import Strategy.Proofs.FlatLocksTightenedZeroPolyAndJRB
+public import Strategy.Proofs.RadicalTierCConditionalCorridor
+public import Strategy.Proofs.OneRestrainedAndTopPrimeCoupling
+
+-- Grand Attack Master Synthesis (Parts L, M & N)
+public import Strategy.Proofs.GrandAttackSynthesis
