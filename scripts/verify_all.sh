@@ -154,6 +154,7 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/AlphaOneNarrowBandAndLargestPrimeRecord.lean
   strategy/Strategy/Proofs/LockBGeneralAlphaCardTight.lean
   strategy/Strategy/Proofs/BiquadraticReciprocitySigmaGraph.lean
+  strategy/Strategy/Proofs/SigmaStokesSpectralEntropy.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -223,7 +224,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 608 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 621 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -837,6 +838,19 @@ import Strategy
 #print axioms Strategy.Proofs.euler_five_sigma_prime_one_mod_eight_form
 #print axioms Strategy.Proofs.euler_nine_mod_sixteen_biquadratic_bridge
 #print axioms Strategy.Proofs.descartes_biquadratic_sigma_filter
+#print axioms Strategy.Proofs.sigmaLogWeight
+#print axioms Strategy.Proofs.sigmaOutWeight
+#print axioms Strategy.Proofs.sigmaInWeight
+#print axioms Strategy.Proofs.sigmaForwardProb
+#print axioms Strategy.Proofs.sigmaBackwardProb
+#print axioms Strategy.Proofs.sigmaRowEntropy
+#print axioms Strategy.Proofs.sigmaColEntropy
+#print axioms Strategy.Proofs.sigma_discrete_stokes_identity
+#print axioms Strategy.Proofs.exists_unique_sigma_hitting_potential
+#print axioms Strategy.Proofs.sigma_harmonic_hitting_stokes_law
+#print axioms Strategy.Proofs.sigma_backward_rational_hitting_stokes_law
+#print axioms Strategy.Proofs.sigma_entropy_conservation_and_cap
+#print axioms Strategy.Proofs.descartesSpoof_stokes_spectral_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -847,8 +861,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 608:
-    print(f"[ERROR] Expected 608 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 621:
+    print(f"[ERROR] Expected 621 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

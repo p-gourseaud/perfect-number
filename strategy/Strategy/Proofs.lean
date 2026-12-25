@@ -254,3 +254,8 @@ public import Strategy.Proofs.LockBGeneralAlphaCardTight
 -- Biquadratic Reciprocity via Jacobi sums in ℤ[i], Gauss-Lehmer q = 5 (r ≥ 101 / 401),
 -- and 75% Euler biquadratic bridge (p ≡ 9 [16])
 public import Strategy.Proofs.BiquadraticReciprocitySigmaGraph
+
+-- Moonshot Campaign Lot 7B (2026-12-25): Discrete Stokes identity, forward & backward rational
+-- spectral Markov hitting potentials, exact Kullback-Leibler divergence, and Shannon branching
+-- entropy conservation & integrality cap on the σ-graph (0 MeasureTheory, 0 Matrix.det)
+public import Strategy.Proofs.SigmaStokesSpectralEntropy
