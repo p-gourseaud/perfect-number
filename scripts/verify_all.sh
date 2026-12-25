@@ -26,7 +26,7 @@ lake build
 
 echo ""
 echo "========================================================================"
-echo "[2/5] Checking -DwarningAsError=true on 86 core, roadmap, grand-attack, solstice, dawn & even-perfect modules..."
+echo "[2/5] Checking -DwarningAsError=true on 104 core, roadmap, grand-attack, solstice, dawn, even-perfect & team-campaign modules..."
 echo "========================================================================"
 STRICT_FILES=(
   PerfectNumber/Basic.lean
@@ -115,6 +115,24 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/EvenPerfectGRHAndERH.lean
   strategy/Strategy/Proofs/EvenPerfectLockBQRBridge.lean
   strategy/Strategy/Proofs/EvenPerfectMasterSynthesis.lean
+  strategy/Strategy/Proofs/SelfContainedSigmaGraphObstructions.lean
+  strategy/Strategy/Proofs/PrimePowerCyclotomicConservation.lean
+  strategy/Strategy/Proofs/SigmaIncidence.lean
+  strategy/Strategy/Proofs/SigmaQROrientation.lean
+  strategy/Strategy/Proofs/CharacterParityLaws.lean
+  strategy/Strategy/Proofs/ClassicalGapFillers.lean
+  strategy/Strategy/Proofs/EulerPrimePivotPack.lean
+  strategy/Strategy/Proofs/NoTwoCycleDris.lean
+  strategy/Strategy/Proofs/NoTwoCycleDrisD1.lean
+  strategy/Strategy/Proofs/SigmaGraphConnectivityAndFlow.lean
+  strategy/Strategy/Proofs/PrimalityAblation.lean
+  strategy/Strategy/Proofs/DeficiencyIdentity.lean
+  strategy/Strategy/Proofs/SelfContainedParetoAndShape.lean
+  strategy/Strategy/Proofs/ConditionalAuditSupplement.lean
+  strategy/Strategy/Proofs/EulerSupportAndFlowLaws.lean
+  strategy/Strategy/Proofs/MultiEllSmoothBarrier.lean
+  strategy/Strategy/Proofs/MultiEllCorollaries.lean
+  strategy/Strategy/Proofs/FermatFluxBounds.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -184,7 +202,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 393 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 445 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -583,6 +601,58 @@ import Strategy
 #print axioms Strategy.Proofs.opn_euler_gen_set_qr_density_collapse
 #print axioms Strategy.Proofs.opn_euler_gen_missing_small_prime_of_ankeny_grh
 #print axioms Strategy.Proofs.lockB_qr_bridge_anti_spoof_check
+#print axioms Strategy.Proofs.selfContained_card_ge_three
+#print axioms Strategy.Proofs.selfContained_divisors_card_le_card
+#print axioms Strategy.Proofs.odd_perfect_divisors_card_le_omega
+#print axioms Strategy.Proofs.selfContained_v2_zero_radical_cube_lt_prod_sq
+#print axioms Strategy.Proofs.selfContained_sharpness_witnesses_and_descartesSpoof_filter
+#print axioms Strategy.Proofs.odd_perfect_universal_ell_flux
+#print axioms Strategy.Proofs.odd_perfect_uniform_Q_regular_omega_le
+#print axioms Strategy.Proofs.odd_perfect_all_prime_pow_uniform_alpha_ne_one
+#print axioms Strategy.Proofs.odd_perfect_alpha_one_unique_leaked_prime
+#print axioms Strategy.Proofs.descartesSpoof_prime_pow_conservation_filter
+#print axioms Strategy.Proofs.valuation_conservation
+#print axioms Strategy.Proofs.parity_cover
+#print axioms Strategy.Proofs.support_nonempty
+#print axioms Strategy.Proofs.collision_or_pivot
+#print axioms Strategy.Proofs.legendreSym_eq_one_of_dvd_sigma_even
+#print axioms Strategy.Proofs.no_two_cycle_odd_perfect
+#print axioms Strategy.Proofs.parity_law_mod8
+#print axioms Strategy.Proofs.forced_three_mod_four_prime
+#print axioms Strategy.Proofs.mod_three_law
+#print axioms Strategy.Proofs.euler_prime_of_not_three_dvd
+#print axioms Strategy.Proofs.three_not_dvd_forces_exponent_class
+#print axioms Strategy.Proofs.pivot_pack_b
+#print axioms Strategy.Proofs.pivot_fourth_power
+#print axioms Strategy.Proofs.pivot_valuation
+#print axioms Strategy.Proofs.pivot_params_unique_pivot
+#print axioms Strategy.Proofs.notwo_A3
+#print axioms Strategy.Proofs.notwo_B1
+#print axioms Strategy.Proofs.notwo_general
+#print axioms Strategy.Proofs.notwo_B2
+#print axioms Strategy.Proofs.notwo_D1
+#print axioms Strategy.Proofs.notwo_D2_alpha_five
+#print axioms Strategy.Proofs.notwo_B2_large_q_dris
+#print axioms Strategy.Proofs.sigma_graph_strongly_connected_of_perfect
+#print axioms Strategy.Proofs.exists_prime_dvd_mod_one
+#print axioms Strategy.Proofs.prod_sigmaQ_dvd
+#print axioms Strategy.Proofs.descartes_valuation_conservation
+#print axioms Strategy.Proofs.not_forall_formal_even_val_of_ne_euler
+#print axioms Strategy.Proofs.voight_spoof
+#print axioms Strategy.Proofs.deficiency_identity
+#print axioms Strategy.Proofs.selfContained_closed_odd_squares_finite
+#print axioms Strategy.Proofs.selfContained_euler_shape
+#print axioms Strategy.Proofs.odd_perfect_pareto_of_selfContainedOddProductABC
+#print axioms Strategy.Proofs.not_selfContainedOddProductABC_of_infinite_sigmaClosedOddSquares
+#print axioms Strategy.Proofs.not_selfContainedOddProductABC_of_euler_alpha_ge_five_large
+#print axioms Strategy.Proofs.exists_odd_val_sigma_euler_of_alpha_ge_five
+#print axioms Strategy.Proofs.fermat_flux_law
+#print axioms Strategy.Proofs.partPow_avoidSet_dvd_euler_form
+#print axioms Strategy.Proofs.pivot_not_mem_avoidSet
+#print axioms Strategy.Proofs.max_primeFactor_ne_fermat
+#print axioms Strategy.Proofs.fermat_size_bound_sharp
+#print axioms Strategy.Proofs.fermat_17_sharp_bounds
+#print axioms Strategy.Proofs.fermat_257_sharp_bounds
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -593,8 +663,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 393:
-    print(f"[ERROR] Expected 393 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 445:
+    print(f"[ERROR] Expected 445 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
