@@ -26,7 +26,7 @@ lake build
 
 echo ""
 echo "========================================================================"
-echo "[2/5] Checking -DwarningAsError=true on 117 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign, grand-horizon & marathon-lots1-3 modules..."
+echo "[2/5] Checking -DwarningAsError=true on 120 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign, grand-horizon & marathon-lots1-4 modules..."
 echo "========================================================================"
 STRICT_FILES=(
   PerfectNumber/Basic.lean
@@ -146,6 +146,9 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/ImagQuadSevenDescentAndFermat.lean
   strategy/Strategy/Proofs/LockCOmegaThreeUnboundedGZeroPolyCollapse.lean
   strategy/Strategy/Proofs/NoTwoCycleDrisSingleTwoPivot.lean
+  strategy/Strategy/Proofs/PierpontAndPrimePowerProthFlux.lean
+  strategy/Strategy/Proofs/LockCAlphaGeFiveOmegaTwoClosure.lean
+  strategy/Strategy/Proofs/KthPrimeFourOverEightKAddThree.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -215,7 +218,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 530 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 553 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -751,6 +754,29 @@ import Strategy
 #print axioms Strategy.Proofs.opn_dA_ge_71_and_dq_ge_71_of_prime_ge_seven_dvd
 #print axioms Strategy.Proofs.opn_isSquare_p_sub_one_sA_ge_71_of_prime_ge_seven_dvd
 #print axioms Strategy.Proofs.descartesSpoof_imagQuad_seven_filter
+#print axioms Strategy.Proofs.ellPowProth_flux_law
+#print axioms Strategy.Proofs.pierpont_flux_law
+#print axioms Strategy.Proofs.pierpont_no_nine_collapse_to_phi3
+#print axioms Strategy.Proofs.ellPowProth_full_collapse_universal_dichotomy
+#print axioms Strategy.Proofs.pierpont_full_collapse_four_mul_upgrade
+#print axioms Strategy.Proofs.sigma_ell_adic_filtration_cut
+#print axioms Strategy.Proofs.sigma_pow_three_dvd_109
+#print axioms Strategy.Proofs.pierpont_209953_sharp_bounds
+#print axioms Strategy.Proofs.pierpont_209953_euler_eq_bounds
+#print axioms Strategy.Proofs.descartes_pierpont_flux_filter
+#print axioms Strategy.Proofs.alpha_ge_five_omega_le_one_p_pow_bound
+#print axioms Strategy.Proofs.lock_c_alpha_ge_five_omega_le_two_p_pow_bound
+#print axioms Strategy.Proofs.lock_c_alpha_ge_five_omega_le_two_closed_of_effective_abc
+#print axioms Strategy.Proofs.resLockCAlphaGe5_omega_ge_three_of_effective_abc
+#print axioms Strategy.Proofs.descartesSpoof_lockC_alpha_ge5_omega2_filter
+#print axioms Strategy.Proofs.depth1_k_add_one_defect
+#print axioms Strategy.Proofs.coprime_complement_q_sq_dvd_sigma_A_elim
+#print axioms Strategy.Proofs.odd_perfect_third_prime_pow_twentyseven_lt
+#print axioms Strategy.Proofs.odd_perfect_kth_prime_pow_eight_k_add_three_lt
+#print axioms Strategy.Proofs.odd_perfect_fourth_prime_pow_thirtyfive_lt
+#print axioms Strategy.Proofs.odd_perfect_third_fourth_fifth_ochem_rao_const_one
+#print axioms Strategy.Proofs.odd_perfect_top_four_and_kth_prime_world_record_coupling
+#print axioms Strategy.Proofs.descartesSpoof_kth_prime_world_record_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -761,8 +787,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 530:
-    print(f"[ERROR] Expected 530 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 553:
+    print(f"[ERROR] Expected 553 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

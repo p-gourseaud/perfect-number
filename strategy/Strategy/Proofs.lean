@@ -226,3 +226,10 @@ public import Strategy.Proofs.ImagQuadHigherBoundsAndFermatCoupling
 public import Strategy.Proofs.ImagQuadSevenDescentAndFermat
 public import Strategy.Proofs.LockCOmegaThreeUnboundedGZeroPolyCollapse
 public import Strategy.Proofs.NoTwoCycleDrisSingleTwoPivot
+
+-- Marathon Campaign Lot 4 (2026-12-25): exact ℓ^m-Proth & Pierpont flux + ℓ-adic σ-graph
+-- orientation (r=209953 -> 10^2798474 < n, Ω >= 419907), 0-Poly 5 <= α ∧ ω(d) <= 2 closure
+-- (ResLockCAlphaGe5 -> 3 <= ω(d)), and zero-residual P₃^27 < 12500 n^4 & universal P_k^(8k+3)
+public import Strategy.Proofs.PierpontAndPrimePowerProthFlux
+public import Strategy.Proofs.LockCAlphaGeFiveOmegaTwoClosure
+public import Strategy.Proofs.KthPrimeFourOverEightKAddThree
