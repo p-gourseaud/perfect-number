@@ -309,3 +309,8 @@ public import Strategy.Proofs.CubicReciprocitySigmaObstructions
 -- (D_non(s v²) < s u², P.p^V(U₀) < 2 s u²), 91.67% (11/12) 2-Sylow Euler escape bridge,
 -- and global Burde biquadratic cohomology law on V₃ = ∅ (0 ℝ, 0 ℂ)
 public import Strategy.Proofs.SigmaTwoSylowCohomologyAndExactDivisibility
+
+-- Moonshot Campaign Lot 8K (2026-12-25): Pure-Mathlib Real-Quadratic Genus Theory
+-- (2^(t-2) ∣ h(D), 2^ω(s_B) ∣ h(2 p s_B)), Simultaneous Real × Imaginary Class-Group
+-- Coupling on all OPNs, (p^(ℓ^a)+1)/(p+1) ≠ ℓ w² (a ≥ 2), and 2ℓ+1 ≤ s_B ∧ 2 ≤ ω(P.s)
+public import Strategy.Proofs.RealQuadGenusAndImagCoupling

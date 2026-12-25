@@ -165,6 +165,7 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/UltrametricHalfFactorPacking.lean
   strategy/Strategy/Proofs/CubicReciprocitySigmaObstructions.lean
   strategy/Strategy/Proofs/SigmaTwoSylowCohomologyAndExactDivisibility.lean
+  strategy/Strategy/Proofs/RealQuadGenusAndImagCoupling.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -234,7 +235,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 755 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 764 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -995,6 +996,15 @@ import Strategy
 #print axioms Strategy.Proofs.sigma_burde_row_conservation
 #print axioms Strategy.Proofs.sigma_burde_global_cohomology_of_V3_empty
 #print axioms Strategy.Proofs.descartesSpoof_two_sylow_and_burde_filter
+#print axioms Strategy.Proofs.RealQuadField
+#print axioms Strategy.Proofs.realQuadClassNumber
+#print axioms Strategy.Proofs.not_isSquare_natCast_of_squarefree
+#print axioms Strategy.Proofs.realQuadClassNumber_eq
+#print axioms Strategy.Proofs.realQuad_genus_of_genPell
+#print axioms Strategy.Proofs.no_alt_sigma_eq_ell_sq_of_odd_pow_ge_three
+#print axioms Strategy.Proofs.opn_alpha_ge_five_sB_lower_bound_and_composite_s
+#print axioms Strategy.Proofs.opn_simultaneous_imag_real_quad_coupling
+#print axioms Strategy.Proofs.descartesSpoof_realQuad_genus_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -1005,8 +1015,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 755:
-    print(f"[ERROR] Expected 755 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 764:
+    print(f"[ERROR] Expected 764 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
