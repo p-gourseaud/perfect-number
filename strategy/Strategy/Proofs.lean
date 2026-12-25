@@ -204,3 +204,10 @@ public import Strategy.Proofs.NoTwoCycleDrisD1
 public import Strategy.Proofs.ImagQuadClassGroupDescent
 public import Strategy.Proofs.ImagQuadMinkowskiBounds
 public import Strategy.Proofs.UniformAndBoundedExpFiniteness
+
+-- Marathon Campaign Wave 1 Lot 1 (2026-12-25): 2^k power-residue σ-graph orientation,
+-- exact ℓ-Proth & universal Fermat flux (F₄ = 65537 → 10^781449), and universal odd-Q
+-- imaginary-quadratic descent + pure-Mathlib Gauss genus theory (2^(t-1) * k ∣ h(-d))
+public import Strategy.Proofs.SigmaPowerResidueOrientation
+public import Strategy.Proofs.ProthAndFermatFluxLaws
+public import Strategy.Proofs.ImagQuadUniversalDescentAndGenus

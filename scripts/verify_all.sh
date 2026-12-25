@@ -26,7 +26,7 @@ lake build
 
 echo ""
 echo "========================================================================"
-echo "[2/5] Checking -DwarningAsError=true on 107 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign & grand-horizon modules..."
+echo "[2/5] Checking -DwarningAsError=true on 110 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign, grand-horizon & marathon-wave1 modules..."
 echo "========================================================================"
 STRICT_FILES=(
   PerfectNumber/Basic.lean
@@ -136,6 +136,9 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/ImagQuadClassGroupDescent.lean
   strategy/Strategy/Proofs/ImagQuadMinkowskiBounds.lean
   strategy/Strategy/Proofs/UniformAndBoundedExpFiniteness.lean
+  strategy/Strategy/Proofs/SigmaPowerResidueOrientation.lean
+  strategy/Strategy/Proofs/ProthAndFermatFluxLaws.lean
+  strategy/Strategy/Proofs/ImagQuadUniversalDescentAndGenus.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -205,7 +208,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 462 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 485 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -673,6 +676,29 @@ import Strategy
 #print axioms Strategy.Proofs.finite_odd_perfect_same_radical_composite_pure_mathlib
 #print axioms Strategy.Proofs.uniform_opn_all_e_master_pure_mathlib
 #print axioms Strategy.Proofs.descartesSpoof_uniform_bounded_exp_filter
+#print axioms Strategy.Proofs.non_euler_sigma_edge_power_residue
+#print axioms Strategy.Proofs.euler_sigma_edge_power_residue
+#print axioms Strategy.Proofs.euler_edge_legendre_neg_one_iff
+#print axioms Strategy.Proofs.no_euler_two_cycle_of_three_mod_four_dvd_B_half
+#print axioms Strategy.Proofs.universal_biquadratic_pivot
+#print axioms Strategy.Proofs.sigma_two_adic_filtration_cut
+#print axioms Strategy.Proofs.euler_five_mod_eight_forced_bridge
+#print axioms Strategy.Proofs.descartes_power_residue_filter
+#print axioms Strategy.Proofs.proth_flux_law
+#print axioms Strategy.Proofs.three_proth_flux_law
+#print axioms Strategy.Proofs.proth_fermat_collapse_bounds
+#print axioms Strategy.Proofs.three_proth_forced_phi3_source
+#print axioms Strategy.Proofs.fermat_size_bound_sharp_not_neg_one
+#print axioms Strategy.Proofs.fermat_universal_dichotomy
+#print axioms Strategy.Proofs.fermat_65537_sharp_bounds
+#print axioms Strategy.Proofs.fermat_65537_euler_eq_bounds
+#print axioms Strategy.Proofs.descartes_proth_flux_filter
+#print axioms Strategy.Proofs.imagQuad_exact_order_and_k_dvd_classNumber_all_odd
+#print axioms Strategy.Proofs.imagQuad_genus_two_pow_dvd_classNumber
+#print axioms Strategy.Proofs.imagQuad_genus_mul_k_dvd_classNumber_and_growth
+#print axioms Strategy.Proofs.opn_non_euler_all_dvd_classNumber_and_bounds
+#print axioms Strategy.Proofs.opn_non_euler_exp_one_dvd_classNumber
+#print axioms Strategy.Proofs.imagQuad_universal_sharpness_and_descartes_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -683,8 +709,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 462:
-    print(f"[ERROR] Expected 462 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 485:
+    print(f"[ERROR] Expected 485 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
