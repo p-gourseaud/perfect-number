@@ -157,6 +157,8 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/SigmaStokesSpectralEntropy.lean
   strategy/Strategy/Proofs/SigmaCutBalanceAndPowerIndex.lean
   strategy/Strategy/Proofs/RealQuadStormerPellAndRunge.lean
+  strategy/Strategy/Proofs/SubTwoTotientSylvesterGapAndExponentBarrier.lean
+  strategy/Strategy/Proofs/EllipticRankZeroPhi10Descent.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -226,7 +228,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 655 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 669 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -887,6 +889,20 @@ import Strategy
 #print axioms Strategy.Proofs.no_odd_pell_four_of_sq_add_one
 #print axioms Strategy.Proofs.phi3_phi6_ne_37_mul_sq
 #print axioms Strategy.Proofs.descartesSpoof_stormer_runge_filter
+#print axioms Strategy.Proofs.sub_two_prod_last_step_gap
+#print axioms Strategy.Proofs.sub_two_prod_sylvester_gap
+#print axioms Strategy.Proofs.odd_totient_prod_ne_two
+#print axioms Strategy.Proofs.odd_cube_inv_telescoping_bound
+#print axioms Strategy.Proofs.opn_global_sub_super_two_dichotomy
+#print axioms Strategy.Proofs.opn_forced_sub_two_small_euler_and_minFac
+#print axioms Strategy.Proofs.descartesSpoof_totient_dichotomy_filter
+#print axioms Strategy.Proofs.coprime_mul_eq_125_mul_fourth
+#print axioms Strategy.Proofs.quartic_E5_mod32_and_mod4_contra
+#print axioms Strategy.Proofs.fermat_descent_E5_quartic
+#print axioms Strategy.Proofs.phi10_and_phi5_ne_five_mul_sq
+#print axioms Strategy.Proofs.sigma_prime_pow_four_ne_five_pow_mul_sq
+#print axioms Strategy.Proofs.opn_alpha_nine_sA_sB_lower_bounds
+#print axioms Strategy.Proofs.descartesSpoof_elliptic_E5_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -897,8 +913,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 655:
-    print(f"[ERROR] Expected 655 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 669:
+    print(f"[ERROR] Expected 669 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

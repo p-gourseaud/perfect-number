@@ -269,3 +269,13 @@ public import Strategy.Proofs.SigmaCutBalanceAndPowerIndex
 -- negative-sign Nagell-Ljunggren ((p^k+1)/(p+1) ≠ □), universal 2-parameter pure-ℕ Runge
 -- engine, and 2-adic Brauer-Manin Φ₃/Φ₆ obstructions (r = 12 m² + 1 odd, r = 37)
 public import Strategy.Proofs.RealQuadStormerPellAndRunge
+
+-- Moonshot Campaign Lot 8C (2026-12-25): Global Sylvester-Fermat Sub-2/Super-2 totient
+-- dichotomy beating Nielsen 2^(4^ω) (p < 4(4ω)^(2^ω - 2)), universal ω-independent
+-- exponent barrier, sharp optimum p ∈ {5, 13, 17} & ¬3∣m ∧ p ≤ 73 → T(m) < 2 (0 ℝ)
+public import Strategy.Proofs.SubTwoTotientSylvesterGapAndExponentBarrier
+
+-- Moonshot Campaign Lot 8D (2026-12-25): Pure-ℤ Fermat infinite descent (rank-0 2-isogeny)
+-- on E_5 : W² = U⁴ + 50 U² V² + 125 V⁴, proving 5 y² ≠ Φ₁₀(x), Φ₅(x), σ(q⁴) ≠ 5^a y²,
+-- and α = 9 → 11 ≤ s_A ∧ 11 ≤ s_B ∧ 341 ≤ P.s ∧ 2 ≤ ω(P.s) (0 ℝ)
+public import Strategy.Proofs.EllipticRankZeroPhi10Descent
