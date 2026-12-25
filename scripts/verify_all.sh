@@ -156,6 +156,7 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/BiquadraticReciprocitySigmaGraph.lean
   strategy/Strategy/Proofs/SigmaStokesSpectralEntropy.lean
   strategy/Strategy/Proofs/SigmaCutBalanceAndPowerIndex.lean
+  strategy/Strategy/Proofs/RealQuadStormerPellAndRunge.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -225,7 +226,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 633 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 655 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -864,6 +865,28 @@ import Strategy
 #print axioms Strategy.Proofs.sigma_euler_two_cycle_of_u_le_v
 #print axioms Strategy.Proofs.sigma_cyclotomic_cut_escape_bound
 #print axioms Strategy.Proofs.descartesSpoof_cut_balance_breaker
+#print axioms Strategy.Proofs.IsMinGenPell
+#print axioms Strategy.Proofs.genPellPair
+#print axioms Strategy.Proofs.genPell_fundamental_unit_min
+#print axioms Strategy.Proofs.genPell_vieta_descent_int
+#print axioms Strategy.Proofs.genPell_orbit_complete
+#print axioms Strategy.Proofs.genPell_binomial_and_strong_dvd
+#print axioms Strategy.Proofs.genPell_strong_dvd
+#print axioms Strategy.Proofs.genPell_split_rigidity
+#print axioms Strategy.Proofs.genPell_neg_pell_impossible
+#print axioms Strategy.Proofs.genPell_split_two_impossible
+#print axioms Strategy.Proofs.prime_pow_sub_one_pell_minimal_and_unique
+#print axioms Strategy.Proofs.prime_pow_add_one_pell_minimal_and_unique
+#print axioms Strategy.Proofs.no_sq_alt_sigma_prime_pow_odd
+#print axioms Strategy.Proofs.alt_geom_dvd_and_eval
+#print axioms Strategy.Proofs.runge_sigma_two_mul_not_pow
+#print axioms Strategy.Proofs.runge_alt_sigma_not_pow
+#print axioms Strategy.Proofs.sigma_prime_pow_composite_exp_ne_prime_pow
+#print axioms Strategy.Proofs.realQuad_pell_3r_no_even_odd
+#print axioms Strategy.Proofs.phi3_phi6_parity_duality_3r
+#print axioms Strategy.Proofs.no_odd_pell_four_of_sq_add_one
+#print axioms Strategy.Proofs.phi3_phi6_ne_37_mul_sq
+#print axioms Strategy.Proofs.descartesSpoof_stormer_runge_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -874,8 +897,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 633:
-    print(f"[ERROR] Expected 633 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 655:
+    print(f"[ERROR] Expected 655 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

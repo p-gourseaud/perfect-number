@@ -264,3 +264,8 @@ public import Strategy.Proofs.SigmaStokesSpectralEntropy
 -- 2^t-non-residue factorization of d = s u², BFS exponential girth domination (sv²)^(g-1) < m²,
 -- forced Euler 2-cycle (u ≤ v), and cyclotomic cut-escape (0 ℝ)
 public import Strategy.Proofs.SigmaCutBalanceAndPowerIndex
+
+-- Moonshot Campaign Lot 8B (2026-12-25): Pure-ℤ Størmer-Ljunggren generalized Pell engine,
+-- negative-sign Nagell-Ljunggren ((p^k+1)/(p+1) ≠ □), universal 2-parameter pure-ℕ Runge
+-- engine, and 2-adic Brauer-Manin Φ₃/Φ₆ obstructions (r = 12 m² + 1 odd, r = 37)
+public import Strategy.Proofs.RealQuadStormerPellAndRunge
