@@ -239,3 +239,8 @@ public import Strategy.Proofs.KthPrimeFourOverEightKAddThree
 -- descent (eliminating all a priori bounds on E, p, α, ω(n))
 public import Strategy.Proofs.TierCThreeFourthsHighOmegaAndPinch
 public import Strategy.Proofs.MultiPrimeAcyclicAndClassNumberFiniteness
+
+-- Marathon Campaign Lot 6A (2026-12-25): GLOBAL LARGEST-PRIME WORLD RECORD
+-- 63 * P₁(n)³ < 127 * n (smashing Acquaah-Konyagin 2012 P₁³ < 3 n by 98.41% toward 2),
+-- all shifted 5-smooth primes annihilated, 127 ≤ q & 10^102 < n in narrow band (0 ℝ)
+public import Strategy.Proofs.AlphaOneNarrowBandAndLargestPrimeRecord

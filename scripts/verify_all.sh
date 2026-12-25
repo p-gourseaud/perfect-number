@@ -151,6 +151,7 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/KthPrimeFourOverEightKAddThree.lean
   strategy/Strategy/Proofs/TierCThreeFourthsHighOmegaAndPinch.lean
   strategy/Strategy/Proofs/MultiPrimeAcyclicAndClassNumberFiniteness.lean
+  strategy/Strategy/Proofs/AlphaOneNarrowBandAndLargestPrimeRecord.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -220,7 +221,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 571 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 584 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -797,6 +798,19 @@ import Strategy
 #print axioms Strategy.Proofs.finite_acyclic_multi_prime_all_exp_of_bounded_classNumbers_or_discs
 #print axioms Strategy.Proofs.finite_two_prime_conjunctive_of_bounded_non_euler_classNumber_or_dq
 #print axioms Strategy.Proofs.descartesSpoof_and_bipartite_sharpness_filter
+#print axioms Strategy.Proofs.sigma_even_pow_eq_prime_pow_not_mod_one
+#print axioms Strategy.Proofs.sigma_even_pow_eq_prime_pow_prime_index
+#print axioms Strategy.Proofs.weierstrass_prod_ge
+#print axioms Strategy.Proofs.geom_tail_sum_inv_lt
+#print axioms Strategy.Proofs.narrow_band_abundancy_lb
+#print axioms Strategy.Proofs.narrow_band_contra_of_split
+#print axioms Strategy.Proofs.narrow_band_no_five_smooth_pred
+#print axioms Strategy.Proofs.narrow_band_q_ge_127
+#print axioms Strategy.Proofs.dris_narrow_band_record_127_and_10_pow_102
+#print axioms Strategy.Proofs.alpha_one_euler_prime_lt_m_of_small_or_five_smooth_gen
+#print axioms Strategy.Proofs.alpha_one_sixty_three_mul_p_sq_lt_127_mul_m_sq
+#print axioms Strategy.Proofs.odd_perfect_sixty_three_mul_largest_prime_cube_lt_127_mul_n
+#print axioms Strategy.Proofs.descartesSpoof_violates_63_127
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -807,8 +821,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 571:
-    print(f"[ERROR] Expected 571 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 584:
+    print(f"[ERROR] Expected 584 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
