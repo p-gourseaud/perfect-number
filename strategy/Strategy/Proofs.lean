@@ -289,3 +289,8 @@ public import Strategy.Proofs.AlphaOneSpectralGapAndSubTwoTotient
 -- Cubic Reciprocity (split + inert), Williams (1976) Rational Cubic Reciprocity, and exact
 -- Gauss-Jacobi cubic criteria for 2 (x² + 27 y²) and 3 (L² + 243 M₀²)
 public import Strategy.Proofs.CubicReciprocityEisensteinCore
+
+-- Moonshot Campaign Lot 8G (2026-12-25): WORLD RECORD 10^1640 < n IN PURE LEAN 4 (0 ℝ) —
+-- Dris narrow-band cyclotomic sieve (128 ≤ e, 257 ≤ 2e+1, 137^128 ≤ P.u, 137^256 < P.p),
+-- surpassing Ochem-Rao 10^1500 unconditionally via 0-branch amortized ℚ certificates
+public import Strategy.Proofs.DrisNarrowBandCyclotomicSieveRecord
