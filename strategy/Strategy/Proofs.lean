@@ -279,3 +279,8 @@ public import Strategy.Proofs.SubTwoTotientSylvesterGapAndExponentBarrier
 -- on E_5 : W² = U⁴ + 50 U² V² + 125 V⁴, proving 5 y² ≠ Φ₁₀(x), Φ₅(x), σ(q⁴) ≠ 5^a y²,
 -- and α = 9 → 11 ≤ s_A ∧ 11 ≤ s_B ∧ 341 ≤ P.s ∧ 2 ≤ ω(P.s) (0 ℝ)
 public import Strategy.Proofs.EllipticRankZeroPhi10Descent
+
+-- Moonshot Campaign Lot 8F (2026-12-25): Exact Spectral Gap P₁³ < n ∨ 2 n < P₁³,
+-- Hensel μ_ℓ gap, Pure-ℚ Sub-2 Totient, 4 ≤ ω_odd(q-1), 4621 ≤ q (3 ∤ n → 9699691 ≤ q),
+-- WORLD RECORD 2310 * P₁(n)³ < 4621 * n (10^175 < n), and rank-stratified radical family (0 ℝ)
+public import Strategy.Proofs.AlphaOneSpectralGapAndSubTwoTotient

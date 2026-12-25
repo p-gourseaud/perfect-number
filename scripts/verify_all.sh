@@ -159,6 +159,7 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/RealQuadStormerPellAndRunge.lean
   strategy/Strategy/Proofs/SubTwoTotientSylvesterGapAndExponentBarrier.lean
   strategy/Strategy/Proofs/EllipticRankZeroPhi10Descent.lean
+  strategy/Strategy/Proofs/AlphaOneSpectralGapAndSubTwoTotient.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -228,7 +229,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 669 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 690 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -903,6 +904,27 @@ import Strategy
 #print axioms Strategy.Proofs.sigma_prime_pow_four_ne_five_pow_mul_sq
 #print axioms Strategy.Proofs.opn_alpha_nine_sA_sB_lower_bounds
 #print axioms Strategy.Proofs.descartesSpoof_elliptic_E5_filter
+#print axioms Strategy.Proofs.omegaOdd
+#print axioms Strategy.Proofs.odd_perfect_largest_prime_cube_spectral_gap
+#print axioms Strategy.Proofs.largest_prime_cube_lt_two_mul_iff_no_narrow_band
+#print axioms Strategy.Proofs.mu_ell_hensel_lift
+#print axioms Strategy.Proofs.sigma_even_pow_bucket_gap
+#print axioms Strategy.Proofs.narrow_band_bucket_tail_sum_lt
+#print axioms Strategy.Proofs.rat_one_add_pow_three_q_le_pow_four
+#print axioms Strategy.Proofs.rat_one_add_inv_pow_three_q_gt_sixteen
+#print axioms Strategy.Proofs.narrow_band_v_totient_prod_lt_two
+#print axioms Strategy.Proofs.sigma_one_prime_pow_mod_of_mod_one
+#print axioms Strategy.Proofs.narrow_band_small_prime_mod_cascade
+#print axioms Strategy.Proofs.finset_totient_prod_le_of_card
+#print axioms Strategy.Proofs.finset_prod_ge_of_card
+#print axioms Strategy.Proofs.two_mul_odd_primeFactors_prod_dvd
+#print axioms Strategy.Proofs.narrow_band_head_split
+#print axioms Strategy.Proofs.narrow_band_omega_odd_q_sub_one_ge_four
+#print axioms Strategy.Proofs.dris_narrow_band_record_4621_and_10_pow_175
+#print axioms Strategy.Proofs.odd_perfect_largest_prime_cube_of_q_lb
+#print axioms Strategy.Proofs.odd_perfect_largest_prime_cube_record_2311
+#print axioms Strategy.Proofs.odd_perfect_radical_rank_stratified_records
+#print axioms Strategy.Proofs.descartesSpoof_sub_two_totient_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -913,8 +935,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 669:
-    print(f"[ERROR] Expected 669 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 690:
+    print(f"[ERROR] Expected 690 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
