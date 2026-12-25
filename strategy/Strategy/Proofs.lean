@@ -367,3 +367,11 @@ public import Strategy.Proofs.LockBTelescopingAndCofactorGraph
 public import Strategy.Proofs.CyclotomicOrderABCSmoothWall
 public import Strategy.Proofs.GRHSuperNortonDischargeAndSmoothFiniteness
 public import Strategy.Proofs.WallOneConditionalSynthesis
+
+-- Constructive Monster-Kill Breakthrough (2026-12-25): 100% unconditional pure-Mathlib
+-- (0 MeasureTheory, 0 PNT, 0 conjectures): Ω(σ(q_min^(2e))) ≤ 2e - 1 killing all strict
+-- (2e_q)-out-regular OPNs (including the strict (6, 10)-biregular Ramanujan monster),
+-- exact Ω-conservation + Cunningham-Euler pinning (p + 1 = 2 r*, r* ≠ w₀), and
+-- integral-free Mertens mod 7 (1/6), mod 11 (1/10), mod 8 (1/4) destroying iso-scalarity
+-- (P₁ > p₁^13 on (1 mod 7) ∪ (1 mod 11), P₁ > p₁^15 on 5 mod 8)
+public import Strategy.Proofs.BipartiteMonsterOmegaAndMertensKill

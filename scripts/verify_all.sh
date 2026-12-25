@@ -193,6 +193,7 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/CyclotomicOrderABCSmoothWall.lean
   strategy/Strategy/Proofs/GRHSuperNortonDischargeAndSmoothFiniteness.lean
   strategy/Strategy/Proofs/WallOneConditionalSynthesis.lean
+  strategy/Strategy/Proofs/BipartiteMonsterOmegaAndMertensKill.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -1190,6 +1191,21 @@ import Strategy
 #print axioms Strategy.Proofs.wall_one_campaign_unconditional_master
 #print axioms Strategy.Proofs.wall_one_campaign_conditional_master
 #print axioms Strategy.Proofs.wall_one_campaign_antispoof_master
+#print axioms Strategy.Proofs.sigma_prime_pow_lt_add_two_pow
+#print axioms Strategy.Proofs.minFac_ne_euler_prime
+#print axioms Strategy.Proofs.opn_out_neighbors_gt_implies_bigOmega_sigma_lt
+#print axioms Strategy.Proofs.minFac_omega_sigma_lt_two_mul_e
+#print axioms Strategy.Proofs.minFac_exp_two_sigma_prime
+#print axioms Strategy.Proofs.no_out_regular_sigma_graph_opn
+#print axioms Strategy.Proofs.opn_bigOmega_conservation_law
+#print axioms Strategy.Proofs.opn_zero_m_omega_defect_cunningham_pinning
+#print axioms Strategy.Proofs.norm_M_dirichlet_le
+#print axioms Strategy.Proofs.mertens_mod7_one_upper
+#print axioms Strategy.Proofs.mertens_mod11_one_upper
+#print axioms Strategy.Proofs.mertens_mod8_five_upper
+#print axioms Strategy.Proofs.bipartite_mertens_scale_spread
+#print axioms Strategy.Proofs.mod8_five_mertens_scale_spread
+#print axioms Strategy.Proofs.descartes_and_voight_monster_kill_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -1200,8 +1216,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 922:
-    print(f"[ERROR] Expected 922 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 937:
+    print(f"[ERROR] Expected 937 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
