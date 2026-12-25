@@ -10,7 +10,8 @@ set -euo pipefail
 #   3. Code-only forbidden-primitive audit (strictly 2 open-conjecture `sorry`s;
 #      zero `axiom`, `admit`, `unsafe`, `native_decide`)
 #   4. `#print axioms` purity on Euclid-Euler, EvenPerfect/radical corollaries,
-#      all 12 `AssemblyStatus` master theorems & all 3 `RoadmapMasterSynthesis` master theorems
+#      all 12 `AssemblyStatus` master theorems, all 3 `RoadmapMasterSynthesis` master theorems,
+#      and all 3 `GrandAttackSynthesis` master theorems (Parts L, M & N)
 #   5. Shell script syntax checks (`bash -n scripts/*.sh`)
 # ==============================================================================
 
@@ -24,7 +25,7 @@ lake build
 
 echo ""
 echo "========================================================================"
-echo "[2/5] Checking -DwarningAsError=true on 53 core & roadmap modules..."
+echo "[2/5] Checking -DwarningAsError=true on 65 core, roadmap & grand-attack modules..."
 echo "========================================================================"
 STRICT_FILES=(
   PerfectNumber/Basic.lean
@@ -80,8 +81,20 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/Voie5BakerSharpBridge.lean
   strategy/Strategy/Proofs/Voie5OchemRaoWave2Hybrid.lean
   strategy/Strategy/Proofs/RoadmapMasterSynthesis.lean
+  strategy/Strategy/Proofs/RadicalRegimeWorldRecord43_72.lean
+  strategy/Strategy/Proofs/GrandCouplingSmoothnessSelberg.lean
+  strategy/Strategy/Proofs/OneRestrainedCompleteAttack.lean
+  strategy/Strategy/Proofs/LockBAlphaFiveCompleteZeroPoly.lean
+  strategy/Strategy/Proofs/LockBGeneralDrisJointRadical.lean
+  strategy/Strategy/Proofs/LockCOmegaThreeZeroPolyClosure.lean
+  strategy/Strategy/Proofs/TopPrimeSubCubicUnconditionalAndABC.lean
+  strategy/Strategy/Proofs/Voie5BakerOchemImpossibilities.lean
+  strategy/Strategy/Proofs/FlatLocksTightenedZeroPolyAndJRB.lean
+  strategy/Strategy/Proofs/RadicalTierCConditionalCorridor.lean
+  strategy/Strategy/Proofs/OneRestrainedAndTopPrimeCoupling.lean
+  strategy/Strategy/Proofs/GrandAttackSynthesis.lean
 )
-printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 4 -n 1 lake env lean -DwarningAsError=true
+printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
 
 echo ""
@@ -149,7 +162,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 150 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 218 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -305,6 +318,74 @@ import Strategy
 #print axioms Strategy.Proofs.odd_perfect_roadmap_unconditional_master
 #print axioms Strategy.Proofs.odd_perfect_roadmap_conditional_master
 #print axioms Strategy.Proofs.descartesSpoof_roadmap_master_filter
+#print axioms Strategy.Proofs.odd_perfect_radical_pow_72_lt_pow_43
+#print axioms Strategy.Proofs.perfect_radical_pow_72_lt_pow_43_of_gt_8128
+#print axioms Strategy.Proofs.perfect_radical_pow_72_lt_two_pow_75_mul_pow_43
+#print axioms Strategy.Proofs.odd_perfect_radical_43_72_beats_49_82_and_taylor
+#print axioms Strategy.Proofs.descartesSpoof_43_72_anti_spoof_filter
+#print axioms Strategy.Proofs.perfect_radical_43_72_sharpness_witnesses
+#print axioms Strategy.Proofs.opn_v_and_m_largest_prime_subpoly_of_joint_radical
+#print axioms Strategy.Proofs.opn_alpha_ge_five_euler_prime_bound_of_joint_radical
+#print axioms Strategy.Proofs.opn_alpha_one_bounded_e0_P1_subpoly
+#print axioms Strategy.Proofs.opn_alpha_one_high_vq0_h_euler_prime_bounded
+#print axioms Strategy.Proofs.opn_T_q0_cofactor_n_free_lower
+#print axioms Strategy.Proofs.opn_fermat_q0_euler_prime_subpoly_unconditional
+#print axioms Strategy.Proofs.zero_omega_selberg_abc_component_radical_explosion
+#print axioms Strategy.Proofs.zero_omega_selberg_abc_spread_degree_dichotomy
+#print axioms Strategy.Proofs.one_restrained_three_structure_all_alpha
+#print axioms Strategy.Proofs.one_restrained_three_not_dvd_v
+#print axioms Strategy.Proofs.one_restrained_alpha_one_three_structure
+#print axioms Strategy.Proofs.one_restrained_bounded_v3_finite_unconditional
+#print axioms Strategy.Proofs.one_restrained_bounded_v3_all_alpha_finite_of_effective_abc
+#print axioms Strategy.Proofs.one_restrained_factorial_lower_and_ochem_zelinsky
+#print axioms Strategy.Proofs.finite_k_restrained_bounded_v3_of_jrb
+#print axioms Strategy.Proofs.lock_b_all_alpha_mod3_eq2_closed_of_effective_abc
+#print axioms Strategy.Proofs.resLockBAlpha5_surplus_preimage_closed_of_effective_abc
+#print axioms Strategy.Proofs.quadratic_reciprocity_sq_jump_general_e
+#print axioms Strategy.Proofs.sigma_p5_not_dvd_sq_of_dvd_phi3_unconditional
+#print axioms Strategy.Proofs.alpha_five_e1_preimage_not_dvd_v
+#print axioms Strategy.Proofs.resLockBAlpha5_complete_zero_poly_master
+#print axioms Strategy.Proofs.lock_b_general_alpha_hdom_asymptotic_one_of_effective_abc
+#print axioms Strategy.Proofs.lock_b_fixed_alpha_surplus_preimages_empty_of_effective_abc
+#print axioms Strategy.Proofs.lock_b_dris_uniform_escape_of_joint_radical
+#print axioms Strategy.Proofs.not_minimalJointRadicalException2_and_3
+#print axioms Strategy.Proofs.granville_rad_phi5_add_one_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_three_e0_two_g1_qmax_closed_of_effective_abc
+#print axioms Strategy.Proofs.odd_perfect_h1_e0_two_g1_radical_four_sevenths_zero_poly
+#print axioms Strategy.Proofs.e0_three_qmax_a2_zero_not_q1_dvd_g_pure_nat
+#print axioms Strategy.Proofs.e0_three_qmax_a2_zero_divergent_and_e2_two_tight_abc
+#print axioms Strategy.Proofs.phi5_eq_sq_iff
+#print axioms Strategy.Proofs.alpha_one_q0_mod3_eq2_unconditional_radical
+#print axioms Strategy.Proofs.alpha_one_e1_q0_mod3_eq2_four_thirteenths
+#print axioms Strategy.Proofs.abc_uniform_global_rupture_e_ge_three_and_mod3_eq2
+#print axioms Strategy.Proofs.pell7_breaks_one_third_three_tenths_of_effective_abc
+#print axioms Strategy.Proofs.odd_perfect_largest_prime_quarter_plus_delta_of_jrb
+#print axioms Strategy.Proofs.dris_narrow_band_baker_method1C_impossible
+#print axioms Strategy.Proofs.lock_b_bounded_and_subpower_s_baker_impossible
+#print axioms Strategy.Proofs.not_three_dvd_q0_mod3_eq2_tier_C_baker_impossible
+#print axioms Strategy.Proofs.direct_baker_rad_d_bounded_omega_impossible
+#print axioms Strategy.Proofs.not_three_dvd_tier_C_of_abc_and_jrb
+#print axioms Strategy.Proofs.large_minFac_tier_C_of_super_norton_and_grh
+#print axioms Strategy.Proofs.h1_tier_C_a2_a1_a0_closures
+#print axioms Strategy.Proofs.lock_b_all_alpha_mod3_eq2_impossible_of_ochem_rao_abc
+#print axioms Strategy.Proofs.resLockBAlpha5_surplus_and_card4_impossible_of_ochem_rao_abc
+#print axioms Strategy.Proofs.lock_b_tightened_zero_poly_master
+#print axioms Strategy.Proofs.lock_c_omega_three_tightened_zero_poly_master
+#print axioms Strategy.Proofs.odd_perfect_grand_jrb_abc_structural_master
+#print axioms Strategy.Proofs.odd_perfect_tier_C_of_sq_dvd_h_unconditional
+#print axioms Strategy.Proofs.odd_perfect_tier_C_unconditional_atlas
+#print axioms Strategy.Proofs.jrb_ochem_rao_tier_C_R_gt_p_superpoly_omega_explosion
+#print axioms Strategy.Proofs.one_restrained_tier_C_corridor_and_fermat_q0_three
+#print axioms Strategy.Proofs.odd_perfect_minimal_tier_C_corridor_master
+#print axioms Strategy.Proofs.one_restrained_q0_three_euler_prime_subpoly_unconditional
+#print axioms Strategy.Proofs.one_restrained_alpha_five_no_preimage_dvd_v
+#print axioms Strategy.Proofs.one_restrained_lock_b_master_coupling
+#print axioms Strategy.Proofs.top_prime_sub_cubic_effective_abc_and_unconditional_atlas
+#print axioms Strategy.Proofs.top_prime_sub_cubic_zero_poly_residual_isolation
+#print axioms Strategy.Proofs.top_prime_jrb_quarter_and_five_smoothness_regimes_master
+#print axioms Strategy.Proofs.odd_perfect_grand_attack_unconditional_master
+#print axioms Strategy.Proofs.odd_perfect_grand_attack_conditional_master
+#print axioms Strategy.Proofs.descartesSpoof_grand_attack_master_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -315,8 +396,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 150:
-    print(f"[ERROR] Expected 150 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 218:
+    print(f"[ERROR] Expected 218 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
