@@ -161,4 +161,78 @@ abbrev EffectiveLinnikERHStmt : Prop :=
 class AssumeEffectiveLinnikERH : Prop where
   out : EffectiveLinnikERHStmt
 
+/-- **Minimal 4-Term Exception (`openai/math` Family 383, `MinimalFourTermException`)**:
+for every `c > 1`, there exist a nonzero projective-plane exceptional polynomial `P ∈ ℚ[X₀, X₁]`
+(representing the finite computable union of low-genus curves in `Box c`) and a constant `C > 0`
+such that for every primitive 4-term sum `x₀ + x₁ + x₂ + x₃ = 0` of nonzero integers with no
+nonempty proper subsum equal to `0` and lying outside the curve locus
+`P(x₁ / x₀, x₂ / x₀) = 0`, we have `|x_i| ≤ C * rad(|x₀ * x₁ * x₂ * x₃|) ^ c`.
+Directly corresponds to `OAI.NumberTheory.Vojta.Unbounded.minimal_four_term_exception`
+(compiled 100% from source in `external/openai-math` Wave 2, audited in `CheckHigherABC.lean`). -/
+abbrev MinimalFourTermExceptionStmt : Prop :=
+  ∀ c : ℝ, 1 < c →
+    ∃ (P : MvPolynomial (Fin 2) ℚ) (C : ℝ), P ≠ 0 ∧ 0 < C ∧
+      ∀ x₀ x₁ x₂ x₃ : ℤ, x₀ ≠ 0 → x₁ ≠ 0 → x₂ ≠ 0 → x₃ ≠ 0 →
+        Nat.gcd x₀.natAbs (Nat.gcd x₁.natAbs (Nat.gcd x₂.natAbs x₃.natAbs)) = 1 →
+        x₀ + x₁ + x₂ + x₃ = 0 →
+        x₀ + x₁ ≠ 0 → x₀ + x₂ ≠ 0 → x₀ + x₃ ≠ 0 →
+        MvPolynomial.aeval (fun i : Fin 2 ↦
+          if i = 0 then (x₁ : ℚ) / (x₀ : ℚ) else (x₂ : ℚ) / (x₀ : ℚ)) P ≠ 0 →
+        (max (max x₀.natAbs x₁.natAbs) (max x₂.natAbs x₃.natAbs) : ℝ) ≤
+          C * (radical (x₀.natAbs * x₁.natAbs * x₂.natAbs * x₃.natAbs) : ℝ) ^ c
+
+class AssumeMinimalFourTermException : Prop where
+  out : MinimalFourTermExceptionStmt
+
+/-- **Truncated Vojta Conjecture on Blown-Up Hirzebruch Surfaces `(𝔽̃_{2e}, D̃_red)`** (Vojta 1998)
+specialized to the cyclotomic geometric-sum polynomials `F_e(x) = ∑_{j=0}^{2e} x^j`
+(`d = 2e ≥ 4`, `F_e(0) = 1`, `F_e + 1` separable in `ℚ[X]` proved unconditionally in
+`LockCOmegaThreeZeroPolyClosure.sigma_add_const_isCoprime_derivative`):
+for every `e ≥ 2` and every `ε > 0`, there exists `C > 0` such that for all `x ≥ 2` and `g ≥ 1`
+with `g ∣ F_e(x)`, we have `x ^ (2e - 1 - ε) ≤ C * rad(g) * rad(F_e(x) / g + 1)`.
+Purely Diophantine / algebraic-geometric statement (zero OPN predicates, strictly anti-`IMP-12`),
+matching *abc* at `g = F_e(x)` and Granville/1D-Vojta at `g = 1`. -/
+abbrev TruncatedVojtaSigmaSurfaceStmt : Prop :=
+  ∀ (e : ℕ), 2 ≤ e → ∀ ε : ℝ, 0 < ε →
+    ∃ C : ℝ, 0 < C ∧
+      ∀ x g : ℕ, 2 ≤ x → 1 ≤ g → g ∣ (∑ j ∈ Finset.range (2 * e + 1), x ^ j) →
+        (x : ℝ) ^ ((2 * e : ℝ) - 1 - ε) ≤
+          C * (radical g : ℝ) *
+            (radical ((∑ j ∈ Finset.range (2 * e + 1), x ^ j) / g + 1) : ℝ)
+
+class AssumeTruncatedVojtaSigmaSurface : Prop where
+  out : TruncatedVojtaSigmaSurfaceStmt
+
+/-- **Uniform Mordell–Lang Bound for Quadratic-Twist Hyperelliptic Curves**
+(Dimitrov–Gao–Habegger 2021, *Annals of Math.* 194, & Kühne 2021, *arXiv:2101.10486*):
+for every fixed genus `g = e - 1 ≥ 2` (`e ≥ 3`), there exists a constant `c(e) ≥ 2` depending only
+on `e` such that for every squarefree integer `d ≥ 1`, the number of positive integer solutions
+`(x, y)` to `d * y ^ 2 = ∑_{j=0}^{2e} x ^ j` is bounded by `c(e) ^ (1 + 2 * (e - 1) * (3 + ω(2e+1) + ω(d)))`
+(combining DGH–Kühne `#C(ℚ) ≤ c(g)^{1 + rk J(C)(ℚ)}` with standard hyperelliptic 2-descent
+`rk J(C_{e,d})(ℚ) ≤ 2g (3 + ω(2e+1) + ω(d))`). -/
+abbrev UniformMordellHyperellipticTwistStmt : Prop :=
+  ∀ e : ℕ, 3 ≤ e →
+    ∃ c : ℕ, 2 ≤ c ∧
+      ∀ d : ℕ, 1 ≤ d → Squarefree d →
+        ∃ S : Finset ℕ,
+          (∀ x : ℕ, 1 ≤ x →
+            (∃ y : ℕ, d * y ^ 2 = ∑ j ∈ Finset.range (2 * e + 1), x ^ j) → x ∈ S) ∧
+          S.card ≤ c ^ (1 + 2 * (e - 1) * (3 + omega (2 * e + 1) + omega d))
+
+class AssumeUniformMordellHyperellipticTwist : Prop where
+  out : UniformMordellHyperellipticTwistStmt
+
+/-- **Explicit GRH Littlewood Upper Bound on Imaginary Quadratic Class Numbers**
+(Littlewood 1928; Lamzouri–Li–Soundararajan 2015, *Math. Comp.* 84):
+under GRH for quadratic Dirichlet characters `χ_D`, there exists an absolute constant `C > 0`
+such that for every squarefree `d ≥ 3`, the class number `h(-d)` satisfies
+`h(-d) ≤ C * √d * log (log (4 * d + 16))` (improving Minkowski's `√d * log d` by `log d / log log d`). -/
+abbrev ExplicitGRHLittlewoodClassNumberStmt (hClass : ∀ d : ℕ, 0 < d → ℕ) : Prop :=
+  ∃ C : ℝ, 0 < C ∧
+    ∀ (d : ℕ) (hd : 0 < d), 3 ≤ d → Squarefree d →
+      (hClass d hd : ℝ) ≤ C * Real.sqrt (d : ℝ) * Real.log (Real.log ((4 * d + 16 : ℕ) : ℝ))
+
+class AssumeExplicitGRHLittlewoodClassNumber (hClass : ∀ d : ℕ, 0 < d → ℕ) : Prop where
+  out : ExplicitGRHLittlewoodClassNumberStmt hClass
+
 end Assumptions

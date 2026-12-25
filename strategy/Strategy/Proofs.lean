@@ -319,3 +319,29 @@ public import Strategy.Proofs.RealQuadGenusAndImagCoupling
 -- 39270 * P₁(n)³ < 78541 * n (2.0000255 n — 99.9975% toward 2!), 5 ≤ ω_odd(q-1),
 -- 78541 ≤ q (e = 8 → 106261 ≤ q), 10^240 < n, and 128 ≤ e → 10^3759 < n (0 ℝ)
 public import Strategy.Proofs.AlphaOneNarrowBandFortyThreeKRecord
+
+-- Moonshot Campaign Lot 8M (2026-12-25): Zero-integral Mertens 1st, 2nd, and mod-3 (χ₃)
+-- theorems, Explicit Quadratic Norton (p₁²/log p₁, P₀ = 0), Quartic 3 ∤ n Dichotomy
+-- (p₁⁴/log p₁), and Exponential Exact Tier-C Closure without abc or GRH (0 MeasureTheory)
+public import Strategy.Proofs.ExplicitMertensNortonAndMod3Quartic
+
+-- Categorical & Arithmetic-Geometric Bridges Campaign (2026-12-25): 14 pure-Mathlib modules +
+-- convergence synthesis (Parts U, V & W): 4-term Vojta/Hirzebruch blowup & unbounded-g H1 atlas,
+-- Rédei 4-rank & 3D Minkowski Cylinder Legendre theorem, hyperelliptic involution splittings
+-- (C_{3,d}, Φ₁₀, Φ₁₄), Bennett–Skinner Frey curve, cyclotomic in-degree & asymmetric bipartite
+-- Wall-1 kill, universal power-residue + pure-ℤ[ω] cubic Jacobi sum, global Hilbert–Brauer Br₂(ℚ)
+public import Strategy.Proofs.FourTermMinimalExceptionTopPrime
+public import Strategy.Proofs.LockCHirzebruchTruncatedVojta
+public import Strategy.Proofs.ImagQuadRedeiFourRank
+public import Strategy.Proofs.HyperellipticInvolutionSplitting
+public import Strategy.Proofs.LockBFreyCurve
+public import Strategy.Proofs.CyclotomicInDegreeBarrier
+public import Strategy.Proofs.AsymmetricScaleBipartiteJRBKill
+public import Strategy.Proofs.LegendreTernaryMinkowskiCylinder
+public import Strategy.Proofs.LockCEoTwoHirzebruchDeepCollapse
+public import Strategy.Proofs.UniversalPowerResidueAndCubicSigmaGraph
+public import Strategy.Proofs.RedeiLegendreUnconditionalQRBridge
+public import Strategy.Proofs.H1UnboundedGHirzebruchAtlas
+public import Strategy.Proofs.LockBHyperellipticInvolutionSplitting
+public import Strategy.Proofs.GlobalHilbertBrauerOPNObstructions
+public import Strategy.Proofs.CategoricalBridgesSynthesis

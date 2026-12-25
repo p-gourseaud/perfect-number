@@ -167,6 +167,22 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/SigmaTwoSylowCohomologyAndExactDivisibility.lean
   strategy/Strategy/Proofs/RealQuadGenusAndImagCoupling.lean
   strategy/Strategy/Proofs/AlphaOneNarrowBandFortyThreeKRecord.lean
+  strategy/Strategy/Proofs/ExplicitMertensNortonAndMod3Quartic.lean
+  strategy/Strategy/Proofs/FourTermMinimalExceptionTopPrime.lean
+  strategy/Strategy/Proofs/LockCHirzebruchTruncatedVojta.lean
+  strategy/Strategy/Proofs/ImagQuadRedeiFourRank.lean
+  strategy/Strategy/Proofs/HyperellipticInvolutionSplitting.lean
+  strategy/Strategy/Proofs/LockBFreyCurve.lean
+  strategy/Strategy/Proofs/CyclotomicInDegreeBarrier.lean
+  strategy/Strategy/Proofs/AsymmetricScaleBipartiteJRBKill.lean
+  strategy/Strategy/Proofs/LegendreTernaryMinkowskiCylinder.lean
+  strategy/Strategy/Proofs/LockCEoTwoHirzebruchDeepCollapse.lean
+  strategy/Strategy/Proofs/UniversalPowerResidueAndCubicSigmaGraph.lean
+  strategy/Strategy/Proofs/RedeiLegendreUnconditionalQRBridge.lean
+  strategy/Strategy/Proofs/H1UnboundedGHirzebruchAtlas.lean
+  strategy/Strategy/Proofs/LockBHyperellipticInvolutionSplitting.lean
+  strategy/Strategy/Proofs/GlobalHilbertBrauerOPNObstructions.lean
+  strategy/Strategy/Proofs/CategoricalBridgesSynthesis.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -236,7 +252,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 771 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 823 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -1013,6 +1029,58 @@ import Strategy
 #print axioms Strategy.Proofs.odd_perfect_narrow_band_10_pow_3565_of_e_ge_128
 #print axioms Strategy.Proofs.dris_narrow_band_record_78541_and_10_pow_240
 #print axioms Strategy.Proofs.odd_perfect_narrow_band_10_pow_234
+#print axioms Strategy.Proofs.four_term_sigma_pivot_identity_and_coprime
+#print axioms Strategy.Proofs.four_term_minimal_exception_e0_two_two_sevenths
+#print axioms Strategy.Proofs.odd_perfect_largest_prime_four_thirteenths_of_abc_and_minimal_four_term
+#print axioms Strategy.Proofs.logCanonical_self_intersection_pos
+#print axioms Strategy.Proofs.lock_c_structural_wall_2_closed_of_hirzebruch_vojta_and_jrb
+#print axioms Strategy.Proofs.odd_perfect_largest_prime_four_thirteenths_global_zero_poly_of_hirzebruch_vojta
+#print axioms Strategy.Proofs.prod_primeDiscOf_eq_fundDisc
+#print axioms Strategy.Proofs.card_fourTorsion_eq_twoTorsion_mul_sq_inter
+#print axioms Strategy.Proofs.opn_grh_littlewood_class_group_bounds
+#print axioms Strategy.Proofs.sigma_six_involution_elliptic_splitting
+#print axioms Strategy.Proofs.opn_exp_three_prime_count_bound_of_uniform_mordell
+#print axioms Strategy.Proofs.freyCurve_c4_c6_Delta
+#print axioms Strategy.Proofs.opn_lock_b_euler_exponent_smooth_of_sB_bound
+#print axioms Strategy.Proofs.card_cyclotomicRootSet_eq
+#print axioms Strategy.Proofs.opn_cubic_in_degree_barrier
+#print axioms Strategy.Proofs.radical_prod_mul_shared_lt
+#print axioms Strategy.Proofs.opn_biregular_four_two_chain_bounded_of_jrb
+#print axioms Strategy.Proofs.legendre_ternary_exists_primitive_sol
+#print axioms Strategy.Proofs.legendre_two_sq_exists_primitive_sol
+#print axioms Strategy.Proofs.hirzebruch_e0_two_full_cube_powerful_direct_zero_poly_kill
+#print axioms Strategy.Proofs.lock_c_omega_three_hirzebruch_e0_two_and_ge_three_master
+#print axioms Strategy.Proofs.opn_sigma_edge_maximal_power_residue
+#print axioms Strategy.Proofs.prime_four_mul_eq_sq_add_27_sq
+#print axioms Strategy.Proofs.opn_euler_prime_ge_61_of_three_in_preimages
+#print axioms Strategy.Proofs.imagQuad_four_dvd_classNumber_of_prime_mod_eight_eq_one
+#print axioms Strategy.Proofs.imagQuad_two_pow_ramified_dvd_of_qr_splitting
+#print axioms Strategy.Proofs.opn_lock_b_redei_legendre_unconditional
+#print axioms Strategy.Proofs.hirzebruch_h1_unbounded_g_radical_atlas_all_f
+#print axioms Strategy.Proofs.hirzebruch_h1_unbounded_g_euler_prime_atlas
+#print axioms Strategy.Proofs.four_term_minimal_exception_h1_unbounded_g_atlas
+#print axioms Strategy.Proofs.opn_lock_b_five_dvd_k_phi10_conic_splitting
+#print axioms Strategy.Proofs.opn_lock_b_seven_dvd_k_phi14_elliptic_splitting
+#print axioms Strategy.Proofs.hilbert_product_formula
+#print axioms Strategy.Proofs.hilbertSym_eq_one_of_conic_sol
+#print axioms Strategy.Proofs.opn_p_mod_eight_eq_five_sB_has_non_preimage
+#print axioms Strategy.Proofs.voight_and_descartes_brauer_hilbert_separation
+#print axioms Strategy.Proofs.odd_perfect_categorical_bridges_unconditional_master
+#print axioms Strategy.Proofs.odd_perfect_categorical_bridges_conditional_master
+#print axioms Strategy.Proofs.descartes_and_voight_categorical_bridges_master_filter
+#print axioms Strategy.Proofs.M₁
+#print axioms Strategy.Proofs.chi3
+#print axioms Strategy.Proofs.log_factorial_bounds
+#print axioms Strategy.Proofs.sum_prime_log_div_mul_pred_lt
+#print axioms Strategy.Proofs.mertens_first_bounds
+#print axioms Strategy.Proofs.abel_mertens_sum_inv_upper
+#print axioms Strategy.Proofs.mertens_second_upper
+#print axioms Strategy.Proofs.abs_sum_chi3_mul_antitone_le
+#print axioms Strategy.Proofs.mertens_mod3_two_upper
+#print axioms Strategy.Proofs.odd_perfect_norton_quadratic
+#print axioms Strategy.Proofs.odd_perfect_not_three_dvd_quartic_dichotomy
+#print axioms Strategy.Proofs.odd_perfect_tierC_exponential_euler_pinch_and_high_exp_tradeoff
+#print axioms Strategy.Proofs.descartesSpoof_mertens_norton_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -1023,8 +1091,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 771:
-    print(f"[ERROR] Expected 771 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 823:
+    print(f"[ERROR] Expected 823 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
