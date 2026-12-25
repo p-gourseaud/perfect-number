@@ -351,3 +351,19 @@ public import Strategy.Proofs.CategoricalBridgesSynthesis
 -- AlphaOneNarrowBandFortyThreeKRecord), upgraded spectral gap P₁³ < n ∨ (39270 P₁³ < 78541 n ∧
 -- 10^3759 < n), and 100% unconditional closure of 5 ≤ P.α ≤ 23 (E₅ × RealQuadGenus)
 public import Strategy.Proofs.MoonshotNarrowBandAndAlphaClosureSynthesis
+
+-- Wall-1 & Wall-2 Conditional Assault Campaign (2026-12-25): 8 thematic modules + capstone
+-- synthesis (Parts X, Y & Z): iso-scalar (6, 10) Ramanujan monster kill & scale-free directed
+-- 2-core kill, Lock C ω(d) = 3 zero-Poly Hirzebruch collapse, H1 4/7 + δ & 3 ∤ n Slice (ii)
+-- zero-Poly e₀ ≥ 5 crush, dim-3 trinomial Poly = 0 elimination & Zhang/van der Corput/CE-5
+-- refutations, Lock B ℤ_p-branch telescoping & cofactor-graph kill, 2/3 m-smooth abc wall,
+-- and zero-integral GRH discharge of all 3 Super-Norton bridges + Non-Tier-C p₁ ≤ 356 wall
+public import Strategy.Proofs.IsoScalarCyclotomicPeelingAndAvalanche
+public import Strategy.Proofs.IsoScalarDirectedExcessAndJRBKill
+public import Strategy.Proofs.LockCOmegaThreeZeroPolyHirzebruch
+public import Strategy.Proofs.RadicalWallHalfZeroPolyHirzebruch
+public import Strategy.Proofs.PolyDimThreeTrinomialAndRefutation
+public import Strategy.Proofs.LockBTelescopingAndCofactorGraph
+public import Strategy.Proofs.CyclotomicOrderABCSmoothWall
+public import Strategy.Proofs.GRHSuperNortonDischargeAndSmoothFiniteness
+public import Strategy.Proofs.WallOneConditionalSynthesis
