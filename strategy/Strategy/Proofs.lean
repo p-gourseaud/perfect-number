@@ -49,6 +49,7 @@ public import Strategy.Proofs.RadicalRegimeC2BAnnihilation
 public import Strategy.Proofs.RadicalRegimeSub73Resultants
 public import Strategy.Proofs.RadicalRegimeInnerC1Sub73
 public import Strategy.Proofs.RadicalRegimeInnerC2ASub73
+public import Strategy.Proofs.RadicalRegimeInnerC2CSub73CoreBase
 public import Strategy.Proofs.RadicalRegimeInnerC2CSub73Core
 public import Strategy.Proofs.RadicalRegimeInnerC2CSub73Tight
 public import Strategy.Proofs.RadicalRegimeWorldRecord55_92
@@ -147,3 +148,26 @@ public import Strategy.Proofs.OneRestrainedAndTopPrimeCoupling
 
 -- Grand Attack Master Synthesis (Parts L, M & N)
 public import Strategy.Proofs.GrandAttackSynthesis
+
+-- Solstice Attack campaign: global 37/62 world record, Deng 5/6, Top-Prime 0-Poly, Lock B/C 0-Poly,
+-- 1-restrained kills & Ochem-Zelinsky, Tier C corridor crush & Wall-1, Voie 5 nuclear Baker/Ochem-Rao
+public import Strategy.Proofs.RadicalRegimeWorldRecordSub43
+public import Strategy.Proofs.DengFiveSixthsBound
+public import Strategy.Proofs.TopPrimeZeroPolyE0TwoAndResidual
+public import Strategy.Proofs.LockCZeroPolyDeepClosure
+public import Strategy.Proofs.LockBDrisDeepClosure
+public import Strategy.Proofs.OneRestrainedKillAndOchemZelinsky
+public import Strategy.Proofs.TierCCorridorCrushAndNoOpnReduction
+public import Strategy.Proofs.Voie5NuclearBakerOchemImpossibilities
+
+-- Solstice Attack Master Synthesis (Crown Jewel + Parts O, P & Q)
+public import Strategy.Proofs.SolsticeAttackSynthesis
+
+-- Dawn Wave 2 campaign: Top-Prime unconditional world records (6/13, 13/24, 4/27),
+-- Tier C final three micro-slices crush, Voie 5 Deng 5/6 x 37/62 x Goto-Ohno x Baker nuclear dawn
+public import Strategy.Proofs.TierCFinalThreeSlicesDawn
+public import Strategy.Proofs.Voie5DengGotoOhnoNuclearDawn
+public import Strategy.Proofs.TopPrimesUnconditionalRecordsDawn
+
+-- Dawn Wave 2 Master Synthesis (Parts R, S & T)
+public import Strategy.Proofs.DawnWave2Synthesis

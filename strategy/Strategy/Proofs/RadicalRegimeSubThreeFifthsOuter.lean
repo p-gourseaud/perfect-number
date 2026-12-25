@@ -324,16 +324,27 @@ private theorem dvd_prime_mul_of_dvd_prime_sq_mul_s35 {r h A : ℕ} (hr : r.Prim
   · exact dvd_mul_of_dvd_right (((hr.coprime_iff_not_dvd.mpr hrh).symm.pow_right 2).dvd_of_dvd_mul_left hdvd) r
 
 private theorem rad72_of_rad_pow_lt_s35 {n a b : ℕ} (hn_pos : 0 < n)
-    (hraw : (radical n) ^ b < n ^ a) (hgap : a * 72 ≤ b * 43) :
-    (radical n) ^ 72 < n ^ 43 := by
-  have hpow : ((radical n) ^ 72) ^ b < (n ^ 43) ^ b := by
-    calc ((radical n) ^ 72) ^ b = ((radical n) ^ b) ^ 72 := by
+    (hraw : (radical n) ^ b < n ^ a) (hgap : a * 62 ≤ b * 37) :
+    (radical n) ^ 62 < n ^ 37 := by
+  have hpow : ((radical n) ^ 62) ^ b < (n ^ 37) ^ b := by
+    calc ((radical n) ^ 62) ^ b = ((radical n) ^ b) ^ 62 := by
           rw [← pow_mul, ← pow_mul, mul_comm]
-      _ < (n ^ a) ^ 72 := Nat.pow_lt_pow_left hraw (by decide)
-      _ = n ^ (a * 72) := by rw [← pow_mul]
-      _ ≤ n ^ (b * 43) := pow_le_pow_right₀ (Nat.succ_le_of_lt hn_pos) hgap
-      _ = (n ^ 43) ^ b := by rw [← pow_mul, mul_comm]
+      _ < (n ^ a) ^ 62 := Nat.pow_lt_pow_left hraw (by decide)
+      _ = n ^ (a * 62) := by rw [← pow_mul]
+      _ ≤ n ^ (b * 37) := pow_le_pow_right₀ (Nat.succ_le_of_lt hn_pos) hgap
+      _ = (n ^ 37) ^ b := by rw [← pow_mul, mul_comm]
   exact lt_of_pow_lt_pow_left₀ b (Nat.zero_le _) hpow
+
+private theorem rad72_of_rad62_s35 {n : ℕ} (hn_pos : 0 < n) (h62 : (radical n) ^ 62 < n ^ 37) :
+    (radical n) ^ 72 < n ^ 43 := by
+  have hpow : ((radical n) ^ 72) ^ 31 < (n ^ 43) ^ 31 := by
+    calc ((radical n) ^ 72) ^ 31 = ((radical n) ^ 62) ^ 36 := by
+          rw [← pow_mul, ← pow_mul]
+      _ < (n ^ 37) ^ 36 := Nat.pow_lt_pow_left h62 (by decide)
+      _ = n ^ (37 * 36) := by rw [← pow_mul]
+      _ ≤ n ^ (43 * 31) := pow_le_pow_right₀ (Nat.succ_le_of_lt hn_pos) (by decide)
+      _ = (n ^ 43) ^ 31 := by rw [← pow_mul]
+  exact lt_of_pow_lt_pow_left₀ 31 (Nat.zero_le _) hpow
 
 private theorem rad82_of_rad72_s35 {n : ℕ} (hn_pos : 0 < n) (h72 : (radical n) ^ 72 < n ^ 43) :
     (radical n) ^ 82 < n ^ 49 := by
@@ -386,22 +397,23 @@ private theorem six_bounds_of_three {n : ℕ}
 private theorem close_H2a_from_raw {n a b C_raw D_raw : ℕ}
     (hn_no17 : 5 * 6435 ^ 2 ≤ n) (hn_pos : 0 < n)
     (hraw : C_raw * (radical n) ^ b < D_raw * n ^ a) (hD_pos : 0 < D_raw)
-    (hg72 : a * 72 ≤ b * 43) (hg18 : a * 18 ≤ b * 11)
+    (hg62 : a * 62 ≤ b * 37) (hg18 : a * 18 ≤ b * 11)
     (hg13 : a * 13 ≤ b * 8) (hg8 : a * 8 ≤ b * 5)
-    (hc72 : D_raw ^ 72 ≤ C_raw ^ 72 * (5 * 6435 ^ 2) ^ (b * 43 - a * 72))
+    (hc62 : D_raw ^ 62 ≤ C_raw ^ 62 * (5 * 6435 ^ 2) ^ (b * 37 - a * 62))
     (hc18 : (2 ^ 37) ^ b * D_raw ^ 18 ≤ C_raw ^ 18 * (10 ^ 17) ^ (b * 11 - a * 18))
     (hc13 : (2 ^ 30) ^ b * D_raw ^ 13 ≤ C_raw ^ 13 * (10 ^ 17) ^ (b * 8 - a * 13))
     (hc8 : (2 ^ 23) ^ b * D_raw ^ 8 ≤ C_raw ^ 8 * (10 ^ 17) ^ (b * 5 - a * 8)) :
-    (radical n) ^ 72 < n ^ 43 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
+    (radical n) ^ 62 < n ^ 37 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
     (10 ^ 17 ≤ n → 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧
       2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧
       2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) := by
-  have h72 : (radical n) ^ 72 < n ^ 43 := by
+  have h62 : (radical n) ^ 62 < n ^ 37 := by
     simpa only [one_mul] using
-      upgrade_rad_pow_of_lower_oc (C := 1) hn_no17 hn_pos hraw hD_pos hg72
-        (by simpa only [one_pow, one_mul] using hc72)
-  have h92 : (radical n) ^ 92 < n ^ 55 := rad92_of_rad82_s35 hn_pos (rad82_of_rad72_s35 hn_pos h72)
-  refine ⟨h72, h92, rad18_of_rad92 hn_pos h92, fun hn17 ↦ six_bounds_of_three
+      upgrade_rad_pow_of_lower_oc (C := 1) hn_no17 hn_pos hraw hD_pos hg62
+        (by simpa only [one_pow, one_mul] using hc62)
+  have h92 : (radical n) ^ 92 < n ^ 55 :=
+    rad92_of_rad82_s35 hn_pos (rad82_of_rad72_s35 hn_pos (rad72_of_rad62_s35 hn_pos h62))
+  refine ⟨h62, h92, rad18_of_rad92 hn_pos h92, fun hn17 ↦ six_bounds_of_three
     (upgrade_rad_pow_of_lower_oc hn17 hn_pos hraw hD_pos hg18 hc18)
     (upgrade_rad_pow_of_lower_oc hn17 hn_pos hraw hD_pos hg13 hc13)
     (upgrade_rad_pow_of_lower_oc hn17 hn_pos hraw hD_pos hg8 hc8)⟩
@@ -431,21 +443,21 @@ private theorem close_H2a_92_tail_from_raw {n a b C_raw D_raw : ℕ}
 private theorem close_H2b_from_raw {n a b C_raw D_raw : ℕ}
     (hn_no17 : 5 * 6435 ^ 2 ≤ n) (hn_pos : 0 < n)
     (hraw : C_raw * (radical n) ^ b < D_raw * n ^ a) (hD_pos : 0 < D_raw)
-    (hg72 : a * 72 ≤ b * 43) (hg18 : a * 18 ≤ b * 11)
+    (hg62 : a * 62 ≤ b * 37) (hg18 : a * 18 ≤ b * 11)
     (hg13 : a * 13 ≤ b * 8) (hg8 : a * 8 ≤ b * 5)
-    (hc72 : D_raw ^ 72 ≤ C_raw ^ 72 * (5 * 6435 ^ 2) ^ (b * 43 - a * 72))
+    (hc62 : D_raw ^ 62 ≤ C_raw ^ 62 * (5 * 6435 ^ 2) ^ (b * 37 - a * 62))
     (hc18 : (2 ^ 37) ^ b * D_raw ^ 18 ≤ C_raw ^ 18 * (10 ^ 17) ^ (b * 11 - a * 18))
     (hc13 : (2 ^ 30) ^ b * D_raw ^ 13 ≤ C_raw ^ 13 * (10 ^ 17) ^ (b * 8 - a * 13))
     (hc8 : (2 ^ 23) ^ b * D_raw ^ 8 ≤ C_raw ^ 8 * (10 ^ 17) ^ (b * 5 - a * 8)) :
-    (radical n) ^ 72 < n ^ 43 ∧ (radical n) ^ 18 < n ^ 11 ∧
+    (radical n) ^ 62 < n ^ 37 ∧ (radical n) ^ 18 < n ^ 11 ∧
     (10 ^ 17 ≤ n → 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧
       2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧
       2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) := by
-  have h72 : (radical n) ^ 72 < n ^ 43 := by
+  have h62 : (radical n) ^ 62 < n ^ 37 := by
     simpa only [one_mul] using
-      upgrade_rad_pow_of_lower_oc (C := 1) hn_no17 hn_pos hraw hD_pos hg72
-        (by simpa only [one_pow, one_mul] using hc72)
-  refine ⟨h72, rad18_of_rad72 hn_pos h72, fun hn17 ↦ six_bounds_of_three
+      upgrade_rad_pow_of_lower_oc (C := 1) hn_no17 hn_pos hraw hD_pos hg62
+        (by simpa only [one_pow, one_mul] using hc62)
+  refine ⟨h62, rad18_of_rad72 hn_pos (rad72_of_rad62_s35 hn_pos h62), fun hn17 ↦ six_bounds_of_three
     (upgrade_rad_pow_of_lower_oc hn17 hn_pos hraw hD_pos hg18 hc18)
     (upgrade_rad_pow_of_lower_oc hn17 hn_pos hraw hD_pos hg13 hc13)
     (upgrade_rad_pow_of_lower_oc hn17 hn_pos hraw hD_pos hg8 hc8)⟩
@@ -453,19 +465,19 @@ private theorem close_H2b_from_raw {n a b C_raw D_raw : ℕ}
 private theorem close_C1_17_from_raw {n a b C_raw D_raw : ℕ}
     (hn17 : 10 ^ 17 ≤ n) (hn_pos : 0 < n)
     (hraw : C_raw * (radical n) ^ b < D_raw * n ^ a) (hD_pos : 0 < D_raw)
-    (hg72 : a * 72 ≤ b * 43) (hg18 : a * 18 ≤ b * 11)
+    (hg62 : a * 62 ≤ b * 37) (hg18 : a * 18 ≤ b * 11)
     (hg13 : a * 13 ≤ b * 8) (hg8 : a * 8 ≤ b * 5)
-    (hc72 : D_raw ^ 72 ≤ C_raw ^ 72 * (10 ^ 17) ^ (b * 43 - a * 72))
+    (hc62 : D_raw ^ 62 ≤ C_raw ^ 62 * (10 ^ 17) ^ (b * 37 - a * 62))
     (hc18 : (2 ^ 37) ^ b * D_raw ^ 18 ≤ C_raw ^ 18 * (10 ^ 17) ^ (b * 11 - a * 18))
     (hc13 : (2 ^ 30) ^ b * D_raw ^ 13 ≤ C_raw ^ 13 * (10 ^ 17) ^ (b * 8 - a * 13))
     (hc8 : (2 ^ 23) ^ b * D_raw ^ 8 ≤ C_raw ^ 8 * (10 ^ 17) ^ (b * 5 - a * 8)) :
-    (radical n) ^ 72 < n ^ 43 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
+    (radical n) ^ 62 < n ^ 37 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
     2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧
     10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧
     8000000 * (radical n) ^ 8 < n ^ 5 :=
   ⟨by simpa only [one_mul] using
-        upgrade_rad_pow_of_lower_oc (C := 1) hn17 hn_pos hraw hD_pos hg72
-          (by simpa only [one_pow, one_mul] using hc72),
+        upgrade_rad_pow_of_lower_oc (C := 1) hn17 hn_pos hraw hD_pos hg62
+          (by simpa only [one_pow, one_mul] using hc62),
    six_bounds_of_three
     (upgrade_rad_pow_of_lower_oc hn17 hn_pos hraw hD_pos hg18 hc18)
     (upgrade_rad_pow_of_lower_oc hn17 hn_pos hraw hD_pos hg13 hc13)
@@ -586,7 +598,7 @@ private theorem h2a_leaf_41_s35
     (hEt : 4 * P.p < 13 * t ^ 3)
     (hEr4_361 : 361 * P.p < 508 * r ^ 6)
     (hH41 : P.p ^ 2 * q ^ 2 * t < 2 * n) :
-    (radical n) ^ 72 < n ^ 43 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
+    (radical n) ^ 62 < n ^ 37 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
     (10 ^ 17 ≤ n → 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧
       2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧
       2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) := by
@@ -974,7 +986,7 @@ private theorem h2a_leaf_01_rad72
     (hq_nh : ¬ (q ∣ P.s * P.v ^ 2)) (hr_nh : ¬ (r ∣ P.s * P.v ^ 2))
     (ht_h : t ∣ P.s * P.v ^ 2) (ht2_nh : ¬ (t ^ 2 ∣ P.s * P.v ^ 2))
     (h361 : 361 * P.p ≤ 127 * q ^ 2) (hW4r : 12 * q < 13 * r ^ 4) (hEt : 4 * P.p < 13 * t ^ 3) :
-    (radical n) ^ 72 < n ^ 43 := by
+    (radical n) ^ 62 < n ^ 37 := by
   classical
   have hm_pos : 0 < P.m := m_pos_oc P
   have hm0 : P.m ≠ 0 := hm_pos.ne'
@@ -1599,7 +1611,7 @@ private theorem odd_perfect_branch_H2a_full
     (hq2_dvd_σm : q ^ 2 ∣ σ 1 (P.m ^ 2))
     (hno_h2b : ∀ t ∈ P.m.primeFactors, t ≠ q → t ≠ r →
       q ∣ σ 1 (t ^ (2 * P.m.factorization t)) → P.m.factorization t ≤ 2) :
-    (radical n) ^ 72 < n ^ 43 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
+    (radical n) ^ 62 < n ^ 37 ∧ (radical n) ^ 92 < n ^ 55 ∧ (radical n) ^ 18 < n ^ 11 ∧
     (10 ^ 17 ≤ n → 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧
       2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧
       2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) := by
@@ -1893,7 +1905,7 @@ private theorem odd_perfect_branch_H2a_full
             have := (hr_p.dvd_iff_one_le_factorization hh_pos.ne').mp hdvd; omega
           have hEt : 4 * P.p < 13 * t ^ 3 :=
             modular_bridge_f1_mod3 ht_p ht5 hq19 hk3 hk_eq hB_eq (by rw [hp1]; exact dvd_mul_of_dvd_right ht_h 2)
-          have h72_01 : (radical n) ^ 72 < n ^ 43 :=
+          have h72_01 : (radical n) ^ 62 < n ^ 37 :=
             h2a_leaf_01_rad72 hodd hperf P hα1 hq_mem he1 hr_mem hr_neq hf2 ht_mem het1
               ht_neq ht_ner hq_nh hr_nh ht_h ht2_nh h361 hW4r hEt
           have hH01 : P.p ^ 2 * q ^ 2 * r ^ 4 * t < 2 * n := by
@@ -2184,6 +2196,22 @@ private theorem odd_perfect_branch_H2a_full
             (by decide) (by decide) (by decide) (by decide)
             (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
+/-- **[Theorem 1C — Branch `H2a` (`e_q = 1, f_r = 2`), Sub-`37/62` (`rad^62 < n^37`)]**:
+Every odd perfect number with `P.α = 1` in Branch `H2a` unconditionally satisfies
+`(radical n) ^ 62 < n ^ 37` (no `10 ^ 17 ≤ n` hypothesis needed). -/
+theorem odd_perfect_branch_H2a_sub_37_62
+    {n q r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
+    (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
+    (hr_mem : r ∈ P.m.primeFactors) (hr_neq : r ≠ q) (hf2 : P.m.factorization r = 2)
+    (hq_r : q ∣ σ 1 (r ^ 4))
+    (hq2_dvd_σm : q ^ 2 ∣ σ 1 (P.m ^ 2))
+    (hno_h2b : ∀ t ∈ P.m.primeFactors, t ≠ q → t ≠ r →
+      q ∣ σ 1 (t ^ (2 * P.m.factorization t)) → P.m.factorization t ≤ 2) :
+    (radical n) ^ 62 < n ^ 37 :=
+  (odd_perfect_branch_H2a_full hodd hperf P hα1 hq_mem he1 hp_dvd_σq
+    hr_mem hr_neq hf2 hq_r hq2_dvd_σm hno_h2b).1
+
 /-- **[Theorem 1B — Branch `H2a` (`e_q = 1, f_r = 2`), Sub-`43/72` (`rad^72 < n^43`)]**:
 Every odd perfect number with `P.α = 1` in Branch `H2a` unconditionally satisfies
 `(radical n) ^ 72 < n ^ 43` (no `10 ^ 17 ≤ n` hypothesis needed). -/
@@ -2197,8 +2225,8 @@ theorem odd_perfect_branch_H2a_sub_43_72
     (hno_h2b : ∀ t ∈ P.m.primeFactors, t ≠ q → t ≠ r →
       q ∣ σ 1 (t ^ (2 * P.m.factorization t)) → P.m.factorization t ≤ 2) :
     (radical n) ^ 72 < n ^ 43 :=
-  (odd_perfect_branch_H2a_full hodd hperf P hα1 hq_mem he1 hp_dvd_σq
-    hr_mem hr_neq hf2 hq_r hq2_dvd_σm hno_h2b).1
+  rad72_of_rad62_s35 hperf.2 (odd_perfect_branch_H2a_sub_37_62 hodd hperf P hα1 hq_mem he1 hp_dvd_σq
+    hr_mem hr_neq hf2 hq_r hq2_dvd_σm hno_h2b)
 
 /-- **[Theorem 1A — Branch `H2a` (`e_q = 1, f_r = 2`), Sub-`49/82` (`rad^82 < n^49`)]**:
 Every odd perfect number with `P.α = 1` in Branch `H2a` unconditionally satisfies
@@ -2466,14 +2494,14 @@ Every odd perfect number with `P.α = 1` in Branch `H2b` satisfies
 `(radical n) ^ 72 < n ^ 43`, `(radical n) ^ 18 < n ^ 11`, and (under `10 ^ 17 ≤ n`)
 all six amplified bounds `10^11 / 2^37` (`11/18`), `2^30 / 10^9` (`8/13`), and
 `2^23 / 8000000` (`5/8`). -/
-theorem odd_perfect_branch_H2b_sub_73_122
+private theorem odd_perfect_branch_H2b_full
     {n q r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
     (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
     (hr_mem : r ∈ P.m.primeFactors) (hr_neq : r ≠ q) (hf3 : 3 ≤ P.m.factorization r)
     (hq_r : q ∣ σ 1 (r ^ (2 * P.m.factorization r)))
     (hq2_dvd_σm : q ^ 2 ∣ σ 1 (P.m ^ 2)) :
-    (radical n) ^ 72 < n ^ 43 ∧ (radical n) ^ 18 < n ^ 11 ∧
+    (radical n) ^ 62 < n ^ 37 ∧ (radical n) ^ 18 < n ^ 11 ∧
     (10 ^ 17 ≤ n → 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧
       2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧
       2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) := by
@@ -3264,10 +3292,154 @@ theorem odd_perfect_branch_H2b_sub_73_122
               _ < (9 * 127) ^ 15 * (7082 * n) ^ 7 * n ^ 36 :=
                   Nat.mul_lt_mul_of_pos_right (Nat.mul_lt_mul_of_pos_left hAp7 (by positivity)) (pow_pos hperf.2 36)
               _ = (9 * 127) ^ 15 * 7082 ^ 7 * n ^ 43 := by ring
-          have h72_no17 : (radical n) ^ 72 < n ^ 43 := by
-            have hc : (9 * 127) ^ 15 * 7082 ^ 7 ≤ (4 * 361) ^ 15 * 1402843 ^ 7 := by norm_num
-            exact Nat.lt_of_mul_lt_mul_left (lt_of_le_of_lt (Nat.mul_le_mul_right _ hc) h72_raw)
-          refine ⟨h72_no17, rad18_of_rad72 hperf.2 h72_no17, fun hn17 ↦ ?_⟩
+          have h62_no17 : (radical n) ^ 62 < n ^ 37 := by
+            by_cases hf7 : 7 ≤ f
+            · -- `7 ≤ f`: `12 * f ≤ 14 * (f - 1)` ⇒ `25/42 < 37/62`
+              have hr_exp14 : r ^ (12 * f) ≤ T ^ 14 := by
+                have hle : 12 * f ≤ 14 * (f - 1) := by omega
+                calc r ^ (12 * f) ≤ r ^ (14 * (f - 1)) := Nat.pow_le_pow_right hr_p.pos hle
+                  _ = T ^ 14 := by dsimp only [T]; rw [mul_comm 14 (f - 1), pow_mul]
+              have hq6 : 4 ^ 3 * q ^ 6 < 9 ^ 3 * r ^ (12 * f) := by
+                calc 4 ^ 3 * q ^ 6 = (2 * q) ^ 6 := by ring
+                  _ < (3 * r ^ (2 * f)) ^ 6 := Nat.pow_lt_pow_left h2q (by decide)
+                  _ = 9 ^ 3 * r ^ (12 * f) := by rw [mul_pow, ← pow_mul]; ring
+              have hp3_361 : (4 * 361) ^ 3 * P.p ^ 3 < (9 * 127) ^ 3 * T ^ 14 := by
+                have h361_3 : 361 ^ 3 * P.p ^ 3 ≤ 127 ^ 3 * q ^ 6 := by
+                  calc 361 ^ 3 * P.p ^ 3 = (361 * P.p) ^ 3 := by ring
+                    _ ≤ (127 * q ^ 2) ^ 3 := Nat.pow_le_pow_left h361 3
+                    _ = 127 ^ 3 * q ^ 6 := by ring
+                calc (4 * 361) ^ 3 * P.p ^ 3 = 4 ^ 3 * (361 ^ 3 * P.p ^ 3) := by ring
+                  _ ≤ 4 ^ 3 * (127 ^ 3 * q ^ 6) := Nat.mul_le_mul_left _ h361_3
+                  _ = 127 ^ 3 * (4 ^ 3 * q ^ 6) := by ring
+                  _ < 127 ^ 3 * (9 ^ 3 * r ^ (12 * f)) := Nat.mul_lt_mul_of_pos_left hq6 (by positivity)
+                  _ ≤ 127 ^ 3 * (9 ^ 3 * T ^ 14) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hr_exp14)
+                  _ = (9 * 127) ^ 3 * T ^ 14 := by ring
+              have hrad14 : (4 * 361) ^ 3 * (radical n) ^ 14 < (9 * 127) ^ 3 * P.p ^ 4 * n ^ 7 := by
+                refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 3) ?_
+                calc P.p ^ 3 * ((4 * 361) ^ 3 * (radical n) ^ 14)
+                    = ((4 * 361) ^ 3 * P.p ^ 3) * (radical n) ^ 14 := by ring
+                  _ < ((9 * 127) ^ 3 * T ^ 14) * (radical n) ^ 14 :=
+                      Nat.mul_lt_mul_of_pos_right hp3_361 (pow_pos hrad_pos 14)
+                  _ = (9 * 127) ^ 3 * (T * radical n) ^ 14 := by ring
+                  _ ≤ (9 * 127) ^ 3 * (P.p * P.m) ^ 14 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hT_rad 14)
+                  _ = P.p ^ 3 * ((9 * 127) ^ 3 * P.p ^ 4 * (P.p * P.m ^ 2) ^ 7) := by ring
+                  _ = P.p ^ 3 * ((9 * 127) ^ 3 * P.p ^ 4 * n ^ 7) := by rw [← hn1]
+              have h42_raw : (4 * 361) ^ 9 * 1402843 ^ 4 * (radical n) ^ 42 <
+                  (9 * 127) ^ 9 * 7082 ^ 4 * n ^ 25 := by
+                have h3 := Nat.pow_lt_pow_left hrad14 (by decide : 3 ≠ 0)
+                have hAp4 := Nat.pow_lt_pow_left hAp (by decide : 4 ≠ 0)
+                calc (4 * 361) ^ 9 * 1402843 ^ 4 * (radical n) ^ 42
+                    = 1402843 ^ 4 * ((4 * 361) ^ 3 * (radical n) ^ 14) ^ 3 := by ring
+                  _ < 1402843 ^ 4 * ((9 * 127) ^ 3 * P.p ^ 4 * n ^ 7) ^ 3 :=
+                      Nat.mul_lt_mul_of_pos_left h3 (by positivity)
+                  _ = (9 * 127) ^ 9 * (1402843 * P.p ^ 3) ^ 4 * n ^ 21 := by ring
+                  _ < (9 * 127) ^ 9 * (7082 * n) ^ 4 * n ^ 21 :=
+                      Nat.mul_lt_mul_of_pos_right (Nat.mul_lt_mul_of_pos_left hAp4 (by positivity)) (pow_pos hperf.2 21)
+                  _ = (9 * 127) ^ 9 * 7082 ^ 4 * n ^ 25 := by ring
+              have hc : (9 * 127) ^ 9 * 7082 ^ 4 ≤ (4 * 361) ^ 9 * 1402843 ^ 4 := by norm_num
+              have h42 : (radical n) ^ 42 < n ^ 25 :=
+                Nat.lt_of_mul_lt_mul_left (lt_of_le_of_lt (Nat.mul_le_mul_right _ hc) h42_raw)
+              exact rad72_of_rad_pow_lt_s35 hperf.2 h42 (by decide)
+            · -- `f = 6`: split `r ∣ h` (`41/69`) vs `r ∤ h` (`7/12`)
+              have hf_eq6 : f = 6 := by omega
+              have hT_eq : T = r ^ 5 := by dsimp only [T]; rw [hf_eq6]
+              have hW2 : r ^ 10 * (radical n) ^ 2 ≤ P.p * n := by
+                have hsq := Nat.pow_le_pow_left hT_rad 2
+                refine Nat.le_of_mul_le_mul_left ?_ hPpos
+                calc P.p * (r ^ 10 * (radical n) ^ 2) = P.p * (T * radical n) ^ 2 := by rw [hT_eq]; ring
+                  _ ≤ P.p * (P.p * P.m) ^ 2 := Nat.mul_le_mul_left P.p hsq
+                  _ = P.p * (P.p * (P.p * P.m ^ 2)) := by ring
+                  _ = P.p * (P.p * n) := by rw [← hn1]
+              by_cases hr_h : r ∣ P.s * P.v ^ 2
+              · -- `f = 6, r ∣ h`: `p % 3 = 1 ⇒ 3 ∤ p + 1 ⇒ 5 ≤ r`, `modular_bridge_a1_r5` ⇒ `41/69`
+                have hr_ne3 : r ≠ 3 := by
+                  intro h3; subst h3
+                  have : 3 ∣ P.p + 1 := by rw [hp1]; exact dvd_mul_of_dvd_right hr_h 2
+                  omega
+                have hr5 : 5 ≤ r := by have := hr_p.two_le; have := Nat.odd_iff.mp hr_odd; omega
+                have ⟨k, hk⟩ := hp_dvd_quad
+                have hk_eq : q ^ 2 + q + 1 = k * P.p := by rw [mul_comm]; exact hk
+                have hk3 : 3 ≤ k := by
+                  have h3p := (euler_prime_mod_three_eq_one_bounds P.hp_prime P.hp4 hq_p hq1 ⟨k, hk⟩).1.1
+                  have : 3 * P.p ≤ k * P.p := by rw [← hk_eq]; exact h3p
+                  exact Nat.le_of_mul_le_mul_right this hPpos
+                have ⟨A, hA⟩ := hq_r
+                have hA_eq : σ 1 (r ^ (2 * 6)) = A * q := by
+                  rw [mul_comm A q, ← hA]; exact congrArg (fun x ↦ σ 1 (r ^ (2 * x))) hf_eq6.symm
+                have hEr1 : 2 * P.p < 7 * r ^ 23 :=
+                  modular_bridge_a1_r5 hr_p hr5 (f := 6) (by decide) hq19 hk3 hk_eq hA_eq
+                    (by rw [hp1]; exact dvd_mul_of_dvd_right hr_h 2)
+                have h46 : 2 ^ 10 * (radical n) ^ 46 < 7 ^ 10 * P.p ^ 13 * n ^ 23 := by
+                  have hW23 := Nat.pow_le_pow_left hW2 23
+                  have hE10 := Nat.pow_lt_pow_left hEr1 (by decide : 10 ≠ 0)
+                  refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 10 * r ^ 230) ?_
+                  calc (P.p ^ 10 * r ^ 230) * (2 ^ 10 * (radical n) ^ 46)
+                      = (r ^ 10 * (radical n) ^ 2) ^ 23 * (2 * P.p) ^ 10 := by ring
+                    _ ≤ (P.p * n) ^ 23 * (2 * P.p) ^ 10 := Nat.mul_le_mul_right _ hW23
+                    _ < (P.p * n) ^ 23 * (7 * r ^ 23) ^ 10 := Nat.mul_lt_mul_of_pos_left hE10 (by positivity)
+                    _ = (P.p ^ 10 * r ^ 230) * (7 ^ 10 * P.p ^ 13 * n ^ 23) := by ring
+                have h138_raw : 2 ^ 30 * 1402843 ^ 13 * (radical n) ^ 138 < 7 ^ 30 * 7082 ^ 13 * n ^ 82 := by
+                  have h3 := Nat.pow_lt_pow_left h46 (by decide : 3 ≠ 0)
+                  have hAp13 := Nat.pow_lt_pow_left hAp (by decide : 13 ≠ 0)
+                  calc 2 ^ 30 * 1402843 ^ 13 * (radical n) ^ 138
+                      = 1402843 ^ 13 * (2 ^ 10 * (radical n) ^ 46) ^ 3 := by ring
+                    _ < 1402843 ^ 13 * (7 ^ 10 * P.p ^ 13 * n ^ 23) ^ 3 :=
+                        Nat.mul_lt_mul_of_pos_left h3 (by positivity)
+                    _ = 7 ^ 30 * (1402843 * P.p ^ 3) ^ 13 * n ^ 69 := by ring
+                    _ < 7 ^ 30 * (7082 * n) ^ 13 * n ^ 69 :=
+                        Nat.mul_lt_mul_of_pos_right (Nat.mul_lt_mul_of_pos_left hAp13 (by positivity)) (pow_pos hperf.2 69)
+                    _ = 7 ^ 30 * 7082 ^ 13 * n ^ 82 := by ring
+                have hc : 7 ^ 30 * 7082 ^ 13 ≤ 2 ^ 30 * 1402843 ^ 13 := by norm_num
+                have h138 : (radical n) ^ 138 < n ^ 82 :=
+                  Nat.lt_of_mul_lt_mul_left (lt_of_le_of_lt (Nat.mul_le_mul_right _ hc) h138_raw)
+                exact rad72_of_rad_pow_lt_s35 hperf.2 h138 (by decide)
+              · -- `f = 6, r ∤ h`: `7/12`
+                have hcop_qr : Nat.Coprime q r := (Nat.coprime_primes hq_p hr_p).mpr hr_neq.symm
+                have hqr6_dvd : q * r ^ 6 ∣ P.m := by
+                  have hr6_dvd : r ^ 6 ∣ P.m := by rw [← hf_eq6]; exact Nat.ordProj_dvd P.m r
+                  exact (hcop_qr.pow_right 6).mul_dvd_of_dvd_of_dvd (Nat.dvd_of_mem_primeFactors hq_mem) hr6_dvd
+                set M_T : ℕ := P.m / (q * r ^ 6)
+                have hm_fac : P.m = q * r ^ 6 * M_T := (Nat.mul_div_cancel' hqr6_dvd).symm
+                have hMT_pos : 0 < M_T := Nat.pos_of_ne_zero fun h0 ↦ by rw [h0, mul_zero] at hm_fac; omega
+                have hh_dvd : P.s * P.v ^ 2 ∣ M_T ^ 2 := by
+                  have h1 : P.s * P.v ^ 2 ∣ q ^ 2 * (r ^ 12 * M_T ^ 2) := by
+                    have : P.m ^ 2 = q ^ 2 * (r ^ 12 * M_T ^ 2) := by rw [hm_fac]; ring
+                    rw [← this, hm2_eq]; exact dvd_mul_right _ _
+                  have h2 := ((hq_p.coprime_iff_not_dvd.mpr hq_nh).symm.pow_right 2).dvd_of_dvd_mul_left h1
+                  exact ((hr_p.coprime_iff_not_dvd.mpr hr_h).symm.pow_right 12).dvd_of_dvd_mul_left h2
+                have hh_le := Nat.le_of_dvd (pow_pos hMT_pos 2) hh_dvd
+                have hHnr : P.p ^ 2 * q ^ 2 * r ^ 12 < 2 * n := by
+                  calc P.p ^ 2 * q ^ 2 * r ^ 12 = (P.p * q ^ 2 * r ^ 12) * P.p := by ring
+                    _ < (P.p * q ^ 2 * r ^ 12) * (P.p + 1) :=
+                        Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_self P.p) (by positivity)
+                    _ = 2 * P.p * q ^ 2 * r ^ 12 * (P.s * P.v ^ 2) := by rw [hp1]; ring
+                    _ ≤ 2 * P.p * q ^ 2 * r ^ 12 * M_T ^ 2 := Nat.mul_le_mul_left _ hh_le
+                    _ = 2 * (P.p * (q * r ^ 6 * M_T) ^ 2) := by ring
+                    _ = 2 * n := by rw [← hm_fac, ← hn1]
+                have h4q2 : 4 * q ^ 2 < 9 * r ^ 24 := by
+                  calc 4 * q ^ 2 = (2 * q) ^ 2 := by ring
+                    _ < (3 * r ^ (2 * f)) ^ 2 := Nat.pow_lt_pow_left h2q (by decide)
+                    _ = 9 * r ^ 24 := by rw [hf_eq6]; ring
+                have h12_raw : (361 ^ 4 * 4 ^ 3) * (radical n) ^ 12 < (127 ^ 4 * 2 * 9 ^ 3) * n ^ 7 := by
+                  have hW6 := Nat.pow_le_pow_left hW2 6
+                  have h361_4 := Nat.pow_le_pow_left h361 4
+                  have h4q2_3 := Nat.pow_lt_pow_left h4q2 (by decide : 3 ≠ 0)
+                  refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 6 * q ^ 8 * r ^ 72) ?_
+                  calc (P.p ^ 6 * q ^ 8 * r ^ 72) * ((361 ^ 4 * 4 ^ 3) * (radical n) ^ 12)
+                      = ((r ^ 10 * (radical n) ^ 2) ^ 6 * (361 * P.p) ^ 4) *
+                        ((P.p ^ 2 * q ^ 2 * r ^ 12) * (4 * q ^ 2) ^ 3) := by ring
+                    _ ≤ ((P.p * n) ^ 6 * (127 * q ^ 2) ^ 4) *
+                        ((P.p ^ 2 * q ^ 2 * r ^ 12) * (4 * q ^ 2) ^ 3) :=
+                        Nat.mul_le_mul_right _ (Nat.mul_le_mul hW6 h361_4)
+                    _ < ((P.p * n) ^ 6 * (127 * q ^ 2) ^ 4) *
+                        ((2 * n) * (9 * r ^ 24) ^ 3) :=
+                        Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_lt_of_lt hHnr h4q2_3) (by positivity)
+                    _ = (P.p ^ 6 * q ^ 8 * r ^ 72) * ((127 ^ 4 * 2 * 9 ^ 3) * n ^ 7) := by ring
+                have hc : 127 ^ 4 * 2 * 9 ^ 3 ≤ 361 ^ 4 * 4 ^ 3 := by norm_num
+                have h12 : (radical n) ^ 12 < n ^ 7 :=
+                  Nat.lt_of_mul_lt_mul_left (lt_of_le_of_lt (Nat.mul_le_mul_right _ hc) h12_raw)
+                exact rad72_of_rad_pow_lt_s35 hperf.2 h12 (by decide)
+          refine ⟨h62_no17, rad18_of_rad72 hperf.2 (rad72_of_rad62_s35 hperf.2 h62_no17), fun hn17 ↦ ?_⟩
           by_cases h3T : 3 * T * radical n ≤ P.p * P.m
           · have hr_exp5 : r ^ (4 * f) ≤ T ^ 5 := by
               have hle : 4 * f ≤ 5 * (f - 1) := by omega
@@ -3383,6 +3555,40 @@ theorem odd_perfect_branch_H2b_sub_73_122
                 (upgrade_rad_pow_of_lower_oc hn17 hperf.2 h10 (by positivity) (by decide) (by norm_num))
                 (upgrade_rad_pow_of_lower_oc hn17 hperf.2 h10 (by positivity) (by decide) (by norm_num))
 
+/-- **[Theorem 2B — Branch `H2b` (`e_q = 1, f_r ≥ 3`), Sub-`37/62` (`rad^62 < n^37`)]**:
+Every odd perfect number with `P.α = 1` in Branch `H2b` unconditionally satisfies
+`(radical n) ^ 62 < n ^ 37` (no `10 ^ 17 ≤ n` hypothesis needed). -/
+theorem odd_perfect_branch_H2b_sub_37_62
+    {n q r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
+    (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
+    (hr_mem : r ∈ P.m.primeFactors) (hr_neq : r ≠ q) (hf3 : 3 ≤ P.m.factorization r)
+    (hq_r : q ∣ σ 1 (r ^ (2 * P.m.factorization r)))
+    (hq2_dvd_σm : q ^ 2 ∣ σ 1 (P.m ^ 2)) :
+    (radical n) ^ 62 < n ^ 37 :=
+  (odd_perfect_branch_H2b_full hodd hperf P hα1 hq_mem he1 hp_dvd_σq
+    hr_mem hr_neq hf3 hq_r hq2_dvd_σm).1
+
+/-- **[Theorem 2 — Branch `H2b` (`e_q = 1, f_r ≥ 3`), Sub-`73/122` (`43/72`)]**:
+Every odd perfect number with `P.α = 1` in Branch `H2b` satisfies
+`(radical n) ^ 72 < n ^ 43`, `(radical n) ^ 18 < n ^ 11`, and (under `10 ^ 17 ≤ n`)
+all six amplified bounds `10^11 / 2^37` (`11/18`), `2^30 / 10^9` (`8/13`), and
+`2^23 / 8000000` (`5/8`). -/
+theorem odd_perfect_branch_H2b_sub_73_122
+    {n q r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
+    (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
+    (hr_mem : r ∈ P.m.primeFactors) (hr_neq : r ≠ q) (hf3 : 3 ≤ P.m.factorization r)
+    (hq_r : q ∣ σ 1 (r ^ (2 * P.m.factorization r)))
+    (hq2_dvd_σm : q ^ 2 ∣ σ 1 (P.m ^ 2)) :
+    (radical n) ^ 72 < n ^ 43 ∧ (radical n) ^ 18 < n ^ 11 ∧
+    (10 ^ 17 ≤ n → 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧
+      2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧
+      2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) := by
+  have h := odd_perfect_branch_H2b_full hodd hperf P hα1 hq_mem he1 hp_dvd_σq
+    hr_mem hr_neq hf3 hq_r hq2_dvd_σm
+  exact ⟨rad72_of_rad62_s35 hperf.2 h.1, h.2⟩
+
 /-! ### Block 3 — Branch `C1 (r ∥ h)`: Sub-`73/122` (`43/72` under `10 ^ 17 ≤ n`) -/
 
 private theorem three_mul_sq_le_quad_of_sq_dvd_s35 {r q : ℕ} (hodd : Odd r) (hr3 : 3 ≤ r)
@@ -3486,7 +3692,7 @@ private theorem uniform_fiftyfour_lt_K_pow4_s35 {n r t : ℕ}
 
 private theorem small_p_30000_C1_17 {n : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n)
     (P : OddPerfectParams n) (hn17 : 10 ^ 17 ≤ n) (hp30000 : P.p ≤ 30000) :
-    (radical n) ^ 72 < n ^ 43 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
+    (radical n) ^ 62 < n ^ 37 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
     2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧
     10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧
     8000000 * (radical n) ^ 8 < n ^ 5 := by
@@ -3512,7 +3718,7 @@ private theorem c1_subcase_vi_s35
     (hq_nh : ¬ (q ∣ P.s * P.v ^ 2)) (hr_h : r ∣ P.s * P.v ^ 2) (hr2_nh : ¬ (r ^ 2 ∣ P.s * P.v ^ 2))
     (ht_nh : ¬ (t ∣ P.s * P.v ^ 2))
     (h361 : 361 * P.p ≤ 127 * q ^ 2) (hpq_7r2 : P.p * q < 7 * r ^ 2) (h361p3 : 361 * P.p ^ 3 < 6223 * r ^ 4) :
-    (radical n) ^ 72 < n ^ 43 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
+    (radical n) ^ 62 < n ^ 37 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
     2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧
     10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧
     8000000 * (radical n) ^ 8 < n ^ 5 := by
@@ -3726,7 +3932,7 @@ private theorem c1_subcase_vi_s35
                 ((2 ^ 22 * 127 ^ 40 * 7 ^ 36 * 3 ^ 56) * n ^ 142) := by ring
         exact close_C1_17_from_raw hn17 hperf.2 h240 (by positivity)
           (by decide) (by decide) (by decide) (by decide)
-          (le_trans (Nat.pow_le_pow_left (by norm_num) 72) (Nat.le_mul_of_pos_right _ (by positivity)))
+          (le_trans (Nat.pow_le_pow_left (by norm_num) 62) (Nat.le_mul_of_pos_right _ (by positivity)))
           (by
             have h1 : (2 ^ 37) ^ 14 * (2 ^ 22 * 127 ^ 40 * 7 ^ 36 * 3 ^ 56) ≤
                 225 ^ 120 * 361 ^ 40 * 2 ^ 31 := by norm_num
@@ -3990,14 +4196,14 @@ private theorem c1_subcase_vi_s35
 Every odd perfect number with `P.α = 1`, `q^2 ∣ r^2 + r + 1`, `e_r = 1`, and `r ∣ h` satisfies
 `(radical n) ^ 18 < n ^ 11` unconditionally, and under `10 ^ 17 ≤ n` satisfies
 `(radical n) ^ 72 < n ^ 43` together with all six amplified bounds. -/
-theorem odd_perfect_branch_C1_r_dvd_h_sub_73_122
+private theorem odd_perfect_branch_C1_r_dvd_h_full
     {n q r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
     (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
     (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
     (hr_mem : r ∈ P.m.primeFactors) (hr_neq : r ≠ q) (hf1 : P.m.factorization r = 1)
     (hq2_quad : q ^ 2 ∣ r ^ 2 + r + 1) (hr_dvd_h : r ∣ P.s * P.v ^ 2) :
     (radical n) ^ 18 < n ^ 11 ∧
-    (10 ^ 17 ≤ n → (radical n) ^ 72 < n ^ 43 ∧
+    (10 ^ 17 ≤ n → (radical n) ^ 62 < n ^ 37 ∧
       10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧
       2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧
       2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) := by
@@ -4264,7 +4470,7 @@ theorem odd_perfect_branch_C1_r_dvd_h_sub_73_122
         -- Reusable handler (i): `∃ w ∈ P.m.primeFactors, 2 ≤ e_w ∧ t ∣ σ(w^(2*e_w))` => `85/144`
         have hcase_i : ∀ w ∈ P.m.primeFactors, 2 ≤ P.m.factorization w →
             t ∣ σ 1 (w ^ (2 * P.m.factorization w)) →
-            (radical n) ^ 72 < n ^ 43 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
+            (radical n) ^ 62 < n ^ 37 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
             2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧
             10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧
             8000000 * (radical n) ^ 8 < n ^ 5 := by
@@ -4299,13 +4505,65 @@ theorem odd_perfect_branch_C1_r_dvd_h_sub_73_122
           exact close_C1_17_from_raw hn17 hperf.2 h144 (by positivity)
             (by decide) (by decide) (by decide) (by decide)
             (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        -- Reusable handler (ii): `t ∣ q^2 + q + 1` => `43/72`
-        have hcase_ii : t ∣ q ^ 2 + q + 1 →
-            (radical n) ^ 72 < n ^ 43 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
+        -- Reusable handler (ii-sq): `t^2 ∣ q^2 + q + 1` => `7/12`
+        have hcase_ii_sq : t ^ 2 ∣ q ^ 2 + q + 1 →
+            (radical n) ^ 62 < n ^ 37 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
             2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧
             10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧
             8000000 * (radical n) ^ 8 < n ^ 5 := by
-          intro ht_q
+          intro ht2_q
+          have h3_quad : 3 ∣ q ^ 2 + q + 1 := by
+            simpa only [sigma_one_prime_sq_s35 hq_p] using three_dvd_sigma_sq_of_mod_three_eq_one_s35 hq_p hq1
+          have ht_nep : t ≠ P.p := fun h ↦ (omega_and_radical_eq_of_params n P).2.1 (h ▸ ht_mem)
+          have hp_ne3 : P.p ≠ 3 := by omega
+          have ht_ne3 : t ≠ 3 := by omega
+          have h3pt2 : 3 * P.p * t ^ 2 ≤ q ^ 2 + q + 1 :=
+            Nat.le_of_dvd (by omega)
+              (((((Nat.coprime_primes Nat.prime_three ht_p).mpr ht_ne3.symm).mul_left
+                ((Nat.coprime_primes P.hp_prime ht_p).mpr ht_nep.symm)).pow_right 2).mul_dvd_of_dvd_of_dvd
+                (((Nat.coprime_primes Nat.prime_three P.hp_prime).mpr hp_ne3.symm).mul_dvd_of_dvd_of_dvd
+                  h3_quad hp_dvd_quad) ht2_q)
+          have h361pt2 : 361 * P.p * t ^ 2 ≤ 127 * q ^ 2 := by
+            have hq_quad : 361 * (q ^ 2 + q + 1) ≤ 381 * q ^ 2 := by
+              have hid : 361 * (q ^ 2 + q + 1) + (q - 19) * (20 * q + 19) = 381 * q ^ 2 := by zify [hq19]; ring
+              omega
+            have h1 : 3 * (361 * P.p * t ^ 2) ≤ 3 * (127 * q ^ 2) := by
+              calc 3 * (361 * P.p * t ^ 2) = 361 * (3 * P.p * t ^ 2) := by ring
+                _ ≤ 361 * (q ^ 2 + q + 1) := Nat.mul_le_mul_left 361 h3pt2
+                _ ≤ 381 * q ^ 2 := hq_quad
+                _ = 3 * (127 * q ^ 2) := by ring
+            omega
+          have h12 : (225 ^ 6 * 361 ^ 2 * 2 ^ 3) * (radical n) ^ 12 <
+              (2 * 127 ^ 2 * 7 ^ 2 * 3 ^ 3) * n ^ 7 := by
+            have h225_6 := Nat.pow_le_pow_left h225 6
+            have h361_2 := Nat.pow_le_pow_left h361pt2 2
+            have hB2 := Nat.pow_lt_pow_left hpq_7r2 (by decide : 2 ≠ 0)
+            have h2r_3 := Nat.pow_lt_pow_left h2r_3t2 (by decide : 3 ≠ 0)
+            refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 6 * q ^ 4 * r ^ 4 * t ^ 6) ?_
+            calc (P.p ^ 6 * q ^ 4 * r ^ 4 * t ^ 6) *
+                  ((225 ^ 6 * 361 ^ 2 * 2 ^ 3) * (radical n) ^ 12)
+                = ((225 * (radical n) ^ 2) ^ 6 * (361 * P.p * t ^ 2) ^ 2) *
+                  ((P.p ^ 2 * q ^ 2 * r * t ^ 2) * (P.p * q) ^ 2 * (2 * r) ^ 3) := by ring
+              _ ≤ ((P.p * n) ^ 6 * (127 * q ^ 2) ^ 2) *
+                  ((P.p ^ 2 * q ^ 2 * r * t ^ 2) * (P.p * q) ^ 2 * (2 * r) ^ 3) :=
+                  Nat.mul_le_mul_right _ (Nat.mul_le_mul h225_6 h361_2)
+              _ < ((P.p * n) ^ 6 * (127 * q ^ 2) ^ 2) *
+                  ((2 * n) * (7 * r ^ 2) ^ 2 * (3 * t ^ 2) ^ 3) :=
+                  Nat.mul_lt_mul_of_pos_left
+                    (Nat.mul_lt_mul_of_lt_of_lt (Nat.mul_lt_mul_of_lt_of_lt hH hB2) h2r_3) (by positivity)
+              _ = (P.p ^ 6 * q ^ 4 * r ^ 4 * t ^ 6) *
+                  ((2 * 127 ^ 2 * 7 ^ 2 * 3 ^ 3) * n ^ 7) := by ring
+          exact close_C1_17_from_raw hn17 hperf.2 h12 (by positivity)
+            (by decide) (by decide) (by decide) (by decide)
+            (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+        -- Reusable handler (ii-other): `t ∣ q^2 + q + 1` and `t ∣ w₂^2 + w₂ + 1` (`w₂ ≠ q, t`, `e_{w₂} = 1`)
+        have hcase_ii_other : ∀ w₂ ∈ P.m.primeFactors, w₂ ≠ q → w₂ ≠ t →
+            t ∣ q ^ 2 + q + 1 → t ∣ w₂ ^ 2 + w₂ + 1 →
+            (radical n) ^ 62 < n ^ 37 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
+            2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧
+            10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧
+            8000000 * (radical n) ^ 8 < n ^ 5 := by
+          intro w₂ hw2_mem hw2q hw2t ht_q ht_w2
           have h3_quad : 3 ∣ q ^ 2 + q + 1 := by
             simpa only [sigma_one_prime_sq_s35 hq_p] using three_dvd_sigma_sq_of_mod_three_eq_one_s35 hq_p hq1
           have ht_nep : t ≠ P.p := fun h ↦ (omega_and_radical_eq_of_params n P).2.1 (h ▸ ht_mem)
@@ -4327,30 +4585,147 @@ theorem odd_perfect_branch_C1_r_dvd_h_sub_73_122
                 _ ≤ 381 * q ^ 2 := hq_quad
                 _ = 3 * (127 * q ^ 2) := by ring
             omega
-          have h72 : (225 ^ 36 * 361 ^ 12 * 2 ^ 13) * (radical n) ^ 72 <
-              (2 ^ 7 * 127 ^ 12 * 7 ^ 10 * 3 ^ 13) * n ^ 43 := by
-            have h225_36 := Nat.pow_le_pow_left h225 36
-            have h361_12 := Nat.pow_le_pow_left h361pt 12
-            have hH7 := Nat.pow_lt_pow_left hH (by decide : 7 ≠ 0)
-            have hB10 := Nat.pow_lt_pow_left hpq_7r2 (by decide : 10 ≠ 0)
-            have h2r_13 := Nat.pow_lt_pow_left h2r_3t2 (by decide : 13 ≠ 0)
-            refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 36 * q ^ 24 * r ^ 20 * t ^ 26) ?_
-            calc (P.p ^ 36 * q ^ 24 * r ^ 20 * t ^ 26) *
-                  ((225 ^ 36 * 361 ^ 12 * 2 ^ 13) * (radical n) ^ 72)
-                = ((225 * (radical n) ^ 2) ^ 36 * (361 * P.p * t) ^ 12) *
-                  ((P.p ^ 2 * q ^ 2 * r * t ^ 2) ^ 7 * (P.p * q) ^ 10 * (2 * r) ^ 13) := by ring
-              _ ≤ ((P.p * n) ^ 36 * (127 * q ^ 2) ^ 12) *
-                  ((P.p ^ 2 * q ^ 2 * r * t ^ 2) ^ 7 * (P.p * q) ^ 10 * (2 * r) ^ 13) :=
-                  Nat.mul_le_mul_right _ (Nat.mul_le_mul h225_36 h361_12)
-              _ < ((P.p * n) ^ 36 * (127 * q ^ 2) ^ 12) *
-                  ((2 * n) ^ 7 * (7 * r ^ 2) ^ 10 * (3 * t ^ 2) ^ 13) :=
-                  Nat.mul_lt_mul_of_pos_left
-                    (Nat.mul_lt_mul_of_lt_of_lt (Nat.mul_lt_mul_of_lt_of_lt hH7 hB10) h2r_13) (by positivity)
-              _ = (P.p ^ 36 * q ^ 24 * r ^ 20 * t ^ 26) *
-                  ((2 ^ 7 * 127 ^ 12 * 7 ^ 10 * 3 ^ 13) * n ^ 43) := by ring
-          exact close_C1_17_from_raw hn17 hperf.2 h72 (by positivity)
-            (by decide) (by decide) (by decide) (by decide)
-            (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+          by_cases hw2r : w₂ = r
+          · -- `w₂ = r`: `q^2 * t ∣ r^2 + r + 1` ⇒ `2 * q^2 * t < 3 * r^2` ⇒ `13/22`
+            rw [hw2r] at ht_w2
+            have hq2t_dvd : q ^ 2 * t ∣ r ^ 2 + r + 1 :=
+              (hcop_qt.pow_left 2).mul_dvd_of_dvd_of_dvd hq2_quad ht_w2
+            have h2q2t : 2 * q ^ 2 * t < 3 * r ^ 2 := by
+              have h1 := two_mul_sigma_prime_pow_lt_three_mul_s35 hr_p hr_odd 2
+              rw [sigma_one_prime_sq_s35 hr_p] at h1
+              have h2 := Nat.le_of_dvd (by positivity) hq2t_dvd
+              nlinarith only [h1, h2]
+            have h22 : (225 ^ 11 * 361 ^ 7 * 2 ^ 13) * (radical n) ^ 22 <
+                (2 ^ 2 * 127 ^ 7 * 3 ^ 13) * n ^ 13 := by
+              have h225_11 := Nat.pow_le_pow_left h225 11
+              have h361_7 := Nat.pow_le_pow_left h361pt 7
+              have hH2 := Nat.pow_lt_pow_left hH (by decide : 2 ≠ 0)
+              have h2r_8 := Nat.pow_lt_pow_left h2r_3t2 (by decide : 8 ≠ 0)
+              have h2q2t_5 := Nat.pow_lt_pow_left h2q2t (by decide : 5 ≠ 0)
+              refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 11 * q ^ 14 * r ^ 10 * t ^ 16) ?_
+              calc (P.p ^ 11 * q ^ 14 * r ^ 10 * t ^ 16) *
+                    ((225 ^ 11 * 361 ^ 7 * 2 ^ 13) * (radical n) ^ 22)
+                  = ((225 * (radical n) ^ 2) ^ 11 * (361 * P.p * t) ^ 7) *
+                    ((P.p ^ 2 * q ^ 2 * r * t ^ 2) ^ 2 * (2 * r) ^ 8 * (2 * q ^ 2 * t) ^ 5) := by ring
+                _ ≤ ((P.p * n) ^ 11 * (127 * q ^ 2) ^ 7) *
+                    ((P.p ^ 2 * q ^ 2 * r * t ^ 2) ^ 2 * (2 * r) ^ 8 * (2 * q ^ 2 * t) ^ 5) :=
+                    Nat.mul_le_mul_right _ (Nat.mul_le_mul h225_11 h361_7)
+                _ < ((P.p * n) ^ 11 * (127 * q ^ 2) ^ 7) *
+                    ((2 * n) ^ 2 * (3 * t ^ 2) ^ 8 * (3 * r ^ 2) ^ 5) :=
+                    Nat.mul_lt_mul_of_pos_left
+                      (Nat.mul_lt_mul_of_lt_of_lt (Nat.mul_lt_mul_of_lt_of_lt hH2 h2r_8) h2q2t_5) (by positivity)
+                _ = (P.p ^ 11 * q ^ 14 * r ^ 10 * t ^ 16) *
+                    ((2 ^ 2 * 127 ^ 7 * 3 ^ 13) * n ^ 13) := by ring
+            exact close_C1_17_from_raw hn17 hperf.2 h22 (by positivity)
+              (by decide) (by decide) (by decide) (by decide)
+              (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+          · -- `w₂ ∉ {q, r, t}`: `2 * t < 3 * w₂^2`
+            have hw2_p : w₂.Prime := Nat.prime_of_mem_primeFactors hw2_mem
+            have hw2_odd : Odd w₂ := odd_of_mem_m_primeFactors_oc hodd P hw2_mem
+            have hW2pos := hw2_p.pos
+            have h2t_3w2 : 2 * t < 3 * w₂ ^ 2 := by
+              have h1 := two_mul_sigma_prime_pow_lt_three_mul_s35 hw2_p hw2_odd 2
+              rw [sigma_one_prime_sq_s35 hw2_p] at h1
+              have h2 := Nat.le_of_dvd (by positivity) ht_w2
+              nlinarith only [h1, h2]
+            by_cases hw2_h : w₂ ∣ P.s * P.v ^ 2
+            · -- `w₂ ∣ h`: `448 * r * w₂ ≤ 225 * P.p` ⇒ `P.p ≤ 30000`
+              have hcop_rw2 : Nat.Coprime r w₂ := (Nat.coprime_primes hr_p hw2_p).mpr (Ne.symm hw2r)
+              have h2rw2 : 2 * r * w₂ ≤ P.p + 1 := by
+                have := Nat.le_of_dvd (Nat.mul_pos P.hs_pos (pow_pos P.hv_pos 2))
+                  (hcop_rw2.mul_dvd_of_dvd_of_dvd hr_dvd_h hw2_h)
+                linarith
+              have h448rw2 : 448 * r * w₂ ≤ 225 * P.p := by
+                have hp224 : 224 ≤ P.p := by omega
+                nlinarith only [h2rw2, hp224]
+              have hp_lt : (361 ^ 5 * 2 ^ 13 * 448 ^ 14) * P.p <
+                  127 ^ 5 * 7 ^ 10 * 3 ^ 13 * 225 ^ 14 := by
+                have h361_5 := Nat.pow_le_pow_left h361pt 5
+                have h448_14 := Nat.pow_le_pow_left h448rw2 14
+                have hB10 := Nat.pow_lt_pow_left hpq_7r2 (by decide : 10 ≠ 0)
+                have h2r_6 := Nat.pow_lt_pow_left h2r_3t2 (by decide : 6 ≠ 0)
+                have h2t_7 := Nat.pow_lt_pow_left h2t_3w2 (by decide : 7 ≠ 0)
+                refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 14 * q ^ 10 * r ^ 20 * t ^ 12 * w₂ ^ 14) ?_
+                calc (P.p ^ 14 * q ^ 10 * r ^ 20 * t ^ 12 * w₂ ^ 14) *
+                      ((361 ^ 5 * 2 ^ 13 * 448 ^ 14) * P.p)
+                    = ((361 * P.p * t) ^ 5 * (448 * r * w₂) ^ 14) *
+                      ((P.p * q) ^ 10 * (2 * r) ^ 6 * (2 * t) ^ 7) := by ring
+                  _ ≤ ((127 * q ^ 2) ^ 5 * (225 * P.p) ^ 14) *
+                      ((P.p * q) ^ 10 * (2 * r) ^ 6 * (2 * t) ^ 7) :=
+                      Nat.mul_le_mul_right _ (Nat.mul_le_mul h361_5 h448_14)
+                  _ < ((127 * q ^ 2) ^ 5 * (225 * P.p) ^ 14) *
+                      ((7 * r ^ 2) ^ 10 * (3 * t ^ 2) ^ 6 * (3 * w₂ ^ 2) ^ 7) :=
+                      Nat.mul_lt_mul_of_pos_left
+                        (Nat.mul_lt_mul_of_lt_of_lt (Nat.mul_lt_mul_of_lt_of_lt hB10 h2r_6) h2t_7) (by positivity)
+                  _ = (P.p ^ 14 * q ^ 10 * r ^ 20 * t ^ 12 * w₂ ^ 14) *
+                      (127 ^ 5 * 7 ^ 10 * 3 ^ 13 * 225 ^ 14) := by ring
+              have hp30000 : P.p ≤ 30000 := by
+                have hc : 127 ^ 5 * 7 ^ 10 * 3 ^ 13 * 225 ^ 14 ≤
+                    (361 ^ 5 * 2 ^ 13 * 448 ^ 14) * 30000 := by norm_num
+                by_contra hgt
+                have hge : 30000 ≤ P.p := by omega
+                have := Nat.mul_le_mul_left (361 ^ 5 * 2 ^ 13 * 448 ^ 14) hge
+                omega
+              exact small_p_30000_C1_17 hodd hperf P hn17 hp30000
+            · -- `w₂ ∤ h`: `P.p^2 * q^2 * r * t^2 * w₂^2 < 2 * n` ⇒ `46/78` (`23/39`)
+              have hcop_qw2 : Nat.Coprime q w₂ := (Nat.coprime_primes hq_p hw2_p).mpr (Ne.symm hw2q)
+              have hcop_rw2 : Nat.Coprime r w₂ := (Nat.coprime_primes hr_p hw2_p).mpr (Ne.symm hw2r)
+              have hcop_tw2 : Nat.Coprime t w₂ := (Nat.coprime_primes ht_p hw2_p).mpr (Ne.symm hw2t)
+              have hqrtw2_dvd : q * r * t * w₂ ∣ P.m :=
+                ((hcop_qw2.mul_left hcop_rw2).mul_left hcop_tw2).mul_dvd_of_dvd_of_dvd hqrt_dvd
+                  (Nat.dvd_of_mem_primeFactors hw2_mem)
+              set c₂ : ℕ := P.m / (q * r * t * w₂)
+              have hm_fac2 : P.m = q * r * t * w₂ * c₂ := (Nat.mul_div_cancel' hqrtw2_dvd).symm
+              have hc₂_pos : 0 < c₂ := Nat.pos_of_ne_zero fun h0 ↦ by rw [h0, mul_zero] at hm_fac2; omega
+              have hh_dvd2 : P.s * P.v ^ 2 ∣ r * c₂ ^ 2 := by
+                have h1 : P.s * P.v ^ 2 ∣ q ^ 2 * (t ^ 2 * (w₂ ^ 2 * (r ^ 2 * c₂ ^ 2))) := by
+                  have : P.m ^ 2 = q ^ 2 * (t ^ 2 * (w₂ ^ 2 * (r ^ 2 * c₂ ^ 2))) := by rw [hm_fac2]; ring
+                  rw [← this, hm2_eq]; exact dvd_mul_right _ _
+                have h2 := ((hq_p.coprime_iff_not_dvd.mpr hq_nh).symm.pow_right 2).dvd_of_dvd_mul_left h1
+                have h3 := ((ht_p.coprime_iff_not_dvd.mpr ht_h).symm.pow_right 2).dvd_of_dvd_mul_left h2
+                have h4 := ((hw2_p.coprime_iff_not_dvd.mpr hw2_h).symm.pow_right 2).dvd_of_dvd_mul_left h3
+                exact dvd_prime_mul_of_dvd_prime_sq_mul_s35 hr_p h4 hr2_nh
+              have hh_le2 := Nat.le_of_dvd (by positivity) hh_dvd2
+              have hHw2 : P.p ^ 2 * q ^ 2 * r * t ^ 2 * w₂ ^ 2 < 2 * n := by
+                calc P.p ^ 2 * q ^ 2 * r * t ^ 2 * w₂ ^ 2 = (P.p * q ^ 2 * r * t ^ 2 * w₂ ^ 2) * P.p := by ring
+                  _ < (P.p * q ^ 2 * r * t ^ 2 * w₂ ^ 2) * (P.p + 1) :=
+                      Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_self P.p) (by positivity)
+                  _ = 2 * P.p * q ^ 2 * r * t ^ 2 * w₂ ^ 2 * (P.s * P.v ^ 2) := by rw [hp1]; ring
+                  _ ≤ 2 * P.p * q ^ 2 * r * t ^ 2 * w₂ ^ 2 * (r * c₂ ^ 2) := Nat.mul_le_mul_left _ hh_le2
+                  _ = 2 * (P.p * (q * r * t * w₂ * c₂) ^ 2) := by ring
+                  _ = 2 * n := by rw [← hm_fac2, ← hn1]
+              have h78 : (225 ^ 39 * 361 ^ 13 * 2 ^ 24) * (radical n) ^ 78 <
+                  (2 ^ 7 * 127 ^ 13 * 7 ^ 12 * 3 ^ 24) * n ^ 46 := by
+                have h225_39 := Nat.pow_le_pow_left h225 39
+                have h361_13 := Nat.pow_le_pow_left h361pt 13
+                have hH7 := Nat.pow_lt_pow_left hHw2 (by decide : 7 ≠ 0)
+                have hB12 := Nat.pow_lt_pow_left hpq_7r2 (by decide : 12 ≠ 0)
+                have h2r_17 := Nat.pow_lt_pow_left h2r_3t2 (by decide : 17 ≠ 0)
+                have h2t_7 := Nat.pow_lt_pow_left h2t_3w2 (by decide : 7 ≠ 0)
+                refine Nat.lt_of_mul_lt_mul_left (a := P.p ^ 39 * q ^ 26 * r ^ 24 * t ^ 34 * w₂ ^ 14) ?_
+                calc (P.p ^ 39 * q ^ 26 * r ^ 24 * t ^ 34 * w₂ ^ 14) *
+                      ((225 ^ 39 * 361 ^ 13 * 2 ^ 24) * (radical n) ^ 78)
+                    = ((225 * (radical n) ^ 2) ^ 39 * (361 * P.p * t) ^ 13) *
+                      (((P.p ^ 2 * q ^ 2 * r * t ^ 2 * w₂ ^ 2) ^ 7 * (P.p * q) ^ 12) *
+                        ((2 * r) ^ 17 * (2 * t) ^ 7)) := by ring
+                  _ ≤ ((P.p * n) ^ 39 * (127 * q ^ 2) ^ 13) *
+                      (((P.p ^ 2 * q ^ 2 * r * t ^ 2 * w₂ ^ 2) ^ 7 * (P.p * q) ^ 12) *
+                        ((2 * r) ^ 17 * (2 * t) ^ 7)) :=
+                      Nat.mul_le_mul_right _ (Nat.mul_le_mul h225_39 h361_13)
+                  _ < ((P.p * n) ^ 39 * (127 * q ^ 2) ^ 13) *
+                      (((2 * n) ^ 7 * (7 * r ^ 2) ^ 12) * ((3 * t ^ 2) ^ 17 * (3 * w₂ ^ 2) ^ 7)) :=
+                      Nat.mul_lt_mul_of_pos_left
+                        (Nat.mul_lt_mul_of_lt_of_lt (Nat.mul_lt_mul_of_lt_of_lt hH7 hB12)
+                          (Nat.mul_lt_mul_of_lt_of_lt h2r_17 h2t_7)) (by positivity)
+                  _ = (P.p ^ 39 * q ^ 26 * r ^ 24 * t ^ 34 * w₂ ^ 14) *
+                      ((2 ^ 7 * 127 ^ 13 * 7 ^ 12 * 3 ^ 24) * n ^ 46) := by ring
+              have hDC : 2 ^ 7 * 127 ^ 13 * 7 ^ 12 * 3 ^ 24 ≤ 225 ^ 39 * 361 ^ 13 * 2 ^ 24 := by norm_num
+              have hc62 : (2 ^ 7 * 127 ^ 13 * 7 ^ 12 * 3 ^ 24) ^ 62 ≤
+                  (225 ^ 39 * 361 ^ 13 * 2 ^ 24) ^ 62 * (10 ^ 17) ^ (78 * 37 - 46 * 62) :=
+                le_trans (Nat.pow_le_pow_left hDC 62) (Nat.le_mul_of_pos_right _ (by positivity))
+              exact close_C1_17_from_raw hn17 hperf.2 h78 (by positivity)
+                (by decide) (by decide) (by decide) (by decide)
+                hc62 (by norm_num) (by norm_num) (by norm_num)
         -- Dispatch `prime_sq_dvd_finset_prod_s35` on `ht2_rest`
         rcases prime_sq_dvd_finset_prod_s35 _ _ ht_p ht2_rest with ⟨w, hw_er, ht2_σw⟩ | ⟨w₁, hw1_er, w₂, hw2_er, hw12, ht_σw1, ht_σw2⟩
         · have hw_net : w ≠ t := (Finset.mem_erase.mp hw_er).1
@@ -4364,7 +4739,7 @@ theorem odd_perfect_branch_C1_r_dvd_h_sub_73_122
           · have hew1 : P.m.factorization w = 1 := by omega
             rw [hew1, mul_one, sigma_one_prime_sq_s35 hw_p] at ht2_σw
             by_cases hwq : w = q
-            · rw [hwq] at ht2_σw; exact hcase_ii (dvd_trans (dvd_pow_self t (by decide)) ht2_σw)
+            · rw [hwq] at ht2_σw; exact hcase_ii_sq ht2_σw
             · by_cases hwr : w = r
               · -- Subcase (iii): `t^2 ∣ r^2 + r + 1` => IMPOSSIBLE!
                 exfalso
@@ -4536,9 +4911,11 @@ theorem odd_perfect_branch_C1_r_dvd_h_sub_73_122
               rw [hew1_1, mul_one, sigma_one_prime_sq_s35 hw1_p] at ht_σw1
               rw [hew2_1, mul_one, sigma_one_prime_sq_s35 hw2_p] at ht_σw2
               by_cases hw1q : w₁ = q
-              · rw [hw1q] at ht_σw1; exact hcase_ii ht_σw1
+              · rw [hw1q] at ht_σw1
+                exact hcase_ii_other w₂ hw2_mem (hw1q ▸ Ne.symm hw12) hw2_net ht_σw1 ht_σw2
               · by_cases hw2q : w₂ = q
-                · rw [hw2q] at ht_σw2; exact hcase_ii ht_σw2
+                · rw [hw2q] at ht_σw2
+                  exact hcase_ii_other w₁ hw1_mem (hw2q ▸ hw12) hw1_net ht_σw2 ht_σw1
                 · by_cases hw1r : w₁ = r
                   · rw [hw1r] at ht_σw1
                     exact c1_subcase_vi_s35 hodd hperf P hα1 hn17 hp223 hp_mod3
@@ -4557,7 +4934,7 @@ theorem odd_perfect_branch_C1_r_dvd_h_sub_73_122
                       have hsub_v : ∀ a b : ℕ, a ∈ P.m.primeFactors → b ∈ P.m.primeFactors →
                           a < b → b ≠ q → b ≠ r → b ≠ t →
                           t ∣ a ^ 2 + a + 1 → t ∣ b ^ 2 + b + 1 →
-                          (radical n) ^ 72 < n ^ 43 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
+                          (radical n) ^ 62 < n ^ 37 ∧ 10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧
                           2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧
                           10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧ 2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧
                           8000000 * (radical n) ^ 8 < n ^ 5 := by
@@ -4672,5 +5049,37 @@ theorem odd_perfect_branch_C1_r_dvd_h_sub_73_122
                       rcases lt_or_gt_of_ne hw12 with hlt | hgt
                       · exact hsub_v w₁ w₂ hw1_mem hw2_mem hlt hw2q hw2r hw2_net ht_σw1 ht_σw2
                       · exact hsub_v w₂ w₁ hw2_mem hw1_mem hgt hw1q hw1r hw1_net ht_σw2 ht_σw1
+
+/-- **[Theorem 3B — Branch `C1 (r ∥ h)`, Sub-`37/62` (`rad^62 < n^37`)]**:
+Every odd perfect number with `P.α = 1`, `q^2 ∣ r^2 + r + 1`, `e_r = 1`, and `r ∣ h`
+unconditionally satisfies `(radical n) ^ 62 < n ^ 37` (via `n_ge_10_pow_17_oc`). -/
+theorem odd_perfect_branch_C1_r_dvd_h_sub_37_62
+    {n q r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
+    (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
+    (hr_mem : r ∈ P.m.primeFactors) (hr_neq : r ≠ q) (hf1 : P.m.factorization r = 1)
+    (hq2_quad : q ^ 2 ∣ r ^ 2 + r + 1) (hr_dvd_h : r ∣ P.s * P.v ^ 2) :
+    (radical n) ^ 62 < n ^ 37 :=
+  ((odd_perfect_branch_C1_r_dvd_h_full hodd hperf P hα1 hq_mem he1 hp_dvd_σq
+    hr_mem hr_neq hf1 hq2_quad hr_dvd_h).2 (n_ge_10_pow_17_oc hodd hperf)).1
+
+/-- **[Theorem 3 — Branch `C1 (r ∥ h)`, Sub-`73/122` (`43/72` under `10 ^ 17 ≤ n`)]**:
+Every odd perfect number with `P.α = 1`, `q^2 ∣ r^2 + r + 1`, `e_r = 1`, and `r ∣ h` satisfies
+`(radical n) ^ 18 < n ^ 11` unconditionally, and under `10 ^ 17 ≤ n` satisfies
+`(radical n) ^ 72 < n ^ 43` together with all six amplified bounds. -/
+theorem odd_perfect_branch_C1_r_dvd_h_sub_73_122
+    {n q r : ℕ} (hodd : Odd n) (hperf : Nat.Perfect n) (P : OddPerfectParams n) (hα1 : P.α = 1)
+    (hq_mem : q ∈ P.m.primeFactors) (he1 : P.m.factorization q = 1)
+    (hp_dvd_σq : P.p ∣ σ 1 (q ^ (2 * P.m.factorization q)))
+    (hr_mem : r ∈ P.m.primeFactors) (hr_neq : r ≠ q) (hf1 : P.m.factorization r = 1)
+    (hq2_quad : q ^ 2 ∣ r ^ 2 + r + 1) (hr_dvd_h : r ∣ P.s * P.v ^ 2) :
+    (radical n) ^ 18 < n ^ 11 ∧
+    (10 ^ 17 ≤ n → (radical n) ^ 72 < n ^ 43 ∧
+      10 ^ 11 * (radical n) ^ 18 < n ^ 11 ∧ 2 ^ 37 * (radical n) ^ 18 < n ^ 11 ∧
+      2 ^ 30 * (radical n) ^ 13 < n ^ 8 ∧ 10 ^ 9 * (radical n) ^ 13 < n ^ 8 ∧
+      2 ^ 23 * (radical n) ^ 8 < n ^ 5 ∧ 8000000 * (radical n) ^ 8 < n ^ 5) := by
+  have h := odd_perfect_branch_C1_r_dvd_h_full hodd hperf P hα1 hq_mem he1 hp_dvd_σq
+    hr_mem hr_neq hf1 hq2_quad hr_dvd_h
+  exact ⟨h.1, fun hn17 ↦ ⟨rad72_of_rad62_s35 hperf.2 (h.2 hn17).1, (h.2 hn17).2⟩⟩
 
 end Strategy.Proofs
