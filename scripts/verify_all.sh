@@ -152,6 +152,7 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/TierCThreeFourthsHighOmegaAndPinch.lean
   strategy/Strategy/Proofs/MultiPrimeAcyclicAndClassNumberFiniteness.lean
   strategy/Strategy/Proofs/AlphaOneNarrowBandAndLargestPrimeRecord.lean
+  strategy/Strategy/Proofs/LockBGeneralAlphaCardTight.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -221,7 +222,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 584 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 591 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -811,6 +812,13 @@ import Strategy
 #print axioms Strategy.Proofs.alpha_one_sixty_three_mul_p_sq_lt_127_mul_m_sq
 #print axioms Strategy.Proofs.odd_perfect_sixty_three_mul_largest_prime_cube_lt_127_mul_n
 #print axioms Strategy.Proofs.descartesSpoof_violates_63_127
+#print axioms Strategy.Proofs.lock_b_half_factor_pair_val_cap_pure_nat
+#print axioms Strategy.Proofs.lock_b_general_alpha_vieta_val_cap_halving_96
+#print axioms Strategy.Proofs.resLockBAlphaGe17_card_ge_seven_zero_poly
+#print axioms Strategy.Proofs.lock_b_dual_reciprocity_abc_96
+#print axioms Strategy.Proofs.resLockBNot3_alpha_ge_13_card_ge_four_zero_poly
+#print axioms Strategy.Proofs.resLockBNot3_alpha_ge_21_card_ge_four_zero_poly
+#print axioms Strategy.Proofs.descartesSpoof_lockB_general_alpha_card_tight_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -821,8 +829,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 584:
-    print(f"[ERROR] Expected 584 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 591:
+    print(f"[ERROR] Expected 591 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

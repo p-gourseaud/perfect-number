@@ -244,3 +244,8 @@ public import Strategy.Proofs.MultiPrimeAcyclicAndClassNumberFiniteness
 -- 63 * P₁(n)³ < 127 * n (smashing Acquaah-Konyagin 2012 P₁³ < 3 n by 98.41% toward 2),
 -- all shifted 5-smooth primes annihilated, 127 ≤ q & 10^102 < n in narrow band (0 ℝ)
 public import Strategy.Proofs.AlphaOneNarrowBandAndLargestPrimeRecord
+
+-- Marathon Campaign Lot 6B (2026-12-25): 0-Poly single-ε (1/96) ResLockB tightening —
+-- ResLockBAlphaGe17 → 7 ≤ |S_p| (K^350), dual reciprocity (t, L) α/4 cap,
+-- ResLockBNot3 (13 ≤ α at K^366, 21 ≤ α at K^2688) → 4 ≤ |S_p|
+public import Strategy.Proofs.LockBGeneralAlphaCardTight
