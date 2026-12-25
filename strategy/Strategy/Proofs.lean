@@ -233,3 +233,9 @@ public import Strategy.Proofs.NoTwoCycleDrisSingleTwoPivot
 public import Strategy.Proofs.PierpontAndPrimePowerProthFlux
 public import Strategy.Proofs.LockCAlphaGeFiveOmegaTwoClosure
 public import Strategy.Proofs.KthPrimeFourOverEightKAddThree
+
+-- Marathon Campaign Lot 5 (2026-12-25): exact Tier C 3/4, global 20/29 & 3 ∤ n 3.000 high-ω /
+-- product-pinch upgrades, and acyclic multi-prime finiteness coupled with ImagQuad class-number
+-- descent (eliminating all a priori bounds on E, p, α, ω(n))
+public import Strategy.Proofs.TierCThreeFourthsHighOmegaAndPinch
+public import Strategy.Proofs.MultiPrimeAcyclicAndClassNumberFiniteness

@@ -149,6 +149,8 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/PierpontAndPrimePowerProthFlux.lean
   strategy/Strategy/Proofs/LockCAlphaGeFiveOmegaTwoClosure.lean
   strategy/Strategy/Proofs/KthPrimeFourOverEightKAddThree.lean
+  strategy/Strategy/Proofs/TierCThreeFourthsHighOmegaAndPinch.lean
+  strategy/Strategy/Proofs/MultiPrimeAcyclicAndClassNumberFiniteness.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -218,7 +220,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 553 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 571 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -777,6 +779,24 @@ import Strategy
 #print axioms Strategy.Proofs.odd_perfect_third_fourth_fifth_ochem_rao_const_one
 #print axioms Strategy.Proofs.odd_perfect_top_four_and_kth_prime_world_record_coupling
 #print axioms Strategy.Proofs.descartesSpoof_kth_prime_world_record_filter
+#print axioms Strategy.Proofs.three_pow_three_omega_le_K_pow_eight
+#print axioms Strategy.Proofs.minFac_pow_three_omega_le_K_pow_eight_of_le_thirteen
+#print axioms Strategy.Proofs.minFac_pow_twenty_omega_le_K_pow_58_universal
+#print axioms Strategy.Proofs.not_three_dvd_cube_omega_le_K_sq
+#print axioms Strategy.Proofs.odd_perfect_radical_sq_lt_self_sharp_high_omega
+#print axioms Strategy.Proofs.odd_perfect_tier_C_sharp_product_pinch
+#print axioms Strategy.Proofs.descartesSpoof_tier_C_three_fourths_anti_spoof_filter
+#print axioms Strategy.Proofs.omega_le_of_acyclic_multi_prime_composite
+#print axioms Strategy.Proofs.finite_opn_of_acyclic_multi_prime_mod3_composite
+#print axioms Strategy.Proofs.omega_le_of_acyclic_multi_prime_bounded_alpha
+#print axioms Strategy.Proofs.finite_opn_of_acyclic_multi_prime_bounded_alpha
+#print axioms Strategy.Proofs.euler_alpha_le_of_classNumber_or_dA
+#print axioms Strategy.Proofs.non_euler_exp_le_of_classNumber_or_dq
+#print axioms Strategy.Proofs.finite_uniform_opn_all_e_of_bounded_euler_classNumber_or_dA
+#print axioms Strategy.Proofs.finite_acyclic_multi_prime_composite_of_bounded_non_euler_classNumber_or_dq
+#print axioms Strategy.Proofs.finite_acyclic_multi_prime_all_exp_of_bounded_classNumbers_or_discs
+#print axioms Strategy.Proofs.finite_two_prime_conjunctive_of_bounded_non_euler_classNumber_or_dq
+#print axioms Strategy.Proofs.descartesSpoof_and_bipartite_sharpness_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -787,8 +807,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 553:
-    print(f"[ERROR] Expected 553 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 571:
+    print(f"[ERROR] Expected 571 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
