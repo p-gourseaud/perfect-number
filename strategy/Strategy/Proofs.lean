@@ -249,3 +249,8 @@ public import Strategy.Proofs.AlphaOneNarrowBandAndLargestPrimeRecord
 -- ResLockBAlphaGe17 → 7 ≤ |S_p| (K^350), dual reciprocity (t, L) α/4 cap,
 -- ResLockBNot3 (13 ≤ α at K^366, 21 ≤ α at K^2688) → 4 ≤ |S_p|
 public import Strategy.Proofs.LockBGeneralAlphaCardTight
+
+-- Moonshot Campaign Lot 7A (2026-12-25): Pure-Mathlib (0 ℂ, 0 ℝ) Burde (1969) Rational
+-- Biquadratic Reciprocity via Jacobi sums in ℤ[i], Gauss-Lehmer q = 5 (r ≥ 101 / 401),
+-- and 75% Euler biquadratic bridge (p ≡ 9 [16])
+public import Strategy.Proofs.BiquadraticReciprocitySigmaGraph

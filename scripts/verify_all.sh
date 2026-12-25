@@ -153,6 +153,7 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/MultiPrimeAcyclicAndClassNumberFiniteness.lean
   strategy/Strategy/Proofs/AlphaOneNarrowBandAndLargestPrimeRecord.lean
   strategy/Strategy/Proofs/LockBGeneralAlphaCardTight.lean
+  strategy/Strategy/Proofs/BiquadraticReciprocitySigmaGraph.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -222,7 +223,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 591 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 608 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -819,6 +820,23 @@ import Strategy
 #print axioms Strategy.Proofs.resLockBNot3_alpha_ge_13_card_ge_four_zero_poly
 #print axioms Strategy.Proofs.resLockBNot3_alpha_ge_21_card_ge_four_zero_poly
 #print axioms Strategy.Proofs.descartesSpoof_lockB_general_alpha_card_tight_filter
+#print axioms Strategy.Proofs.quarticSym
+#print axioms Strategy.Proofs.quarticSym_cast
+#print axioms Strategy.Proofs.quarticSym_eq_one_iff_exists_pow_four
+#print axioms Strategy.Proofs.quarticChar
+#print axioms Strategy.Proofs.jacobiSum
+#print axioms Strategy.Proofs.jacobi_norm_and_parity
+#print axioms Strategy.Proofs.eq_of_prime_eq_sq_add_sq
+#print axioms Strategy.Proofs.jacobi_abs_eq_of_sq_add_sq
+#print axioms Strategy.Proofs.legendreSym_odd_sum_two_sq_eq_one
+#print axioms Strategy.Proofs.burde_biquadratic_reciprocity
+#print axioms Strategy.Proofs.no_non_euler_two_cycle_one_mod_four_of_burde_neg
+#print axioms Strategy.Proofs.no_euler_two_cycle_one_mod_four_burde
+#print axioms Strategy.Proofs.quarticSym_five_iff
+#print axioms Strategy.Proofs.sigma_five_even_prime_one_mod_four_form
+#print axioms Strategy.Proofs.euler_five_sigma_prime_one_mod_eight_form
+#print axioms Strategy.Proofs.euler_nine_mod_sixteen_biquadratic_bridge
+#print axioms Strategy.Proofs.descartes_biquadratic_sigma_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -829,8 +847,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 591:
-    print(f"[ERROR] Expected 591 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 608:
+    print(f"[ERROR] Expected 608 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
