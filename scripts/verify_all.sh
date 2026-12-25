@@ -162,6 +162,8 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/AlphaOneSpectralGapAndSubTwoTotient.lean
   strategy/Strategy/Proofs/CubicReciprocityEisensteinCore.lean
   strategy/Strategy/Proofs/DrisNarrowBandCyclotomicSieveRecord.lean
+  strategy/Strategy/Proofs/UltrametricHalfFactorPacking.lean
+  strategy/Strategy/Proofs/CubicReciprocitySigmaObstructions.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -231,7 +233,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 731 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 745 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -968,6 +970,20 @@ import Strategy
 #print axioms Strategy.Proofs.narrow_band_q_mod4_eq1_e_ge_128
 #print axioms Strategy.Proofs.dris_narrow_band_record_10_pow_1640
 #print axioms Strategy.Proofs.descartesSpoof_cyclotomic_sieve_filter
+#print axioms Strategy.Proofs.opposite_branch_pair_sq_gt_cube
+#print axioms Strategy.Proofs.two_branch_ultrametric_partition
+#print axioms Strategy.Proofs.lock_b_half_factor_pair_five_cap
+#print axioms Strategy.Proofs.lock_b_half_factor_m_prime_cap_and_flat_kill
+#print axioms Strategy.Proofs.multi_level_ultrametric_tournament_bound
+#print axioms Strategy.Proofs.sigma_sv1_cycle_cover_impossibility
+#print axioms Strategy.Proofs.descartesSpoof_ultrametric_filter
+#print axioms Strategy.Proofs.phi3_forced_cubic_nonresidue_two
+#print axioms Strategy.Proofs.phi3_forced_cubic_nonresidue_three
+#print axioms Strategy.Proofs.phi3_pure_cube_obstruction
+#print axioms Strategy.Proofs.opn_sigma_three_out_neighborhood_cubic_law
+#print axioms Strategy.Proofs.opn_cubic_disjointness_three_out_neighborhood
+#print axioms Strategy.Proofs.opn_not_three_dvd_williams_orientation
+#print axioms Strategy.Proofs.descartesSpoof_cubic_reciprocity_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -978,8 +994,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 731:
-    print(f"[ERROR] Expected 731 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 745:
+    print(f"[ERROR] Expected 745 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

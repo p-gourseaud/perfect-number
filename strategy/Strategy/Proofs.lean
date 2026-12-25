@@ -294,3 +294,13 @@ public import Strategy.Proofs.CubicReciprocityEisensteinCore
 -- Dris narrow-band cyclotomic sieve (128 ≤ e, 257 ≤ 2e+1, 137^128 ≤ P.u, 137^256 < P.p),
 -- surpassing Ochem-Rao 10^1500 unconditionally via 0-branch amortized ℚ certificates
 public import Strategy.Proofs.DrisNarrowBandCyclotomicSieveRecord
+
+-- Moonshot Campaign Lot 8H (2026-12-25): Ultrametric 2-branch half-factor packing,
+-- 5*min v₁ v₂ ≤ α + 1 (≤ α same branch), 2*m*a ≤ α - 1, unconditional flat-regime kill
+-- (9 ≤ α → |S_{sv1}| ≤ α - 1), 50/50 staircase tournament & S_{sv1} cycle-cover impossibility
+public import Strategy.Proofs.UltrametricHalfFactorPacking
+
+-- Moonshot Campaign Lot 8I (2026-12-25): Beyond-local cubic obstructions (Ψ₂, Ψ₃) on Φ₃(q),
+-- σ(3^(2e)) cubic law (61 ≤ r, L₀² + 243 M₀²), N⁺(3) cubic disjointness, Williams (1976)
+-- rational cubic orientation on 3 ∤ n, and direct disproof of Nat.Prime 22021 (0 ℂ, 0 ℝ)
+public import Strategy.Proofs.CubicReciprocitySigmaObstructions
