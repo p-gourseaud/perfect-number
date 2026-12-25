@@ -26,7 +26,7 @@ lake build
 
 echo ""
 echo "========================================================================"
-echo "[2/5] Checking -DwarningAsError=true on 110 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign, grand-horizon & marathon-wave1 modules..."
+echo "[2/5] Checking -DwarningAsError=true on 113 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign, grand-horizon & marathon-lots1-2 modules..."
 echo "========================================================================"
 STRICT_FILES=(
   PerfectNumber/Basic.lean
@@ -139,6 +139,9 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/SigmaPowerResidueOrientation.lean
   strategy/Strategy/Proofs/ProthAndFermatFluxLaws.lean
   strategy/Strategy/Proofs/ImagQuadUniversalDescentAndGenus.lean
+  strategy/Strategy/Proofs/NoTwoCycleDrisResultant.lean
+  strategy/Strategy/Proofs/NoTwoCycleDrisSharp.lean
+  strategy/Strategy/Proofs/LockBAlphaFiveTotalZeroPolyKill.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -208,7 +211,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 485 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 505 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -699,6 +702,26 @@ import Strategy
 #print axioms Strategy.Proofs.opn_non_euler_all_dvd_classNumber_and_bounds
 #print axioms Strategy.Proofs.opn_non_euler_exp_one_dvd_classNumber
 #print axioms Strategy.Proofs.imagQuad_universal_sharpness_and_descartes_filter
+#print axioms Strategy.Proofs.notwo_three_mem_pivotSet_mod_twelve
+#print axioms Strategy.Proofs.notwo_H0_sharp_bounds
+#print axioms Strategy.Proofs.notwo_D1_const_universal
+#print axioms Strategy.Proofs.notwo_quad_ne_pow_five
+#print axioms Strategy.Proofs.notwo_quad_minus_cube_bound
+#print axioms Strategy.Proofs.notwo_quad_plus_cube_bound
+#print axioms Strategy.Proofs.notwo_H1_cube_bound
+#print axioms Strategy.Proofs.notwo_D1_alpha_mod_twelve_eq_five
+#print axioms Strategy.Proofs.notwo_phi3_prime_ne_cube
+#print axioms Strategy.Proofs.notwo_D2_alpha_five_world_record
+#print axioms Strategy.Proofs.descartesSpoof_dris_sharp_filter
+#print axioms Strategy.Proofs.p_sub_one_eq_two_mul_sq_of_vieta_minus
+#print axioms Strategy.Proofs.euler_eq_v_sq_sharpened_of_p_sub_one_two_sq
+#print axioms Strategy.Proofs.resLockBAlpha5_total_zero_poly_bound
+#print axioms Strategy.Proofs.resLockBAlpha5_impossible_of_ochem_rao_zero_poly
+#print axioms Strategy.Proofs.odd_perfect_lt_bound_of_effective_abc_and_five_locks
+#print axioms Strategy.Proofs.no_odd_perfect_of_effective_abc_and_five_locks
+#print axioms Strategy.Proofs.odd_perfect_bounded_and_finite_of_effective_abc_and_five_locks
+#print axioms Strategy.Proofs.odd_perfect_alpha_five_lock_b_finite_of_abc
+#print axioms Strategy.Proofs.descartesSpoof_lockB_alpha5_total_kill_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -709,8 +732,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 485:
-    print(f"[ERROR] Expected 485 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 505:
+    print(f"[ERROR] Expected 505 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

@@ -211,3 +211,10 @@ public import Strategy.Proofs.UniformAndBoundedExpFiniteness
 public import Strategy.Proofs.SigmaPowerResidueOrientation
 public import Strategy.Proofs.ProthAndFermatFluxLaws
 public import Strategy.Proofs.ImagQuadUniversalDescentAndGenus
+
+-- Marathon Campaign Lot 2 (2026-12-25): cyclotomic resultants & sharp universal F₀ bounds
+-- (72 p^(3α+2) < 3125 m^6), α % 12 = 5 (p^(3α+4) < 75 m^6) & α = 5 world record (p^7 < 6 m^2),
+-- and 100% 0-Poly elimination of ResLockBAlpha5 under EffectiveABC alone (6 -> 5 flat locks)
+public import Strategy.Proofs.NoTwoCycleDrisResultant
+public import Strategy.Proofs.NoTwoCycleDrisSharp
+public import Strategy.Proofs.LockBAlphaFiveTotalZeroPolyKill
