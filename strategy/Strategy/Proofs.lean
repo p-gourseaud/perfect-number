@@ -171,3 +171,29 @@ public import Strategy.Proofs.TopPrimesUnconditionalRecordsDawn
 
 -- Dawn Wave 2 Master Synthesis (Parts R, S & T)
 public import Strategy.Proofs.DawnWave2Synthesis
+
+-- OPN Constructive Wall-1 Campaign: unconditional self-contained odd σ-graph obstructions,
+-- prime-power cyclotomic conservation, F4 kill, and α = 1 unique-leaked-prime / 1-spoof law
+public import Strategy.Proofs.SelfContainedSigmaGraphObstructions
+public import Strategy.Proofs.PrimePowerCyclotomicConservation
+
+-- Team campaign (2026-12-25): σ-incidence / conservation, QR orientation, character-parity laws,
+-- classical gap fillers, Euler-prime pivot pack, α ≥ 5 no-2-cycle Dris theorem, σ-graph strong
+-- connectivity & cyclotomic flow, primality-ablation (Descartes/Voight spoofs), deficiency identity,
+-- and the audited self-contained abc Pareto/shape/falsifiability layer.
+public import Strategy.Proofs.SigmaIncidence
+public import Strategy.Proofs.SigmaQROrientation
+public import Strategy.Proofs.CharacterParityLaws
+public import Strategy.Proofs.ClassicalGapFillers
+public import Strategy.Proofs.EulerPrimePivotPack
+public import Strategy.Proofs.NoTwoCycleDris
+public import Strategy.Proofs.SigmaGraphConnectivityAndFlow
+public import Strategy.Proofs.PrimalityAblation
+public import Strategy.Proofs.DeficiencyIdentity
+public import Strategy.Proofs.SelfContainedParetoAndShape
+public import Strategy.Proofs.ConditionalAuditSupplement
+public import Strategy.Proofs.EulerSupportAndFlowLaws
+public import Strategy.Proofs.MultiEllSmoothBarrier
+public import Strategy.Proofs.MultiEllCorollaries
+public import Strategy.Proofs.FermatFluxBounds
+public import Strategy.Proofs.NoTwoCycleDrisD1
