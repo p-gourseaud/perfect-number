@@ -304,3 +304,8 @@ public import Strategy.Proofs.UltrametricHalfFactorPacking
 -- σ(3^(2e)) cubic law (61 ≤ r, L₀² + 243 M₀²), N⁺(3) cubic disjointness, Williams (1976)
 -- rational cubic orientation on 3 ∤ n, and direct disproof of Nat.Prime 22021 (0 ℂ, 0 ℝ)
 public import Strategy.Proofs.CubicReciprocitySigmaObstructions
+
+-- Moonshot Campaign Lot 8J (2026-12-25): Pure-ℕ exact forward/backward divisibilities
+-- (D_non(s v²) < s u², P.p^V(U₀) < 2 s u²), 91.67% (11/12) 2-Sylow Euler escape bridge,
+-- and global Burde biquadratic cohomology law on V₃ = ∅ (0 ℝ, 0 ℂ)
+public import Strategy.Proofs.SigmaTwoSylowCohomologyAndExactDivisibility
