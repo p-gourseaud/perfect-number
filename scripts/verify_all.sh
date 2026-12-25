@@ -26,7 +26,7 @@ lake build
 
 echo ""
 echo "========================================================================"
-echo "[2/5] Checking -DwarningAsError=true on 79 core, roadmap, grand-attack, solstice & dawn modules..."
+echo "[2/5] Checking -DwarningAsError=true on 86 core, roadmap, grand-attack, solstice, dawn & even-perfect modules..."
 echo "========================================================================"
 STRICT_FILES=(
   PerfectNumber/Basic.lean
@@ -108,6 +108,13 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/Voie5DengGotoOhnoNuclearDawn.lean
   strategy/Strategy/Proofs/TopPrimesUnconditionalRecordsDawn.lean
   strategy/Strategy/Proofs/DawnWave2Synthesis.lean
+  strategy/Strategy/Proofs/EvenPerfectMersenneStructure.lean
+  strategy/Strategy/Proofs/EvenPerfectABCAndBarriers.lean
+  strategy/Strategy/Proofs/RamanujanNagellPure.lean
+  strategy/Strategy/Proofs/EvenPerfectToOPNBridges.lean
+  strategy/Strategy/Proofs/EvenPerfectGRHAndERH.lean
+  strategy/Strategy/Proofs/EvenPerfectLockBQRBridge.lean
+  strategy/Strategy/Proofs/EvenPerfectMasterSynthesis.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -177,7 +184,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 374 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 393 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -557,6 +564,25 @@ import Strategy
 #print axioms Strategy.Proofs.odd_perfect_dawn_wave2_unconditional_master
 #print axioms Strategy.Proofs.odd_perfect_dawn_wave2_conditional_master
 #print axioms Strategy.Proofs.descartesSpoof_dawn_wave2_master_filter
+#print axioms Strategy.Proofs.mersennePrimeExponentCount_127_eq_twelve
+#print axioms Strategy.Proofs.even_perfect_unconditional_master
+#print axioms Strategy.Proofs.even_perfect_conditional_abc_grh_erh_master
+#print axioms Strategy.Proofs.even_perfect_to_opn_bridges_master
+#print axioms Strategy.Proofs.even_perfect_barriers_and_anti_spoof_master
+#print axioms Strategy.Proofs.ramanujan_nagell_nat
+#print axioms Strategy.Proofs.jointRadicalBound_poly_degreeOf_ge_of_mersenne_chains
+#print axioms Strategy.Proofs.mersenne_abc_barrier_no_go
+#print axioms Strategy.Proofs.tier_C_a_eq_one_q0_mod_twelve_eq_one
+#print axioms Strategy.Proofs.hasse_seven_twentyfourths_tendsto_of_erh
+#print axioms Strategy.Proofs.infinite_irreducible_mersenne_poly_zmod2_of_hooley
+#print axioms Strategy.Proofs.opn_euler_prime_qr_mod_every_euler_gen
+#print axioms Strategy.Proofs.opn_euler_prime_jacobiSym_eq_one
+#print axioms Strategy.Proofs.opn_euler_gen_three_forces_p_mod_twelve_eq_one
+#print axioms Strategy.Proofs.opn_p_mod_three_eq_two_not_three_euler_gen
+#print axioms Strategy.Proofs.opn_euler_gen_five_and_seven_congruences
+#print axioms Strategy.Proofs.opn_euler_gen_set_qr_density_collapse
+#print axioms Strategy.Proofs.opn_euler_gen_missing_small_prime_of_ankeny_grh
+#print axioms Strategy.Proofs.lockB_qr_bridge_anti_spoof_check
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -567,8 +593,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 374:
-    print(f"[ERROR] Expected 374 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 393:
+    print(f"[ERROR] Expected 393 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

@@ -8,3 +8,5 @@ public import Strategy.RadicalAndSpoofTrack
 public import Strategy.MultiComponentABCTrack
 public import Strategy.Reductions
 public import Strategy.Proofs
+public import Strategy.Proofs.EvenPerfectMasterSynthesis
+public import Strategy.Proofs.EvenPerfectLockBQRBridge
