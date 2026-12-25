@@ -26,7 +26,7 @@ lake build
 
 echo ""
 echo "========================================================================"
-echo "[2/5] Checking -DwarningAsError=true on 104 core, roadmap, grand-attack, solstice, dawn, even-perfect & team-campaign modules..."
+echo "[2/5] Checking -DwarningAsError=true on 107 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign & grand-horizon modules..."
 echo "========================================================================"
 STRICT_FILES=(
   PerfectNumber/Basic.lean
@@ -133,6 +133,9 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/MultiEllSmoothBarrier.lean
   strategy/Strategy/Proofs/MultiEllCorollaries.lean
   strategy/Strategy/Proofs/FermatFluxBounds.lean
+  strategy/Strategy/Proofs/ImagQuadClassGroupDescent.lean
+  strategy/Strategy/Proofs/ImagQuadMinkowskiBounds.lean
+  strategy/Strategy/Proofs/UniformAndBoundedExpFiniteness.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -202,7 +205,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 445 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 462 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -653,6 +656,23 @@ import Strategy
 #print axioms Strategy.Proofs.fermat_size_bound_sharp
 #print axioms Strategy.Proofs.fermat_17_sharp_bounds
 #print axioms Strategy.Proofs.fermat_257_sharp_bounds
+#print axioms Strategy.Proofs.imagQuad_exists_classGroup_orderOf_eq
+#print axioms Strategy.Proofs.imagQuad_exact_order_and_k_dvd_classNumber
+#print axioms Strategy.Proofs.opn_alpha_ge_five_k_dvd_classNumber_dA
+#print axioms Strategy.Proofs.opn_non_euler_mod4_eq1_dvd_classNumber
+#print axioms Strategy.Proofs.imagQuadClassNumber_le_minkowski_log
+#print axioms Strategy.Proofs.opn_alpha_ge_five_dA_growth_lower_bound
+#print axioms Strategy.Proofs.opn_alpha_ge_five_dA_ge_23_unconditional
+#print axioms Strategy.Proofs.opn_non_euler_mod4_eq1_dq_ge_23_unconditional
+#print axioms Strategy.Proofs.imagQuad_sharpness_and_anti_spoof_filter
+#print axioms Strategy.Proofs.no_odd_perfect_all_prime_pow_euler_eq_ell
+#print axioms Strategy.Proofs.euler_prime_mod_four_mul_ell_of_all_prime_pow
+#print axioms Strategy.Proofs.odd_perfect_omega_le_of_bounded_exp_mul_two_primes
+#print axioms Strategy.Proofs.finite_euler_primes_of_bounded_exp_and_ell_pow
+#print axioms Strategy.Proofs.finite_odd_perfect_prime_power_tower_pure_mathlib
+#print axioms Strategy.Proofs.finite_odd_perfect_same_radical_composite_pure_mathlib
+#print axioms Strategy.Proofs.uniform_opn_all_e_master_pure_mathlib
+#print axioms Strategy.Proofs.descartesSpoof_uniform_bounded_exp_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -663,8 +683,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 445:
-    print(f"[ERROR] Expected 445 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 462:
+    print(f"[ERROR] Expected 462 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

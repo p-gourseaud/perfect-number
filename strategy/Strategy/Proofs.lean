@@ -197,3 +197,10 @@ public import Strategy.Proofs.MultiEllSmoothBarrier
 public import Strategy.Proofs.MultiEllCorollaries
 public import Strategy.Proofs.FermatFluxBounds
 public import Strategy.Proofs.NoTwoCycleDrisD1
+
+-- Grand Horizon OPN Campaign (2026-12-25): infinite-family imaginary-quadratic class-group
+-- descent (k ∣ h(-d_A), d_A > (9/16)(k/(1+log k))^2, 23 ≤ d_A) and pure-Mathlib unconditional
+-- Book-Proof Euler kill (P.p ≠ ℓ) + uniform/prime-power/same-radical exponent finiteness
+public import Strategy.Proofs.ImagQuadClassGroupDescent
+public import Strategy.Proofs.ImagQuadMinkowskiBounds
+public import Strategy.Proofs.UniformAndBoundedExpFiniteness
