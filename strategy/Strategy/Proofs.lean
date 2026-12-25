@@ -314,3 +314,8 @@ public import Strategy.Proofs.SigmaTwoSylowCohomologyAndExactDivisibility
 -- (2^(t-2) ∣ h(D), 2^ω(s_B) ∣ h(2 p s_B)), Simultaneous Real × Imaginary Class-Group
 -- Coupling on all OPNs, (p^(ℓ^a)+1)/(p+1) ≠ ℓ w² (a ≥ 2), and 2ℓ+1 ≤ s_B ∧ 2 ≤ ω(P.s)
 public import Strategy.Proofs.RealQuadGenusAndImagCoupling
+
+-- Moonshot Campaign Lot 8L (2026-12-25): GLOBAL LARGEST-PRIME WORLD RECORD
+-- 39270 * P₁(n)³ < 78541 * n (2.0000255 n — 99.9975% toward 2!), 5 ≤ ω_odd(q-1),
+-- 78541 ≤ q (e = 8 → 106261 ≤ q), 10^240 < n, and 128 ≤ e → 10^3759 < n (0 ℝ)
+public import Strategy.Proofs.AlphaOneNarrowBandFortyThreeKRecord

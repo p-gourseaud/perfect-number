@@ -166,6 +166,7 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/CubicReciprocitySigmaObstructions.lean
   strategy/Strategy/Proofs/SigmaTwoSylowCohomologyAndExactDivisibility.lean
   strategy/Strategy/Proofs/RealQuadGenusAndImagCoupling.lean
+  strategy/Strategy/Proofs/AlphaOneNarrowBandFortyThreeKRecord.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -235,7 +236,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 764 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 771 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -1005,6 +1006,13 @@ import Strategy
 #print axioms Strategy.Proofs.opn_alpha_ge_five_sB_lower_bound_and_composite_s
 #print axioms Strategy.Proofs.opn_simultaneous_imag_real_quad_coupling
 #print axioms Strategy.Proofs.descartesSpoof_realQuad_genus_filter
+#print axioms Strategy.Proofs.narrow_band_omega_odd_q_sub_one_ge_five
+#print axioms Strategy.Proofs.odd_perfect_largest_prime_cube_world_record
+#print axioms Strategy.Proofs.odd_perfect_largest_prime_cube_43891_record
+#print axioms Strategy.Proofs.odd_perfect_narrow_band_lower_bound_of_e_and_q_43891
+#print axioms Strategy.Proofs.odd_perfect_narrow_band_10_pow_3565_of_e_ge_128
+#print axioms Strategy.Proofs.dris_narrow_band_record_78541_and_10_pow_240
+#print axioms Strategy.Proofs.odd_perfect_narrow_band_10_pow_234
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -1015,8 +1023,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 764:
-    print(f"[ERROR] Expected 764 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 771:
+    print(f"[ERROR] Expected 771 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]
