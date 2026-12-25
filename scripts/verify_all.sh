@@ -183,6 +183,7 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/LockBHyperellipticInvolutionSplitting.lean
   strategy/Strategy/Proofs/GlobalHilbertBrauerOPNObstructions.lean
   strategy/Strategy/Proofs/CategoricalBridgesSynthesis.lean
+  strategy/Strategy/Proofs/MoonshotNarrowBandAndAlphaClosureSynthesis.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -252,7 +253,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 823 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 827 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -1081,6 +1082,10 @@ import Strategy
 #print axioms Strategy.Proofs.odd_perfect_not_three_dvd_quartic_dichotomy
 #print axioms Strategy.Proofs.odd_perfect_tierC_exponential_euler_pinch_and_high_exp_tradeoff
 #print axioms Strategy.Proofs.descartesSpoof_mertens_norton_filter
+#print axioms Strategy.Proofs.dris_narrow_band_world_record_10_pow_3759
+#print axioms Strategy.Proofs.odd_perfect_largest_prime_cube_spectral_gap_with_10_pow_3759
+#print axioms Strategy.Proofs.opn_alpha_five_to_twentythree_complete_closure
+#print axioms Strategy.Proofs.descartesSpoof_moonshot_synergy_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -1091,8 +1096,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 823:
-    print(f"[ERROR] Expected 823 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 827:
+    print(f"[ERROR] Expected 827 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

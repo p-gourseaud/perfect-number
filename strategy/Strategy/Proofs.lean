@@ -345,3 +345,9 @@ public import Strategy.Proofs.H1UnboundedGHirzebruchAtlas
 public import Strategy.Proofs.LockBHyperellipticInvolutionSplitting
 public import Strategy.Proofs.GlobalHilbertBrauerOPNObstructions
 public import Strategy.Proofs.CategoricalBridgesSynthesis
+
+-- Moonshot Campaign Lot 8O (2026-12-25): Grand Synergy Capstone (0 ℝ) —
+-- Unconditional 10^3759 < n narrow-band world record (DrisNarrowBandCyclotomicSieveRecord ×
+-- AlphaOneNarrowBandFortyThreeKRecord), upgraded spectral gap P₁³ < n ∨ (39270 P₁³ < 78541 n ∧
+-- 10^3759 < n), and 100% unconditional closure of 5 ≤ P.α ≤ 23 (E₅ × RealQuadGenus)
+public import Strategy.Proofs.MoonshotNarrowBandAndAlphaClosureSynthesis
