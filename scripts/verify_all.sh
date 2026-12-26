@@ -26,7 +26,7 @@ lake build
 
 echo ""
 echo "========================================================================"
-echo "[2/5] Checking -DwarningAsError=true on 196 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign, marathon, categorical-bridges, wall1-conditional & overnight-breakthrough modules..."
+echo "[2/5] Checking -DwarningAsError=true on 198 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign, marathon, categorical-bridges, wall1-conditional & overnight-breakthrough modules..."
 echo "========================================================================"
 STRICT_FILES=(
   PerfectNumber/Basic.lean
@@ -225,6 +225,8 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/BakerWigertAndReducedTauCriticalWall.lean
   strategy/Strategy/Proofs/ModelM3ExtremalConcentrationAndUnboundedEllPowerWall.lean
   strategy/Strategy/Proofs/OvernightWallsBreakthroughSynthesis.lean
+  strategy/Strategy/Proofs/SelbergBrunTitchmarshAndEffectiveABCM1M3Breakthrough.lean
+  strategy/Strategy/Proofs/UniformMordellEffectiveABCSynergy.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -294,7 +296,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 1240 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 1258 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -1540,6 +1542,24 @@ import Strategy
 #print axioms Strategy.Proofs.opn_model_m1_beyond_D2_dual_forcing_and_finite_of_abc
 #print axioms Strategy.Proofs.opn_quad_spread_c0_p1_rough_crush_of_jointRadical
 #print axioms Strategy.Proofs.descartes_and_subscale_kcolor_m1_antispoof_filter
+#print axioms Strategy.Proofs.brun_titchmarsh_mod_one_elementary
+#print axioms Strategy.Proofs.log_abs_eval_cyclotomic_le_two_totient_log
+#print axioms Strategy.Proofs.log_radical_sigma_prime_pow_le_reduced_tau_bt
+#print axioms Strategy.Proofs.opn_prime_exp_bt_cap_of_abc
+#print axioms Strategy.Proofs.opn_subquartic_spread_bt_prime_cap_of_abc
+#print axioms Strategy.Proofs.opn_quad_spread_shrinking_rough_empty_of_abc
+#print axioms Strategy.Proofs.opn_model_m1_superquad_log_total_finiteness_of_abc
+#print axioms Strategy.Proofs.opn_reduced_tau_bt_three_halves_div_sqrt_log_of_abc
+#print axioms Strategy.Proofs.finite_reduced_tau_beyond_two_thirds_loglog_of_abc
+#print axioms Strategy.Proofs.descartes_voight_bt_m1_m3_antispoof_filter
+#print axioms Strategy.Proofs.opn_div_exp_tau_and_smooth_exp_cap_of_uniform_mordell
+#print axioms Strategy.Proofs.opn_euler_alpha_cap_of_uniform_mordell
+#print axioms Strategy.Proofs.opn_all_alpha_bounded_non_star_index_sum_closed_of_abc
+#print axioms Strategy.Proofs.opn_all_alpha_smooth_index_zero_M_closed_of_abc_uniform_mordell
+#print axioms Strategy.Proofs.opn_all_alpha_littlewood_or_smooth_index_zero_M_closed
+#print axioms Strategy.Proofs.lock_c_omega_four_dual_nonsmooth_forcing_of_abc_uniform_mordell
+#print axioms Strategy.Proofs.lock_c_omega_four_dual_nonsmooth_and_large_disc_forcing_of_grh
+#print axioms Strategy.Proofs.descartes_voight_uniform_mordell_abc_synergy_filter
 EOF
 )"
 echo "$AXIOM_OUT"
@@ -1553,8 +1573,8 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 1240:
-    print(f"[ERROR] Expected 1240 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 1258:
+    print(f"[ERROR] Expected 1258 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

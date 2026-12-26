@@ -426,3 +426,15 @@ public import Strategy.Proofs.TwoZoneSelbergStretchedExpSuperNorton
 public import Strategy.Proofs.BakerWigertAndReducedTauCriticalWall
 public import Strategy.Proofs.ModelM3ExtremalConcentrationAndUnboundedEllPowerWall
 public import Strategy.Proofs.OvernightWallsBreakthroughSynthesis
+
+-- Post-Overnight Point #5 Breakthrough Wave (2026-12-26):
+-- * Elementary Selberg Brun–Titchmarsh (κ = 1, 0 GRH, 0 ℂ) + pure-real Φ_d(q) bound + log Y-free
+--   reducedTau splitting: crushes D = 2 shrinking rough set to ∅, closes Model M1 up to
+--   P₁(n) ≤ (1/256) p₁² log p₁ (0 fiber/image assumptions, 0 JRB), and breaks critical θ = 2/3
+--   by (log log n)^(1/3) (even for unbounded reducedTau ≤ C₀ (log P₁)^α) under EffectiveABC alone;
+-- * Uniform Mordell divisor-chain exponent-bounding miracle (explicit v_q(m) ≤ E_um(K, B) and
+--   P.α ≤ A_max(K_s, B_k) removing B_s-smoothness of P.s) coupled with EffectiveABC + GRH-Littlewood:
+--   all-α, all-K, ZERO-M, one-exception effective finiteness and dual non-smooth / large-discriminant
+--   forcing on both surviving ω(d) = 4 zero-Poly pockets.
+public import Strategy.Proofs.SelbergBrunTitchmarshAndEffectiveABCM1M3Breakthrough
+public import Strategy.Proofs.UniformMordellEffectiveABCSynergy

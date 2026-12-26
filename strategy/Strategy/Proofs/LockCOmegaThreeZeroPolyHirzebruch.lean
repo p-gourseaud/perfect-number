@@ -1210,11 +1210,15 @@ private theorem lock_c_omega3_qmid_e0_ge3_lc3h
   have hK96_pos : 0 < K (1 / 96) := (hABC (1 / 96) (by norm_num)).1
   obtain ⟨C_TV, hC_TV_pos, hTV_unif⟩ :=
     hirzebruch_vojta_uniform_up_to_lc3h hTV 11 (by norm_num : (0 : ℝ) < 1 / 48)
-  set C₁ : ℝ := 2 ^ 49 * K (1 / 48) ^ 96
-  set C₂ : ℝ := C₁ ^ 48 * K (1 / 48) ^ 2352
-  set M_q0_12 : ℝ := C₂ ^ 46 * K (1 / 48) ^ (48 * 14161)
-  set M_e0_12 : ℝ := K (1 / 48) ^ 48 * (M_q0_12 + 1) ^ 98
-  set M_mid_hv : ℝ := ((12 * C_TV ^ 2) ^ 24) ^ 40 * K (1 / 96) ^ (96 * 39)
+  obtain ⟨C₁, hC₁_def⟩ : ∃ x : ℝ, x = 2 ^ 49 * K (1 / 48) ^ 96 := ⟨_, rfl⟩
+  have hC₁_pos : 0 < C₁ := by rw [hC₁_def]; positivity
+  obtain ⟨C₂, hC₂_def⟩ : ∃ x : ℝ, x = C₁ ^ 48 * K (1 / 48) ^ 2352 := ⟨_, rfl⟩
+  have hC₂_pos : 0 < C₂ := by rw [hC₂_def]; positivity
+  obtain ⟨M_q0_12, hM_q0_12_def⟩ : ∃ x : ℝ, x = C₂ ^ 46 * K (1 / 48) ^ (48 * 14161) := ⟨_, rfl⟩
+  obtain ⟨M_e0_12, hM_e0_12_def⟩ : ∃ x : ℝ, x = K (1 / 48) ^ 48 * (M_q0_12 + 1) ^ 98 := ⟨_, rfl⟩
+  obtain ⟨C_hv_mid, hC_hv_mid_def⟩ : ∃ x : ℝ, x = (12 * C_TV ^ 2) ^ 24 := ⟨_, rfl⟩
+  have hC_hv_mid_pos : 0 < C_hv_mid := by rw [hC_hv_mid_def]; positivity
+  obtain ⟨M_mid_hv, hM_mid_hv_def⟩ : ∃ x : ℝ, x = C_hv_mid ^ 40 * K (1 / 96) ^ (96 * 39) := ⟨_, rfl⟩
   set M_q3 : ℝ := max (max (K (1 / 8) ^ 8 + 1) (M_e0_12 + 1)) (M_mid_hv + 1)
   obtain ⟨Q_bd, hQ_bd⟩ := exists_nat_gt M_q3
   obtain ⟨B_rad, hB_rad⟩ := bounded_radical_index_odd_perfect_effective_bound K hABC (Q_bd ^ 3)
@@ -1281,12 +1285,11 @@ private theorem lock_c_omega3_qmid_e0_ge3_lc3h
               pow_le_pow_right₀ (Nat.one_le_cast.mpr hq₀_p.one_le) h881
           _ < C₁ * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 147 *
                 ((q₁ ^ (2 * P.m.factorization q₁) * q₃ ^ (2 * P.m.factorization q₃) : ℕ) : ℝ) ^ 49 := by
-              simpa only [C₁, mul_assoc] using hA1
+              rw [hC₁_def]; simpa only [mul_assoc] using hA1
           _ = C₁ * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 147 *
                 (((q₁ ^ (2 * P.m.factorization q₁) : ℕ) : ℝ) ^ 49 * (q₃ : ℝ) ^ 98) := by rw [hcast_e]
       have hcomb : (q₀ : ℝ) ^ 734 * (q₀ : ℝ) ^ 147 <
           (C₁ * (q₃ : ℝ) ^ 245 * ((q₁ ^ (2 * P.m.factorization q₁) : ℕ) : ℝ) ^ 49) * (q₀ : ℝ) ^ 147 := by
-        have hC₁_pos : 0 < C₁ := by positivity
         have hq1_147 : (q₁ : ℝ) ^ 147 < (q₀ : ℝ) ^ 147 :=
           pow_lt_pow_left₀ hq1_lt0 (Nat.cast_nonneg q₁) (by decide)
         calc (q₀ : ℝ) ^ 734 * (q₀ : ℝ) ^ 147 = (q₀ : ℝ) ^ 881 := by ring
@@ -1324,7 +1327,7 @@ private theorem lock_c_omega3_qmid_e0_ge3_lc3h
           _ < C₁ ^ 48 * (q₃ : ℝ) ^ 11760 * (K (1 / 48) ^ 48 * (q₀ : ℝ) ^ 99 * (q₃ : ℝ) ^ 49) ^ 49 :=
               mul_lt_mul_of_pos_left h49
                 (mul_pos (pow_pos (by positivity : 0 < C₁) 48) (pow_pos (Nat.cast_pos.mpr hq₃_p.pos) 11760))
-          _ = (C₂ * (q₃ : ℝ) ^ 14161) * (q₀ : ℝ) ^ 4851 := by dsimp only [C₂]; ring
+          _ = (C₂ * (q₃ : ℝ) ^ 14161) * (q₀ : ℝ) ^ 4851 := by rw [hC₂_def]; ring
       exact lt_of_mul_lt_mul_right hcomb (by positivity)
     have hq3_46 : (q₃ : ℝ) ^ 46 < K (1 / 48) ^ 48 * (q₀ : ℝ) ^ 98 := by
       have h3 := abc_sigma_prime_pow_rad_lc3h K hABC 48 (by decide) q₃ (P.m.factorization q₃) (q₁ * q₀)
@@ -1346,25 +1349,25 @@ private theorem lock_c_omega3_qmid_e0_ge3_lc3h
         have hM1 : (C₂ * (q₃ : ℝ) ^ 14161) ^ 46 = C₂ ^ 46 * ((q₃ : ℝ) ^ 46) ^ 14161 := by
           rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm 14161 46]
         have hM2 : C₂ ^ 46 * (K (1 / 48) ^ 48 * (q₀ : ℝ) ^ 98) ^ 14161 = M_q0_12 * (q₀ : ℝ) ^ 1387778 := by
-          dsimp only [M_q0_12]
-          rw [mul_pow (K (1 / 48) ^ 48), ← pow_mul (K (1 / 48)), ← pow_mul (q₀ : ℝ), ← mul_assoc]
+          rw [hM_q0_12_def, mul_pow (K (1 / 48) ^ 48), ← pow_mul (K (1 / 48)), ← pow_mul (q₀ : ℝ), ← mul_assoc]
         calc (q₀ : ℝ) ^ 9748 * (q₀ : ℝ) ^ 1387778 = ((q₀ : ℝ) ^ 30381) ^ 46 := hL
           _ < (C₂ * (q₃ : ℝ) ^ 14161) ^ 46 := h46
           _ = C₂ ^ 46 * ((q₃ : ℝ) ^ 46) ^ 14161 := hM1
           _ < C₂ ^ 46 * (K (1 / 48) ^ 48 * (q₀ : ℝ) ^ 98) ^ 14161 :=
-              mul_lt_mul_of_pos_left h14161 (pow_pos (by positivity : 0 < C₂) 46)
+              mul_lt_mul_of_pos_left h14161 (pow_pos hC₂_pos 46)
           _ = M_q0_12 * (q₀ : ℝ) ^ 1387778 := hM2
       exact lt_of_mul_lt_mul_right hcomb (by positivity)
-    have hq0_lt : (q₀ : ℝ) < M_q0_12 + 1 := by
-      have hle := real_le_pow_lc3h (k := 9748) (Nat.one_le_cast.mpr hq₀_p.one_le) (by decide)
-      linarith
+    have hq0_lt : (q₀ : ℝ) < M_q0_12 + 1 :=
+      lt_of_le_of_lt (real_le_pow_lc3h (k := 9748) (Nat.one_le_cast.mpr hq₀_p.one_le) (by decide))
+        (lt_trans hq0_9748 (lt_add_one _))
     have hq3_lt : (q₃ : ℝ) < M_e0_12 := by
+      rw [hM_e0_12_def]
       have hle := real_le_pow_lc3h (k := 46) (Nat.one_le_cast.mpr hq₃_p.one_le) (by decide)
       calc (q₃ : ℝ) ≤ (q₃ : ℝ) ^ 46 := hle
         _ < K (1 / 48) ^ 48 * (q₀ : ℝ) ^ 98 := hq3_46
         _ < K (1 / 48) ^ 48 * (M_q0_12 + 1) ^ 98 :=
             mul_lt_mul_of_pos_left (pow_lt_pow_left₀ hq0_lt (Nat.cast_nonneg q₀) (by decide)) (pow_pos hK48_pos 48)
-    exact hclose_q3 (lt_of_lt_of_le (by linarith) (le_trans (le_max_right _ _) (le_max_left _ _)))
+    exact hclose_q3 (lt_of_lt_of_le (lt_trans hq3_lt (lt_add_one _)) (le_trans (le_max_right _ _) (le_max_left _ _)))
   -- Case 3: `e₃ = 1, 3 ≤ e₀ ≤ 11, e₁ ≤ 9` ⇒ Nielsen `n < nielBound 44`.
   by_cases he1_le9 : P.m.factorization q₁ ≤ 9
   · have hn44 := niel_bound_omega_three_lc3h hodd hperf P hα1 hq₀_m hp_dvd
@@ -1373,7 +1376,7 @@ private theorem lock_c_omega3_qmid_e0_ge3_lc3h
   -- Case 4: `e₃ = 1, 3 ≤ e₀ ≤ 11, 10 ≤ e₁` ⇒ Hirzebruch–Vojta(1/48) + `abc(1/96)` weights `(40, 4, 35)`.
   have hHV := hTV_unif (P.m.factorization q₀) (by omega) (by omega) n P q₀ hα1 hq₀_m rfl hp_dvd
   have hHV_elim := (hv_omega3_elim_g_lc3h hodd hperf P hα1 hq₀_m hp_dvd hpf_swap hC_TV_pos hHV).2.2
-  have hq0_95 : (q₀ : ℝ) ^ 95 ≤ (12 * C_TV ^ 2) ^ 24 * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 72 := by
+  have hq0_95 : (q₀ : ℝ) ^ 95 ≤ C_hv_mid * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 72 := by
     have he3_r : (3 : ℝ) ≤ (P.m.factorization q₀ : ℝ) := by exact_mod_cast he0_ge3
     have hq0_95_24 : (q₀ : ℝ) ^ ((95 : ℝ) / 24) ≤ (12 * C_TV ^ 2) * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 3 :=
       (Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr hq₀_p.one_le) (by linarith)).trans hHV_elim
@@ -1383,7 +1386,7 @@ private theorem lock_c_omega3_qmid_e0_ge3_lc3h
       norm_num
     rw [hL] at h24
     calc (q₀ : ℝ) ^ 95 ≤ ((12 * C_TV ^ 2) * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 3) ^ 24 := h24
-      _ = (12 * C_TV ^ 2) ^ 24 * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 72 := by ring
+      _ = C_hv_mid * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 72 := by rw [hC_hv_mid_def, mul_pow, ← pow_mul]
   have hq1_1822 : (q₁ : ℝ) ^ 1822 < K (1 / 96) ^ 96 * ((q₀ : ℝ) * (q₃ : ℝ)) ^ 97 := by
     have h1 := abc_sigma_prime_pow_rad_lc3h K hABC 96 (by decide) q₁ (P.m.factorization q₁) (q₀ * q₃)
       hq₁_p he1_pos (Nat.mul_pos hq₀_p.pos hq₃_p.pos) hdiv_q1
@@ -1409,17 +1412,17 @@ private theorem lock_c_omega3_qmid_e0_ge3_lc3h
       calc ((q₀ : ℝ) ^ 17 * (q₁ : ℝ) ^ 1013 * (q₃ : ℝ) ^ 22) *
             ((q₀ : ℝ) ^ 3783 * (q₁ : ℝ) ^ 6275 * (q₃ : ℝ) ^ 3268)
           = ((q₀ : ℝ) ^ 95) ^ 40 * ((q₁ : ℝ) ^ 1822) ^ 4 * ((q₃ : ℝ) ^ 94) ^ 35 := by ring
-        _ < ((12 * C_TV ^ 2) ^ 24 * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 72) ^ 40 *
+        _ < (C_hv_mid * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 72) ^ 40 *
             (K (1 / 96) ^ 96 * ((q₀ : ℝ) * (q₃ : ℝ)) ^ 97) ^ 4 *
             (K (1 / 96) ^ 96 * ((q₁ : ℝ) * (q₀ : ℝ)) ^ 97) ^ 35 := by
             have h12 : ((q₀ : ℝ) ^ 95) ^ 40 * ((q₁ : ℝ) ^ 1822) ^ 4 <
-                ((12 * C_TV ^ 2) ^ 24 * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 72) ^ 40 *
+                (C_hv_mid * ((q₁ : ℝ) * (q₃ : ℝ)) ^ 72) ^ 40 *
                 (K (1 / 96) ^ 96 * ((q₀ : ℝ) * (q₃ : ℝ)) ^ 97) ^ 4 :=
               mul_lt_mul_of_le_of_lt_pos_lc3h hp0 hp1
                 (pow_pos (pow_pos (Nat.cast_pos.mpr hq₀_p.pos) 95) 40) (by positivity)
             exact mul_lt_mul'' h12 hp3 (by positivity) (by positivity)
         _ = M_mid_hv * ((q₀ : ℝ) ^ 3783 * (q₁ : ℝ) ^ 6275 * (q₃ : ℝ) ^ 3268) := by
-            dsimp only [M_mid_hv]; ring
+            rw [hM_mid_hv_def]; ring
     exact lt_of_mul_lt_mul_right hcomb (by positivity)
   have hq3_le : (q₃ : ℝ) ≤ (q₀ : ℝ) ^ 17 * (q₁ : ℝ) ^ 1013 * (q₃ : ℝ) ^ 22 := by
     have h1 : (1 : ℝ) ≤ (q₀ : ℝ) ^ 17 := one_le_pow₀ (Nat.one_le_cast.mpr hq₀_p.one_le)
@@ -1427,7 +1430,7 @@ private theorem lock_c_omega3_qmid_e0_ge3_lc3h
     have h3 : (q₃ : ℝ) ≤ (q₃ : ℝ) ^ 22 := real_le_pow_lc3h (Nat.one_le_cast.mpr hq₃_p.one_le) (by decide)
     calc (q₃ : ℝ) = 1 * 1 * (q₃ : ℝ) := by ring
       _ ≤ (q₀ : ℝ) ^ 17 * (q₁ : ℝ) ^ 1013 * (q₃ : ℝ) ^ 22 := by gcongr
-  exact hclose_q3 (lt_of_le_of_lt hq3_le (lt_of_lt_of_le (by linarith) (le_max_right _ _)))
+  exact hclose_q3 (lt_of_le_of_lt hq3_le (lt_of_lt_of_le (lt_trans hprod (lt_add_one _)) (le_max_right _ _)))
 
 /-- **Block 4 (Theorem A4 — 100% Zero-`Poly` Closure of `ω(d) = 3, e₀ ≠ 2`)**:
 Under `EffectiveABCConjectureStmt K` and `TruncatedVojtaSigmaSurfaceStmt` (ZERO `Poly = 0`,
