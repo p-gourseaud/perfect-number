@@ -26,7 +26,7 @@ lake build
 
 echo ""
 echo "========================================================================"
-echo "[2/5] Checking -DwarningAsError=true on 164 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign, marathon, categorical-bridges & wall1-conditional modules..."
+echo "[2/5] Checking -DwarningAsError=true on 196 core, roadmap, grand-attack, solstice, dawn, even-perfect, team-campaign, marathon, categorical-bridges, wall1-conditional & overnight-breakthrough modules..."
 echo "========================================================================"
 STRICT_FILES=(
   PerfectNumber/Basic.lean
@@ -194,6 +194,37 @@ STRICT_FILES=(
   strategy/Strategy/Proofs/GRHSuperNortonDischargeAndSmoothFiniteness.lean
   strategy/Strategy/Proofs/WallOneConditionalSynthesis.lean
   strategy/Strategy/Proofs/BipartiteMonsterOmegaAndMertensKill.lean
+  strategy/Strategy/Proofs/MultiColorOmegaAndMertensMod5Mod13.lean
+  strategy/Strategy/Proofs/MonochromaticCoreABCKill.lean
+  strategy/Strategy/Proofs/LeakingCascadeAndTopShellKColorKill.lean
+  strategy/Strategy/Proofs/ZeroPolyKColorCascadeAndBeyondQuadModelM1.lean
+  strategy/Strategy/Proofs/LockCOmegaThreeTotalZeroPolyClosure.lean
+  strategy/Strategy/Proofs/LockCOmegaFourZeroPolyHirzebruch.lean
+  strategy/Strategy/Proofs/LockCOmegaFourG1AndE0FourZeroPoly.lean
+  strategy/Strategy/Proofs/LockCOmegaFourQminAndQ3ZeroPoly.lean
+  strategy/Strategy/Proofs/LockCOmegaFourNuclearZeroPolyClosure.lean
+  strategy/Strategy/Proofs/LockCOmegaFourFinalPocketsZeroPolyClosure.lean
+  strategy/Strategy/Proofs/LockCAlphaGeFiveOmegaThreeEngine.lean
+  strategy/Strategy/Proofs/LockCAlphaGeFiveOmegaThreeZeroPolyClosure.lean
+  strategy/Strategy/Proofs/PolyQuadrinomialAndWhiteBoxOPNKill.lean
+  strategy/Strategy/Proofs/LockBRecordTelescopingAndStaircaseKill.lean
+  strategy/Strategy/Proofs/LockBZeroPolySchwartzZippelJRB.lean
+  strategy/Strategy/Proofs/LockBZeroPolyInterWallSynergy.lean
+  strategy/Strategy/Proofs/AlphaMod16AndCompositeClosure.lean
+  strategy/Strategy/Proofs/UniformMordellAndGRHLittlewoodOPNClosure.lean
+  strategy/Strategy/Proofs/TargetDSliceClosureBreakthrough.lean
+  strategy/Strategy/Proofs/TargetDRadicalAtlasAndPell7.lean
+  strategy/Strategy/Proofs/SliceIIICase1bThreeDvdGapCutoff.lean
+  strategy/Strategy/Proofs/TargetDSliceIISharpenedAndAlphaMod8Closure.lean
+  strategy/Strategy/Proofs/TargetDGlobalUnconditionalRadical39_62AndE1TwoSevenths.lean
+  strategy/Strategy/Proofs/ModLConservationAndSublinearH2Wall.lean
+  strategy/Strategy/Proofs/JointRadicalCriticalTwoThirdsWall.lean
+  strategy/Strategy/Proofs/UnconditionalSelbergSieveSuperNorton.lean
+  strategy/Strategy/Proofs/AllOddPrimeSelbergAndUnconditionalSuperNorton.lean
+  strategy/Strategy/Proofs/TwoZoneSelbergStretchedExpSuperNorton.lean
+  strategy/Strategy/Proofs/BakerWigertAndReducedTauCriticalWall.lean
+  strategy/Strategy/Proofs/ModelM3ExtremalConcentrationAndUnboundedEllPowerWall.lean
+  strategy/Strategy/Proofs/OvernightWallsBreakthroughSynthesis.lean
 )
 printf '%s\n' "${STRICT_FILES[@]}" | xargs -P 3 -n 1 lake env lean -DwarningAsError=true
 echo "[OK] Strict warning-free check passed (${#STRICT_FILES[@]} modules)."
@@ -263,7 +294,7 @@ PY
 
 echo ""
 echo "========================================================================"
-echo "[4/5] Verifying #print axioms purity on 922 key & master declarations..."
+echo "[4/5] Verifying #print axioms purity on 1240 key & master declarations..."
 echo "========================================================================"
 AXIOM_OUT="$(lake env lean --stdin <<'EOF' 2>&1
 import PerfectNumber
@@ -1206,18 +1237,324 @@ import Strategy
 #print axioms Strategy.Proofs.bipartite_mertens_scale_spread
 #print axioms Strategy.Proofs.mod8_five_mertens_scale_spread
 #print axioms Strategy.Proofs.descartes_and_voight_monster_kill_filter
+#print axioms Strategy.Proofs.abel_mertens_sum_inv_lower
+#print axioms Strategy.Proofs.mertens_prog_lower
+#print axioms Strategy.Proofs.mertens_mod_odd_prime_one_bounds
+#print axioms Strategy.Proofs.selberg_L_rankin_lower_bound_general
+#print axioms Strategy.Proofs.opn_odd_prime_dvd_exp_succ_selberg_card_le_of_mertens
+#print axioms Strategy.Proofs.opn_odd_prime_dvd_exp_succ_selberg_card_le
+#print axioms Strategy.Proofs.psUpTo_prime_odd
+#print axioms Strategy.Proofs.unconditional_smooth_super_norton_superpoly
+#print axioms Strategy.Proofs.super_norton_concentration_unconditional
+#print axioms Strategy.Proofs.unconditional_super_norton_high_exp_norton_scale
+#print axioms Strategy.Proofs.finite_opn_of_poly_spread_or_omega_and_smooth_exp_unconditional
+#print axioms Strategy.Proofs.unconditional_bounded_m_exp_superpoly_and_poly_spread_finite
+#print axioms Strategy.Proofs.super_polynomial_max_exp_of_few_high_exp_unconditional
+#print axioms Strategy.Proofs.subquadratic_high_exp_pasten_spread_or_local_radical_zero_grh
+#print axioms Strategy.Proofs.super_norton_abc_component_radical_dichotomy_zero_grh
+#print axioms Strategy.Proofs.super_norton_abc_spread_degree_trilemma_zero_grh
+#print axioms Strategy.Proofs.norton_scale_abc_high_radical_count_zero_grh
+#print axioms Strategy.Proofs.finite_opn_quad_spread_PS_or_p1_rough_of_jointRadical
+#print axioms Strategy.Proofs.descartesSpoof_all_odd_prime_selberg_anti_spoof
+#print axioms Strategy.Proofs.opn_plus_one_mod_sixteen_sB_congruence
+#print axioms Strategy.Proofs.opn_alpha_ge_five_mod_sixteen_sB_upgrade
+#print axioms Strategy.Proofs.prime_dvd_p_add_one_of_alt_sigma_eq_ell_sq
+#print axioms Strategy.Proofs.legendreSym_eq_one_of_dvd_pow_sub_one
+#print axioms Strategy.Proofs.opn_alpha_33_81_145_forced_anatomy
+#print axioms Strategy.Proofs.opn_alpha_ge_five_sB_mod8_general_prime_upgrade
+#print axioms Strategy.Proofs.opn_alpha_five_to_173_unconditional_closure
+#print axioms Strategy.Proofs.opn_alpha_ge_five_sB_effective_abc_bound
+#print axioms Strategy.Proofs.descartes_voight_alpha_mod16_filter
+#print axioms Strategy.Proofs.log_tau_le_wigert_explicit
+#print axioms Strategy.Proofs.omega_le_eight_log_rad_div_loglog
+#print axioms Strategy.Proofs.baker_explicit_abc_one_plus_o_one
+#print axioms Strategy.Proofs.effective_abc_of_baker_explicit_abc
+#print axioms Strategy.Proofs.opn_subpoly_three_halves_all_exp_of_abc
+#print axioms Strategy.Proofs.opn_subpoly_three_halves_all_exp_of_baker_abc
+#print axioms Strategy.Proofs.reducedTau_prime_pow
+#print axioms Strategy.Proofs.reducedTau_two_mul_prime_pow
+#print axioms Strategy.Proofs.geom_sum_min_prime_pow_le_four_sqrt
+#print axioms Strategy.Proofs.log_radical_prod_sigma_same_L_le_reduced_tau_split
+#print axioms Strategy.Proofs.opn_reduced_tau_exact_three_halves_of_abc
+#print axioms Strategy.Proofs.opn_reduced_tau_log_little_o_three_halves_of_jointRadical
+#print axioms Strategy.Proofs.finite_reduced_tau_critical_two_thirds_opn_of_jointRadical
+#print axioms Strategy.Proofs.finite_prime_pow_exp_critical_two_thirds_opn_of_jointRadical
+#print axioms Strategy.Proofs.descartesSpoof_baker_wigert_reduced_tau_anti_spoof
+#print axioms Strategy.Proofs.exists_inj_mvPolynomial_aeval_ne_zero
+#print axioms Strategy.Proofs.abc_one_of_jointRadicalBound
+#print axioms Strategy.Proofs.log_radical_prod_sigma_same_L_le_order_split
+#print axioms Strategy.Proofs.opn_frequent_exponent_cap_of_jointRadicalBound
+#print axioms Strategy.Proofs.opn_bounded_tau_log_little_o_three_halves_of_jointRadical
+#print axioms Strategy.Proofs.finite_bounded_tau_critical_two_thirds_opn_of_jointRadical
+#print axioms Strategy.Proofs.opn_quad_spread_p1_rough_card_and_recip_of_jointRadical
+#print axioms Strategy.Proofs.descartesSpoof_joint_radical_critical_anti_spoof
+#print axioms Strategy.Proofs.iso_scalar_multicolor_dyadic_peeling_sharp
+#print axioms Strategy.Proofs.iso_scalar_dyadic_bandwidth_peeling_sharp
+#print axioms Strategy.Proofs.iso_scalar_peeling_base_lt_pow_two
+#print axioms Strategy.Proofs.iso_scalar_mixed_exp_shared_square_kill_of_jrb_rank2
+#print axioms Strategy.Proofs.opn_polyband_leaking_cascade_kill_of_abc_jrb
+#print axioms Strategy.Proofs.opn_polyband_leaking_cascade_abundancy_vanish
+#print axioms Strategy.Proofs.opn_global_top_shell_kcolor_rigidity_of_abc_jrb
+#print axioms Strategy.Proofs.opn_global_top_shell_superadditive_kill
+#print axioms Strategy.Proofs.opn_global_top_shell_tripartite_6_10_12_rigidity
+#print axioms Strategy.Proofs.leaking_cascade_top_shell_antispoof_filter
+#print axioms Strategy.Proofs.sqfreeS_prod_mul_p_sq_sub_one_lt_pure_nat
+#print axioms Strategy.Proofs.lockB_flat_val_one_full_sqfreeS_impossible_pure_nat
+#print axioms Strategy.Proofs.lockB_sinkless_and_cycle_closure_pure_nat
+#print axioms Strategy.Proofs.single_prime_phi3_abc_lower
+#print axioms Strategy.Proofs.single_branch_record_telescoping_pure_nat
+#print axioms Strategy.Proofs.record_telescoping_abc_master
+#print axioms Strategy.Proofs.lockB_small_p_card_sublinear_pure_nat
+#print axioms Strategy.Proofs.lockB_small_p_card_sublinear_abc
+#print axioms Strategy.Proofs.lockB_no_length_two_path_closed_zero_poly_abc
+#print axioms Strategy.Proofs.lockB_no_length_L_walk_closed_zero_poly_abc
+#print axioms Strategy.Proofs.lockB_k2_two_cycle_jrb
+#print axioms Strategy.Proofs.lockB_all_cycles_small_valuation_jrb
+#print axioms Strategy.Proofs.lockB_functional_graph_four_way_cover_pure_nat
+#print axioms Strategy.Proofs.lockB_bounded_val_or_bounded_indeg_finite_jrb
+#print axioms Strategy.Proofs.resLockBNot3_bounded_val_or_bounded_indeg_finite_jrb
+#print axioms Strategy.Proofs.resLockBAlphaGe17_bounded_val_or_bounded_indeg_finite_jrb
+#print axioms Strategy.Proofs.descartes_and_p1801_record_telescoping_filter
+#print axioms Strategy.Proofs.jointRadicalBoundAt_of_stmt
+#print axioms Strategy.Proofs.lockB_good_edge_val_collapse_zero_poly_k2
+#print axioms Strategy.Proofs.lockB_fixed_k3_high_indeg_annih_and_kill_zero_poly
+#print axioms Strategy.Proofs.lockB_good_twocycles_zero_poly_annihilation_k2
+#print axioms Strategy.Proofs.descartes_and_p1801_interwall_synergy_filter
+#print axioms Strategy.Proofs.mvPolyEvalFirst_aeval
+#print axioms Strategy.Proofs.mvPolynomial_eval_first_inv_ne_zero_of_gt
+#print axioms Strategy.Proofs.lockB_euler_all_but_D_primes_zero_poly_jrb
+#print axioms Strategy.Proofs.lockB_kstar_radical_compression_pure_nat
+#print axioms Strategy.Proofs.lockB_kstar_zero_poly_jrb_and_high_indeg_collapse
+#print axioms Strategy.Proofs.lockB_k2_bad_edges_bounded_deg_zero_poly
+#print axioms Strategy.Proofs.descartes_and_p1801_schwartz_zippel_lockB_filter
+#print axioms Strategy.Proofs.rad_le_of_dvd_pow_lc53
+#print axioms Strategy.Proofs.abc_nat_pow_of_rad_le_lc53
+#print axioms Strategy.Proofs.abc240_pow_of_rad_le_lc53
+#print axioms Strategy.Proofs.nineteen_lt_K_240_lc53
+#print axioms Strategy.Proofs.const_mul_K_pow_lt_lc53
+#print axioms Strategy.Proofs.elim_pow_lc53
+#print axioms Strategy.Proofs.p_pow_alpha_lt_of_scaled_lc53
+#print axioms Strategy.Proofs.euler_abc_240_s_bound_lc53
+#print axioms Strategy.Proofs.euler_abc_240_sA_bound_lc53
+#print axioms Strategy.Proofs.euler_abc_240_sB_bound_lc53
+#print axioms Strategy.Proofs.sigma_even_abc_240_lc53
+#print axioms Strategy.Proofs.two_pow_241_lt_K240_pow_61_lc53
+#print axioms Strategy.Proofs.phi3_eq_prime_pow_ge3_abc240_lc53
+#print axioms Strategy.Proofs.k_pow_ten_le_lc53
+#print axioms Strategy.Proofs.not_nine_dvd_quad_pm_self_add_one_lc53
+#print axioms Strategy.Proofs.no_sq_sigma_three_even_pow_eq_one_mod_four
+#print axioms Strategy.Proofs.lte_alt_pow_odd_prime
+#print axioms Strategy.Proofs.opn_alpha_ge_five_exists_small_index_prime
+#print axioms Strategy.Proofs.dual_modulus_pow_cap_u2a
+#print axioms Strategy.Proofs.mod_p_phi3_cap_u2b
+#print axioms Strategy.Proofs.quad_factor_cap_u2c
+#print axioms Strategy.Proofs.half_add_one_e2_cap_u2d
+#print axioms Strategy.Proofs.alpha5_quartic_e2_cap_u2e
+#print axioms Strategy.Proofs.lock_c_alpha_ge_nine_omega_three_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_alpha_ge_five_general_k_large_emax_closed_of_effective_abc
+#print axioms Strategy.Proofs.descartes_and_voight_alpha_ge5_omega3_engine_filter
+#print axioms Strategy.Proofs.not_isSquare_phi3
+#print axioms Strategy.Proofs.no_v_prime_sigma_eq_euler_prime_alpha_five
+#print axioms Strategy.Proofs.lock_c_alpha_five_omega_s_two_omega3_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_alpha_five_omega_s_three_e3_one_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_alpha_five_omega_s_three_e3_ge_two_closed_of_hirzebruch_vojta
+#print axioms Strategy.Proofs.lock_c_alpha_ge_five_omega_three_total_zero_poly_of_hirzebruch_vojta
+#print axioms Strategy.Proofs.lock_c_all_alpha_omega_le_three_total_zero_poly_of_hirzebruch_vojta
+#print axioms Strategy.Proofs.descartes_and_voight_alpha_ge5_omega3_total_filter
+#print axioms Strategy.Proofs.lock_c_omega_four_all_g_q1_q2_both_hit_and_q2_ndvd_closed_of_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_pocket1_q4_e4_one_two_hit_of_four_term_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_pocket1_q4_g1_bounded_triple_closed_of_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_pocket2c_q3_anatomy_and_two_hit_closed
+#print axioms Strategy.Proofs.descartes_and_voight_omega4_final_pockets_filter
+#print axioms Strategy.Proofs.gb_g1_elim_q0
+#print axioms Strategy.Proofs.lock_c_parametric_k_qmax_g1_k_add_two_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_g1_q3_e3_ge3_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_g1_q3_e3_two_e2_ge4_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_g1_qmax_e0_two_collapse_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_qmax_e0_four_all_g_collapse_zero_poly
+#print axioms Strategy.Proofs.lock_c_omega_four_all_g_q1_e3_two_e2_ge3_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_g1_q2_e3_two_e2_ge3_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_g1_master_synthesis
+#print axioms Strategy.Proofs.descartes_and_voight_omega4_g1_e0_four_filter
+#print axioms Strategy.Proofs.lock_c_general_k_bounded_non_star_index_sum_closed_of_abc
+#print axioms Strategy.Proofs.lock_c_general_k_at_most_one_unbounded_exp_closed_of_abc
+#print axioms Strategy.Proofs.lock_c_general_k_two_unbounded_exps_forced_of_abc
+#print axioms Strategy.Proofs.lock_c_parametric_k_qmax_g1_k_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_parametric_k_qmax_3k_sub_6_zero_poly_of_hirzebruch_vojta
+#print axioms Strategy.Proofs.lock_c_omega_four_all_g_q1_q2_e3_ge2_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_all_g_q3_e3_ge3_closed_zero_poly
+#print axioms Strategy.Proofs.lock_c_omega_four_all_g_q4_e4_two_e3_ge2_closed_zero_poly
+#print axioms Strategy.Proofs.lock_c_omega_four_g1_q3_e3_ge2_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_g1_nuclear_master_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_all_g_nuclear_master_zero_poly
+#print axioms Strategy.Proofs.descartes_and_voight_omega4_nuclear_closure_filter
+#print axioms Strategy.Proofs.phi3_reciprocal_no_sq_dvd_pure_nat
+#print axioms Strategy.Proofs.lock_c_omega_four_q3_e0_ge11_zero_poly_of_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_q3_e0_ge6_zero_poly_of_hirzebruch_vojta
+#print axioms Strategy.Proofs.lock_c_omega_four_qmin_e3_two_and_nonrecip_zero_poly_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_qmin_recip_q1_3_or_ndvd_total_zero_poly_abc
+#print axioms Strategy.Proofs.descartes_and_voight_omega4_qmin_q3_filter
+#print axioms Strategy.Proofs.hv_elim_g_general_k
+#print axioms Strategy.Proofs.lock_c_parametric_k_qmax_3k_zero_poly_of_hirzebruch_vojta
+#print axioms Strategy.Proofs.lock_c_omega_four_qmax_e0_ge5_zero_poly_of_hirzebruch_vojta
+#print axioms Strategy.Proofs.lock_c_omega_four_qmax_e0_four_collapse_zero_poly
+#print axioms Strategy.Proofs.lock_c_omega_four_nonmax_emax_ge2_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_q1_q2_e3_ge3_closed_of_effective_abc
+#print axioms Strategy.Proofs.lock_c_omega_four_m_matrix_all_orderings_zero_poly_master
+#print axioms Strategy.Proofs.descartes_and_voight_omega4_hirzebruch_filter
+#print axioms Strategy.Proofs.micro_pocket_q0_lt_q1_pow_two_c
+#print axioms Strategy.Proofs.micro_pocket_branch1_not_r_dvd_s_closed
+#print axioms Strategy.Proofs.sigma_prime_pow_eq_prime_pow_ge2_abc48
+#print axioms Strategy.Proofs.goormaghtigh_even_ge2_abc12
+#print axioms Strategy.Proofs.micro_pocket_branch2_r_dvd_s_closed
+#print axioms Strategy.Proofs.lock_c_omega_three_total_zero_poly_of_hirzebruch_vojta
+#print axioms Strategy.Proofs.lock_c_omega_le_three_total_zero_poly_of_hirzebruch_vojta
+#print axioms Strategy.Proofs.descartes_and_voight_omega3_total_closure_filter
+#print axioms Strategy.Proofs.phi_prime_mod_sq_eq_ell
+#print axioms Strategy.Proofs.prime_dvd_phi_prime_mod_one
+#print axioms Strategy.Proofs.opn_mod_ell_one_card_le_val
+#print axioms Strategy.Proofs.opn_mod_ell_card_and_prod_conservation
+#print axioms Strategy.Proofs.opn_mod3_omega_bigOmega_log_and_uniform_exp
+#print axioms Strategy.Proofs.opn_omega_bigOmega_log_le_of_abc_and_Hne2
+#print axioms Strategy.Proofs.finite_m_smooth_opn_gt_two_thirds_of_abc_and_sublinear_Hne2
+#print axioms Strategy.Proofs.finite_m_smooth_k_restrained_opn_lt_two_of_abc
+#print axioms Strategy.Proofs.descartesSpoof_mod3_conservation_anti_spoof
+#print axioms Strategy.Proofs.opn_subpoly_three_halves_all_exp_of_jointRadical
+#print axioms Strategy.Proofs.opn_reduced_tau_partial_sum_little_o_three_halves_of_jointRadical
+#print axioms Strategy.Proofs.finite_sublinear_high_reduced_tau_critical_two_thirds_of_jointRadical
+#print axioms Strategy.Proofs.opn_critical_two_thirds_triple_extremal_concentration_of_jointRadical
+#print axioms Strategy.Proofs.opn_unbounded_ell_power_conservation_pure_nat
+#print axioms Strategy.Proofs.opn_not_dvd_ell_unbounded_divisible_omega_conservation_pure_nat
+#print axioms Strategy.Proofs.opn_unbounded_ell_power_log_wall_uniform_of_abc
+#print axioms Strategy.Proofs.finite_unbounded_ell_power_gt_two_thirds_uniform_of_abc
+#print axioms Strategy.Proofs.finite_not_dvd_ell_unbounded_ell_power_gt_two_thirds_uniform_of_abc
+#print axioms Strategy.Proofs.finite_not_dvd_ell_unbounded_divisible_gt_two_thirds_of_abc
+#print axioms Strategy.Proofs.descartes_and_model_m3_antispoof_filter
+#print axioms Strategy.Proofs.opn_no_monochromatic_edge_of_not_prime_dvd_succ
+#print axioms Strategy.Proofs.opn_no_monochromatic_edge_of_minFac_gt
+#print axioms Strategy.Proofs.opn_monochromatic_hit_ell_avalanche_multi_level
+#print axioms Strategy.Proofs.opn_local_exponent_two_thirds_of_abc
+#print axioms Strategy.Proofs.opn_monochromatic_core_card_and_escape_of_abc
+#print axioms Strategy.Proofs.opn_monochromatic_upper_half_abundancy_vanish_and_finite_of_abc
+#print axioms Strategy.Proofs.opn_monochromatic_fourth_root_band_sub_log2_of_abc
+#print axioms Strategy.Proofs.monochromatic_core_abc_antispoof_filter
+#print axioms Strategy.Proofs.opn_isoscalar_omega_conservation_forces_alpha_gt_two_E
+#print axioms Strategy.Proofs.opn_alpha_one_no_isoscalar_pure_nat
+#print axioms Strategy.Proofs.iso_scalar_subgraph_injection_lower_bound
+#print axioms Strategy.Proofs.mertens_mod5_one_upper
+#print axioms Strategy.Proofs.mertens_mod13_one_upper
+#print axioms Strategy.Proofs.opn_bounded_exp_congruence_outside_euler_pure_nat
+#print axioms Strategy.Proofs.tripartite_6_10_12_mertens_scale_spread
+#print axioms Strategy.Proofs.fourcolor_4_6_10_12_mertens_scale_spread
+#print axioms Strategy.Proofs.multicolor_omega_mertens_antispoof_filter
+#print axioms Strategy.Proofs.overnight_global_zero_poly_prime_corridor_three_tenths_and_subpoly_two_thirds
+#print axioms Strategy.Proofs.overnight_zero_grh_super_norton_and_all_alpha_lock_c_flat_upgrade
+#print axioms Strategy.Proofs.overnight_walls_breakthrough_unconditional_master
+#print axioms Strategy.Proofs.overnight_walls_breakthrough_conditional_master
+#print axioms Strategy.Proofs.overnight_walls_breakthrough_antispoof_master
+#print axioms Strategy.Proofs.int_sum_four_split_or_primitive
+#print axioms Strategy.Proofs.mvPolynomial_fink_card_four_elim_of_four_term_abc
+#print axioms Strategy.Proofs.mvPolynomial_fin3_le_four_terms_elim_of_abc_and_four_term_abc
+#print axioms Strategy.Proofs.mvPolynomial_fink_card_four_codim2_dichotomy_of_minimal_four_term
+#print axioms Strategy.Proofs.diagonal_quadrinomial_unconditional_finite
+#print axioms Strategy.Proofs.gapPolyTwoVar_vanishes_iff_gap
+#print axioms Strategy.Proofs.threeAPPolyThreeVar_vanishes_iff_3AP
+#print axioms Strategy.Proofs.gapPolyTwoVar_fixed_exp_sigma_edge_unconditional_bound
+#print axioms Strategy.Proofs.zhangPoly_unconditional_whitebox_kill_on_opn_omega3
+#print axioms Strategy.Proofs.threeAPPolyThreeVar_unbounded_exp_midpoint_obstruction
+#print axioms Strategy.Proofs.threeAPPolyThreeVar_impossible_on_opn_omega3_e1
+#print axioms Strategy.Proofs.sharpnessTrinomialThreeThreeThree_ne_zero_on_odd_primes
+#print axioms Strategy.Proofs.descartes_and_voight_quadrinomial_whitebox_filter
+#print axioms Strategy.Proofs.slice_iii_case1b_exact_balance_and_S11_card_le
+#print axioms Strategy.Proofs.slice_iii_case1b_three_dvd_gap_cutoff_r_lt
+#print axioms Strategy.Proofs.slice_iii_case1b_three_dvd_bounded_S11_and_e3_zero_poly_finite
+#print axioms Strategy.Proofs.slice_iii_case1b_bounded_e3_zero_poly_finite
+#print axioms Strategy.Proofs.descartes_and_voight_slice_iii_gap_cutoff_filter
+#print axioms Strategy.Proofs.alpha_one_e1_prime_sq_dvd_half_succ_le_71
+#print axioms Strategy.Proofs.odd_perfect_unconditional_radical_thirtynine_sixtyseconds
+#print axioms Strategy.Proofs.odd_perfect_unconditional_radical_39_62_real_and_e1_sqfree_8_31
+#print axioms Strategy.Proofs.alpha_one_e1_all_top_prime_two_sevenths_of_effective_abc
+#print axioms Strategy.Proofs.descartes_and_voight_unconditional_radical_39_62_filter
+#print axioms Strategy.Proofs.alpha_one_H1_f1_unconditional_rad_bound
+#print axioms Strategy.Proofs.alpha_one_e0_two_f0_rad_atlas_zero_poly
+#print axioms Strategy.Proofs.alpha_one_e1_pell7_effective_abc_master
+#print axioms Strategy.Proofs.alpha_one_q0_mod3_eq2_two_sevenths_four_sevenths_of_abc
+#print axioms Strategy.Proofs.alpha_one_e1_singleton_preimage_rad_half_plus_delta_of_abc
+#print axioms Strategy.Proofs.alpha_one_e1_rad_two_thirds_plus_delta_of_minimal_four_term
+#print axioms Strategy.Proofs.descartes_and_voight_radical_atlas_pell7_filter
+#print axioms Strategy.Proofs.not_three_dvd_sigma_M12_feedback
+#print axioms Strategy.Proofs.slice_ii_not3_total_finite_of_effective_abc_all_ge_five
+#print axioms Strategy.Proofs.slice_ii_not3_e0_three_a1_vojta_sg12
+#print axioms Strategy.Proofs.slice_ii_not3_e0_two_three_minimal_four_term
+#print axioms Strategy.Proofs.slice_iii_case1b_q0_cube_and_r_mod3_eq2_finite_zero_poly
+#print axioms Strategy.Proofs.slice_iii_case1b_r_dvd_v_finite_zero_poly
+#print axioms Strategy.Proofs.slice_iii_case1b_not_three_dvd_total_finite_zero_poly
+#print axioms Strategy.Proofs.slice_iii_case1b_surviving_pocket_zero_poly
+#print axioms Strategy.Proofs.slice_i_r0_ne_71_and_103_unconditional
+#print axioms Strategy.Proofs.slice_i_max_S11_dichotomy_and_prime_s_anatomy
+#print axioms Strategy.Proofs.descartes_and_voight_slice_closure_filter
+#print axioms Strategy.Proofs.alt_geom_mod_eight_eq_one
+#print axioms Strategy.Proofs.no_alt_sigma_eq_ell_sq_of_mod8_ne_one
+#print axioms Strategy.Proofs.opn_alpha_ge_five_sB_mod8_upgrade
+#print axioms Strategy.Proofs.opn_alpha_five_to_seventy_nine_unconditional_closure
+#print axioms Strategy.Proofs.not_three_dvd_sigma_M12_sharpened_S21_S22_feedback
+#print axioms Strategy.Proofs.slice_ii_not3_e0_three_a0_sharpened_m4_closure
+#print axioms Strategy.Proofs.slice_ii_not3_e0_two_a0_sharpened_m4_closure
+#print axioms Strategy.Proofs.slice_i_prime_s_k_eq_one_kill_mod4_eq3
+#print axioms Strategy.Proofs.descartes_voight_mod8_and_slice_ii_sharpened_filter
+#print axioms Strategy.Proofs.selberg_L_rankin_lower_bound_any_weight
+#print axioms Strategy.Proofs.opn_odd_prime_two_zone_selberg_card_le
+#print axioms Strategy.Proofs.opn_bounded_m_exp_zero_density_all_scales
+#print axioms Strategy.Proofs.sum_inv_arith_prog_log_le
+#print axioms Strategy.Proofs.unconditional_smooth_super_norton_stretched_exp
+#print axioms Strategy.Proofs.unconditional_bounded_m_exp_stretched_exp_and_quasipoly_finite
+#print axioms Strategy.Proofs.opn_regime_two_min_exp_euler_prime_unconditional
+#print axioms Strategy.Proofs.finite_regime_two_min_exp_sub_log_sq_unconditional
+#print axioms Strategy.Proofs.descartesSpoof_two_zone_selberg_anti_spoof
+#print axioms Strategy.Proofs.crt_forbidden_count_approx
+#print axioms Strategy.Proofs.selberg_sieve_upper_bound
+#print axioms Strategy.Proofs.selberg_L_rankin_lower_bound
+#print axioms Strategy.Proofs.mertens_second_lower
+#print axioms Strategy.Proofs.mertens_mod3_one_lower
+#print axioms Strategy.Proofs.opn_three_dvd_exp_succ_selberg_card_le
+#print axioms Strategy.Proofs.opn_regime_two_super_quadratic_unconditional
+#print axioms Strategy.Proofs.finite_regime_two_opn_sub_log_sq_unconditional
+#print axioms Strategy.Proofs.unconditional_super_norton_K1_superpoly
+#print axioms Strategy.Proofs.descartesSpoof_selberg_super_norton_anti_spoof
+#print axioms Strategy.Proofs.geom_sum_factor_dvd_sigma_of_dvd_succ
+#print axioms Strategy.Proofs.opn_divisible_exp_prime_count_of_uniform_mordell
+#print axioms Strategy.Proofs.odd_ge_seven_smooth_dvd_finite_cover
+#print axioms Strategy.Proofs.opn_smooth_exp_and_bounded_exp_finiteness_of_uniform_mordell
+#print axioms Strategy.Proofs.opn_euler_composite_k_and_lockB_smooth_s_finiteness_of_uniform_mordell
+#print axioms Strategy.Proofs.opn_grh_littlewood_loglog_and_near_quad_growth
+#print axioms Strategy.Proofs.opn_grh_littlewood_uniform_mordell_coupled_finiteness
+#print axioms Strategy.Proofs.descartes_voight_uniform_mordell_littlewood_filter
+#print axioms Strategy.Proofs.prime_pow_inv_inj
+#print axioms Strategy.Proofs.iso_scalar_mixed_exp_shared_square_card_le_zero_poly
+#print axioms Strategy.Proofs.subscale_sigma_valuation_le_one_of_abc
+#print axioms Strategy.Proofs.opn_global_top_shell_high_exp_cap_zero_poly
+#print axioms Strategy.Proofs.opn_multicolor_leaking_cascade_kill_and_abundancy_zero_poly
+#print axioms Strategy.Proofs.opn_subscale_kcolor_and_tripartite_6_10_12_rigidity_of_abc
+#print axioms Strategy.Proofs.unconditional_roughness_bounded_stretched_exp_and_quasipoly_finite
+#print axioms Strategy.Proofs.opn_subquartic_spread_p1_rough_prime_and_mod_ell_cap_of_abc
+#print axioms Strategy.Proofs.opn_model_m1_beyond_D2_dual_forcing_and_finite_of_abc
+#print axioms Strategy.Proofs.opn_quad_spread_c0_p1_rough_crush_of_jointRadical
+#print axioms Strategy.Proofs.descartes_and_subscale_kcolor_m1_antispoof_filter
 EOF
 )"
 echo "$AXIOM_OUT"
-python3 - "$AXIOM_OUT" <<'PY'
-import re, sys
-text = sys.argv[1]
+AXIOM_TMP="$(mktemp)"
+trap 'rm -f "$AXIOM_TMP"' EXIT
+printf '%s\n' "$AXIOM_OUT" > "$AXIOM_TMP"
+python3 - "$AXIOM_TMP" <<'PY'
+import pathlib, re, sys
+text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, flags=re.S)
 zero_ax = re.findall(r"'([^']+)' does not depend on any axioms", text)
 total = len(matches) + len(zero_ax)
-if total != 937:
-    print(f"[ERROR] Expected 937 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
+if total != 1240:
+    print(f"[ERROR] Expected 1240 #print axioms declarations, found {total} ({len(matches)} with axioms, {len(zero_ax)} zero-axiom)", file=sys.stderr)
     sys.exit(1)
 for decl, raw in matches:
     axioms = [a.strip() for a in raw.split(",") if a.strip()]

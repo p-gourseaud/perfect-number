@@ -375,3 +375,54 @@ public import Strategy.Proofs.WallOneConditionalSynthesis
 -- integral-free Mertens mod 7 (1/6), mod 11 (1/10), mod 8 (1/4) destroying iso-scalarity
 -- (P₁ > p₁^13 on (1 mod 7) ∪ (1 mod 11), P₁ > p₁^15 on 5 mod 8)
 public import Strategy.Proofs.BipartiteMonsterOmegaAndMertensKill
+
+-- Overnight Walls Breakthrough Campaign (2026-12-26): 30 thematic modules across Targets A–E
+-- + capstone master synthesis (`OvernightWallsBreakthroughSynthesis`, Synergy Gems + Parts AA,
+-- BB & CC):
+-- * Target A (Wall 1): Ω-conservation & integral-free Mertens mod 5/13, monochromatic cores,
+--   sharp peeling & zero-Poly k-color leaking cascades, zero-JRB sub-scale (6, 10, 12) rigidity;
+-- * Target B (Wall 2 & Lock C): 100% zero-Poly closure of ω(P.index) ≤ 3 across ALL P.α ≥ 1
+--   (upgrading all 3 Lock C flat locks to 4 ≤ ω(P.index)), general-k nuclear two-unbounded-exp
+--   theorem, 5-module zero-Poly ω(d) = 4 sweep, and white-box Poly = 0 OPN kills;
+-- * Target C (Lock B): universal Mod-8/Mod-16 s_B obstructions closing 40/43 values in [5, 173],
+--   forced anatomy at α ∈ {33, 81, 145}, EffectiveABC s_B bound, 0-Poly Record-Telescoping &
+--   fixed-k=2,3 Schwartz–Zippel JRB kills, Uniform Mordell × GRH-Littlewood closure;
+-- * Target D (Radical Wall 1/2 & Tier C): pure-ℕ r² ∣ (P.p+1)/2 ⇒ r ≤ 71 annihilation,
+--   autonomous 39/62 radical & 8/31 top-prime bounds, EffectiveABC-only 2/7+δ for all e₀ = 1,
+--   Pell-7 4/7+δ, H1 f ≥ 1 11/20, and Tier C Slice (ii)/(iii)/(i) closures;
+-- * Target E (Asymptotic m-Smooth): 100% UNCONDITIONAL (0 GRH!) SuperNortonConcentrationStmt
+--   discharge via all-odd-prime Selberg sieve, stretched-exponential exp(p₁^{c₀}) < P₁(n), ω(n)
+--   & quasi-polynomial finiteness (bounded-m-exp & roughness-bounded), Model M1 beyond D = 2
+--   (D < 4 / D < 8/3), Baker–Wigert sub-polynomial 3/2 wall, reducedTau & Model M3 triple-extremal
+--   concentration, and uniform-in-ℓ unbounded ℓ-power θ > 2/3 finiteness.
+public import Strategy.Proofs.MultiColorOmegaAndMertensMod5Mod13
+public import Strategy.Proofs.MonochromaticCoreABCKill
+public import Strategy.Proofs.LeakingCascadeAndTopShellKColorKill
+public import Strategy.Proofs.ZeroPolyKColorCascadeAndBeyondQuadModelM1
+public import Strategy.Proofs.LockCOmegaThreeTotalZeroPolyClosure
+public import Strategy.Proofs.LockCOmegaFourZeroPolyHirzebruch
+public import Strategy.Proofs.LockCOmegaFourG1AndE0FourZeroPoly
+public import Strategy.Proofs.LockCOmegaFourQminAndQ3ZeroPoly
+public import Strategy.Proofs.LockCOmegaFourNuclearZeroPolyClosure
+public import Strategy.Proofs.LockCOmegaFourFinalPocketsZeroPolyClosure
+public import Strategy.Proofs.LockCAlphaGeFiveOmegaThreeEngine
+public import Strategy.Proofs.LockCAlphaGeFiveOmegaThreeZeroPolyClosure
+public import Strategy.Proofs.PolyQuadrinomialAndWhiteBoxOPNKill
+public import Strategy.Proofs.LockBRecordTelescopingAndStaircaseKill
+public import Strategy.Proofs.LockBZeroPolySchwartzZippelJRB
+public import Strategy.Proofs.LockBZeroPolyInterWallSynergy
+public import Strategy.Proofs.AlphaMod16AndCompositeClosure
+public import Strategy.Proofs.UniformMordellAndGRHLittlewoodOPNClosure
+public import Strategy.Proofs.TargetDSliceClosureBreakthrough
+public import Strategy.Proofs.TargetDRadicalAtlasAndPell7
+public import Strategy.Proofs.SliceIIICase1bThreeDvdGapCutoff
+public import Strategy.Proofs.TargetDSliceIISharpenedAndAlphaMod8Closure
+public import Strategy.Proofs.TargetDGlobalUnconditionalRadical39_62AndE1TwoSevenths
+public import Strategy.Proofs.ModLConservationAndSublinearH2Wall
+public import Strategy.Proofs.JointRadicalCriticalTwoThirdsWall
+public import Strategy.Proofs.UnconditionalSelbergSieveSuperNorton
+public import Strategy.Proofs.AllOddPrimeSelbergAndUnconditionalSuperNorton
+public import Strategy.Proofs.TwoZoneSelbergStretchedExpSuperNorton
+public import Strategy.Proofs.BakerWigertAndReducedTauCriticalWall
+public import Strategy.Proofs.ModelM3ExtremalConcentrationAndUnboundedEllPowerWall
+public import Strategy.Proofs.OvernightWallsBreakthroughSynthesis

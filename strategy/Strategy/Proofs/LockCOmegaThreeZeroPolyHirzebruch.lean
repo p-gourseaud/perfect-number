@@ -1811,7 +1811,7 @@ private theorem e0_two_r_cube_abc48_lc3h (K : ℝ → ℝ) (hABC : EffectiveABCC
     have hle := real_le_pow_lc3h (k := 40) (Nat.one_le_cast.mpr hr_p.one_le) (by decide); linarith
   exact ⟨hq0_lt_r, hr_lt⟩
 
-private theorem lock_c_omega3_e0_two_collapse_lc3h
+theorem lock_c_omega3_e0_two_collapse_lc3h
     (K : ℝ → ℝ) (hABC : EffectiveABCConjectureStmt K)
     (hTV : TruncatedVojtaSigmaSurfaceStmt) :
     ∃ B : ℕ, ∀ (n : ℕ), Odd n → Nat.Perfect n → ∀ (P : OddPerfectParams n) (q₁ q₀ r : ℕ),

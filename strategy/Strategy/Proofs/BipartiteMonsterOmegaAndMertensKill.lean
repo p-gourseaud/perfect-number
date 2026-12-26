@@ -366,7 +366,7 @@ theorem norm_M_dirichlet_le {χ : ℕ → ℂ} {B_r B_i c₀ : ℝ} (hBr : 0 ≤
   rw [show ∑ p ∈ (Finset.Icc 2 N).filter Nat.Prime, χ p * (((Real.log (p : ℝ) / (p : ℝ)) : ℝ) : ℂ) = Λsum - ∑ d ∈ (Finset.Icc 1 N).filter (fun d ↦ ¬ d.Prime), χ d * (((Λ d / (d : ℝ)) : ℝ) : ℂ) by rw [hM_split, add_sub_cancel_right]]
   linarith [norm_sub_le Λsum (∑ d ∈ (Finset.Icc 1 N).filter (fun d ↦ ¬ d.Prime), χ d * (((Λ d / (d : ℝ)) : ℝ) : ℂ))]
 
-private theorem abs_re_M_periodic_le_bm {q N : ℕ} {χ : ℕ → ℂ} {B_r B_i c₀ Bout : ℝ} (hq : 0 < q) (hN : 1 ≤ N)
+theorem abs_re_M_periodic_le_bm {q N : ℕ} {χ : ℕ → ℂ} {B_r B_i c₀ Bout : ℝ} (hq : 0 < q) (hN : 1 ≤ N)
     (hBr : 0 ≤ B_r) (hBi : 0 ≤ B_i) (hc₀ : 0 < c₀) (hχ_mul : ∀ a b, χ (a * b) = χ a * χ b) (hχ_norm : ∀ n, ‖χ n‖ ≤ 1)
     (hre_per : ∀ n, (χ (n + q)).re = (χ n).re) (him_per : ∀ n, (χ (n + q)).im = (χ n).im)
     (hre0 : ∑ n ∈ Finset.Icc 1 q, (χ n).re = 0) (him0 : ∑ n ∈ Finset.Icc 1 q, (χ n).im = 0)
@@ -398,13 +398,13 @@ private theorem abs_re_M_periodic_le_bm {q N : ℕ} {χ : ℕ → ℂ} {B_r B_i 
   linarith [div_le_div_of_nonneg_right (show 2 + 2 * (B_r + B_i) * (Real.log 4 + 2) ≤ 2 + 2 * (B_r + B_i) * (14 / 10 + 2) by nlinarith) hc₀.le]
 
 /-! ### Block 3 — Explicit Integral-Free Mertens for `1 (mod 7)`, `1 (mod 11)`, and `5 (mod 8)` -/
-private lemma scale_harmonic_sum_bm {L q M : ℕ} (hdiv : ∀ m ∈ Finset.Icc 1 q, m ∣ L) (hM : M ≤ q) (f : ℕ → ℝ) :
+lemma scale_harmonic_sum_bm {L q M : ℕ} (hdiv : ∀ m ∈ Finset.Icc 1 q, m ∣ L) (hM : M ≤ q) (f : ℕ → ℝ) :
     (L : ℝ) * ∑ m ∈ Finset.Icc 1 M, f m / (m : ℝ) = ∑ m ∈ Finset.Icc 1 M, f m * ((L / m : ℕ) : ℝ) := by
   rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun m hm ↦ ?_
   have hm_ne : (m : ℝ) ≠ 0 := (by exact_mod_cast (show m ≠ 0 by have := (Finset.mem_Icc.mp hm).1; omega))
   have hmul : ((L / m : ℕ) : ℝ) * (m : ℝ) = (L : ℝ) := (by exact_mod_cast Nat.div_mul_cancel (hdiv m (Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hm).1, le_trans (Finset.mem_Icc.mp hm).2 hM⟩)))
   field_simp [hm_ne]; linear_combination -(f m * hmul)
-private lemma pow_dlog_mul_norm_bm {q d : ℕ} {ζ : ℂ} {dlog : ℕ → ℕ} (hq : 0 < q) (hζ : ζ ^ d = 1) (hnorm : ‖ζ‖ = 1)
+lemma pow_dlog_mul_norm_bm {q d : ℕ} {ζ : ℂ} {dlog : ℕ → ℕ} (hq : 0 < q) (hζ : ζ ^ d = 1) (hnorm : ‖ζ‖ = 1)
     (hdlog : ∀ a b : Fin q, a.val ≠ 0 → b.val ≠ 0 → (a.val * b.val) % q ≠ 0 ∧ dlog ((a.val * b.val) % q) % d = (dlog a.val + dlog b.val) % d) (j : ℕ) :
     let χ : ℕ → ℂ := fun n ↦ if n % q = 0 then 0 else ζ ^ (j * dlog (n % q))
     (∀ a b, χ (a * b) = χ a * χ b) ∧ (∀ n, ‖χ n‖ ≤ 1) := by
@@ -419,7 +419,7 @@ private lemma pow_dlog_mul_norm_bm {q d : ℕ} {ζ : ℂ} {dlog : ℕ → ℕ} (
   · dsimp only; split_ifs
     · simp only [norm_zero, zero_le_one]
     · rw [norm_pow, hnorm, one_pow]
-private theorem mertens_prog_upper_bm {R : ℕ → Prop} [DecidablePred R] {w : ℕ → ℝ} {q₀ a N : ℕ} {D B C : ℝ}
+theorem mertens_prog_upper_bm {R : ℕ → Prop} [DecidablePred R] {w : ℕ → ℝ} {q₀ a N : ℕ} {D B C : ℝ}
     (hq₀ : q₀.Prime) (ha : q₀ + 1 ≤ a) (haN : a ≤ N) (hD : 0 < D) (hwq : w q₀ = 1) (hR_q0 : ¬ R q₀)
     (hw_ne : ∀ p, p.Prime → p ≠ q₀ → w p = if R p then D else 0)
     (hE : ∀ k, 1 ≤ k → |∑ p ∈ (Finset.Icc 2 k).filter Nat.Prime, (w p - 1) * (Real.log (p : ℝ) / (p : ℝ))| ≤ B) (hC : (19 / 4 + 2 * B) / D ≤ C) :
@@ -641,7 +641,7 @@ theorem mertens_mod8_five_upper {a N : ℕ} (ha : 3 ≤ a) (haN : a ≤ N) :
     have h0 := abs_le.mp (abs_M_chi8Z_le_bm (Or.inl rfl) hk); have h1 := abs_le.mp (abs_M_chi8Z_le_bm (Or.inr (Or.inl rfl)) hk); have h2 := abs_le.mp (abs_M_chi8Z_le_bm (Or.inr (Or.inr rfl)) hk); exact abs_le.mpr ⟨by linarith, by linarith⟩
 
 /-! ### Block 4 — Unconditional Iso-Scalarity Kill & Dual Anti-Spoof Filter -/
-private lemma opn_abundancy_sub_bm {n : ℕ} (P : OddPerfectParams n) (S : Finset ℕ) (hsub : P.m.primeFactors ⊆ S) :
+lemma opn_abundancy_sub_bm {n : ℕ} (P : OddPerfectParams n) (S : Finset ℕ) (hsub : P.m.primeFactors ⊆ S) :
     3 ≤ n.minFac ∧ n.minFac < nthLargestPrimeFactor n 1 ∧ Real.log 2 < (∑ q ∈ S, (1 : ℝ) / (q : ℝ)) + 2 / Real.log (n.minFac : ℝ) := by
   obtain ⟨_, hodd, hperf⟩ := odd_m_and_opn_bm P; have hω_gt := minFac_lt_omega n hodd hperf
   have hn1 : n ≠ 1 := fun h1 ↦ by rw [h1] at hperf; have hσ := (Nat.perfect_iff_sum_divisors_eq_two_mul (by decide : 0 < 1)).mp hperf; simp only [Nat.divisors_one, Finset.sum_singleton, mul_one] at hσ; omega
@@ -670,7 +670,7 @@ private lemma opn_abundancy_sub_bm {n : ℕ} (P : OddPerfectParams n) (S : Finse
   have hinv_p : 1 / (P.p : ℝ) ≤ 1 / Real.log (n.minFac : ℝ) := le_trans (one_div_le_one_div_of_le (show (0 : ℝ) < (n.minFac : ℝ) by exact_mod_cast (show 0 < n.minFac by omega)) (show (n.minFac : ℝ) ≤ (P.p : ℝ) by exact_mod_cast (hq_all P.p (by rw [hpf]; exact Finset.mem_insert_self _ _)).2.1)) (one_div_le_one_div_of_le hlogp_pos (by linarith))
   have hsum_n : ∑ q ∈ n.primeFactors, (1 : ℝ) / (q : ℝ) ≤ 1 / (P.p : ℝ) + ∑ q ∈ S, (1 : ℝ) / (q : ℝ) := (by rw [hpf, Finset.sum_insert hp_not_m]; linarith [Finset.sum_le_sum_of_subset_of_nonneg (f := fun q : ℕ ↦ (1 : ℝ) / (q : ℝ)) hsub fun q _ _ ↦ div_nonneg zero_le_one (Nat.cast_nonneg q)])
   exact ⟨hmf3, hmf_lt_P1, by linarith [show 1 / Real.log (n.minFac : ℝ) + 1 / Real.log (n.minFac : ℝ) = 2 / Real.log (n.minFac : ℝ) by ring]⟩
-private lemma scale_spread_contradiction_bm {p₁ P₁ c : ℕ} {α C : ℝ} (hp₁ : 3 ≤ p₁) (hp₁_le : p₁ ≤ P₁) (hα : 0 < α)
+lemma scale_spread_contradiction_bm {p₁ P₁ c : ℕ} {α C : ℝ} (hp₁ : 3 ≤ p₁) (hp₁_le : p₁ ≤ P₁) (hα : 0 < α)
     (hspread : Real.log 2 < α * Real.log (Real.log (P₁ : ℝ) / Real.log (p₁ : ℝ)) + C / Real.log (p₁ : ℝ)) (hgap : α * Real.log (c : ℝ) < Real.log 2) (hbig : Real.exp (C / (Real.log 2 - α * Real.log (c : ℝ))) < (p₁ : ℝ)) : (p₁ : ℝ) ^ c < (P₁ : ℝ) := by
   by_contra hle; have hP₁_le : (P₁ : ℝ) ≤ (p₁ : ℝ) ^ c := not_lt.mp hle
   have hlogp : 0 < Real.log (p₁ : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < p₁ by omega)); have hlogP_pos : 0 < Real.log (P₁ : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < P₁ by omega))
