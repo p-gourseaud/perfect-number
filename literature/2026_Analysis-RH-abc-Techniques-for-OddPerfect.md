@@ -1,5 +1,10 @@
 # Analysis of Proof Techniques and Intermediate Theorems from RH and *abc* Reusable for `no_odd_perfect`
 
+> **Historical note (updated Dec. 26, 2026):** This technical source-code audit was conducted on December 18, 2026 and directly guided the subsequent pure-Mathlib implementation wave. Almost all actionable priorities from §5 have since been **completed or definitively settled**:
+> - **P1 (`HasLogBound` + `JointRadicalBoundStmt` + `CheckHigherABC`)** — **DONE** ([`LogScaleBounds.lean`](../strategy/Strategy/Proofs/LogScaleBounds.lean), [`ExternalConjectures.lean`](../assumptions/Assumptions/ExternalConjectures.lean), [`CheckHigherABC.lean`](../external/bridges/CheckHigherABC.lean)).
+> - **P2 (`PadicLogarithms/Log/*` 1-to-1 port + `LinearForms2Log/*` 2-log stack + $\mathbb{Z}[\omega]$ descent)** — **DONE** ([`PadicLog/`](../strategy/Strategy/Proofs/PadicLog/Def.lean), [`LinearForms2Log/`](../strategy/Strategy/Proofs/LinearForms2Log/Pell7SkolemSieve.lean), [`CubicReciprocityEisensteinCore.lean`](../strategy/Strategy/Proofs/CubicReciprocityEisensteinCore.lean)).
+> - **P3 (`FourTermABC` over $\mathbb{Q}(\sqrt{-3})$)** — **REFUTED** (0/120 LP gain in Lock B; universal Mason–Stothers no-go in Lock C); meanwhile **`ResLockBAlpha5` was 100% eliminated at 0-`Poly` under `EffectiveABC` alone**, **`ω(d) ≤ 3` was 100% closed across ALL `α ≥ 1` at 0-`Poly`**, and **`SuperNortonConcentrationStmt` was discharged 100% unconditionally with ZERO GRH**. See [`docs/CURRENT_STATUS.md`](../docs/CURRENT_STATUS.md) for the up-to-date status.
+
 - **Date of analysis**: `December 18, 2026`
 - **Lean 4 sources audited directly (source-code inspection, zero extrapolation)**:
   1. **`external/riemann-hypothesis`** (Alpöge / Anthropic, `grh-lean` edition @ `406bf42fd1aa`, **Lean `v4.37.0`**, same Mathlib commit as `perfect-number`, `827` files, `489,727` lines, `0 sorry`).
