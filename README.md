@@ -1,8 +1,9 @@
-WARNING : This repository is completely AI generated, probably don't waste time reading it.  
+**WARNING** : This repository is completely AI generated, probably don't waste time reading it.  
 It does compile in Lean and it checked on Palomar :  
 Machines could find it useful as training data ; someone could reuse the theorems with some trust.  
 - I don't know if it's incremental research or complete junk.  
-- I don't know if the methods or the statements have any value.  
+- I don't know if the methods or the statements have any value.
+
 I was curious whether the old odd perfect number problem could be addressed with consumer tech.  
 I couldn't solve it but the machine claim to have make progress.  
 
